@@ -371,6 +371,17 @@
       "Q": 0.96,
       "gate": "SINGLE_CELL_ENDPOINT_SUFFICIENCY_FAIL_COMPUTATION_EFFECT_PASS",
       "evidence": "CI 46268421866 2/2 exact R59 full baseline rows, two self parity; reciprocal swaps -3908/-560 preserve first return -549/-580 and final cp/move; nodes +1/-1, access counts +6/-7; sham own identity split serial9082, donor still17 both arms"
+    },
+    {
+      "id": "B-R61-HELD-PLAN-COST",
+      "scope": "one exposed FEN; blocked six calibration/six held reply groups; 216 actual native analyses",
+      "E": 0.98,
+      "C": 0.96,
+      "G": 0.1,
+      "X": 0.24,
+      "Q": 0.94,
+      "gate": "PREDICTIVE_COMPARISON_NEGATIVE_LABEL_SUPPORT_HOLD",
+      "evidence": "CI46268886983; 36 selective rows; 72 SF16+144 Berserk; held labels11 costly/1 low/6 unresolved; majority/geometry/PV11/12, shallow gap10/12; predictions locked before held judge; finite-depth constrained estimates not exact maxima"
     }
   ],
   "tasks": [
@@ -693,8 +704,8 @@
       "F": 0.7,
       "B": 0.52,
       "Q": 0.84,
-      "gate": "R61_NATIVE_SUBMITTED",
-      "reason": "Frozen geometric e5 reinforcement goal, hash-blocked calibration/held replies, shallow SF16 vs independent Berserk constrained-search cost labels. One exposed FEN, not fresh game."
+      "gate": "R61_PREDICTIVE_NEGATIVE",
+      "reason": "R61 actual held-response diagnostic no improvement over majority; 6/18 unresolved, class imbalance; do not tune on held."
     },
     {
       "id": "R36-T23",
@@ -737,9 +748,23 @@
       "Q": 0.9,
       "gate": "READY_DESIGN",
       "reason": "R60 earliest scalar changes computation but not root endpoint; fixed group falsifier more informative than next-cell sweep."
+    },
+    {
+      "id": "R36-T26",
+      "track": "B",
+      "action": "Freeze multiple independently admitted positions and typed goal support, distinguish tactical costs from positional costs, audit constrained estimates against exact entry-max on prespecified subset",
+      "V": 0.98,
+      "N": 0.88,
+      "X": 0.9,
+      "U": 0.98,
+      "F": 0.72,
+      "B": 0.58,
+      "Q": 0.89,
+      "gate": "READY_DESIGN",
+      "reason": "R61 majority dominance and 6/18 unresolved; judge construction and cross-position support now bottleneck."
     }
   ],
-  "selected": "R36-T22 and R36-T25; T20 independent source prerequisite",
+  "selected": "R36-T25 and R36-T26; T20 fresh admission prerequisite",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -957,7 +982,15 @@
       "to": "SINGLE_CELL_ENDPOINT_SUFFICIENCY_FAIL_COMPUTATION_EFFECT_PASS",
       "evidence": "R60 CI 46268421866, report 1083de3f7fd00e9e643f1060c26c8ed29ad13f28",
       "limit": "one exposed position; only local sufficiency negative"
+    },
+    {
+      "iteration": 15,
+      "task": "R36-T22",
+      "from": "R61_NATIVE_SUBMITTED",
+      "to": "R61_PREDICTIVE_NEGATIVE",
+      "evidence": "CI46268886983 report72d054c67d68fe955779b9c2c0699f05582ff87b",
+      "limit": "one exposed FEN, finite-depth constrained cost, no independent game"
     }
   ],
-  "next": "R61 native held-response study pending; R62 retry group/full scalar-state transfer with fixed receiver; independent source admission. 0.32 remains active."
+  "next": "R62 group-level retry transfer; prospective typed plan support/judge validity and fresh source; 0.32 remains active, next promotion only for changed research object."
 }
