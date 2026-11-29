@@ -360,6 +360,17 @@
       "Q": 0.94,
       "gate": "RETRY_CONTACT_PASS_CAUSAL_MEDIATION_HOLD",
       "evidence": "CI 46243442252 six searches, 4/4 exact rows, D1712 (main240 capture119 cont1296 counter57), first aligned read serial2 main324 -3908/-560, first identity split serial17, R contact767/798, no causal predicate"
+    },
+    {
+      "id": "A-R60-RETRY-CELL",
+      "scope": "single exposed R47-024, attempt28 main324 physical reciprocal exchange, 8 actual searches",
+      "E": 0.98,
+      "C": 0.98,
+      "G": 0.1,
+      "X": 0.91,
+      "Q": 0.96,
+      "gate": "SINGLE_CELL_ENDPOINT_SUFFICIENCY_FAIL_COMPUTATION_EFFECT_PASS",
+      "evidence": "CI 46268421866 2/2 exact R59 full baseline rows, two self parity; reciprocal swaps -3908/-560 preserve first return -549/-580 and final cp/move; nodes +1/-1, access counts +6/-7; sham own identity split serial9082, donor still17 both arms"
     }
   ],
   "tasks": [
@@ -682,8 +693,8 @@
       "F": 0.7,
       "B": 0.52,
       "Q": 0.84,
-      "gate": "READY_DESIGN",
-      "reason": "R57 low support of coarse facts and earlier full-reply research; no universal motif claim"
+      "gate": "R61_NATIVE_SUBMITTED",
+      "reason": "Frozen geometric e5 reinforcement goal, hash-blocked calibration/held replies, shallow SF16 vs independent Berserk constrained-search cost labels. One exposed FEN, not fresh game."
     },
     {
       "id": "R36-T23",
@@ -710,11 +721,25 @@
       "F": 0.82,
       "B": 0.45,
       "Q": 0.91,
-      "gate": "READY_PREFREEZE",
-      "reason": "R59 earliest differing observed read, fixed retry context; test sufficiency separately from all other state."
+      "gate": "SINGLE_CELL_ENDPOINT_SUFFICIENCY_FAIL_COMPUTATION_EFFECT_PASS",
+      "reason": "R60 exact single-cell intervention changes search work but not endpoint in either receiver; earliest contact not sufficient, no necessity claim"
+    },
+    {
+      "id": "R36-T25",
+      "track": "A",
+      "action": "Distinguish endpoint equivalence from trace equivalence; compare fixed aligned-prefix contact group and all retry scalar state against retained receiver nodes before adding TT/stack",
+      "V": 0.97,
+      "N": 0.89,
+      "X": 0.91,
+      "U": 0.74,
+      "F": 0.78,
+      "B": 0.48,
+      "Q": 0.9,
+      "gate": "READY_DESIGN",
+      "reason": "R60 earliest scalar changes computation but not root endpoint; fixed group falsifier more informative than next-cell sweep."
     }
   ],
-  "selected": "R36-T24 and R36-T22; T20 source prerequisite",
+  "selected": "R36-T22 and R36-T25; T20 independent source prerequisite",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -924,7 +949,15 @@
       "to": "EARLIEST_OBSERVED_CONTACT_PASS_CAUSAL_TEST_NEXT",
       "evidence": "R59 CI 46243442252, d18b9bf7113a603f2912f42cf7198b165de71ce3",
       "limit": "one exposed case; only observed scalar contact not native branch cause"
+    },
+    {
+      "iteration": 14,
+      "task": "R36-T24",
+      "from": "READY_PREFREEZE",
+      "to": "SINGLE_CELL_ENDPOINT_SUFFICIENCY_FAIL_COMPUTATION_EFFECT_PASS",
+      "evidence": "R60 CI 46268421866, report 1083de3f7fd00e9e643f1060c26c8ed29ad13f28",
+      "limit": "one exposed position; only local sufficiency negative"
     }
   ],
-  "next": "0.32 ACTIVE; R60 retry-only earliest-cell causal test and typed unshown-response plan predictions; fresh independent source. Frequent research version promotion, unchanged scientific gates."
+  "next": "R61 native held-response study pending; R62 retry group/full scalar-state transfer with fixed receiver; independent source admission. 0.32 remains active."
 }
