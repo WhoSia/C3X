@@ -1,0 +1,53 @@
+name: C3X R61 held-response plan cost prediction
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'harness/c3x_032_r61_selective_plan_cost.py'
+      - '.github/workflows/c3x-032-r61-plan-cost.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2'
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '44872473600'
+          name: c3x031-p2-pinned-SF16-native-source-build-no-treatments
+          github-token: ${{ github.token }}
+          path: /tmp/r61-stock
+      - name: Build pinned Berserk14 independent referee
+        run: |
+          set -euo pipefail
+          chmod +x /tmp/r61-stock/c3x031-p2-SF16-pre-R33-reference
+          git clone -q https://github.com/jhonnold/berserk.git /tmp/r61-berserk
+          git -C /tmp/r61-berserk checkout -q 8ae895a6151695be4a50d4fb65b0c131659c513a
+          test "$(git -C /tmp/r61-berserk rev-parse HEAD)" = "8ae895a6151695be4a50d4fb65b0c131659c513a"
+          curl --fail --location --retry 2 --max-time 180 -o /tmp/r61-berserk/src/berserk-9b84c340af7e.nn https://github.com/jhonnold/berserk/releases/download/14/berserk-9b84c340af7e.nn
+          echo '9b84c340af7e45f6e07f0046235ccb327f4ae0840c8ee2c4b97b99121e5c5084  /tmp/r61-berserk/src/berserk-9b84c340af7e.nn' | sha256sum -c -
+          make -s -C /tmp/r61-berserk/src -j2 all ARCH=x86-64 CC=gcc
+          sha256sum /tmp/r61-berserk/src/berserk
+      - name: Freeze support and predictions then evaluate withheld responses
+        run: |
+          set -euo pipefail
+          mkdir -p public
+          PYTHONPATH=harness python -u harness/c3x_032_r61_selective_plan_cost.py /tmp/r61-stock/c3x031-p2-SF16-pre-R33-reference /tmp/r61-stock/nn-5af11540bbfe.nnue /tmp/r61-berserk/src/berserk /tmp/r61-berserk/src/berserk-9b84c340af7e.nn public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3x-r61-held-response-plan-cost
+          path: public/
+          if-no-files-found: warn
+          retention-days: 30
