@@ -349,6 +349,17 @@
       "Q": 0.94,
       "gate": "RECORDED_PROJECTION_NONSUFFICIENT_CAUSAL_SOURCE_HOLD",
       "evidence": "attempt27 both f1e1/-556 fail-high; attempt28 same [-666,-510], adjusted11, roots37, first f1e1, exact -549 vs -580; start nodes29048/30963 differ; reverse intermediate effect absorbed at final"
+    },
+    {
+      "id": "A-R59-RETRY-CONTACT",
+      "scope": "one exposed R47-024, passive attempt28 scalar ledger and R58 exact parity",
+      "E": 0.98,
+      "C": 0.96,
+      "G": 0.1,
+      "X": 0.5,
+      "Q": 0.94,
+      "gate": "RETRY_CONTACT_PASS_CAUSAL_MEDIATION_HOLD",
+      "evidence": "CI 46243442252 six searches, 4/4 exact rows, D1712 (main240 capture119 cont1296 counter57), first aligned read serial2 main324 -3908/-560, first identity split serial17, R contact767/798, no causal predicate"
     }
   ],
   "tasks": [
@@ -685,12 +696,26 @@
       "F": 0.78,
       "B": 0.48,
       "Q": 0.9,
-      "gate": "READY_DESIGN",
-      "reason": "R58 exact projected retry collision and reverse endpoint absorption; inspect boundary before any new state mutation"
+      "gate": "EARLIEST_OBSERVED_CONTACT_PASS_CAUSAL_TEST_NEXT",
+      "reason": "R59 four-family state and pre-first-return access replay; first aligned difference main324, identity mismatch17; TT/stack/draw remain rivals."
+    },
+    {
+      "id": "R36-T24",
+      "track": "A",
+      "action": "Retry-only mainHistory[324] reciprocal exchange with whole receiver verification and self controls",
+      "V": 0.98,
+      "N": 0.88,
+      "X": 0.93,
+      "U": 0.67,
+      "F": 0.82,
+      "B": 0.45,
+      "Q": 0.91,
+      "gate": "READY_PREFREEZE",
+      "reason": "R59 earliest differing observed read, fixed retry context; test sufficiency separately from all other state."
     }
   ],
-  "selected": "R36-T23 and R36-T22; T20 source prerequisite",
-  "selection_reason": "Matched-depth reverse negative and same projection retry divergence localize information bottleneck. Existing R20/P40 already tested first-step plan regret; next Track B predictive validity on unshown replies, not rebranding or repeating the old contract.",
+  "selected": "R36-T24 and R36-T22; T20 source prerequisite",
+  "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
       "iteration": 1,
@@ -891,7 +916,15 @@
       "to": "MATCHED_DEPTH_ASYMMETRY_PASS_RETRY_COLLISION",
       "evidence": "R58 CI 46242517663, 0f085e9715e3fdd0b741840af7ec0b923b606371",
       "limit": "one exposed game, conditional interaction, no unique mediator"
+    },
+    {
+      "iteration": 13,
+      "task": "R36-T23",
+      "from": "READY_DESIGN",
+      "to": "EARLIEST_OBSERVED_CONTACT_PASS_CAUSAL_TEST_NEXT",
+      "evidence": "R59 CI 46243442252, d18b9bf7113a603f2912f42cf7198b165de71ce3",
+      "limit": "one exposed case; only observed scalar contact not native branch cause"
     }
   ],
-  "next": "R59 attempt28 boundary state/first divergence, Track B preregistered selective plan prediction against historical comparators, fresh source R55; 0.32 candidate review."
+  "next": "0.32 ACTIVE; R60 retry-only earliest-cell causal test and typed unshown-response plan predictions; fresh independent source. Frequent research version promotion, unchanged scientific gates."
 }
