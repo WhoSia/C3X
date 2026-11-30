@@ -1,13 +1,13 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.33 · ACTIVE · scientific claims gated**  
+**Research version 0.34 · ACTIVE · scientific claims gated**  
 Updated 2026-11-30. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
 Why is one legal move marginally preferred over a near-equal alternative beyond obvious tactical dominance? Can an explanation link actual search mechanisms to robust legal chess plans and remain useful to a human learner?
 
-0.33 — *Evidence-Calibrated Decision Equivalence: Trace–Endpoint Separation, Policy Fidelity & Semantic Claim Validity.* [Activation and gates](docs/C3X_033_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261130.md). [Parent 0.32 gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
+0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Activation and gates](docs/C3X_034_MACRO_OPPORTUNITY_PORTFOLIOS_ACTIVATION_20261130.md). [Parent 0.33 gates](docs/C3X_033_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261130.md). [Parent 0.32 gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
 
 ## Two tracks
 
@@ -47,6 +47,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 - [R61 held-response plan cost prediction](docs/C3X_032_R61_SELECTIVE_PLAN_COST_PREDICTION_RESULTS_20261129.md): 216 new analyses, no predictor improves over majority; label support HOLD.
 - [R62 A.C.A.S scoped source audit](docs/C3X_032_R62_ACAS_SOURCE_AUDIT_20261130.md) · [Offline metric diagnostic](docs/C3X_032_R62_ACAS_METRIC_AUDIT_RESULTS_20261130.md): no improvement from position-sensitive loss transforms on exposed R61 rows.
 - [R63 historical Maia typed evidence court](docs/C3X_033_R63_MAIA_TYPED_EVIDENCE_RESULTS_20261130.md): 96 archived positions, 1152 typed records, 1558 mutation rejections, top-k censoring explicitly preserved.
+- [R64 macro plan contrast](docs/C3X_033_R64_MACRO_PLAN_CONTRAST_RESULTS_20261130.md): 1660 native searches; a cheap strategic goal contradicts stable near-equal root preference.
+- [R65 joint opportunity portfolio audit and 0.34 activation](docs/C3X_034_MACRO_OPPORTUNITY_PORTFOLIOS_ACTIVATION_20261130.md): one strict superset but unresolved root preference; no successful explanatory dominance claim.
 - [Repository retirement and archive custody audit](docs/C3X_031_R36_REPOSITORY_RETIREMENT_AUDIT_20261127.md)
 - P3-B: R40 passive native parity PASS; 19 differing TT clusters unqueried before Y1 in the exposed P2-028 prefix. R41 identifies seven actually read changed scalar history cells and divergent node-dependent draw calls; R42 reciprocal H7 restoration transfers Y1/Y2 and final move in both exposed worlds with exact-image, self and placebo controls (24 native searches). R43/R44 show minimum cardinality one within the exposed H7 comparison; broader necessity and independent transport remain HOLD.
 - Track B: matched outputs against direct contrastive competitors; blinded correctness, robustness and pedagogical evaluation.
