@@ -437,6 +437,17 @@
       "Q": 0.96,
       "gate": "SAMPLED_REPLY_CONTRAST_SUFFICIENCY_FAIL",
       "evidence": "CI46399286616; 4/6 sampled vs full direction disagreements, 1/6 common vs full; exact bias identity 24/24; Nxf3+ vs axb6 common-support contrast bias -510/-489cp. No stable chess truth or causal preference claim."
+    },
+    {
+      "id": "B-R67-BASELINE-SIZE-NULL",
+      "scope": "retrospective R64/R66, 32 leaves, 96 archived geometry masks",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.18,
+      "X": 0.78,
+      "Q": 0.95,
+      "gate": "ORIGINAL_GOAL_BASELINE_INVARIANCE_FAIL",
+      "evidence": "CI46400000861; R64 mask parity, 14/72 changed labels; only4/24 plausible replies; 8/16 original LOW with uniform-size null >=.5 vs0/13 incremental. R66 8/24 changed, 5/11 vs1/8. Descriptive null, no new predictor."
     }
   ],
   "tasks": [
@@ -872,10 +883,10 @@
       "B": 0.6,
       "Q": 0.93,
       "gate": "READY_DESIGN",
-      "reason": "R66 exact differential optimism exposes false comparative explanation even with legal common replies. Fresh source and response coverage are bottlenecks, not more micro probes."
+      "reason": "R66 exact differential optimism exposes false comparative explanation even with legal common replies. Fresh source and response coverage are bottlenecks, not more micro probes. Claude audit A1-A3 supported by R67: post-reply increment and size-matched null, 50cp response plausibility. Freeze length/result, claimable draw and dedup strata from R55 audit."
     }
   ],
-  "selected": "R36-T30, T20 fresh admission, T28 full legal Maia; T25 only where distinguishes macro explanatory rivals",
+  "selected": "R36-T30 prospective macro contrast, T20 fresh admission, T28 full legal Maia; T25 only as macro rival discriminator",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -1127,5 +1138,5 @@
       "limit": "exposed cases; finite judge; extreme replies selected by shallow value; no generalization"
     }
   ],
-  "next": "0.34 active. Fresh-source full-response baseline and prospective goal portfolio contrast, compare against sampled PV and independent root preferences; retain R66 negative."
+  "next": "0.34 active; prospectively freeze fresh independent cases and quiet 30–100cp stratum, candidate-specific reply support and incremental goal masks, descriptive size null and equal-budget PV/geometry baseline. No more retrospective feature tuning as confirmation."
 }
