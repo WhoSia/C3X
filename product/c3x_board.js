@@ -6,6 +6,7 @@ const PIECES = {"K":"♔","Q":"♕","R":"♖","B":"♗","N":"♘","P":"♙",
 const INITIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 let legal = [], currentFen = INITIAL, origin = null, selected = {a:"",b:""}, latest = null, latestStrategy = null;
 let currentHistory=null, ready=false, revision=0, busy=false;
+let pgnPositions=[];
 
 function status(text) { $("status").textContent = text; }
 async function post(path, payload) {
@@ -75,6 +76,7 @@ function squareClick(sq) {
 }
 function checkReady() {
   $("analyze").disabled=!(ready && !busy && selected.a && selected.b && selected.a!==selected.b);
+  $("scoutRival").disabled=!(ready && !busy && selected.a);
   $("strategy").disabled=$("analyze").disabled||currentHistory!==null;
   $("mirror").disabled=$("analyze").disabled||currentHistory!==null;
   $("moveA").disabled=$("moveB").disabled=!ready||busy;
@@ -88,7 +90,9 @@ function selectMenu(id, target) {
   }
   el.value="";
   el.onchange=()=>{
-    selected[target]=el.value; origin=null;boardDraw(currentFen);checkReady();
+    selected[target]=el.value;
+    if(target==="a")$("rivalStatus").textContent="후보 A가 바뀌었습니다. 필요하면 새 엔진 대안을 다시 찾으세요.";
+    origin=null;boardDraw(currentFen);checkReady();
   };
 }
 function invalidatePosition(){
@@ -97,7 +101,7 @@ function invalidatePosition(){
   $("strategyExport").disabled=true;$("historyScope").textContent="입력 확인 필요";
   checkReady();
 }
-async function loadFen() {
+async function loadFen(preselectedPlayedUci=null) {
   invalidatePosition();
   const token=revision;
   status("FEN과 합법 수를 확인하는 중입니다.");
@@ -117,11 +121,85 @@ async function loadFen() {
     $("strategyResult").classList.add("hidden");$("strategyResult").replaceChildren();
     $("mirrorResult").classList.add("hidden");$("mirrorResult").replaceChildren();
     selectMenu("moveA","a"); selectMenu("moveB","b");
+    if(preselectedPlayedUci!==null){
+      const played=legal.find(x=>x.uci===preselectedPlayedUci);
+      if(!played)throw Error("기보의 실제 수가 현재 국면의 합법 수와 일치하지 않습니다.");
+      selected.a=played.uci;$("moveA").value=played.uci;
+      $("rivalStatus").textContent="기보의 실제 대국 수 "+played.san+"를 후보 A로 지정했습니다.";
+    }else{
+      $("rivalStatus").textContent="후보 A와 B를 선택하거나 후보 A의 엔진 대안을 찾으세요.";
+    }
     boardDraw(currentFen);
     $("results").classList.add("hidden");$("empty").classList.remove("hidden");
     status(legal.length+"개 합법 수 · "+(result.turn==="white"?"백":"흑")+" 차례");
   } catch(err) { if(token===revision)status("국면 오류: "+err.message); }
   finally{if(token===revision)checkReady();}
+}
+async function importPGN() {
+  const pgn=$("pgnInput").value;
+  if(!pgn.trim()){status("먼저 PGN 기보를 입력하세요.");return;}
+  invalidatePosition();
+  pgnPositions=[];
+  $("pgnMove").replaceChildren();
+  $("pgnMove").disabled=true;$("loadPgnMove").disabled=true;
+  $("pgnStatus").textContent="PGN의 주 수순과 모든 합법 수를 검증하는 중입니다.";
+  const token=revision;busy=true;checkReady();
+  try{
+    const data=await post("/api/pgn",{pgn});
+    if(token!==revision)return;
+    if(data.schema!=="c3x-pgn-mainline-import-v1"||!Array.isArray(data.positions)||!data.positions.length)
+      throw Error("PGN 응답 스키마가 올바르지 않습니다.");
+    pgnPositions=data.positions;
+    const header=[data.headers?.White,data.headers?.Black].filter(Boolean).join(" vs ");
+    const option=document.createElement("option");
+    option.value="";option.textContent="해설할 수를 선택하세요";$("pgnMove").append(option);
+    for(let i=0;i<pgnPositions.length;i++){
+      const move=pgnPositions[i],opt=document.createElement("option");
+      opt.value=String(i);opt.textContent=move.display_label+" · "+move.ply+"번째 반수";
+      $("pgnMove").append(opt);
+    }
+    $("pgnMove").disabled=false;
+    $("pgnStatus").textContent=(header?header+" · ":"")+data.ply_count+
+      "개 반수 확인. 주 수순만 불러왔으며 과거 수순을 보존합니다.";
+    $("loadPgnMove").disabled=true;
+    status("PGN을 읽었습니다. 해설할 수를 선택하세요.");
+  }catch(err){
+    if(token===revision)$("pgnStatus").textContent="PGN 불러오기 실패: "+err.message;
+    if(token===revision)status("PGN 검증 실패: "+err.message);
+  }finally{if(token===revision){busy=false;checkReady();}}
+}
+async function loadPGNMove(){
+  if(busy)return;
+  const index=Number($("pgnMove").value);
+  if(!Number.isInteger(index)||index<0||index>=pgnPositions.length){
+    status("PGN에서 해설할 수를 선택하세요.");return;
+  }
+  const move=pgnPositions[index];
+  $("fen").value=move.fen_before;
+  $("history").value=move.history_uci.join(" ");
+  await loadFen(move.played_uci);
+  if(ready)status("기보 "+move.display_label+"의 직전 국면을 불러왔습니다. 후보 B를 선택하거나 엔진 대안을 찾으세요.");
+}
+async function scoutRival(){
+  if(!ready||busy||!selected.a)return;
+  const token=revision,fen=currentFen,played=selected.a,history=currentHistory;
+  busy=true;checkReady();status("후보 A와 다른 원본 Stockfish 대안을 깊이 9에서 찾는 중입니다.");
+  try{
+    const payload={fen,played_uci:played};
+    if(history!==null)payload.history=history.slice();
+    const data=await post("/api/rival",payload);
+    if(token!==revision||fen!==currentFen||played!==selected.a)
+      throw Error("검색 중 국면 또는 후보 A가 변경되었습니다.");
+    if(data.schema!=="c3x-distinct-rival-scout-v1"||data.played_uci!==played||
+       !data.rival||data.rival.uci===played||!legal.some(x=>x.uci===data.rival.uci))
+      throw Error("엔진 대안의 합법성 또는 출처 검증에 실패했습니다.");
+    selected.b=data.rival.uci;$("moveB").value=data.rival.uci;
+    $("rivalStatus").textContent="후보 B: "+data.rival.san+" · MultiPV 순위 "+data.rival.rank+
+      " · 깊이 "+data.depth+" · 점수 "+(data.rival.score_cp===null?"메이트":data.rival.score_cp+" cp")+
+      ". 상위 3개 안의 첫 별도 후보이며 전역 최선 증명은 아닙니다.";
+    status("별도 엔진 대안을 후보 B로 지정했습니다.");
+  }catch(err){if(token===revision)status("엔진 대안 검색 실패: "+err.message);}
+  finally{busy=false;checkReady();}
 }
 function makeCell(text) {
   const td=document.createElement("td");td.textContent=String(text);return td;
@@ -357,7 +435,22 @@ function exportMarkdown() {
   const a=document.createElement("a");a.href=url;a.download="C3X-two-move-explanation.md";
   document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
-$("load").addEventListener("click",loadFen);
+$("load").addEventListener("click",()=>loadFen());
+$("importPgn").addEventListener("click",importPGN);
+$("loadPgnMove").addEventListener("click",loadPGNMove);
+$("pgnMove").addEventListener("change",()=>{$("loadPgnMove").disabled=!$("pgnMove").value||busy;});
+$("pgnInput").addEventListener("input",()=>{
+  pgnPositions=[];$("pgnMove").replaceChildren();
+  $("pgnMove").disabled=true;$("loadPgnMove").disabled=true;
+  $("pgnStatus").textContent="PGN 내용이 바뀌었습니다. 다시 읽어야 합니다.";
+});
+$("scoutRival").addEventListener("click",scoutRival);
+$("analysisProfile").addEventListener("change",()=>{
+  latest=null;
+  $("results").classList.add("hidden");$("empty").classList.remove("hidden");
+  status("평가 깊이 설정이 바뀌었습니다. 새 프로필로 다시 분석하세요.");
+  checkReady();
+});
 $("fen").addEventListener("input",invalidatePosition);
 $("history").addEventListener("input",invalidatePosition);
 $("reset").addEventListener("click",()=>{$("fen").value=INITIAL;$("history").value="";loadFen();});
@@ -365,7 +458,8 @@ $("analyze").addEventListener("click",async()=>{
   if(!ready||busy)return;
   busy=true;const token=revision;checkReady();status("원본 Stockfish가 두 후보와 상대 응수를 실제 분석 중입니다.");
   try{
-    const payload={fen:currentFen,move_a:selected.a,move_b:selected.b};
+    const payload={fen:currentFen,move_a:selected.a,move_b:selected.b,
+                   analysis_profile:$("analysisProfile").value};
     if(currentHistory!==null)payload.history=currentHistory.slice();
     const data=await post("/api/analyze",payload);
     if(token!==revision)return;
