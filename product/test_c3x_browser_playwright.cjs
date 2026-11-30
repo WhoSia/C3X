@@ -191,6 +191,7 @@ const path = require("path");
     const rivalData=await rivalResponse.json();
     if(rivalData.schema!=="c3x-distinct-rival-scout-v1"||
        rivalData.played_uci!=="e7e5"||rivalData.rival.uci==="e7e5"||
+       rivalData.score_perspective!=="SIDE_TO_MOVE"||
        await page.locator("#moveB").inputValue()!==rivalData.rival.uci)
       throw Error("P7_DISTINCT_RIVAL_NOT_BOUND_TO_BOARD");
 
