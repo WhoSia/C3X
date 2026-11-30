@@ -29,7 +29,9 @@ jobs:
           PYTHONPATH=product python -m unittest -v \
             test_c3x_explain_two_moves \
             test_c3x_concept_contrast \
-            test_c3x_local_web
+            test_c3x_local_web \
+            test_c3x_pgn_import \
+            test_c3x_rival_scout
           node --check product/c3x_board.js
           node --check product/test_c3x_browser_playwright.cjs
       - name: Build verified original Stockfish16 source and native binary
