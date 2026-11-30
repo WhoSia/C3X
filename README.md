@@ -1,7 +1,7 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
 **Research version 0.34 · ACTIVE · scientific claims gated**  
-Updated 2026-11-30. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+Updated 2026-12-01. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
@@ -30,7 +30,7 @@ Why is one legal move marginally preferred over a near-equal alternative beyond 
 | P3-X4 | [Third-winner falsifier](docs/C3X_031_P3_X4_TWO_HISTORIES_THIRD_WINNER_CAUSAL_SPILLOVER_20261121.md): one exposed source event, two dependent horizons. Isolated target-score-only model fails under fixed-rival assumptions. |
 | P3-B | [Frozen checkpoint rescue preregistration](docs/C3X_031_P3_B_STATE_FAMILY_TRANSPLANT_PREREG_20261121.md): HOLD for named mediator sufficiency, independent transport, strategic advantage and human learning. |
 
-Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. No claim of superior explanation quality or learner benefit. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) is a feature scan and proposed matched study, not a measured ranking.
+Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. [P7 PGN-first commentary workflow](docs/C3X_034_P7_PGN_COMMENTARY_WORKFLOW_20261201.md) now imports a complete standard-start mainline, preserves history, binds the played move to a distinct Stockfish rival and exposes Quick/Audit depth profiles; native Chromium acceptance passed. This is a usable research prototype, not a validated chess commentator or learner intervention. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) remains a feature scan and proposed matched study, not a measured ranking.
 
 ## Active research
 
@@ -53,7 +53,7 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 - [R67 goal baseline and subset-size audit](docs/C3X_034_R67_GOAL_BASELINE_NULL_RESULTS_20261130.md): Claude-informed retrospective falsifier; 14/72 original goal labels change, only four of 24 sampled replies plausible at both tested depths.
 - [Repository retirement and archive custody audit](docs/C3X_031_R36_REPOSITORY_RETIREMENT_AUDIT_20261127.md)
 - P3-B: R40 passive native parity PASS; 19 differing TT clusters unqueried before Y1 in the exposed P2-028 prefix. R41 identifies seven actually read changed scalar history cells and divergent node-dependent draw calls; R42 reciprocal H7 restoration transfers Y1/Y2 and final move in both exposed worlds with exact-image, self and placebo controls (24 native searches). R43/R44 show minimum cardinality one within the exposed H7 comparison; broader necessity and independent transport remain HOLD.
-- Track B: matched outputs against direct contrastive competitors; blinded correctness, robustness and pedagogical evaluation.
+- Track B next: full-game pre-outcome moment triage including quiet moves, evidence-frozen label-swap robustness, then blinded correctness/usefulness/calibration evaluation on disjoint positions. P7 browser acceptance is not human-utility evidence.
 - Literature: [single missing-literature ledger](https://drive.google.com/open?id=1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1). Drive first; no parallel lists.
 
 Default: Discover → learn → propose → score → select → execute → verify/falsify → rescore → integrate → iterate. Scores are ordinal judgments, not probabilities. Gates and Pareto comparison precede explicit bottleneck judgment; no weighted sum. Claude results count only after actual submission.
