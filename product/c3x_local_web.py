@@ -25,9 +25,12 @@ from c3x_concept_contrast import contrast, markdown_append
 from c3x_recursive_strategy import produce as produce_two_layer_strategy
 from c3x_metamorphic_gap_audit import case_analysis as analyze_mirror_gap
 from c3x_evidence_strategy_commentary import annotate as source_plan_commentary, markdown as strategy_markdown
+from c3x_pgn_import import MAX_PGN_BYTES, parse_pgn_text
+from c3x_rival_scout import select_distinct_rival
 
 SCHEMA = "c3x030-p3-local-interactive-product-v1"
 MAX_POST_BYTES = 4096
+MAX_PGN_REQUEST_BYTES = MAX_PGN_BYTES + 1024
 DEFAULT_FEN = chess.STARTING_FEN
 FRONTEND = Path(__file__).with_name("c3x_board.html")
 ORIGIN_POLICY = "same-origin-localhost-only"
@@ -55,7 +58,41 @@ def legal_payload(fen, history=None):
             "history_ply_count": len(board.move_stack)}
 
 
-def request_payload(raw, *, allow_history=False):
+def pgn_import_payload(raw):
+    if not isinstance(raw, bytes) or len(raw) > MAX_PGN_REQUEST_BYTES:
+        raise ValueError("P3_PGN_REQUEST_TOO_LARGE")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc:
+        raise ValueError("P3_PGN_MALFORMED_JSON") from exc
+    if not isinstance(data, dict) or set(data) != {"pgn"} or not isinstance(data["pgn"], str):
+        raise ValueError("P3_PGN_BAD_REQUEST")
+    return parse_pgn_text(data["pgn"])
+
+
+def rival_request_payload(raw):
+    if not isinstance(raw, bytes) or len(raw) > MAX_POST_BYTES:
+        raise ValueError("P3_REQUEST_TOO_LARGE")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc:
+        raise ValueError("P3_MALFORMED_JSON") from exc
+    required = {"fen", "played_uci"}
+    allowed = required | {"history"}
+    if not isinstance(data, dict) or not required.issubset(data) or set(data) - allowed:
+        raise ValueError("P3_RIVAL_UNEXPECTED_REQUEST_FIELDS")
+    if not all(isinstance(data[k], str) for k in required):
+        raise ValueError("P3_RIVAL_NONSTRING_INPUT")
+    if len(data["fen"]) > 160 or len(data["played_uci"]) not in (4, 5):
+        raise ValueError("P3_RIVAL_INPUT_LENGTH_LIMIT")
+    if "history" in data and (not isinstance(data["history"], list)
+            or len(data["history"]) > 400
+            or any(not isinstance(x, str) or len(x) not in (4, 5) for x in data["history"])):
+        raise ValueError("P3_BAD_HISTORY")
+    return data
+
+
+def request_payload(raw, *, allow_history=False, allow_analysis_profile=False):
     if not isinstance(raw, bytes) or len(raw) > MAX_POST_BYTES:
         raise ValueError("P3_REQUEST_TOO_LARGE")
     try:
@@ -63,8 +100,15 @@ def request_payload(raw, *, allow_history=False):
     except (UnicodeError, ValueError) as exc:
         raise ValueError("P3_MALFORMED_JSON") from exc
     required={"fen", "move_a", "move_b"}
-    if not isinstance(data,dict) or not required.issubset(data) or set(data)-required-({"history"} if allow_history else set()):
+    optional = set()
+    if allow_history:
+        optional.add("history")
+    if allow_analysis_profile:
+        optional.add("analysis_profile")
+    if not isinstance(data,dict) or not required.issubset(data) or set(data)-required-optional:
         raise ValueError("P3_UNEXPECTED_REQUEST_FIELDS")
+    if "analysis_profile" in data and data["analysis_profile"] not in ("quick", "audit"):
+        raise ValueError("P3_BAD_ANALYSIS_PROFILE")
     if not all(isinstance(data[k], str) for k in required):
         raise ValueError("P3_NONSTRING_INPUT")
     if len(data["fen"]) > 160 or any(len(data[k]) > 5 for k in ("move_a", "move_b")):
@@ -77,9 +121,11 @@ def request_payload(raw, *, allow_history=False):
 
 
 def analyze_payload(payload, engine, provenance=None, analysis_profile="quick"):
+    selected_profile = payload.get("analysis_profile", analysis_profile)
+    depth_profile(selected_profile)
     original, a, b = verify_board_and_pair(board_from_history(payload["fen"],payload.get("history")),
                                             payload["move_a"], payload["move_b"])
-    original_report = generate(original, a.uci(), b.uci(), engine, analysis_profile=analysis_profile)
+    original_report = generate(original, a.uci(), b.uci(), engine, analysis_profile=selected_profile)
     if provenance is not None:
         original_report["engine_provenance"] = provenance
     concept_report = contrast(original, a.uci(), b.uci())
@@ -90,6 +136,7 @@ def analyze_payload(payload, engine, provenance=None, analysis_profile="quick"):
     return {
         "schema": SCHEMA,
         "fen": original_report["input_fen"],
+        "analysis_profile": selected_profile,
         "engine_report": original_report,
         "concept_report": concept_report,
         "learner_markdown": make_markdown(original_report) +
@@ -156,6 +203,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                                  "network_binding": "127.0.0.1",
                                  "evaluation_mode": profile["mode"],
                                  "analysis_profile": analysis_profile,
+                                 "analysis_profiles_available": ["quick", "audit"],
                                  "nnue_sha256": profile["nnue_sha256"]})
             elif path.path == "/api/legal" and not path.query:
                 try:
@@ -170,7 +218,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
 
         def do_POST(self):
             path = urlsplit(self.path)
-            if path.path not in ("/api/legal", "/api/analyze", "/api/strategy", "/api/mirror") or path.query:
+            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror") or path.query:
                 self._json(404, {"error": "P3_UNKNOWN_ROUTE"})
                 return
             if not self._is_same_origin():
@@ -183,12 +231,16 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                 declared_len = int(self.headers.get("Content-Length", "-1"))
             except ValueError:
                 declared_len = -1
-            if not 0 <= declared_len <= MAX_POST_BYTES:
+            max_len = MAX_PGN_REQUEST_BYTES if path.path == "/api/pgn" else MAX_POST_BYTES
+            if not 0 <= declared_len <= max_len:
                 self.close_connection = True
                 self._json(413, {"error": "P3_REQUEST_SIZE_LIMIT"})
                 return
             raw = self.rfile.read(declared_len)
             try:
+                if path.path == "/api/pgn":
+                    self._json(200, pgn_import_payload(raw))
+                    return
                 if path.path == "/api/legal":
                     request = json.loads(raw.decode("utf-8"))
                     if not isinstance(request,dict) or "fen" not in request or set(request)-{"fen","history"}:
@@ -197,8 +249,29 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                         raise ValueError("P3_BAD_HISTORY")
                     report = legal_payload(request["fen"],request.get("history"))
                     self._json(200, report)
+                elif path.path == "/api/rival":
+                    request = rival_request_payload(raw)
+                    board = board_from_history(request["fen"], request.get("history"))
+                    try:
+                        played = chess.Move.from_uci(request["played_uci"])
+                    except ValueError as exc:
+                        raise ValueError("P3_RIVAL_BAD_PLAYED_MOVE") from exc
+                    if not board.is_valid() or board.is_game_over(claim_draw=False) or played not in board.legal_moves:
+                        raise ValueError("P3_RIVAL_PLAYED_MOVE_NOT_LEGAL")
+                    with engine_mutex:
+                        with chess.engine.SimpleEngine.popen_uci(engine_path, timeout=120) as engine:
+                            try:
+                                provenance = configure_engine(engine, engine_path, profile)
+                            except ValueError as exc:
+                                raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
+                            report = select_distinct_rival(board, played.uci(), engine)
+                            report["fen"] = board.fen(en_passant="fen")
+                            report["engine_provenance"] = provenance
+                    self._json(200, report)
+                    return
                 else:
-                    request = request_payload(raw,allow_history=path.path=="/api/analyze")
+                    request = request_payload(raw, allow_history=path.path == "/api/analyze",
+                                              allow_analysis_profile=path.path == "/api/analyze")
                     # Reject malformed / illegal requests before opening ANY
                     # native chess-engine process.
                     verify_board_and_pair(board_from_history(request["fen"],request.get("history")),
