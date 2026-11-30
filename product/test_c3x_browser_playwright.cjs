@@ -205,6 +205,8 @@ const path = require("path");
        pgnAnalysis.engine_report.root_candidates[1].move_uci!==rivalData.rival.uci)
       throw Error("P7_PGN_TO_COMMENTARY_HISTORY_OR_PROFILE_DRIFT");
     await page.getByText("실제 Stockfish와 체스 규칙 분석이 완료되었습니다.").waitFor();
+    fs.writeFileSync(path.join(dir,"P7_BROWSER_PGN_COMMENTARY.json"),
+                     JSON.stringify({pgn:pgnData,rival:rivalData,analysis:pgnAnalysis},null,2)+"\\n");
     await page.screenshot({path:path.join(dir,"P7_BROWSER_PGN_COMMENTARY.png"),fullPage:true});
 
     // Exercise the request-level Audit profile through the real browser and
@@ -227,6 +229,8 @@ const path = require("path");
        await page.locator("#scores tr").count()!==5)
       throw Error("P7_AUDIT_PROFILE_NOT_RENDERED");
     await page.getByText("실제 Stockfish와 체스 규칙 분석이 완료되었습니다.").waitFor();
+    fs.writeFileSync(path.join(dir,"P7_BROWSER_AUDIT_PROFILE.json"),
+                     JSON.stringify(auditData,null,2)+"\\n");
     if(errors.length)throw Error("P3V_HOLD_BROWSER_JS_ERRORS: "+errors.join("; "));
 
     // Also verify the narrow-screen board is still 64-clickable square UI.
@@ -249,6 +253,13 @@ const path = require("path");
       actual_p6_markdown_downloaded:true,
       actual_p5_mirror_depths:3,
       actual_p5_mirror_renderer:true,
+      actual_p7_pgn_plies:pgnData.ply_count,
+      actual_p7_played_move:pgnAnalysis.engine_report.root_candidates[0].move_uci,
+      actual_p7_distinct_rival:rivalData.rival.uci,
+      actual_p7_history_plies:pgnAnalysis.engine_report.input_history_ply_count,
+      actual_p7_quick_profile:pgnAnalysis.analysis_profile,
+      actual_p7_audit_profile:auditData.analysis_profile,
+      actual_p7_audit_depths:auditData.engine_report.forced_root_depths,
       browser_exceptions:errors.length
     }));
   } finally {
