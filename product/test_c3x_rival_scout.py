@@ -19,6 +19,7 @@ class RivalScoutTests(unittest.TestCase):
         self.assertEqual(result["played_san"], "a3")
         self.assertEqual(result["rival"]["uci"], "a2a4")
         self.assertEqual(result["rival"]["rank"], 2)
+        self.assertEqual(result["score_perspective"], "SIDE_TO_MOVE")
         self.assertTrue(result["not_global_best_proof"])
         self.assertTrue(result["not_independent_referee"])
 
