@@ -382,6 +382,17 @@
       "Q": 0.94,
       "gate": "PREDICTIVE_COMPARISON_NEGATIVE_LABEL_SUPPORT_HOLD",
       "evidence": "CI46268886983; 36 selective rows; 72 SF16+144 Berserk; held labels11 costly/1 low/6 unresolved; majority/geometry/PV11/12, shallow gap10/12; predictions locked before held judge; finite-depth constrained estimates not exact maxima"
+    },
+    {
+      "id": "B-R62-ACAS-LOSS-AUDIT",
+      "scope": "retrospective R61 36 rows, one exposed FEN, zero new searches",
+      "E": 0.98,
+      "C": 0.95,
+      "G": 0.1,
+      "X": 0.25,
+      "Q": 0.94,
+      "gate": "TRANSFORM_RANK_IMPROVEMENT_NOT_OBSERVED",
+      "evidence": "R62 exact archive SHA/CRC, 10/12 resolved calibration/held rows, one low label each, cp and two logistic losses AUROC 1/.909, negative judge gaps4/18 each split."
     }
   ],
   "tasks": [
@@ -762,9 +773,23 @@
       "Q": 0.89,
       "gate": "READY_DESIGN",
       "reason": "R61 majority dominance and 6/18 unresolved; judge construction and cross-position support now bottleneck."
+    },
+    {
+      "id": "R36-T27",
+      "track": "B",
+      "action": "Build offline typed evidence ledger binding actor, frame, predicate, legal support, uncertainty and provenance; test semantic counterexamples independently from citation integrity",
+      "V": 0.97,
+      "N": 0.87,
+      "X": 0.87,
+      "U": 0.98,
+      "F": 0.83,
+      "B": 0.42,
+      "Q": 0.91,
+      "gate": "READY_DESIGN",
+      "reason": "Pinned ACAS Pena audit: separation of geometric vs legal vs conditional facts, policy/value/human choice, lossless serialization, reference existence not truth."
     }
   ],
-  "selected": "R36-T25 and R36-T26; T20 fresh admission prerequisite",
+  "selected": "R36-T25, T26, T27; T20 fresh source prerequisite",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -992,5 +1017,5 @@
       "limit": "one exposed FEN, finite-depth constrained cost, no independent game"
     }
   ],
-  "next": "R62 group-level retry transfer; prospective typed plan support/judge validity and fresh source; 0.32 remains active, next promotion only for changed research object."
+  "next": "0.33 ACTIVE; R63 group/full retry scalar intervention; prospective exact-entry and multi-position plan cost labels; typed offline evidence ledger. No live integration."
 }
