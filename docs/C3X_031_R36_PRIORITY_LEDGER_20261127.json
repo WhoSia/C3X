@@ -404,6 +404,28 @@
       "Q": 0.96,
       "gate": "TYPED_FRAME_MUTATION_PASS_FULL_POLICY_AND_PROSE_HOLD",
       "evidence": "CI46390889202, 1152 typed claims, 1558/1558 synthetic mutation refusals; 11 candidate-band ranks omitted; exact archived probability vs residual intervals, witnessed pair-order reversals10/48 each stratum; no full policy or human utility claim"
+    },
+    {
+      "id": "B-R64-MACRO-CONTRAST",
+      "scope": "six exposed distinct G10-P1 games, 24 sampled response leaves, 1660 native Berserk searches",
+      "E": 0.98,
+      "C": 0.97,
+      "G": 0.18,
+      "X": 0.48,
+      "Q": 0.95,
+      "gate": "SINGLE_GOAL_PREFERENCE_SUFFICIENCY_FAIL",
+      "evidence": "CI46392929063; two strict of18 case-goal contrasts, stable near-equal root preference opposite one, other HOLD; both match immediate feature direction. 20 empty,2 universal,16 low,26 high,8 hold leaf-goals."
+    },
+    {
+      "id": "B-R65-JOINT-PORTFOLIO",
+      "scope": "retrospective R64 same 818 entries, no new searches",
+      "E": 0.98,
+      "C": 0.96,
+      "G": 0.1,
+      "X": 0.32,
+      "Q": 0.95,
+      "gate": "JOINT_PORTFOLIO_FEASIBILITY_DIAGNOSTIC_PREFERENCE_HOLD",
+      "evidence": "20/24 leaves complete common near-best, 2 nonfinite and 2 no common near-best; root pair 3 equal empty-goal, 2 HOLD, 1 strict superset but unresolved root preference; no explained stable near-equal preference."
     }
   ],
   "tasks": [
@@ -782,8 +804,8 @@
       "F": 0.72,
       "B": 0.58,
       "Q": 0.89,
-      "gate": "READY_DESIGN",
-      "reason": "R61 majority dominance and 6/18 unresolved; judge construction and cross-position support now bottleneck."
+      "gate": "R64_EXACT_ENTRY_MACRO_DEVELOPMENT_PASS_PREFERENCE_FAIL",
+      "reason": "R64 exact entry-max removes negative estimate by construction; single goal contradicts stable preference; fresh independent admission and actual explanatory efficacy HOLD"
     },
     {
       "id": "R36-T27",
@@ -812,9 +834,23 @@
       "Q": 0.91,
       "gate": "READY_DESIGN",
       "reason": "R63 11 omitted entries and wide policy-TV bounds, conditional-share misleading at low joint mass; archival top-k inadequate for full distribution."
+    },
+    {
+      "id": "R36-T29",
+      "track": "B",
+      "action": "Test prospectively joint strategic opportunity portfolios and rival tactical/positional tradeoffs on independently admitted near-equal pairs and candidate-specific reply support; compare with matched PV and immediate geometry",
+      "V": 0.99,
+      "N": 0.91,
+      "X": 0.91,
+      "U": 0.99,
+      "F": 0.75,
+      "B": 0.6,
+      "Q": 0.92,
+      "gate": "READY_DESIGN",
+      "reason": "R64 one cheap goal opposite independently preferred move; R65 joint portfolio dominance did not explain stable preference; focus on comparative why not micro instrumentation."
     }
   ],
-  "selected": "R36-T28, T26, T25; T20 fresh source prerequisite",
+  "selected": "R36-T29, T20 fresh admission, T28 full legal Maia; T25 only when discriminates macro rivals",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -1048,7 +1084,15 @@
       "to": "R63_TYPED_RECORD_PILOT_PASS",
       "evidence": "R63 CI46390889202 report53be2c5a59d887a57fe265ff85dfe0608e28a8d2",
       "limit": "typed records and synthetic errors, no free-text or actual human effect"
+    },
+    {
+      "iteration": 17,
+      "task": "R36-T26",
+      "from": "READY_DESIGN",
+      "to": "R64_EXACT_ENTRY_MACRO_DEVELOPMENT_PASS_PREFERENCE_FAIL",
+      "evidence": "R64 CI46392929063, report9478bd45f824662175ea0946b47d15b3b1f1f576",
+      "limit": "exposed games and sampled replies, single-step proxies, not full plans"
     }
   ],
-  "next": "R64 full legal Maia policy and source admission; semantic compiler extension for independent plan-regret and source-native intervention, group retry transfer pending."
+  "next": "0.34 active macro opportunity portfolios. Freeze next fresh cohort, opponent-specific reply support and competing goals before scoring; maintain existing semantic and causal authority gates."
 }
