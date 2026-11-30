@@ -90,7 +90,7 @@ class DataContracts(unittest.TestCase):
         self.assertEqual(imported["positions"][1]["history_uci"],["e2e4"])
         rival={"fen":DEFAULT_FEN,"played_uci":"e2e4"}
         self.assertEqual(rival_request_payload(json.dumps(rival).encode()),rival)
-        with self.assertRaisesRegex(ValueError,"UNEXPECTED_REQUEST_FIELDS"):
+        with self.assertRaisesRegex(ValueError,"PGN_BAD_REQUEST"):
             pgn_import_payload(json.dumps({"pgn":SAMPLE_PGN,"engine":"/bin/false"}).encode())
 
     def test_limits_reject_oversized_request(self):
