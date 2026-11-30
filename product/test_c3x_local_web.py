@@ -159,6 +159,8 @@ class DataContracts(unittest.TestCase):
         self.assertIn("미입증",html)
         self.assertIn('fetch(path',javascript)
         self.assertIn("concept_dimensions_different",javascript)
+        self.assertIn("CONCEPT_LABELS",javascript)
+        self.assertIn("공격 그래프상 공격받는 상대 기물",javascript)
         self.assertNotIn("innerHTML",javascript)
 
 
