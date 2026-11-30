@@ -42,10 +42,10 @@ class PGNImportTests(unittest.TestCase):
 
     def test_custom_start_is_explicitly_rejected(self):
         text = '''[SetUp "1"]
-[FEN "8/8/8/8/8/8/4k3/6K1 w - - 0 1"]
+[FEN "8/8/8/8/8/8/4k3/7K w - - 0 1"]
 [Result "*"]
 
-1. Kf2 *
+1. Kg1 *
 '''
         with self.assertRaisesRegex(ValueError, "CUSTOM_START"):
             parse_pgn_text(text)
@@ -59,7 +59,7 @@ class PGNImportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_pgn_text(value)
         with self.assertRaisesRegex(ValueError, "TOO_LARGE"):
-            parse_pgn_text(" " * (256 * 1024 + 1))
+            parse_pgn_text("x" * (256 * 1024 + 1))
 
 
 if __name__ == "__main__":
