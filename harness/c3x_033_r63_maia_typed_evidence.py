@@ -10,7 +10,7 @@ ARCHIVE="15598b8de5a82066028f16002febc80a686846679bcdfc446b0310a04c464019"
 SOURCE="3bcff94621968cfd8a62dad4fc12331fc00c7041d633fbaec041b5a14434fa88"
 MODEL="ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f"
 BANDS=("1200","1800","2400")
-CHANNEL={"choice_probability":"HUMAN_POLICY_MODEL_ONLY","legal_move":"BOARD_RULE","occupancy":"CONDITIONAL_BOARD_RULE","geometric_attack":"CONDITIONAL_GEOMETRY"}
+CHANNEL={"choice_probability":"HUMAN_POLICY_MODEL_ONLY","choice_probability_interval":"HUMAN_POLICY_CENSORED","legal_move":"BOARD_RULE","occupancy":"CONDITIONAL_BOARD_RULE","geometric_attack":"CONDITIONAL_GEOMETRY"}
 class Refuse(ValueError):pass
 def require(ok,msg):
     if not ok:raise Refuse(msg)
@@ -29,8 +29,11 @@ def bands_for(row):
         require(prob(a) and prob(c) and a+c<=1+1e-12,"invalid pair probabilities")
         require(abs(a+c-x["candidate_pair_mass"])<=1e-12,"pair mass mismatch")
         require(x["pair_supported"]==(a>=.03 and c>=.03 and a+c>=.20),"support mismatch")
-        require(all(type(x[f]) is int and x[f]>0 for f in ("candidate_a_rank","candidate_b_rank","played_rank")),"rank invalid")
-        if a!=c:require(sign(a,c)==sign(x["candidate_b_rank"],x["candidate_a_rank"]),"rank mismatch")
+        require(prob(x["topk_mass"]) or 1<x["topk_mass"]<=1+1e-6,"topk mass")
+        for prefix in ("candidate_a","candidate_b","played"):
+            rank=x[prefix+"_rank"]
+            require((rank is None and x[prefix+"_probability"]==0) or (type(rank) is int and 1<=rank<=x["topk_size"]),"rank invalid")
+        if a!=c and x["candidate_a_rank"] is not None and x["candidate_b_rank"] is not None:require(sign(a,c)==sign(x["candidate_b_rank"],x["candidate_a_rank"]),"rank mismatch")
     count=sum(b[k]["pair_supported"] for k in BANDS)
     require(h["supported_band_count"]==count and h["human_pair_supported"]==(count>=2),"support aggregate mismatch")
     require(h["rating_band_top1_reversal"]==(len({b[k]["top1_move"] for k in BANDS})>1),"top1 mismatch")
@@ -65,12 +68,12 @@ def verify(c,row,bank):
     require(c["case"]==row["case_id"] and c["source"]==SOURCE,"source/case mismatch")
     kind=c["kind"];require(kind in CHANNEL and c["channel"]==CHANNEL[kind],"authority mismatch")
     common={"id","case","source","frame","kind","channel"}
-    specific={"choice_probability":{"candidate","band","probability","model","units"},"legal_move":{"candidate"},
+    specific={"choice_probability":{"candidate","band","probability","model","units"},"choice_probability_interval":{"candidate","band","lower","upper","model","units"},"legal_move":{"candidate"},
               "occupancy":{"square","piece","scope"},"geometric_attack":{"actor","piece","target","scope"}}
     require(set(c)==common|specific[kind],"claim field mismatch")
     rid,pair,frames,children=bank;require(c["frame"] in frames,"unknown frame")
     f=frames[c["frame"]];b=f["board"]
-    if kind=="choice_probability":
+    if kind in ("choice_probability","choice_probability_interval"):
         require(c["frame"]==rid and c["candidate"] in pair and c["band"] in BANDS,"choice identity")
         require(c["model"]==MODEL and c["units"]=="probability","policy provenance or units")
         x=bands_for(row)[c["band"]]
@@ -126,7 +129,11 @@ def build(row):
     bank=frame_bank(row);rid,pair,frames,children=bank;b=bands_for(row);claims=[]
     for i,u in enumerate(pair):
         for band in BANDS:
-            claims.append(claim(row,rid,"choice_probability",candidate=u,band=band,probability=b[band]["candidate_a_probability" if i==0 else "candidate_b_probability"],model=MODEL,units="probability"))
+            x=b[band];prefix="candidate_a" if i==0 else "candidate_b"
+            if x[prefix+"_rank"] is None:
+                claims.append(claim(row,rid,"choice_probability_interval",candidate=u,band=band,lower=0,upper=min(1.,max(0.,1-x["topk_mass"])+1e-6),model=MODEL,units="probability"))
+            else:
+                claims.append(claim(row,rid,"choice_probability",candidate=u,band=band,probability=x[prefix+"_probability"],model=MODEL,units="probability"))
         claims.append(claim(row,rid,"legal_move",candidate=u))
         fid=children[u];board=frames[fid]["board"];dest=chess.Move.from_uci(u).to_square
         piece=board.piece_at(dest);require(piece is not None,"missing moved piece")
@@ -141,30 +148,33 @@ def build(row):
     return Counter(c["kind"] for c in claims),counts
 def stats(rows):
     mass={k:[] for k in BANDS};tv=[];upper=[];conditional=[];rev=ties=0;low_mass_confident=0
-    supported=top1=0;claims=Counter();mut=Counter()
+    supported=top1=0;claims=Counter();mut=Counter();incomplete=0;missing_band_rows=0
     for r in rows:
         b=bands_for(r);h=r["validity"]["human_salience"]
         supported+=h["human_pair_supported"];top1+=h["rating_band_top1_reversal"]
         order=[]
         for k in BANDS:
             a,c=b[k]["candidate_a_probability"],b[k]["candidate_b_probability"]
-            mass[k].append(a+c);order.append(sign(a,c))
+            mass[k].append(a+c)
+            if b[k]["candidate_a_rank"] is None or b[k]["candidate_b_rank"] is None:missing_band_rows+=1;continue
+            order.append(sign(a,c))
             if a+c>0 and a+c<.20 and max(a,c)/(a+c)>=.8:low_mass_confident+=1
-        rev+=(-1 in order and 1 in order);ties+=(0 in order)
+        rev+=(-1 in order and 1 in order);ties+=(0 in order);incomplete+=len(order)<3
         a,c=(b["1200"]["candidate_a_probability"],b["1200"]["candidate_b_probability"])
         x,y=(b["2400"]["candidate_a_probability"],b["2400"]["candidate_b_probability"])
-        rest1=max(0.,1-a-c);rest2=max(0.,1-x-y)
-        lower=.5*(abs(a-x)+abs(c-y)+abs(rest1-rest2))
-        hi=.5*(abs(a-x)+abs(c-y)+rest1+rest2)
-        require(-1e-12<=lower<=hi+1e-12<=1+2e-12,"TV bound")
-        tv.append(lower);upper.append(hi)
-        if a+c>0 and x+y>0:conditional.append(abs(a/(a+c)-x/(x+y)))
+        if all(b[k][f] is not None for k in ("1200","2400") for f in ("candidate_a_rank","candidate_b_rank")):
+            rest1=max(0.,1-a-c);rest2=max(0.,1-x-y)
+            lower=.5*(abs(a-x)+abs(c-y)+abs(rest1-rest2))
+            hi=.5*(abs(a-x)+abs(c-y)+rest1+rest2)
+            require(-1e-12<=lower<=hi+1e-12<=1+2e-12,"TV bound")
+            tv.append(lower);upper.append(hi)
+            if a+c>0 and x+y>0:conditional.append(abs(a/(a+c)-x/(x+y)))
         cc,mm=build(r);claims.update(cc);mut.update(mm)
     return {"cases":len(rows),"unique_game_groups":len({r["game_id"] for r in rows}),
-            "pair_supported":supported,"top1_reversal":top1,"within_pair_strict_order_reversal":rev,"within_pair_any_tie":ties,
-            "pair_mass_by_band":{k:{"min":min(v),"median":statistics.median(v),"mean":statistics.mean(v),"max":max(v)} for k,v in mass.items()},
+            "pair_supported":supported,"top1_reversal":top1,"within_pair_strict_order_reversal":rev,"within_pair_any_tie":ties,"incomplete_pair_cases":incomplete,"missing_pair_band_rows":missing_band_rows,
+            "archived_pair_mass_lower_bound_by_band":{k:{"min":min(v),"median":statistics.median(v),"mean":statistics.mean(v),"max":max(v)} for k,v in mass.items()},
             "low_mass_high_conditional_share_band_rows":low_mass_confident,"band_rows":len(rows)*3,
-            "tv_lower_mean":statistics.mean(tv),"tv_upper_mean":statistics.mean(upper),"tv_lower_max":max(tv),
+            "tv_complete_endpoint_cases":len(tv),"tv_lower_mean":statistics.mean(tv),"tv_upper_mean":statistics.mean(upper),"tv_lower_max":max(tv),
             "conditional_pair_tv_mean":statistics.mean(conditional),"conditional_pair_tv_count":len(conditional),
             "p0_replay_exact":sum(r["p0_replay_match"] is True for r in rows),
             "accepted_typed_claims":dict(claims),"rejected_semantic_mutations":dict(mut)}
@@ -178,7 +188,7 @@ def audit(folder):
     require(out["base"]["pair_supported"]==23,"historical support parity")
     return {"schema":"c3x-033-r63-evidence-pilot/1","source_archive":ARCHIVE,"source_member":SOURCE,"model_checkpoint":MODEL,
             "new_maia_inferences":0,"new_engine_searches":0,"strata":out,
-            "limits":"Archived pair marginals only; no full-policy KL, calibration, human cognition, causal reason or generated-prose truth. Synthetic mutations are software tests. Exposed historical positions, not prospective confirmation."}
+            "limits":"Archived top-k pair marginals with explicit missingness; no full-policy KL, calibration, human cognition, causal reason or generated-prose truth. Synthetic mutations are software tests. Exposed historical positions, not prospective confirmation."}
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("folder",type=Path);p.add_argument("out",type=Path);a=p.parse_args()
     out=audit(a.folder);a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(out,indent=2,sort_keys=True)+"\n");print("R63_RESULT",json.dumps(out,sort_keys=True),flush=True)
