@@ -77,6 +77,11 @@ function squareClick(sq) {
 function checkReady() {
   $("analyze").disabled=!(ready && !busy && selected.a && selected.b && selected.a!==selected.b);
   $("scoutRival").disabled=!(ready && !busy && selected.a);
+  $("analysisProfile").disabled=busy;
+  $("pgnInput").disabled=busy;
+  $("importPgn").disabled=busy;
+  $("pgnMove").disabled=busy||pgnPositions.length===0;
+  $("loadPgnMove").disabled=busy||!$("pgnMove").value;
   $("strategy").disabled=$("analyze").disabled||currentHistory!==null;
   $("mirror").disabled=$("analyze").disabled||currentHistory!==null;
   $("moveA").disabled=$("moveB").disabled=!ready||busy;
@@ -91,7 +96,10 @@ function selectMenu(id, target) {
   el.value="";
   el.onchange=()=>{
     selected[target]=el.value;
-    if(target==="a")$("rivalStatus").textContent="후보 A가 바뀌었습니다. 필요하면 새 엔진 대안을 다시 찾으세요.";
+    if(target==="a"){
+      selected.b="";$("moveB").value="";
+      $("rivalStatus").textContent="후보 A가 바뀌었습니다. 이전 대안은 초기화했습니다. 필요하면 새 엔진 대안을 찾으세요.";
+    }
     origin=null;boardDraw(currentFen);checkReady();
   };
 }
@@ -166,7 +174,7 @@ async function importPGN() {
   }catch(err){
     if(token===revision)$("pgnStatus").textContent="PGN 불러오기 실패: "+err.message;
     if(token===revision)status("PGN 검증 실패: "+err.message);
-  }finally{if(token===revision){busy=false;checkReady();}}
+  }finally{busy=false;checkReady();}
 }
 async function loadPGNMove(){
   if(busy)return;
@@ -223,6 +231,7 @@ function render(r) {
     (provenance.nnue_sha256?" · NNUE SHA-256: "+provenance.nnue_sha256:"")+
     " · 파일 식별 정보이며 소스 빌드 인증은 아님":
     "평가 방식과 실행 파일 출처를 확인할 수 없습니다.";
+  scope.textContent+=" · 분석 프로필: "+(e.depth_stability?.profile==="audit"?"심층 8/10/14/18/22":"빠른 예비 8/10");
 
   $("historyResult").textContent=e.input_history_scope==="PROVIDED_MOVE_STACK"?
     e.input_history_ply_count+"개 반수 이력 사용. "+roots.filter(x=>x.facts.threefold_position_after_move).map(x=>x.facts.san+" 이후 동일 국면 세 번째 도달 (무승부 청구 관련, 자동 종료 아님).").join(" "):
