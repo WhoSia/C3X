@@ -1,13 +1,13 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.32 · ACTIVE · scientific claims gated**  
-Updated 2026-11-29. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+**Research version 0.33 · ACTIVE · scientific claims gated**  
+Updated 2026-11-30. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
 Why is one legal move marginally preferred over a near-equal alternative beyond obvious tactical dominance? Can an explanation link actual search mechanisms to robust legal chess plans and remain useful to a human learner?
 
-0.32 — *Conditional Plan-Affordance & Decision-Contrast Identifiability: Reply-Tree Robustness, Selective Preference & Search-Memory Transport.* [Activation and gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
+0.33 — *Evidence-Calibrated Decision Equivalence: Trace–Endpoint Separation, Policy Fidelity & Semantic Claim Validity.* [Activation and gates](docs/C3X_033_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261130.md). [Parent 0.32 gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
 
 ## Two tracks
 
@@ -45,6 +45,7 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 - [0.32 R59 retry-boundary scalar contact](docs/C3X_032_R59_RETRY_CONTACT_RESULTS_20261129.md): 6 native searches, exact R58 parity, first aligned read difference at serial2, causal mediation HOLD.
 - [R60 retry-only single-cell falsifier](docs/C3X_032_R60_RETRY_SINGLE_CELL_RESULTS_20261129.md): eight actual searches, computation changes but endpoints unchanged.
 - [R61 held-response plan cost prediction](docs/C3X_032_R61_SELECTIVE_PLAN_COST_PREDICTION_RESULTS_20261129.md): 216 new analyses, no predictor improves over majority; label support HOLD.
+- [R62 A.C.A.S scoped source audit](docs/C3X_032_R62_ACAS_SOURCE_AUDIT_20261130.md) · [Offline metric diagnostic](docs/C3X_032_R62_ACAS_METRIC_AUDIT_RESULTS_20261130.md): no improvement from position-sensitive loss transforms on exposed R61 rows.
 - [Repository retirement and archive custody audit](docs/C3X_031_R36_REPOSITORY_RETIREMENT_AUDIT_20261127.md)
 - P3-B: R40 passive native parity PASS; 19 differing TT clusters unqueried before Y1 in the exposed P2-028 prefix. R41 identifies seven actually read changed scalar history cells and divergent node-dependent draw calls; R42 reciprocal H7 restoration transfers Y1/Y2 and final move in both exposed worlds with exact-image, self and placebo controls (24 native searches). R43/R44 show minimum cardinality one within the exposed H7 comparison; broader necessity and independent transport remain HOLD.
 - Track B: matched outputs against direct contrastive competitors; blinded correctness, robustness and pedagogical evaluation.
