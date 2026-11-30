@@ -30,7 +30,7 @@ from c3x_rival_scout import select_distinct_rival
 
 SCHEMA = "c3x030-p3-local-interactive-product-v1"
 MAX_POST_BYTES = 4096
-MAX_PGN_REQUEST_BYTES = MAX_PGN_BYTES + 1024
+MAX_PGN_REQUEST_BYTES = 2 * MAX_PGN_BYTES + 1024
 DEFAULT_FEN = chess.STARTING_FEN
 FRONTEND = Path(__file__).with_name("c3x_board.html")
 ORIGIN_POLICY = "same-origin-localhost-only"
