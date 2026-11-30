@@ -93,4 +93,7 @@ jobs:
             public/P4_BROWSER_ACTUAL_CUI_TWO_LAYER_TREE.json
             public/P5_BROWSER_REAL_MARTIN_MIRROR_GAP.json
             public/P6_BROWSER_DOWNLOADED_REPLAY_VERIFIED_STRATEGY.md
+            public/P7_BROWSER_PGN_COMMENTARY.png
+            public/P7_BROWSER_PGN_COMMENTARY.json
+            public/P7_BROWSER_AUDIT_PROFILE.json
           if-no-files-found: warn
