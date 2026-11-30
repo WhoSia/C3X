@@ -4,6 +4,42 @@ const $ = id => document.getElementById(id);
 const PIECES = {"K":"♔","Q":"♕","R":"♖","B":"♗","N":"♘","P":"♙",
                 "k":"♚","q":"♛","r":"♜","b":"♝","n":"♞","p":"♟"};
 const INITIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const CONCEPT_LABELS = {
+  own_material_advantage_simple_piece_values_cp:"단순 기물 가치 차이",
+  own_passed_pawn_squares:"패스폰 위치",
+  own_pawn_island_count:"폰 섬 수",
+  enemy_nonking_occupied_squares_attacked_by_own_pieces:"공격 그래프상 공격받는 상대 기물",
+  own_nonking_pieces_attacked_but_not_defended_in_attack_graph:"공격받지만 방어가 확인되지 않는 우리 기물",
+  own_king_adjacent_squares_attacked_by_enemy:"상대가 공격하는 킹 주변 칸",
+  opponent_legal_response_count_after_move:"상대의 즉시 합법 응수 수"
+};
+const PIECE_NAMES_KO={p:"폰",n:"나이트",b:"비숍",r:"룩",q:"퀸",k:"킹"};
+const CONCEPT_LIMITS = {
+  own_material_advantage_simple_piece_values_cp:"고정 기물값의 합이며 위치적 보상이나 실제 엔진 평가값은 아닙니다.",
+  own_passed_pawn_squares:"적 폰의 전방·인접 파일만 검사하며 실제 전진 가능성이나 지원 여부는 평가하지 않습니다.",
+  own_pawn_island_count:"폰이 놓인 파일의 연결 그룹 수이며 그 자체로 약점의 크기를 뜻하지 않습니다.",
+  enemy_nonking_occupied_squares_attacked_by_own_pieces:"공격 그래프 지표로, 핀 된 기물의 공격도 포함할 수 있어 합법적 포획을 보장하지 않습니다.",
+  own_nonking_pieces_attacked_but_not_defended_in_attack_graph:"공격 그래프에서 방어가 확인되지 않는다는 뜻이지, 기물이 실제로 잡힌다는 뜻은 아닙니다.",
+  own_king_adjacent_squares_attacked_by_enemy:"킹 주변 인접 칸의 공격 여부이며 Stockfish의 내부 킹 안전 평가값은 아닙니다.",
+  opponent_legal_response_count_after_move:"응수 수는 선택지의 개수이지, 응수의 질이나 후보수의 우열을 뜻하지 않습니다."
+};
+function conceptValue(name,value){
+  if(Array.isArray(value)){
+    if(!value.length)return "없음";
+    if(name==="enemy_nonking_occupied_squares_attacked_by_own_pieces"||
+       name==="own_nonking_pieces_attacked_but_not_defended_in_attack_graph"){
+      return value.map(token=>{
+        const [square,symbol]=token.split(":");
+        const side=symbol===symbol.toUpperCase()?"백":"흑";
+        return square+"의 "+side+" "+(PIECE_NAMES_KO[symbol.toLowerCase()]||symbol);
+      }).join(", ");
+    }
+    return value.join(", ");
+  }
+  if(name==="own_material_advantage_simple_piece_values_cp")return value+" cp";
+  if(name==="own_pawn_island_count"||name==="opponent_legal_response_count_after_move")return value+"개";
+  return String(value);
+}
 let legal = [], currentFen = INITIAL, origin = null, selected = {a:"",b:""}, latest = null, latestStrategy = null;
 let currentHistory=null, ready=false, revision=0, busy=false;
 let pgnPositions=[];
@@ -272,8 +308,9 @@ function render(r) {
   if(!diff.length)appendText(concepts,"p","현재 측정한 7개 지표에는 차이가 없습니다.");
   for(const [name,x] of diff) {
     const item=document.createElement("div");item.className="tile";
-    appendText(item,"strong",name.replaceAll("_"," "));
-    appendText(item,"p","A: "+JSON.stringify(x.first)+" · B: "+JSON.stringify(x.second));
+    appendText(item,"strong",CONCEPT_LABELS[name]||name.replaceAll("_"," "));
+    appendText(item,"p","A: "+conceptValue(name,x.first)+" · B: "+conceptValue(name,x.second));
+    if(CONCEPT_LIMITS[name])appendText(item,"p",CONCEPT_LIMITS[name]);
     concepts.append(item);
   }
   const branches=$("branches");branches.replaceChildren();
