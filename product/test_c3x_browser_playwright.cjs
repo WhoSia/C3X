@@ -163,6 +163,70 @@ const path = require("path");
     await page.locator("#reset").click();
     await page.getByText(/20개 합법 수/).waitFor();
     if(await page.locator("#history").inputValue()!=="")throw Error("R36_RESET_HISTORY");
+
+    // PGN-to-commentary path: import one standard-start game, choose a
+    // black move, preserve its full prefix, scout a distinct rival and
+    // produce the actual two-candidate commentary packet.
+    const samplePgn='[Event "Browser PGN"]\\n[White "A"]\\n[Black "B"]\\n[Result "*"]\\n\\n1. e4 e5 2. Nf3 Nc6 *';
+    await page.locator("#pgnInput").fill(samplePgn);
+    const pgnHttp=page.waitForResponse(r=>r.url().endsWith("/api/pgn")&&r.request().method()==="POST");
+    await page.locator("#importPgn").click();
+    const pgnResponse=await pgnHttp;
+    if(pgnResponse.status()!==200)throw Error("P7_PGN_IMPORT_HTTP_"+pgnResponse.status());
+    const pgnData=await pgnResponse.json();
+    if(pgnData.schema!=="c3x-pgn-mainline-import-v1"||pgnData.ply_count!==4||
+       pgnData.positions[1].history_uci.join(",")!=="e2e4")
+      throw Error("P7_PGN_MAINLINE_HISTORY_CONTRACT");
+    await page.locator("#pgnMove").selectOption("1");
+    await page.locator("#loadPgnMove").click();
+    await page.getByText("기보 1... e5의 직전 국면을 불러왔습니다.").waitFor();
+    if(await page.locator("#history").inputValue()!=="e2e4"||
+       await page.locator("#moveA").inputValue()!=="e7e5")
+      throw Error("P7_PGN_SELECTED_MOVE_OR_HISTORY_NOT_LOADED");
+
+    const rivalHttp=page.waitForResponse(r=>r.url().endsWith("/api/rival")&&r.request().method()==="POST");
+    await page.locator("#scoutRival").click();
+    const rivalResponse=await rivalHttp;
+    if(rivalResponse.status()!==200)throw Error("P7_RIVAL_SCOUT_HTTP_"+rivalResponse.status());
+    const rivalData=await rivalResponse.json();
+    if(rivalData.schema!=="c3x-distinct-rival-scout-v1"||
+       rivalData.played_uci!=="e7e5"||rivalData.rival.uci==="e7e5"||
+       await page.locator("#moveB").inputValue()!==rivalData.rival.uci)
+      throw Error("P7_DISTINCT_RIVAL_NOT_BOUND_TO_BOARD");
+
+    const pgnAnalyzeHttp=page.waitForResponse(r=>r.url().endsWith("/api/analyze")&&r.request().method()==="POST");
+    await page.locator("#analyze").click();
+    const pgnAnalyzeResponse=await pgnAnalyzeHttp;
+    if(pgnAnalyzeResponse.status()!==200)throw Error("P7_PGN_ANALYSIS_HTTP_"+pgnAnalyzeResponse.status());
+    const pgnAnalysis=await pgnAnalyzeResponse.json();
+    if(pgnAnalysis.analysis_profile!=="quick"||
+       pgnAnalysis.engine_report.input_history_ply_count!==1||
+       pgnAnalysis.engine_report.root_candidates[0].move_uci!=="e7e5"||
+       pgnAnalysis.engine_report.root_candidates[1].move_uci!==rivalData.rival.uci)
+      throw Error("P7_PGN_TO_COMMENTARY_HISTORY_OR_PROFILE_DRIFT");
+    await page.getByText("실제 Stockfish와 체스 규칙 분석이 완료되었습니다.").waitFor();
+    await page.screenshot({path:path.join(dir,"P7_BROWSER_PGN_COMMENTARY.png"),fullPage:true});
+
+    // Exercise the request-level Audit profile through the real browser and
+    // native engine on the same low-material public fixture as R52.
+    await page.locator("#fen").fill("8/8/8/3k4/8/4K3/4P3/8 w - - 0 1");
+    await page.locator("#history").fill("");
+    await page.locator("#load").click();
+    await page.getByText(/개 합법 수/).waitFor();
+    await page.locator("#moveA").selectOption("e3d3");
+    await page.locator("#moveB").selectOption("e3f3");
+    await page.locator("#analysisProfile").selectOption("audit");
+    const auditHttp=page.waitForResponse(r=>r.url().endsWith("/api/analyze")&&r.request().method()==="POST");
+    await page.locator("#analyze").click();
+    const auditResponse=await auditHttp;
+    if(auditResponse.status()!==200)throw Error("P7_AUDIT_PROFILE_HTTP_"+auditResponse.status());
+    const auditData=await auditResponse.json();
+    if(auditData.analysis_profile!=="audit"||
+       auditData.engine_report.depth_stability.profile!=="audit"||
+       auditData.engine_report.forced_root_depths.join(",")!=="8,10,14,18,22"||
+       await page.locator("#scores tr").count()!==5)
+      throw Error("P7_AUDIT_PROFILE_NOT_RENDERED");
+    await page.getByText("실제 Stockfish와 체스 규칙 분석이 완료되었습니다.").waitFor();
     if(errors.length)throw Error("P3V_HOLD_BROWSER_JS_ERRORS: "+errors.join("; "));
 
     // Also verify the narrow-screen board is still 64-clickable square UI.
