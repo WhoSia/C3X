@@ -6,6 +6,8 @@ on:
       - 'product/c3x_depth_stability.py'
       - 'product/test_c3x_depth_stability.py'
       - 'product/c3x_explain_two_moves.py'
+      - 'product/c3x_concept_contrast.py'
+      - 'product/test_c3x_concept_contrast.py'
       - 'product/c3x_local_web.py'
       - 'product/c3x_board.html'
       - 'product/c3x_board.js'
@@ -34,6 +36,7 @@ jobs:
       - run: |
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_depth_stability.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_explain_two_moves.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_concept_contrast.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_pgn_import.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
