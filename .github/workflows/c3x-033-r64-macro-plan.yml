@@ -1,0 +1,50 @@
+name: C3X R64 macro plan contrast
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'harness/c3x_033_r64_macro_plan_contrast.py'
+      - '.github/workflows/c3x-033-r64-macro-plan.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2'
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '36815595893'
+          name: g10-p1-court-sealed
+          github-token: ${{ github.token }}
+          path: /tmp/r64-source
+      - name: Build pinned independent Berserk14
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/jhonnold/berserk.git /tmp/r64-berserk
+          git -C /tmp/r64-berserk checkout -q 8ae895a6151695be4a50d4fb65b0c131659c513a
+          test "$(git -C /tmp/r64-berserk rev-parse HEAD)" = "8ae895a6151695be4a50d4fb65b0c131659c513a"
+          curl --fail --location --retry 2 --max-time 180 -o /tmp/r64-berserk/src/berserk-9b84c340af7e.nn https://github.com/jhonnold/berserk/releases/download/14/berserk-9b84c340af7e.nn
+          echo '9b84c340af7e45f6e07f0046235ccb327f4ae0840c8ee2c4b97b99121e5c5084  /tmp/r64-berserk/src/berserk-9b84c340af7e.nn' | sha256sum -c -
+          make -s -C /tmp/r64-berserk/src -j2 all ARCH=x86-64 CC=gcc
+      - name: Freeze masks and evaluate every legal own entry
+        run: |
+          set -euo pipefail
+          python -u harness/c3x_033_r64_macro_plan_contrast.py /tmp/r64-source/g10-p1-scores.json /tmp/r64-berserk/src/berserk /tmp/r64-berserk/src/berserk-9b84c340af7e.nn public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3x-r64-macro-plan
+          path: public/
+          if-no-files-found: warn
+          retention-days: 30
