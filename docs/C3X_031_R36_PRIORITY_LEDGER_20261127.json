@@ -393,6 +393,17 @@
       "Q": 0.94,
       "gate": "TRANSFORM_RANK_IMPROVEMENT_NOT_OBSERVED",
       "evidence": "R62 exact archive SHA/CRC, 10/12 resolved calibration/held rows, one low label each, cp and two logistic losses AUROC 1/.909, negative judge gaps4/18 each split."
+    },
+    {
+      "id": "B-R63-MAIA-FRAME-EVIDENCE",
+      "scope": "historical G10-P1 archive, 96 exposed positions, two distinct strata, zero new model inference",
+      "E": 0.98,
+      "C": 0.97,
+      "G": 0.2,
+      "X": 0.35,
+      "Q": 0.96,
+      "gate": "TYPED_FRAME_MUTATION_PASS_FULL_POLICY_AND_PROSE_HOLD",
+      "evidence": "CI46390889202, 1152 typed claims, 1558/1558 synthetic mutation refusals; 11 candidate-band ranks omitted; exact archived probability vs residual intervals, witnessed pair-order reversals10/48 each stratum; no full policy or human utility claim"
     }
   ],
   "tasks": [
@@ -785,11 +796,25 @@
       "F": 0.83,
       "B": 0.42,
       "Q": 0.91,
+      "gate": "R63_TYPED_RECORD_PILOT_PASS",
+      "reason": "Replayed 96 original prefixes; validated claim frame, actor and provenance; top-k omission as interval; arbitrary prose semantics and actual learning HOLD"
+    },
+    {
+      "id": "R36-T28",
+      "track": "B",
+      "action": "Reconstruct exact full legal Maia policy instrument on source-admitted completed games; freeze self/opponent Elo and history mode, compare calibration and pair salience separately from engine value",
+      "V": 0.98,
+      "N": 0.89,
+      "X": 0.87,
+      "U": 0.97,
+      "F": 0.77,
+      "B": 0.54,
+      "Q": 0.91,
       "gate": "READY_DESIGN",
-      "reason": "Pinned ACAS Pena audit: separation of geometric vs legal vs conditional facts, policy/value/human choice, lossless serialization, reference existence not truth."
+      "reason": "R63 11 omitted entries and wide policy-TV bounds, conditional-share misleading at low joint mass; archival top-k inadequate for full distribution."
     }
   ],
-  "selected": "R36-T25, T26, T27; T20 fresh source prerequisite",
+  "selected": "R36-T28, T26, T25; T20 fresh source prerequisite",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -1015,7 +1040,15 @@
       "to": "R61_PREDICTIVE_NEGATIVE",
       "evidence": "CI46268886983 report72d054c67d68fe955779b9c2c0699f05582ff87b",
       "limit": "one exposed FEN, finite-depth constrained cost, no independent game"
+    },
+    {
+      "iteration": 16,
+      "task": "R36-T27",
+      "from": "READY_DESIGN",
+      "to": "R63_TYPED_RECORD_PILOT_PASS",
+      "evidence": "R63 CI46390889202 report53be2c5a59d887a57fe265ff85dfe0608e28a8d2",
+      "limit": "typed records and synthetic errors, no free-text or actual human effect"
     }
   ],
-  "next": "0.33 ACTIVE; R63 group/full retry scalar intervention; prospective exact-entry and multi-position plan cost labels; typed offline evidence ledger. No live integration."
+  "next": "R64 full legal Maia policy and source admission; semantic compiler extension for independent plan-regret and source-native intervention, group retry transfer pending."
 }
