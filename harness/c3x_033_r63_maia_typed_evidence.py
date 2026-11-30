@@ -77,7 +77,12 @@ def verify(c,row,bank):
         require(c["frame"]==rid and c["candidate"] in pair and c["band"] in BANDS,"choice identity")
         require(c["model"]==MODEL and c["units"]=="probability","policy provenance or units")
         x=bands_for(row)[c["band"]]
-        expected=x["candidate_a_probability" if c["candidate"]==pair[0] else "candidate_b_probability"]
+        prefix="candidate_a" if c["candidate"]==pair[0] else "candidate_b"
+        expected=x[prefix+"_probability"]
+        if kind=="choice_probability_interval":
+            require(x[prefix+"_rank"] is None and c["lower"]==0 and c["upper"]==min(1.,max(0.,1-x["topk_mass"])+1e-6),"censored interval mismatch")
+            return "Candidate omitted from archived top-k; only a residual-mass bound, not a zero-probability claim."
+        require(x[prefix+"_rank"] is not None,"omitted probability")
         require(prob(c["probability"]) and c["probability"]==expected,"probability mismatch")
         return f"Archived Maia-3 choice estimate at configured band {c['band']}: {c['probability']:.6f}. Not move strength."
     if kind=="legal_move":
@@ -115,12 +120,22 @@ def mutations(row,bank,claims):
         a=attacks[0];b=frames[a["frame"]]["board"];src=chess.parse_square(a["actor"])
         target=next(s for s in chess.SQUARES if s not in b.attacks(src))
         bad.append(("false_geometry",a,{"target":chess.square_name(target)}))
+    for c in claims:
+        if c["kind"]=="choice_probability_interval":
+            bad.append(("false_interval",c,{"upper":1.0 if c["upper"]!=1.0 else .5}))
     counts=Counter()
     for name,c,changes in bad:
         forged=resign(dict(c,**changes))
         try:verify(forged,row,bank)
         except Refuse:counts[name]+=1
         else:raise RuntimeError("accepted semantic mutation "+name)
+    for c in claims:
+        if c["kind"]=="choice_probability_interval":
+            forged={k:v for k,v in c.items() if k not in ("lower","upper")}
+            forged.update(kind="choice_probability",channel=CHANNEL["choice_probability"],probability=0.0)
+            try:verify(resign(forged),row,bank)
+            except Refuse:counts["censored_as_zero"]+=1
+            else:raise RuntimeError("censored as zero accepted")
     try:verify_batch([p,p],row,bank)
     except Refuse:counts["duplicate_claim"]+=1
     else:raise RuntimeError("duplicate accepted")
