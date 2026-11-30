@@ -203,7 +203,7 @@ async function scoutRival(){
       throw Error("엔진 대안의 합법성 또는 출처 검증에 실패했습니다.");
     selected.b=data.rival.uci;$("moveB").value=data.rival.uci;
     $("rivalStatus").textContent="후보 B: "+data.rival.san+" · MultiPV 순위 "+data.rival.rank+
-      " · 깊이 "+data.depth+" · 점수 "+(data.rival.score_cp===null?"메이트":data.rival.score_cp+" cp")+
+      " · 깊이 "+data.depth+" · 점수(수 두는 쪽 기준) "+(data.rival.score_cp===null?"메이트":data.rival.score_cp+" cp")+
       ". 상위 3개 안의 첫 별도 후보이며 전역 최선 증명은 아닙니다.";
     status("별도 엔진 대안을 후보 B로 지정했습니다.");
   }catch(err){if(token===revision)status("엔진 대안 검색 실패: "+err.message);}
