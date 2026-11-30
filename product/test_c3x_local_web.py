@@ -16,9 +16,19 @@ from c3x_recursive_strategy import SCHEMA as P4_SCHEMA, produce as p4_produce
 from test_c3x_recursive_strategy import DeterministicSource
 from c3x_local_web import (
     SCHEMA, DEFAULT_FEN, FRONTEND, MAX_POST_BYTES,
-    analyze_payload, create_handler, legal_payload, request_payload
+    analyze_payload, create_handler, legal_payload, request_payload,
+    pgn_import_payload, rival_request_payload
 )
 from test_c3x_explain_two_moves import SimulatedEngine
+
+
+SAMPLE_PGN = '''[Event "HTTP PGN test"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 *
+'''
 
 
 class DataContracts(unittest.TestCase):
@@ -59,6 +69,30 @@ class DataContracts(unittest.TestCase):
                 else:
                     request_payload(json.dumps(malformed).encode(),allow_history=True)
 
+    def test_analysis_profile_is_explicit_and_request_selectable(self):
+        payload={"fen":DEFAULT_FEN,"move_a":"e2e4","move_b":"d2d4",
+                 "analysis_profile":"audit"}
+        raw=json.dumps(payload).encode()
+        with self.assertRaisesRegex(ValueError,"UNEXPECTED_REQUEST_FIELDS"):
+            request_payload(raw)
+        self.assertEqual(request_payload(raw,allow_analysis_profile=True),payload)
+        bad=dict(payload,analysis_profile="deep")
+        with self.assertRaisesRegex(ValueError,"BAD_ANALYSIS_PROFILE"):
+            request_payload(json.dumps(bad).encode(),allow_analysis_profile=True)
+        result=analyze_payload(payload,SimulatedEngine())
+        self.assertEqual(result["analysis_profile"],"audit")
+        self.assertEqual(result["engine_report"]["depth_stability"]["profile"],"audit")
+        self.assertEqual(result["engine_report"]["forced_root_depths"],[8,10,14,18,22])
+
+    def test_pgn_and_rival_request_contracts(self):
+        imported=pgn_import_payload(json.dumps({"pgn":SAMPLE_PGN}).encode())
+        self.assertEqual(imported["ply_count"],4)
+        self.assertEqual(imported["positions"][1]["history_uci"],["e2e4"])
+        rival={"fen":DEFAULT_FEN,"played_uci":"e2e4"}
+        self.assertEqual(rival_request_payload(json.dumps(rival).encode()),rival)
+        with self.assertRaisesRegex(ValueError,"UNEXPECTED_REQUEST_FIELDS"):
+            pgn_import_payload(json.dumps({"pgn":SAMPLE_PGN,"engine":"/bin/false"}).encode())
+
     def test_limits_reject_oversized_request(self):
         with self.assertRaisesRegex(ValueError,"TOO_LARGE"):
             request_payload(b"x"*(MAX_POST_BYTES+1))
@@ -92,8 +126,14 @@ class DataContracts(unittest.TestCase):
         html=FRONTEND.read_text(encoding="utf-8")
         javascript=FRONTEND.with_suffix(".js").read_text(encoding="utf-8")
         self.assertIn('id="mirror"',html)
+        self.assertIn('id="pgnInput"',html)
+        self.assertIn('id="analysisProfile"',html)
+        self.assertIn('id="scoutRival"',html)
         self.assertIn('id="mirrorResult"',html)
         self.assertIn('post("/api/mirror"',javascript)
+        self.assertIn('post("/api/pgn"',javascript)
+        self.assertIn('post("/api/rival"',javascript)
+        self.assertIn('analysis_profile',javascript)
         self.assertIn("finite_search_not_proof_of_engine_bug",str(result))
 
     def test_p4_browser_strategy_button_exists(self):
@@ -159,6 +199,13 @@ class LiveLoopbackHttpTests(unittest.TestCase):
         self.assertEqual(code,200)
         self.assertIn(b'fetch(path',payload)
 
+    def test_real_http_pgn_import_endpoint(self):
+        code,_,raw=self.api("POST","/api/pgn",{"pgn":SAMPLE_PGN})
+        data=json.loads(raw)
+        self.assertEqual(code,200)
+        self.assertEqual(data["ply_count"],4)
+        self.assertEqual(data["positions"][1]["history_uci"],["e2e4"])
+
     def test_real_http_legal_endpoint(self):
         code,_,raw=self.api("POST","/api/legal",{"fen":DEFAULT_FEN})
         data=json.loads(raw)
@@ -175,6 +222,21 @@ class LiveLoopbackHttpTests(unittest.TestCase):
                             origin="https://other.example")
         self.assertEqual(code,403)
         self.assertEqual(json.loads(raw)["error"],"P3_FOREIGN_ORIGIN")
+
+    def test_real_http_rival_rejects_illegal_move_before_engine(self):
+        code,_,raw=self.api("POST","/api/rival",{
+            "fen":DEFAULT_FEN,"played_uci":"e2e5"
+        })
+        self.assertEqual(code,422)
+        self.assertIn("PLAYED_MOVE_NOT_LEGAL",raw.decode())
+
+    def test_bad_request_analysis_profile_rejected_before_engine(self):
+        code,_,raw=self.api("POST","/api/analyze",{
+            "fen":DEFAULT_FEN,"move_a":"e2e4","move_b":"d2d4",
+            "analysis_profile":"deeper"
+        })
+        self.assertEqual(code,422)
+        self.assertIn("BAD_ANALYSIS_PROFILE",raw.decode())
 
     def test_p5_http_reject_illegal_mirror_before_native_engine(self):
         code,_,raw=self.api("POST","/api/mirror",{
