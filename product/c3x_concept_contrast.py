@@ -153,6 +153,38 @@ DESCRIPTIONS={
 }
 
 
+PIECE_NAMES_KO = {"p": "폰", "n": "나이트", "b": "비숍", "r": "룩", "q": "퀸", "k": "킹"}
+METRIC_LIMITS = {
+    "own_material_advantage_simple_piece_values_cp": "고정 기물값의 합이며 위치적 보상이나 실제 Stockfish 평가값은 아니다.",
+    "own_passed_pawn_squares": "적 폰의 전방·인접 파일 존재만 검사하며 폰의 안전성이나 실제 전진 가능성을 평가하지 않는다.",
+    "own_pawn_island_count": "폰이 놓인 파일의 연결 그룹 수이며 그 자체로 약점의 크기를 뜻하지 않는다.",
+    "enemy_nonking_occupied_squares_attacked_by_own_pieces": "공격 그래프 지표이며 핀 된 기물의 공격도 포함할 수 있어 합법적 포획을 보장하지 않는다.",
+    "own_nonking_pieces_attacked_but_not_defended_in_attack_graph": "공격 그래프에서 방어가 확인되지 않는다는 뜻이며 기물이 실제로 잡힌다는 뜻은 아니다.",
+    "own_king_adjacent_squares_attacked_by_enemy": "킹 주변 인접 칸의 공격 여부이며 Stockfish의 내부 킹 안전 평가값은 아니다.",
+    "opponent_legal_response_count_after_move": "즉시 합법 응수의 개수이며 응수의 질이나 후보수의 우열을 뜻하지 않는다.",
+}
+
+
+def format_concept_value(key, value):
+    if key in ("enemy_nonking_occupied_squares_attacked_by_own_pieces",
+               "own_nonking_pieces_attacked_but_not_defended_in_attack_graph"):
+        if not value:
+            return "없음"
+        out = []
+        for item in value:
+            square, symbol = item.split(":", 1)
+            side = "백" if symbol.isupper() else "흑"
+            out.append(f"{square}의 {side} {PIECE_NAMES_KO.get(symbol.lower(), symbol)}")
+        return ", ".join(out)
+    if key in ("own_passed_pawn_squares", "own_king_adjacent_squares_attacked_by_enemy"):
+        return ", ".join(value) if value else "없음"
+    if key == "own_material_advantage_simple_piece_values_cp":
+        return f"{value} cp"
+    if key in ("own_pawn_island_count", "opponent_legal_response_count_after_move"):
+        return f"{value}개"
+    return str(value)
+
+
 def markdown_append(report):
     if report.get("schema")!=SCHEMA:
         raise ValueError("C3X_P2_HOLD_BAD_CONCEPT_REPORT")
@@ -164,8 +196,11 @@ def markdown_append(report):
            ""]
     if report["concept_dimensions_different"]:
         for key,row in report["concept_dimensions_different"].items():
-            lines.append(f"- **{DESCRIPTIONS[key]}:** `{moves[0]}`={row['first']}; "
-                         f"`{moves[1]}`={row['second']}")
+            lines.append(f"- **{DESCRIPTIONS[key]}:** 후보 A (`{moves[0]}`) = "
+                         f"{format_concept_value(key,row['first'])}; 후보 B (`{moves[1]}`) = "
+                         f"{format_concept_value(key,row['second'])}")
+            if key in METRIC_LIMITS:
+                lines.append(f"  - 해석 한계: {METRIC_LIMITS[key]}")
     else:
         lines.append("정의한 개념들에서는 차이가 없으므로 차별 원인을 만들어 쓰지 않는다.")
     lines+=["",
