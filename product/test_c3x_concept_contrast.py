@@ -65,6 +65,17 @@ class ConceptFacts(unittest.TestCase):
         self.assertIn("Google Drive",md)
         self.assertIn("## 5.",md)
 
+    def test_korean_concept_values_and_metric_limits(self):
+        board=chess.Board()
+        board.push_uci("e2e4")
+        result=contrast(board,"e7e5","d7d5")
+        md=markdown_append(result)
+        self.assertIn("공격받는 적 기물 칸",md)
+        self.assertIn("e4의 백 폰",md)
+        self.assertIn("합법적 포획을 보장하지 않는다",md)
+        self.assertIn("상대의 즉시 합법 응수 수",md)
+        self.assertNotIn("e4:P",md)
+
     def test_attack_graph_does_not_fabricate_nonexistent_targets(self):
         b=chess.Board()
         self.assertEqual(attacked_enemy_nonking(b,chess.WHITE),[])
