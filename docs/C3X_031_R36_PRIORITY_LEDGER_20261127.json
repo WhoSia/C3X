@@ -426,6 +426,17 @@
       "Q": 0.95,
       "gate": "JOINT_PORTFOLIO_FEASIBILITY_DIAGNOSTIC_PREFERENCE_HOLD",
       "evidence": "20/24 leaves complete common near-best, 2 nonfinite and 2 no common near-best; root pair 3 equal empty-goal, 2 HOLD, 1 strict superset but unresolved root preference; no explained stable near-equal preference."
+    },
+    {
+      "id": "B-R66-REPLY-SUPPORT",
+      "scope": "six exposed distinct games, all 361 legal replies, 1418 actual finite engine searches",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.2,
+      "X": 0.71,
+      "Q": 0.96,
+      "gate": "SAMPLED_REPLY_CONTRAST_SUFFICIENCY_FAIL",
+      "evidence": "CI46399286616; 4/6 sampled vs full direction disagreements, 1/6 common vs full; exact bias identity 24/24; Nxf3+ vs axb6 common-support contrast bias -510/-489cp. No stable chess truth or causal preference claim."
     }
   ],
   "tasks": [
@@ -846,11 +857,25 @@
       "F": 0.75,
       "B": 0.6,
       "Q": 0.92,
+      "gate": "R66_FULL_REPLY_MACRO_DEVELOPMENT_PASS_SAMPLED_SUFFICIENCY_FAIL",
+      "reason": "Full reply support revealed severe contrast distortion; 7/8 extreme reply witness leaves retain common near-best action, but these are conditional proxies, not preference explanation."
+    },
+    {
+      "id": "R36-T30",
+      "track": "B",
+      "action": "Admit new disjoint completed-game near-equal pairs prospectively; compare full reply minima against sparse PV and matched candidate-specific response selection; retain omitted-support bounds and independent value checks",
+      "V": 0.99,
+      "N": 0.91,
+      "X": 0.92,
+      "U": 0.99,
+      "F": 0.75,
+      "B": 0.6,
+      "Q": 0.93,
       "gate": "READY_DESIGN",
-      "reason": "R64 one cheap goal opposite independently preferred move; R65 joint portfolio dominance did not explain stable preference; focus on comparative why not micro instrumentation."
+      "reason": "R66 exact differential optimism exposes false comparative explanation even with legal common replies. Fresh source and response coverage are bottlenecks, not more micro probes."
     }
   ],
-  "selected": "R36-T29, T20 fresh admission, T28 full legal Maia; T25 only when discriminates macro rivals",
+  "selected": "R36-T30, T20 fresh admission, T28 full legal Maia; T25 only where distinguishes macro explanatory rivals",
   "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
   "transitions": [
     {
@@ -1092,7 +1117,15 @@
       "to": "R64_EXACT_ENTRY_MACRO_DEVELOPMENT_PASS_PREFERENCE_FAIL",
       "evidence": "R64 CI46392929063, report9478bd45f824662175ea0946b47d15b3b1f1f576",
       "limit": "exposed games and sampled replies, single-step proxies, not full plans"
+    },
+    {
+      "iteration": 18,
+      "task": "R36-T29",
+      "from": "READY_DESIGN",
+      "to": "R66_FULL_REPLY_MACRO_DEVELOPMENT_PASS_SAMPLED_SUFFICIENCY_FAIL",
+      "evidence": "R66 CI46399286616 report d00810ce405e1a884587047de989e89a8e6f44ba",
+      "limit": "exposed cases; finite judge; extreme replies selected by shallow value; no generalization"
     }
   ],
-  "next": "0.34 active macro opportunity portfolios. Freeze next fresh cohort, opponent-specific reply support and competing goals before scoring; maintain existing semantic and causal authority gates."
+  "next": "0.34 active. Fresh-source full-response baseline and prospective goal portfolio contrast, compare against sampled PV and independent root preferences; retain R66 negative."
 }
