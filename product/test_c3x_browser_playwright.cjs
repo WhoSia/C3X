@@ -167,7 +167,7 @@ const path = require("path");
     // PGN-to-commentary path: import one standard-start game, choose a
     // black move, preserve its full prefix, scout a distinct rival and
     // produce the actual two-candidate commentary packet.
-    const samplePgn='[Event "Browser PGN"]\\n[White "A"]\\n[Black "B"]\\n[Result "*"]\\n\\n1. e4 e5 2. Nf3 Nc6 *';
+    const samplePgn='[Event "Browser PGN"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *';
     await page.locator("#pgnInput").fill(samplePgn);
     const pgnHttp=page.waitForResponse(r=>r.url().endsWith("/api/pgn")&&r.request().method()==="POST");
     await page.locator("#importPgn").click();
