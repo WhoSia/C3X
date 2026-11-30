@@ -448,6 +448,17 @@
       "Q": 0.95,
       "gate": "ORIGINAL_GOAL_BASELINE_INVARIANCE_FAIL",
       "evidence": "CI46400000861; R64 mask parity, 14/72 changed labels; only4/24 plausible replies; 8/16 original LOW with uniform-size null >=.5 vs0/13 incremental. R66 8/24 changed, 5/11 vs1/8. Descriptive null, no new predictor."
+    },
+    {
+      "id": "B-P7-PGN-FIRST-COMMENTARY",
+      "scope": "one standard-start PGN mainline browser fixture, actual upstream SF16, 4 half-moves, one selected history prefix, two request-level depth profiles",
+      "E": 0.99,
+      "C": 0.99,
+      "G": 0.12,
+      "X": 0.86,
+      "Q": 0.98,
+      "gate": "PGN_PRODUCT_BROWSER_ACCEPTANCE_PASS_HUMAN_UTILITY_HOLD",
+      "evidence": "R52 CI46459622283; P3-V Chromium CI46459757062; four PGN plies, played e7e5, distinct MultiPV rival d7d5, full one-ply history, Quick and Audit browser paths, Audit depths8/10/14/18/22, zero JS exceptions; artifact15399295653 SHA b54bf53593f29a14585644058a3957ed343b163f6271002271634b40fbaa9a29. No learner or competitor superiority claim."
     }
   ],
   "tasks": [
@@ -884,10 +895,52 @@
       "Q": 0.93,
       "gate": "READY_DESIGN",
       "reason": "R66 exact differential optimism exposes false comparative explanation even with legal common replies. Fresh source and response coverage are bottlenecks, not more micro probes. Claude audit A1-A3 supported by R67: post-reply increment and size-matched null, 50cp response plausibility. Freeze length/result, claimable draw and dedup strata from R55 audit."
+    },
+    {
+      "id": "R36-T31",
+      "track": "B",
+      "action": "Connect strict PGN mainline import, history-preserving ply selection, played-move versus distinct Stockfish rival, and per-request Quick/Audit commentary into the local browser product",
+      "V": 0.94,
+      "N": 0.76,
+      "X": 0.42,
+      "U": 0.98,
+      "F": 0.97,
+      "B": 0.58,
+      "Q": 0.99,
+      "gate": "PGN_PRODUCT_BROWSER_ACCEPTANCE_PASS_HUMAN_UTILITY_HOLD",
+      "reason": "R52 and actual Chromium with pinned upstream Stockfish passed. P7 is a usable entry path; standard-start/mainline only, no all-game moment selection or human utility evidence."
+    },
+    {
+      "id": "R36-T32",
+      "track": "B",
+      "action": "Build pre-outcome full-game moment triage over imported PGNs; compare event-trigger selection with all-ply/stratified review and measure quiet 30–100cp coverage before choosing a salience policy",
+      "V": 0.96,
+      "N": 0.84,
+      "X": 0.58,
+      "U": 0.98,
+      "F": 0.82,
+      "B": 0.74,
+      "Q": 0.91,
+      "gate": "READY_DESIGN",
+      "reason": "P7 now exposes every mainline half-move; prior event-trigger commentary can miss quiet strategic moments. Freeze source games and strata before outcomes or labels."
+    },
+    {
+      "id": "R36-T33",
+      "track": "B",
+      "action": "Run evidence-frozen A/B label-swap robustness and blinded comparison of PV-only, deterministic evidence commentary and replay-verified conditional plans; score factuality, contrastive specificity, usefulness, calibration and reading burden separately",
+      "V": 0.99,
+      "N": 0.9,
+      "X": 0.72,
+      "U": 0.99,
+      "F": 0.68,
+      "B": 0.86,
+      "Q": 0.96,
+      "gate": "READY_DESIGN",
+      "reason": "Claude-reported BinProp label-swap both-direction plausibility is a serious but bundle-HOLD warning. Reproduce before accepting; no single weighted quality score and no learner claim without blind user study."
     }
   ],
-  "selected": "R36-T30 prospective macro contrast, T20 fresh admission, T28 full legal Maia; T25 only as macro rival discriminator",
-  "selection_reason": "R59 early aligned scalar contact warrants smallest physical intervention, not enumeration; Track B remains separate predictive validity bottleneck.",
+  "selected": "Track B: R36-T32 pre-outcome full-game moment triage, then T33 label-swap robustness and blinded learner evaluation; keep R36-T04 competitor bundle HOLD. Track A: R36-T30 fresh near-equal cohort and R36-T28 full legal Maia policy remain separate.",
+  "selection_reason": "P7 closes the practical PGN entry bottleneck with native browser acceptance. Next Track B bottleneck is selecting quiet and strategically meaningful moments without outcome leakage, then testing contrastive faithfulness and human utility. Track A keeps its independent prospective/causal gates; no cross-track authority transfer.",
   "transitions": [
     {
       "iteration": 1,
@@ -1136,7 +1189,15 @@
       "to": "R66_FULL_REPLY_MACRO_DEVELOPMENT_PASS_SAMPLED_SUFFICIENCY_FAIL",
       "evidence": "R66 CI46399286616 report d00810ce405e1a884587047de989e89a8e6f44ba",
       "limit": "exposed cases; finite judge; extreme replies selected by shallow value; no generalization"
+    },
+    {
+      "iteration": 19,
+      "task": "R36-T31",
+      "from": "READY_DESIGN",
+      "to": "PGN_PRODUCT_BROWSER_ACCEPTANCE_PASS_HUMAN_UTILITY_HOLD",
+      "evidence": "P3-V CI46459757062 job141992420724; R52 CI46459622283 job141991961513; P7 artifact15399295653",
+      "limit": "one standard-start PGN fixture and one low-material audit fixture; no all-game salience, human evaluation or competitor ranking"
     }
   ],
-  "next": "0.34 active; prospectively freeze fresh independent cases and quiet 30–100cp stratum, candidate-specific reply support and incremental goal masks, descriptive size null and equal-budget PV/geometry baseline. No more retrospective feature tuning as confirmation."
+  "next": "Track B: T32 full-game moment triage with quiet coverage and frozen source strata; T33 evidence-frozen label swap and blinded multi-axis commentary evaluation. Track A: T30 prospective independent full-response near-equal cohort, T28 complete legal Maia policy; T04 competitor comparison remains bundle HOLD."
 }
