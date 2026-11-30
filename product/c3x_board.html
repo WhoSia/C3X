@@ -30,7 +30,15 @@ footer{font-size:12px;color:var(--muted)}@media(max-width:790px){.layout{grid-te
 <div class="layout">
 <section>
 <div class="panel">
-<h2>1. 체스 국면 입력</h2>
+<h2>1. PGN 기보에서 해설할 수 불러오기</h2>
+<label for="pgnInput">PGN 기보</label>
+<textarea id="pgnInput" spellcheck="false" aria-label="PGN 기보" placeholder='[Event "My game"]&#10;[White "White"]&#10;[Black "Black"]&#10;[Result "*"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 *'></textarea>
+<div class="row"><button id="importPgn">기보 읽기</button><select id="pgnMove" aria-label="해설할 대국 수" disabled><option value="">먼저 PGN을 불러오세요</option></select></div>
+<button id="loadPgnMove" disabled>선택한 수의 직전 국면 불러오기</button>
+<p id="pgnStatus" class="note" aria-live="polite">표준 시작 위치의 단일 PGN을 읽습니다. 주 수순만 사용하며, 모든 과거 수순을 보존합니다. 기보는 이 컴퓨터의 로컬 서버에서만 처리됩니다.</p>
+</div>
+<div class="panel">
+<h2>2. 체스 국면 입력</h2>
 <label for="fen">FEN</label><textarea id="fen" spellcheck="false" aria-label="체스 FEN"></textarea>
 <details style="margin:12px 0"><summary>대국 이력 추가 (선택)</summary>
 <label for="history">초기 국면부터의 UCI 수순</label><textarea id="history" spellcheck="false" placeholder="g1f3 g8f6 f3g1 f6g8 ..." aria-label="대국 이력 UCI"></textarea>
@@ -42,16 +50,20 @@ footer{font-size:12px;color:var(--muted)}@media(max-width:790px){.layout{grid-te
 <p id="status" role="status" class="status">체스 엔진을 연결하는 중입니다.</p>
 </div>
 <div class="panel">
-<h2>2. 실제 두 후보 수 선택</h2>
+<h2>3. 실제 두 후보 수 선택</h2>
 <div class="row"><label><input type="radio" name="target" value="a" checked> 후보 A</label><label><input type="radio" name="target" value="b"> 후보 B</label></div>
 <div class="row"><label for="moveA">후보 A</label><select id="moveA" aria-label="후보 A 합법 수"></select></div>
 <div class="row"><label for="moveB">후보 B</label><select id="moveB" aria-label="후보 B 합법 수"></select></div>
+<button id="scoutRival" disabled>후보 A와 비교할 엔진 대안 찾기</button>
+<p id="rivalStatus" class="note" aria-live="polite">기보에서 불러온 실제 수를 후보 A로 지정한 뒤 사용할 수 있습니다.</p>
+<div class="row"><label for="analysisProfile">평가 깊이</label><select id="analysisProfile" aria-label="평가 깊이"><option value="quick">빠른 확인 · 깊이 8/10</option><option value="audit">심층 확인 · 깊이 8/10/14/18/22</option></select></div>
+<p class="note">빠른 확인은 예비 신호이며 최종 우열을 판정하지 않습니다. 심층 확인은 계산량이 더 많고, 측정한 깊이에서의 고정 후보 비교일 뿐 최선수나 통계적 신뢰구간을 증명하지 않습니다.</p>
 <button id="analyze" class="primary" disabled>실제 Stockfish로 두 수 비교하기</button>
-<p class="note">로컬 컴퓨터에서 실행하는 원본 Stockfish16. 재검색 중에는 결과가 곧바로 표시되지 않을 수 있습니다.</p>
+<p class="note">후보 대안 탐색은 깊이 9 MultiPV 상위 최대 3개에서 실제 수와 다른 첫 수를 선택합니다. 전체 합법 수의 최선이라는 보증은 아닙니다. 로컬 컴퓨터에서 실행하며 외부 서버로 기보를 전송하지 않습니다.</p>
 </div>
 </section>
 <section>
-<div id="empty" class="panel"><h2>근소한 차이를 질문하는 해설기</h2><p>왼쪽에서 FEN과 후보 두 개를 지정하고 실제 분석을 실행하세요. 초기 국면에서는 e4와 d4 같은 두 후보를 비교할 수 있습니다.</p><p>해설은 두 수의 평가 차이와 상대의 응수, 공통점을 제외한 개념 차이를 분리해 제시합니다. 알려지지 않은 인과적 전략을 만들어내지 않습니다.</p></div>
+<div id="empty" class="panel"><h2>근소한 차이를 질문하는 해설기</h2><p>왼쪽에서 PGN을 불러오거나 FEN을 직접 입력하고 후보 두 개를 지정해 실제 분석을 실행하세요. 초기 국면에서는 e4와 d4 같은 두 후보를 비교할 수 있습니다.</p><p>해설은 두 수의 평가 차이와 상대의 응수, 공통점을 제외한 개념 차이를 분리해 제시합니다. 알려지지 않은 인과적 전략을 만들어내지 않습니다.</p></div>
 <div id="results" class="hidden" aria-live="polite">
 <div class="panel">
 <h2>실제 엔진 평가</h2><p id="compareTitle"></p><p id="evaluationProvenance" class="note" aria-live="polite"></p><div class="kv"><div class="tile">깊이 8의 A−B<strong id="gap8">—</strong></div><div class="tile">깊이 10의 A−B<strong id="gap10">—</strong></div></div><p id="uncertainty" class="warning"></p><p id="historyResult" class="note"></p><table><thead><tr><th>깊이</th><th>A</th><th>B</th><th>차이 A−B</th></tr></thead><tbody id="scores"></tbody></table>
