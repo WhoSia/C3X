@@ -205,6 +205,11 @@ const path = require("path");
        pgnAnalysis.engine_report.root_candidates[0].move_uci!=="e7e5"||
        pgnAnalysis.engine_report.root_candidates[1].move_uci!==rivalData.rival.uci)
       throw Error("P7_PGN_TO_COMMENTARY_HISTORY_OR_PROFILE_DRIFT");
+    const conceptText=await page.locator("#concepts").innerText();
+    if(!conceptText.includes("공격 그래프상 공격받는 상대 기물")||
+       conceptText.includes("enemy_nonking")||conceptText.includes("e4:P")||
+       !pgnAnalysis.learner_markdown.includes("e4의 백 폰"))
+      throw Error("P8_KOREAN_EVIDENCE_COMMENTARY_NOT_RENDERED");
     await page.getByText("실제 Stockfish와 체스 규칙 분석이 완료되었습니다.").waitFor();
     fs.writeFileSync(path.join(dir,"P7_BROWSER_PGN_COMMENTARY.json"),
                      JSON.stringify({pgn:pgnData,rival:rivalData,analysis:pgnAnalysis},null,2)+"\n");
