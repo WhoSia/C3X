@@ -7,7 +7,13 @@ on:
       - 'product/test_c3x_depth_stability.py'
       - 'product/c3x_explain_two_moves.py'
       - 'product/c3x_local_web.py'
+      - 'product/c3x_board.html'
       - 'product/c3x_board.js'
+      - 'product/c3x_pgn_import.py'
+      - 'product/c3x_rival_scout.py'
+      - 'product/test_c3x_local_web.py'
+      - 'product/test_c3x_pgn_import.py'
+      - 'product/test_c3x_rival_scout.py'
       - '.github/workflows/c3x-031-r52-depth-stability.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +35,8 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_depth_stability.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_explain_two_moves.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_pgn_import.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
           node --check product/c3x_board.js
       - uses: actions/download-artifact@v4
         with:
