@@ -1,8 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const PIECES={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
-const REASONS={QUIET_30_100:"조용한 후보 비교",LARGE_ALTERNATIVE_GAP:"큰 대안 차이",NONFINITE_OR_BOUND:"수치 비교 유보",OTHER_CONTRAST:"추가 비교"};
-let result=null,current=null,busy=false;
+const REASONS={QUIET_30_100:"조용한 후보 비교",LARGE_ALTERNATIVE_GAP:"큰 대안 차이",NONFINITE_OR_BOUND:"수치 비교 유보",OTHER_CONTRAST:"추가 비교",USER_SELECTED:"직접 선택한 국면"};
+let result=null,current=null,busy=false,extras=new Map();
 function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
 function button(parent,text,fn){const b=add(parent,"button",text);b.type="button";b.addEventListener("click",fn);return b}
 function draw(fen,uci){
@@ -61,25 +61,31 @@ function selectPly(ply){
   $("positionNote").textContent=(current.side_to_move==="white"?"백":"흑")+" 차례 · 실제 수 "+current.played_san;
   for(const b of $("timeline").children)b.classList.toggle("selected",Number(b.dataset.ply)===ply);
   const d=$("detail");d.replaceChildren();
-  const card=result.cards.find(c=>c.ply===ply);
+  const card=extras.get(ply)||result.cards.find(c=>c.ply===ply);
   if(current.status==="ONLY_LEGAL_MOVE"){add(d,"p","합법 수가 하나뿐이므로 대안 비교를 하지 않았습니다.");return}
   add(d,"h3",current.played_san+" vs "+current.rival_san);
   add(d,"p","깊이 8 대안−실제: "+pointText(current.gap_cp)+" (수를 두는 쪽 기준).");
+  const actions=add(d,"div","","row");
+  const quick=button(actions,"이 국면 상세 해설",()=>fetchCard(ply,"quick"));
+  const audit=button(actions,"깊이 22까지 검토",()=>fetchCard(ply,"audit"));
+  quick.disabled=busy||card?.profile==="quick";audit.disabled=busy||card?.profile==="audit";
   if(!card){add(d,"p","전수 예비 분석은 완료했지만 상세 해설 대상에는 선정되지 않았습니다.");return}
-  add(d,"p",REASONS[card.reason]+" · 깊이 8/10 예비 비교, 우열 미확정","muted");
+  const st=card.engine_report.depth_stability;
+  add(d,"p",REASONS[card.reason]+" · "+(card.profile==="audit"?"심층":"예비")+" 비교 · "+(st.status==="UNRESOLVED"?"우열 미확정":st.status==="SAMPLED_A_PREFERENCE"?"측정 깊이에서 실제 수 방향 우세":"측정 깊이에서 대안 방향 우세"),"muted");
+  add(d,"p","깊이별 대안−실제: "+Object.entries(st.gaps_cp).map(([depth,gap])=>"d"+depth+" "+pointText(gap===null?null:-gap)).join(" · "),"muted");
   const facts=add(d,"div","","facts");
   if(!card.facts.length)add(facts,"p","측정한 개념에서 차이를 찾지 못했습니다.");
   for(const f of card.facts){add(facts,"strong",f.label);add(facts,"p",card.played_san+": "+f.a+" / "+card.rival_san+": "+f.b);add(facts,"p",f.limit,"muted")}
   for(const branch of card.branches){
     const box=add(d,"div","","branch");add(box,"h3",branch.san+" 이후");
-    add(box,"p","깊이 10 주 변형","muted");lineButtons(box,branch.pv);
+    add(box,"p","깊이 "+card.engine_report.forced_root_depths.at(-1)+" 주 변형","muted");lineButtons(box,branch.pv);
     add(box,"p","상대 응수 "+branch.sampled+"/"+branch.total+"개 예시","muted");
     for(const reply of branch.replies){const row=add(box,"div","","row");lineButtons(row,reply.frames)}
   }
   add(d,"p","규칙에서 측정한 차이와 제한된 엔진 수순입니다. 인과적 이유나 모든 응수의 최악값을 보장하지 않습니다.","muted");
 }
 function render(data){
-  result=data;$("review").classList.remove("hidden");$("export").disabled=false;
+  extras.clear();result=data;$("review").classList.remove("hidden");$("export").disabled=false;
   $("players").textContent=[data.headers.White,data.headers.Black].filter(Boolean).join(" vs ");
   const stats=$("stats");stats.replaceChildren();
   for(const [label,val] of [["전체 반수",data.summary.total_plies],["후보 비교",data.summary.compared],["상세 해설",data.summary.cards],["조용한 30–100cp",data.summary.quiet_30_100_available]]){
@@ -91,8 +97,30 @@ function render(data){
   for(const c of data.cards){const box=add(cards,"div","","card");button(box,c.label+" · "+c.rival_san+" 비교",()=>selectPly(c.ply));add(box,"span","  "+REASONS[c.reason],"muted")}
   plot();selectPly(data.cards[0]?.ply||data.timeline[0].ply);
 }
+async function fetchCard(ply,profile){
+  if(busy||!result)return;
+  const source=result,row=source.timeline.find(r=>r.ply===ply);
+  if(!row||row.status!=="COMPARED")return;
+  busy=true;$("run").disabled=$("pgn").disabled=$("count").disabled=true;selectPly(ply);
+  $("status").textContent="선택 국면의 후보 두 개를 다시 검색합니다.";
+  try{
+    const response=await fetch("/api/review/card",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      fen:row.fen_before,move_a:row.played_uci,move_b:row.rival_uci,
+      history:source.timeline.slice(0,ply-1).map(r=>r.played_uci),analysis_profile:profile
+    })});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||"분석 실패");
+    if(result!==source||data.ply!==ply||data.fen!==row.fen_before||data.profile!==profile||
+       data.engine_report.root_candidates.map(x=>x.move_uci).join(",")!==[row.played_uci,row.rival_uci].join(","))
+      throw Error("상세 해설 응답이 요청한 국면과 다릅니다.");
+    extras.set(ply,data);
+    const timelineButton=$("timeline").querySelector('button[data-ply="'+ply+'"]');timelineButton?.classList.add("chosen");
+    $("status").textContent="선택 국면 상세 해설 완료";
+  }catch(e){$("status").textContent="상세 해설 실패: "+e.message}
+  finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false;if(current)selectPly(current.ply)}
+}
 $("back").addEventListener("click",()=>{if(current)selectPly(current.ply)});
-$("pgn").addEventListener("input",()=>{result=null;current=null;$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
+$("pgn").addEventListener("input",()=>{result=null;current=null;extras.clear();$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
 $("run").addEventListener("click",async()=>{
   if(busy||!$("pgn").value.trim())return;
   busy=true;result=null;current=null;$("review").classList.add("hidden");$("export").disabled=true;
@@ -108,6 +136,6 @@ $("run").addEventListener("click",async()=>{
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false}
 });
 $("export").addEventListener("click",()=>{
-  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown],{type:"text/markdown;charset=utf-8"}));
+  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown)],{type:"text/markdown;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="C3X-game-review.md";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)
 });
