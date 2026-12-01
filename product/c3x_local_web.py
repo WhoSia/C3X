@@ -27,7 +27,7 @@ from c3x_metamorphic_gap_audit import case_analysis as analyze_mirror_gap
 from c3x_evidence_strategy_commentary import annotate as source_plan_commentary, markdown as strategy_markdown
 from c3x_pgn_import import MAX_PGN_BYTES, parse_pgn_text
 from c3x_rival_scout import select_distinct_rival
-from c3x_game_review import review_game, MAX_CARDS
+from c3x_game_review import review_game, build_card, MAX_CARDS
 
 SCHEMA = "c3x030-p3-local-interactive-product-v1"
 MAX_POST_BYTES = 4096
@@ -223,7 +223,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
 
         def do_POST(self):
             path = urlsplit(self.path)
-            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror", "/api/review") or path.query:
+            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror", "/api/review", "/api/review/card") or path.query:
                 self._json(404, {"error": "P3_UNKNOWN_ROUTE"})
                 return
             if not self._is_same_origin():
@@ -243,6 +243,26 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                 return
             raw = self.rfile.read(declared_len)
             try:
+                if path.path == "/api/review/card":
+                    request = request_payload(raw, allow_history=True, allow_analysis_profile=True)
+                    if "history" not in request:
+                        raise ValueError("P8_HISTORY_REQUIRED")
+                    board, a, b = verify_board_and_pair(board_from_history(request["fen"], request["history"]),
+                                                        request["move_a"], request["move_b"])
+                    ply = len(board.move_stack) + 1
+                    row = {"ply": ply, "display_label": f"{board.fullmove_number}{'.' if board.turn else '...'} {board.san(a)}",
+                           "fen_before": board.fen(en_passant="fen"), "played_uci": a.uci(), "rival_uci": b.uci(),
+                           "played_san": board.san(a), "rival_san": board.san(b)}
+                    with engine_mutex:
+                        with chess.engine.SimpleEngine.popen_uci(engine_path, timeout=120) as engine:
+                            try:
+                                provenance = configure_engine(engine, engine_path, profile)
+                            except ValueError as exc:
+                                raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
+                            report = build_card(board, row, "USER_SELECTED", engine, provenance,
+                                                profile=request.get("analysis_profile", "quick"))
+                    self._json(200, report)
+                    return
                 if path.path == "/api/review":
                     request = json.loads(raw.decode("utf-8"))
                     if not isinstance(request, dict) or set(request) != {"pgn", "max_cards"}:
