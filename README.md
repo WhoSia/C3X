@@ -34,7 +34,11 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
-- [R69 / P12 initial first-reply goal envelopes and origin audit](docs/C3X_034_R69_P12_FIRST_REPLY_BOUNDS_AND_ORIGIN_AUDIT_20261202.md): 19,530 abstract support vectors checked in six pure Python tests. Fixed-policy first-reply coverage, conservative logical bounds; UI/export and browser regression added, native acceptance pending. No fresh chess cohort or scientific promotion.
+- [R70 goal-directed counterexample selection](docs/C3X_034_R70_COUNTEREXAMPLE_SELECTION_RESULTS_20261202.md): 746 new native searches, 722 eligible five-ply outcomes, geometry 48/48 versus engine44/48 with two replies per goal. Shared-budget caveat.
+- [R71 shared response portfolio](docs/C3X_034_R71_SHARED_RESPONSE_PORTFOLIO_RESULTS_20261202.md): same exposed raw data, joint geometry47/48 vs engine44/48 at two shared replies; 502 local all-eligible zero-capacity triples. No independent, total-cost, or value superiority claim.
+- [P13 persistent multiple rival cards](docs/C3X_034_P13_MULTIPLE_RIVAL_CARDS_20261202.md): actual native+Chromium PASS, distinct manual comparisons and no-search switch/restore, legacy schema migration unit tests. Learner utility HOLD.
+
+- [R69 / P12 initial first-reply goal envelopes and origin audit](docs/C3X_034_R69_P12_FIRST_REPLY_BOUNDS_AND_ORIGIN_AUDIT_20261202.md): 19,530 abstract support vectors checked in six pure Python tests. Fixed-policy first-reply coverage, conservative logical bounds; UI/export and native Chromium acceptance PASS (CI46683229672). No fresh chess cohort or scientific promotion.
 
 - [R68 complete first-response policy portfolio](docs/C3X_034_R68_RESPONSE_POLICY_PORTFOLIO_RESULTS_20261202.md): 746 native queries, 722 response-depth observations, 22/24 nonmaterial direction agreements, one strict reversal, ten sampled-unanimous/full-not cases; one-own-move material nondecrease is tautological. Exposed diagnostic, not prospective confirmation.
 

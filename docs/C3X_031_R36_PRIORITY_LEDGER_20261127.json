@@ -514,6 +514,50 @@
       "Q": 0.97,
       "gate": "LOCAL_STUDY_RESTORE_PASS_LEARNER_UTILITY_HOLD",
       "evidence": "CI46678241501 job142752013049:44 inherited unit tests and native browser acceptance; 33 plies,6 cards, pair-specific plan, note and progress1/1 restored after reload; zero analysis API POSTs, zero JS errors. Artifact15505240958 SHA b59369a790e5e5b0bb4625f4107031140897f145129d9b8cd830a18a11fbdabb CRC8/8. No multi-session stress or learner test."
+    },
+    {
+      "id": "B-R69-P12-FIRST-REPLY-BOUNDS",
+      "scope": "logical free-completion envelope; exposed Morphy native UI/export/restore",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.15,
+      "X": 0.25,
+      "Q": 0.97,
+      "gate": "CONTRACT_AND_NATIVE_BROWSER_PASS_UTILITY_HOLD",
+      "evidence": "6 pure Python tests /19530 abstract structures; CI46683229672 SUCCESS, tested 3e39c82981bad5225f0df58fd3e6a58d3091f205. Not all-reply optimal strategy."
+    },
+    {
+      "id": "B-R70-COUNTEREXAMPLE-SELECTION",
+      "scope": "6 exposed games,24 fixed first-response prefixes, 722 legal second replies, 3 goals; per-goal equal reply count only",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.12,
+      "X": 0.32,
+      "Q": 0.98,
+      "gate": "PER_GOAL_NATIVE_DIAGNOSTIC_PASS_SHARED_BUDGET_NOT_MATCHED",
+      "evidence": "CI46684380641, 746 searches, 24797 legal final moves enumerated, engine44/48 geometry48/48 hybrid46/48 lexical37/48. R71 reveals 104 vs48 distinct replies. ZIP SHA/CRC verified locally."
+    },
+    {
+      "id": "B-R71-SHARED-PORTFOLIO",
+      "scope": "R70 archive reanalysis, equal shared two-reply budget per prefix",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.12,
+      "X": 0.38,
+      "Q": 0.97,
+      "gate": "SHARED_REPLY_DIAGNOSTIC_PASS_INDEPENDENT_COHORT_AND_COST_HOLD",
+      "evidence": "4 local tests, 722 outcomes recounted; engine44/48 joint geometry47/48 hybrid46/48. 3 gains in 2 games, no lost detections in cohort. 502 local all-eligible zero-capacity triples, 31/48 refutable endpoints structurally witnessed. No new search, no independent board re-enumeration."
+    },
+    {
+      "id": "B-P13-MULTI-RIVAL-ARCHIVE",
+      "scope": "native one exposed completed PGN, same-origin browser and synthetic migration",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.15,
+      "X": 0.82,
+      "Q": 0.98,
+      "gate": "MULTI_CARD_RESTORE_PASS_UTILITY_HOLD",
+      "evidence": "CI46684702418 job142775356691, 50 Python+4 Node tests, 2 distinct manual comparisons d7d5/e7e6 at ply2, zero switch/reload analysis POSTs, no JS errors. ZIP15508700781 CRC9/9 SHA exact; legacy v1 actual IndexedDB and audit-profile native path not tested."
     }
   ],
   "tasks": [
@@ -1046,12 +1090,68 @@
       "F": 0.76,
       "B": 0.82,
       "Q": 0.96,
+      "gate": "R70_R71_EXPOSED_SUPPORT_DIAGNOSTIC_PASS_FRESH_AND_VALUE_HOLD",
+      "reason": "R69 logical envelope and P12 native pass. R70 per-goal counterexample selector 48/48 but unfair common budget; R71 corrected shared portfolio47/48 versus engine44/48; structural certificates 31/48. Independent games, long-horizon goals, independent value judge and total work unresolved."
+    },
+    {
+      "id": "R36-T38",
+      "track": "B",
+      "action": "Preserve multiple rival and analysis-profile cards, pair-bound evidence, active selection, archive and export",
+      "V": 0.86,
+      "N": 0.42,
+      "X": 0.25,
+      "U": 0.98,
+      "F": 0.98,
+      "B": 0.28,
+      "Q": 0.98,
+      "gate": "P13_NATIVE_BROWSER_PASS",
+      "reason": "P13 CI and local artifact validate multi-rival and no-search restore; no learner gain."
+    },
+    {
+      "id": "R36-T39",
+      "track": "B",
+      "action": "Freeze and test common-budget falsifier-directed reply selection and engine-independent local goal impossibility on new complete-game quiet pairs",
+      "V": 0.99,
+      "N": 0.94,
+      "X": 0.73,
+      "U": 0.98,
+      "F": 0.77,
+      "B": 0.58,
+      "Q": 0.93,
+      "gate": "READY_SOURCE_ADMISSION",
+      "reason": "R71 corrects common budget and preserves remaining miss. New games and independent evaluator needed; avoid tuning R70/R71. Publisher rights check: Lichess database exports CC0, October broadcast index available; TWIC1673 7580 games personal-use boundary, not admitted. Need actual duplicate checks and hash freeze before outputs."
+    },
+    {
+      "id": "R36-T40",
+      "track": "B",
+      "action": "Build concise evidence-selectable comparative chess commentary with local structural certificate and counterexample witness; separate factual/strategic/causal scope and make human-oriented brief from existing cards/plans",
+      "V": 0.96,
+      "N": 0.86,
+      "X": 0.45,
+      "U": 0.99,
+      "F": 0.89,
+      "B": 0.55,
+      "Q": 0.94,
       "gate": "READY_DESIGN",
-      "reason": "R68 direct support audit shows direction reversal, magnitude distortion and structural material tautology. Next distinguish actual strategic advantage from geometrical outcome prevalence and compare human-useful explanations."
+      "reason": "Macro usefulness beyond metrics; P13 now retains alternatives. Do not make R71 selection default until prospective/cost audit. Use conditional claims and counterexamples; later blind learner evaluation."
+    },
+    {
+      "id": "R36-T41",
+      "track": "B",
+      "action": "Measure all-in wall time, ranking and geometry work, common reply selection under equal compute; distinct engine referee and longer-horizon goal persistence",
+      "V": 0.97,
+      "N": 0.85,
+      "X": 0.7,
+      "U": 0.96,
+      "F": 0.75,
+      "B": 0.7,
+      "Q": 0.92,
+      "gate": "DEPENDS_ON_NEW_SOURCE_FREEZE",
+      "reason": "R71 selected final nodes not all-in work; local geometric impossibility not optimal strategy. Need new data and cost comparison rather than exposed retuning."
     }
   ],
-  "selected": "Balanced program priority: T37 research on nontrivial plan/response contrasts and T30/T28 independent scientific gates; development of coherent evidence-selectable human-adaptive explanation. T32/T33 prospective salience and blinded comparison remain open.",
-  "selection_reason": "User reaffirmed roughly equal research and development emphasis, not a rigid per-loop ratio. R68 tests a product assumption with native data; P11 enables reuse of resulting explanations. Neither certifies the other.",
+  "selected": "Next scientific priority T39/T30 prospectively admit a genuinely new completed-game cohort and freeze selectors (no exposed tuning); practical priority T40 coherent evidence-selectable commentary. T41 all-in cost and independent value referee follows source freeze. Keep T28 independent science and T32/T33 salience/learner evaluation open.",
+  "selection_reason": "Gate/Pareto and bottleneck: R70 native result and R71 shared-budget audit move evidence acquisition forward; P13 solves candidate retention. Main bottleneck is generalization and useful comparative prose, not further repeated exposed measurement or archive housekeeping. Source rights and overlap must pass. Roughly balanced program, no rigid iteration quota.",
   "transitions": [
     {
       "iteration": 1,
@@ -1340,7 +1440,39 @@
       "to": "P11_LOCAL_STUDY_RESTORE_PASS",
       "evidence": "CI46678241501 artifact15505240958",
       "limit": "single game, same-origin restore; no learner effect"
+    },
+    {
+      "iteration": 24,
+      "task": "R36-T37",
+      "from": "READY_DESIGN",
+      "to": "R69_P12_NATIVE_CONTRACT_PASS",
+      "evidence": "CI46683229672 tested3e39c829; 6 abstract tests",
+      "limit": "one game, fixed-policy bounds not value or learner"
+    },
+    {
+      "iteration": 25,
+      "task": "R36-T37",
+      "from": "R69_P12_NATIVE_CONTRACT_PASS",
+      "to": "R70_PER_GOAL_NATIVE_PASS",
+      "evidence": "CI46684380641 tested82244a10; 746 searches",
+      "limit": "six exposed games; per-goal budget"
+    },
+    {
+      "iteration": 26,
+      "task": "R36-T37",
+      "from": "R70_PER_GOAL_NATIVE_PASS",
+      "to": "R70_R71_EXPOSED_SUPPORT_DIAGNOSTIC_PASS_FRESH_AND_VALUE_HOLD",
+      "evidence": "R71 code blob123ab02, results c08b744b..., 47/48 shared",
+      "limit": "same exposed data; all-in cost and independent generalization unknown"
+    },
+    {
+      "iteration": 26,
+      "task": "R36-T38",
+      "from": "READY",
+      "to": "P13_NATIVE_BROWSER_PASS",
+      "evidence": "CI46684702418 tested8131bed6; artifact15508700781",
+      "limit": "one game; legacy real IndexedDB and audit profile native not tested"
     }
   ],
-  "next": "Research: nontrivial multi-reply goal persistence and independent value checks on prospectively admitted quiet positions; development: coherent evidence-linked explanation, preserve multiple rival cards and learner-level adaptation. Maintain scientific 0.34 gates."
+  "next": "R72 source admission and frozen shared-budget prospective experiment, P14 coherent explanation brief with evidence selection. No new independent results yet. Keep 0.34 gates; next generation only if substantive contrastive explanatory object changes. Drive connector rejects file reference; local R68/R70/P13 ZIPs verified."
 }
