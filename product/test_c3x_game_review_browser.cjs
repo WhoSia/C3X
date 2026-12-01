@@ -65,16 +65,38 @@ const fs = require("fs");
        newCard.narrative.roots[1].uci!==newRival.uci)
       throw Error("P9_SELECTED_PAIR_MISMATCH");
     fs.writeFileSync("p9-rival-and-card.json",JSON.stringify({scout,newCard},null,2)+"\n");
+    const planResp=page.waitForResponse(r=>r.url().endsWith("/api/review/plan")&&r.request().method()==="POST",{timeout:180000});
+    await page.getByRole("button",{name:"두 후보의 미래 계획 비교",exact:true}).click();
+    const planResponse=await planResp;
+    if(planResponse.status()!==200)throw Error("P10_PLAN_HTTP_"+planResponse.status());
+    const plan=await planResponse.json();
+    await page.getByText("미래 계획 비교 완료",{exact:true}).waitFor();
+    if(plan.schema!=="c3x-p10-plan-coach-v1"||plan.history_ply_count!==card.ply-1||
+       plan.pair.join(",")!==newCard.engine_report.root_candidates.map(x=>x.move_uci).join(",")||
+       plan.roots.some(r=>r.paths.length<1||r.paths.length>4))
+      throw Error("P10_PLAN_IDENTITY");
+    await page.getByRole("button",{name:"무엇이 달라지나?",exact:true}).click();
+    if(!(await page.locator("#planCoach .coach-answer").innerText()).includes("기물값 유지 또는 증가"))
+      throw Error("P10_GOAL_COMPARE");
+    await page.getByRole("button",{name:"어떤 응수가 가능한가?",exact:true}).click();
+    await page.locator("#planCoach .coach-answer .row button").first().click();
+    if(!(await page.locator("#positionNote").innerText()).includes("1반수 이후"))
+      throw Error("P10_PLAN_REPLAY");
+    await page.getByRole("button",{name:"어디까지 믿을 수 있나?",exact:true}).click();
+    if(!(await page.locator("#planCoach .coach-answer").innerText()).includes("목표 달성 비용"))
+      throw Error("P10_SCOPE_NOT_RENDERED");
+    await page.getByRole("button",{name:"공통 계획은?",exact:true}).click();
+    fs.writeFileSync("p10-plan-coach.json",JSON.stringify(plan,null,2)+"\n");
     const dl=page.waitForEvent("download");
     await page.locator("#export").click();
     const download=await dl;
     await download.saveAs("p8-browser-review.md");
-    if(!fs.readFileSync("p8-browser-review.md","utf8").startsWith(data.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(extra.markdown))
+    if(!fs.readFileSync("p8-browser-review.md","utf8").startsWith(data.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(extra.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes("미래 계획 비교"))
       throw Error("P8_EXPORT_DRIFT");
     await page.screenshot({path:"p8-browser-desktop.png",fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:"p8-browser-mobile.png",fullPage:true});
     if(errors.length)throw Error(errors.join(";"));
-    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,narrative:true,deep_scout:true,explicit_pair:true,export:true,errors:errors.length}));
+    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,narrative:true,deep_scout:true,explicit_pair:true,plan_coach:true,export:true,errors:errors.length}));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
