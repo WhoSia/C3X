@@ -67,10 +67,23 @@ jobs:
           finally:
               server.shutdown();server.server_close()
           PY
+      - name: Real Chromium review interaction
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          PYTHONPATH=product python -u product/c3x_local_web.py --stockfish /tmp/p8/c3x031-p2-SF16-pre-R33-reference --port 8765 >/tmp/p8-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 50); do curl -fsS http://127.0.0.1:8765/api/health && break || sleep 0.2; done
+          node product/test_c3x_game_review_browser.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: c3x-p8-native-whole-game-review
           path: |
             p8-review.json
             p8-review.md
+            p8-browser-review.md
+            p8-browser-desktop.png
+            p8-browser-mobile.png
           if-no-files-found: error
