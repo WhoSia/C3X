@@ -37,7 +37,7 @@ jobs:
           path: /tmp/r68
       - run: |
           chmod +x /tmp/r68/c3x031-p2-SF16-pre-R33-reference
-          PYTHONPATH=product python -u harness/c3x_034_r68_response_policy_portfolio.py --source /tmp/r64/R64_RESULTS.json --binary /tmp/r68/c3x031-p2-SF16-pre-R33-reference --out public
+          PYTHONPATH=product python -u harness/c3x_034_r68_response_policy_portfolio.py /tmp/r64/R64_RESULTS.json /tmp/r68/c3x031-p2-SF16-pre-R33-reference public
       - uses: actions/upload-artifact@v4
         with:
           name: c3x-r68-response-portfolio
