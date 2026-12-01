@@ -481,6 +481,17 @@
       "Q": 0.96,
       "gate": "REPLAY_NARRATIVE_AND_EXPLICIT_RIVAL_ACCEPTANCE_PASS_UTILITY_HOLD",
       "evidence": "CI46586556902 job142433767021, 39 unit tests, full native 33 plies and six cards, exact frame replay and material, d14 scout e5/d5/e6, explicit pair and export, 0 JS errors. Artifact15458085172 SHA 8d24f12ba45c121ca3737bb4d0c4486e7a0f8660c493726170784c8038970430 CRC6/6. Claude depth instability and H-DA not independently reproduced."
+    },
+    {
+      "id": "B-P10-CONDITIONAL-PLAN-COACH",
+      "scope": "one exposed completed-game 33-ply review and one actual full-history two-root plan query, 8 nonterminal paths",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.13,
+      "X": 0.86,
+      "Q": 0.97,
+      "gate": "HISTORY_AWARE_PLAN_COACH_BROWSER_PASS_UTILITY_HOLD",
+      "evidence": "CI46665941464 job142707768830; 44 unit tests; actual Chromium 33 plies/6 cards, 1...e5/d5 plan 2/29 and 2/31 first-response coverage, 4 leaves each, 18 engine queries; central 4/4 vs3/4, material 4/4 vs4/4, geometric mobility 4/4 vs2/4. 0 JS errors. Artifact15497336022 SHA ce06350fd9394c581f0d5364e5bb37b9e9b06662c9d86892cbcd79a75990a395, CRC7/7; no learner claim."
     }
   ],
   "tasks": [
@@ -985,11 +996,25 @@
       "F": 0.78,
       "B": 0.78,
       "Q": 0.96,
+      "gate": "P10_CONDITIONAL_PLAN_COACH_BROWSER_PASS",
+      "reason": "P9 now has replay evidence and selectable rival. Need coherent larger strategic explanations, not simply more rule labels. Claude A1 warning sensitivity and A3 eight-case material audit remain separate tasks. P10 two-layer history-preserving plans, incremental outcome proxies, pair-bound question tabs and export now pass native browser. Free-form chat, independent strategic quality and user learning remain HOLD."
+    },
+    {
+      "id": "R36-T36",
+      "track": "B",
+      "action": "Build P11 completed-game study workspace and review sessions, with evidence-grounded selected-position questions, progress and reusable saved review; separate product usability from blinded learner validation",
+      "V": 0.98,
+      "N": 0.86,
+      "X": 0.65,
+      "U": 0.99,
+      "F": 0.82,
+      "B": 0.8,
+      "Q": 0.96,
       "gate": "READY_DESIGN",
-      "reason": "P9 now has replay evidence and selectable rival. Need coherent larger strategic explanations, not simply more rule labels. Claude A1 warning sensitivity and A3 eight-case material audit remain separate tasks."
+      "reason": "P10 deterministic conditional question tabs now usable; macro bottleneck is an integrated study workflow and richer explanation synthesis rather than isolated additional metrics."
     }
   ],
-  "selected": "Track B P9→P10 macro product development: T35 history-preserving conditional plans and interactive coach, T33 blinded validation and T32 prospective salience. T28/T30 independent scientific gates.",
+  "selected": "Track B P11 study workspace T36, richer evidence-linked answers; retain T32/T33 salience/learner validation and T28/T30 independent research.",
   "selection_reason": "User explicitly prefers macro capabilities before micro optimization. P8 now closes whole-game review workflow; coherent strategy commentary is next product bottleneck. T32 has not passed its prospective gate.",
   "transitions": [
     {
@@ -1263,7 +1288,15 @@
       "to": "P9_INITIAL_NARRATIVE_ACCEPTANCE_PASS",
       "evidence": "CI46586556902 artifact15458085172",
       "limit": "exposed game, deterministic narrative, d14 browser, no d18 native verification or human evaluation"
+    },
+    {
+      "iteration": 22,
+      "task": "R36-T35",
+      "from": "READY_DESIGN",
+      "to": "P10_CONDITIONAL_PLAN_COACH_BROWSER_PASS",
+      "evidence": "CI46665941464 artifact15497336022",
+      "limit": "single exposed game and selected plan; geometric proxies, no all-reply guarantee, no human trial"
     }
   ],
-  "next": "P9 contextual conditional plans and material-versus-compensation witnesses; P10 interactive coaching; P11 study. Claude A1/A3 independent reproductions and T33 quality gates remain HOLD."
+  "next": "P11 completed-game study sessions, reusable review, evidence-linked questions; compare actual explanation quality and usefulness prospectively. Claude A1/A3 independent reproduction remains HOLD."
 }
