@@ -1,0 +1,49 @@
+"use strict";
+const { chromium } = require("playwright");
+const fs = require("fs");
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1360,height:920},acceptDownloads:true});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  try{
+    await page.goto("http://127.0.0.1:8765/review");
+    const pgn='[Event "Exposed Morphy development game"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
+    await page.locator("#pgn").fill(pgn);
+    const resp=page.waitForResponse(r=>r.url().endsWith("/api/review")&&r.request().method()==="POST",{timeout:180000});
+    await page.locator("#run").click();
+    const response=await resp;
+    if(response.status()!==200)throw Error("P8_HTTP_"+response.status());
+    const data=await response.json();
+    await page.getByText("대국 전체 분석 완료",{exact:true}).waitFor();
+    if(await page.locator("#timeline button").count()!==33||
+       await page.locator("#cards .card").count()!==6||
+       await page.locator("#board .sq").count()!==64||
+       await page.locator("#plot circle").count()!==data.timeline.filter(r=>r.white_played_cp!==null).length)
+      throw Error("P8_REVIEW_RENDER_COUNTS");
+    const card=data.cards[0];
+    await page.locator('#timeline button[data-ply="'+card.ply+'"]').click();
+    const pv=page.locator("#detail .branch button").first();
+    await pv.click();
+    if(!(await page.locator("#positionNote").innerText()).includes("1반수 이후"))
+      throw Error("P8_PV_REPLAY_NOT_RENDERED");
+    await page.locator("#back").click();
+    if(!(await page.locator("#positionNote").innerText()).includes("실제 수"))
+      throw Error("P8_BACK_TO_ROOT");
+    const unc=data.timeline.find(r=>!data.cards.some(c=>c.ply===r.ply)&&r.status==="COMPARED");
+    await page.locator('#timeline button[data-ply="'+unc.ply+'"]').click();
+    if(!(await page.locator("#detail").innerText()).includes("상세 해설 대상에는 선정되지 않았습니다"))
+      throw Error("P8_UNSELECTED_PREVIEW");
+    await page.locator("#cards button").first().click();
+    const dl=page.waitForEvent("download");
+    await page.locator("#export").click();
+    const download=await dl;
+    await download.saveAs("p8-browser-review.md");
+    if(fs.readFileSync("p8-browser-review.md","utf8")!==data.markdown)
+      throw Error("P8_EXPORT_DRIFT");
+    await page.screenshot({path:"p8-browser-desktop.png",fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:"p8-browser-mobile.png",fullPage:true});
+    if(errors.length)throw Error(errors.join(";"));
+    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,export:true,errors:errors.length}));
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
