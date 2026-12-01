@@ -71,7 +71,11 @@ def review_game(pgn, engine, provenance=None, *, max_cards=6):
                     "legal_move_count": board.legal_moves.count(), "gap_cp": None,
                     "white_played_cp": None, "white_rival_cp": None})
         if board.legal_moves.count() == 1:
-            row["status"] = "ONLY_LEGAL_MOVE"
+            a = root_analysis(board, move, engine, SCAN_DEPTH)
+            calls += 1
+            ac = exact_cp(a)
+            row.update({"status": "ONLY_LEGAL_MOVE", "played_search": a,
+                        "white_played_cp": None if ac is None else (1 if board.turn else -1)*ac})
         else:
             scout = select_distinct_rival(board, move.uci(), engine)
             rival = chess.Move.from_uci(scout["rival"]["uci"])
