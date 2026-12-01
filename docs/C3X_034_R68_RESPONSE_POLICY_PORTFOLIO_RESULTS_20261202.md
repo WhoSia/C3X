@@ -1,0 +1,21 @@
+# R68 — Complete first-response portfolio audit
+2026-12-02 KST. [Prefreeze](C3X_034_R68_RESPONSE_POLICY_PORTFOLIO_PREFREEZE_20261202.md), commit bd0b3f9dc7340f42845b8af4e11dd28905b27322. [CI46678146390](https://github.com/WhoSia/C3X/actions/runs/46678146390) SUCCESS, job142751661654, tested head e76b42d844d6ff51e07c84db8d7536cd0b7ecd9d. Initial CI46677745141 failed at CLI parsing before any searches; invocation alone corrected, frozen design retained.
+## Scope and result
+Six exposed historical R64 games, exact history and candidate-specific first-response lists. 12 roots, 361 distinct candidate-response pairs, 722 depth-specific one-own-response observations, all nonterminal and eligible. 24 MultiPV top-two selections +722 own-response analyses =746 new pinned classical SF16 queries; estimated node sum 26,523,771 (MultiPV nodes counted once per request). First-reply top-two set stable across depths in 8/12 roots. All 36 goal contrasts evaluable; 34/36 direction agreement including ties, 2/36 disagreement, 1 strict reversal. Excluding the structurally trivial material goal gives 22/24 agreement, 2/24 disagreement (includes geometric ties). Ten root-depth-goal combinations show sample unanimity but not full-support unanimity. No prevalence or population estimate.
+| Pair | Central direction d8 sample/full | d12 sample/full | Mobility d8 sample/full | d12 sample/full |
+|---|---|---|---|---|
+| Qe2/Nbd2 | B/B | A/A | A/A | B/B |
+| O-O/c4 | A/A | A/A | A/A | B/B |
+| Nxf3+/axb6 | B/B | B/B | B/B | B/B |
+| Rxd4/g6 | A/B | A/A | tie/tie | tie/tie |
+| Rhd1/Rc5 | A/A | A/A | tie/tie | tie/tie |
+| Kg7/Ke7 | tie/tie | tie/B | tie/tie | tie/tie |
+These are differences of uniform enumerated reply fractions under a fixed finite-depth own continuation policy, not value comparisons or human reply probabilities.
+## Macro implications
+Rxd4/g6 central: d8 sampled 1/2 vs 0/2 (gap +1/2), full 3/35 vs 4/36 (gap -8/315). d12 sampled 2/2 vs 0/2 (+1), full 5/35 vs 5/36 (+1/252). Qe2/Nbd2 changes central and mobility directions across depths even when sample/full directions agree separately. A high rate of agreement in this exposed small cohort does not license categorical explanations; even agreement of direction can hide huge differences in magnitude.
+All 722 one-own-move material nondecrease observations are a rule-level tautology: from after the opponent reply, a legal own move either changes no material, captures enemy material, or promotes an own pawn. This metric has zero contrastive information at this horizon. P10's original five-ply path includes an intervening opponent move, so its material endpoint comparison is not subject to this exact tautology. Do not retroactively discard the metric from the frozen denominator; separately report 24 nonmaterial contrasts.
+For a binary outcome measured on n of N eligible responses, with s successes, the sharp worst-case identification interval absent omitted-support assumptions is [s/N,(s+N-n)/N]. A-B interval follows by subtracting opposite endpoints. This is an algebraic extension, not a pre-registered test or sampling confidence interval. Example d8 Rxd4/g6 intervals [1/35,34/35] and [0,34/36], so the sign is not identified by top-two evidence alone. For P10 multi-layer trees, unequal reply branching and terminal censoring require separate bounds; do not directly substitute these one-layer denominators.
+## Decision
+Keep 0.34 ACTIVE. R68 supplies a bridge from earlier R66/R67 support and baseline falsifiers to P10 explanation. Do not claim that full first-response enumeration establishes optimal strategy, actual long-term plan, or causal engine preference. Next use longer-horizon, nontrivial goal persistence and independent value/goal-cost checks with prospectively admitted quiet cases; compare against P9 PV-only and P10 selected-tree explanations rather than tuning on these six cases. Full legal Maia and independent human utility remain open.
+## Custody
+Artifact15504093120 ZIP29569 bytes, SHA256 78a3090bddb42e37fa6e1feddc6d3aebbed031cf2efca5026512490817a9b9da, CRC PASS. JSON SHA256 31d7a36b97d3e6e36337dcce27c4f97d42c71762a6ac3c0426c1392069fde47d verified locally. No remote Drive preservation verified. No fresh independent cohort, new Maia inference or paper full-text reading.
