@@ -1,7 +1,7 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
 **Research version 0.34 · ACTIVE · scientific claims gated**  
-Updated 2026-12-01. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+Updated 2026-12-02. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
@@ -16,7 +16,7 @@ Why is one legal move marginally preferred over a near-equal alternative beyond 
 | A — Science | Identify and falsify causal explanations of near-equal moves | Source contact, physical interventions, prospective transport, bounded claims |
 | B — Explanation | PGN → evidence-aware practical chess commentary | Legal replay, factuality, contrast, provenance, calibration, learner utility |
 
-[Two-Track Constitution](docs/C3X_TWO_TRACK_CONSTITUTION.md) · [Implementation and historical milestones](docs/EXPLANATION_IMPLEMENTATION_TRACK.md). Neither track certifies the other. Distinguish C3X_CAUSAL_CONTRAST from CONVENTIONAL_HEURISTIC_COMMENTARY.
+[Two-Track Constitution](docs/C3X_TWO_TRACK_CONSTITUTION.md) · [Implementation and historical milestones](docs/EXPLANATION_IMPLEMENTATION_TRACK.md). Neither track certifies the other. Research and development receive roughly equal program-level priority; no fixed per-iteration quota. Product integration and mechanism research should inform one another through explicit tests and shared evidence. Distinguish C3X_CAUSAL_CONTRAST from CONVENTIONAL_HEURISTIC_COMMENTARY.
 
 ## Current evidence and open frontier
 
@@ -30,9 +30,11 @@ Why is one legal move marginally preferred over a near-equal alternative beyond 
 | P3-X4 | [Third-winner falsifier](docs/C3X_031_P3_X4_TWO_HISTORIES_THIRD_WINNER_CAUSAL_SPILLOVER_20261121.md): one exposed source event, two dependent horizons. Isolated target-score-only model fails under fixed-rival assumptions. |
 | P3-B | [Frozen checkpoint rescue preregistration](docs/C3X_031_P3_B_STATE_FAMILY_TRANSPLANT_PREREG_20261121.md): HOLD for named mediator sufficiency, independent transport, strategic advantage and human learning. |
 
-Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. [P10 conditional plan coach](docs/C3X_034_P10_CONDITIONAL_PLAN_COACH_20261201.md) adds full-history two-layer response trees, scoped goal comparisons, replayable question tabs and export, with native browser acceptance. [P9 strategic narrative and rival discovery](docs/C3X_034_P9_STRATEGIC_NARRATIVE_AND_RIVAL_DISCOVERY_20261201.md) adds exact replay-grounded material and conditional narratives plus explicit depth-14/18 rival discovery without automatic comparison-pair changes; native depth-14 browser path passed. [P8 whole-game review](docs/C3X_034_P8_WHOLE_GAME_REVIEW_20261201.md) now provides a complete PGN scan, automatic commentary cards, clickable evaluation timeline and legal variation replay, user-selected drill-down and Markdown export, with real native browser acceptance. [P7 PGN-first commentary workflow](docs/C3X_034_P7_PGN_COMMENTARY_WORKFLOW_20261201.md) now imports a complete standard-start mainline, preserves history, binds the played move to a distinct Stockfish rival and exposes Quick/Audit depth profiles; native Chromium acceptance passed. This is a usable research prototype, not a validated chess commentator or learner intervention. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) remains a feature scan and proposed matched study, not a measured ranking.
+Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. [P11 local study workspace](docs/C3X_034_P11_STUDY_WORKSPACE_20261202.md) saves and restores completed-game reviews, pair-specific plans, bookmarks and notes with zero new analysis requests during native browser restore. [P10 conditional plan coach](docs/C3X_034_P10_CONDITIONAL_PLAN_COACH_20261201.md) adds full-history two-layer response trees, scoped goal comparisons, replayable question tabs and export, with native browser acceptance. [P9 strategic narrative and rival discovery](docs/C3X_034_P9_STRATEGIC_NARRATIVE_AND_RIVAL_DISCOVERY_20261201.md) adds exact replay-grounded material and conditional narratives plus explicit depth-14/18 rival discovery without automatic comparison-pair changes; native depth-14 browser path passed. [P8 whole-game review](docs/C3X_034_P8_WHOLE_GAME_REVIEW_20261201.md) now provides a complete PGN scan, automatic commentary cards, clickable evaluation timeline and legal variation replay, user-selected drill-down and Markdown export, with real native browser acceptance. [P7 PGN-first commentary workflow](docs/C3X_034_P7_PGN_COMMENTARY_WORKFLOW_20261201.md) now imports a complete standard-start mainline, preserves history, binds the played move to a distinct Stockfish rival and exposes Quick/Audit depth profiles; native Chromium acceptance passed. This is a usable research prototype, not a validated chess commentator or learner intervention. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) remains a feature scan and proposed matched study, not a measured ranking.
 
 ## Active research
+
+- [R68 complete first-response policy portfolio](docs/C3X_034_R68_RESPONSE_POLICY_PORTFOLIO_RESULTS_20261202.md): 746 native queries, 722 response-depth observations, 22/24 nonmaterial direction agreements, one strict reversal, ten sampled-unanimous/full-not cases; one-own-move material nondecrease is tautological. Exposed diagnostic, not prospective confirmation.
 
 - [R36 operating loop and Claude handoff](docs/C3X_031_R36_RESEARCH_LOOP_AND_COLLABORATION_20261127.md)
 - [Machine-readable priority ledger](docs/C3X_031_R36_PRIORITY_LEDGER_20261127.json)
