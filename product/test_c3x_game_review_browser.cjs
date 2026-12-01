@@ -93,10 +93,30 @@ const fs = require("fs");
     await download.saveAs("p8-browser-review.md");
     if(!fs.readFileSync("p8-browser-review.md","utf8").startsWith(data.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(extra.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes("미래 계획 비교"))
       throw Error("P8_EXPORT_DRIFT");
+    await page.locator("#bookmark").click();
+    await page.locator("#studyNote").fill("P11: 후보별 미래 계획과 응수 범위를 다시 비교");
+    await page.locator("#markReviewed").click();
+    await page.locator("#saveStudy").click();
+    await page.getByText("복기 저장 완료",{exact:true}).waitFor();
+    if(!(await page.locator("#studyProgress").innerText()).includes("1/1"))throw Error("P11_PROGRESS");
+    await page.reload();
+    await page.getByRole("button",{name:"이어 보기",exact:true}).waitFor();
+    let restoreRequests=0;
+    const countRequest=r=>{if(r.method()==="POST"&&r.url().includes("/api/"))restoreRequests++};
+    page.on("request",countRequest);
+    await page.getByRole("button",{name:"이어 보기",exact:true}).click();
+    await page.getByText("저장 복기를 다시 열었습니다.",{exact:true}).waitFor();
+    if(restoreRequests!==0||await page.locator("#timeline button").count()!==33||
+       await page.locator("#studyNote").inputValue()!=="P11: 후보별 미래 계획과 응수 범위를 다시 비교"||
+       !(await page.locator("#studyProgress").innerText()).includes("1/1")||
+       !(await page.locator("#planCoach .coach-answer").innerText()).includes("첫 응수"))
+      throw Error("P11_RESTORE_CONTRACT");
+    page.off("request",countRequest);
+    fs.writeFileSync("p11-study-receipt.json",JSON.stringify({restoreRequests,note:await page.locator("#studyNote").inputValue(),progress:await page.locator("#studyProgress").innerText(),plan:await page.locator("#planCoach .coach-answer").innerText()},null,2)+"\n");
     await page.screenshot({path:"p8-browser-desktop.png",fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:"p8-browser-mobile.png",fullPage:true});
     if(errors.length)throw Error(errors.join(";"));
-    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,narrative:true,deep_scout:true,explicit_pair:true,plan_coach:true,export:true,errors:errors.length}));
+    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,narrative:true,deep_scout:true,explicit_pair:true,plan_coach:true,study_restore:true,restore_engine_requests:0,export:true,errors:errors.length}));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
