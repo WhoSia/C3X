@@ -5,6 +5,8 @@ on:
     paths:
       - 'product/c3x_game_review*'
       - 'product/c3x_strategy_narrative.py'
+      - 'product/c3x_plan_coach.py'
+      - 'product/test_c3x_plan_coach.py'
       - 'product/test_c3x_strategy_narrative.py'
       - 'product/c3x_rival_scout.py'
       - 'product/test_c3x_game_review*'
@@ -29,6 +31,7 @@ jobs:
       - run: |
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_game_review.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_strategy_narrative.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_plan_coach.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
           node --check product/c3x_game_review.js
@@ -92,4 +95,5 @@ jobs:
             p8-browser-desktop.png
             p8-browser-mobile.png
             p9-rival-and-card.json
+            p10-plan-coach.json
           if-no-files-found: error
