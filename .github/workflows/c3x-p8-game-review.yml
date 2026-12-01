@@ -5,6 +5,7 @@ on:
     paths:
       - 'product/c3x_game_review*'
       - 'product/c3x_study_store.js'
+      - 'product/test_c3x_study_store.cjs'
       - 'product/c3x_strategy_narrative.py'
       - 'product/c3x_plan_coach.py'
       - 'product/test_c3x_plan_coach.py'
@@ -40,6 +41,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
           node --check product/c3x_game_review.js
           node --check product/c3x_study_store.js
+          node --test product/test_c3x_study_store.cjs
       - uses: actions/download-artifact@v4
         with:
           repository: WhoSia/C3X
@@ -102,4 +104,5 @@ jobs:
             p9-rival-and-card.json
             p10-plan-coach.json
             p11-study-receipt.json
+            p13-multiple-cards.json
           if-no-files-found: error

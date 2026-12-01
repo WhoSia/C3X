@@ -92,6 +92,29 @@ const fs = require("fs");
       throw Error("P10_SCOPE_NOT_RENDERED");
     await page.getByRole("button",{name:"공통 계획은?",exact:true}).click();
     fs.writeFileSync("p10-plan-coach.json",JSON.stringify(plan,null,2)+"\n");
+    // Keep a second distinct manual comparison, then switch to the first without searching.
+    const another=scout.scout_candidates.find(v=>v.uci!==newRival.uci&&v.uci!==card.engine_report.root_candidates[0].move_uci);
+    if(!another)throw Error("P13_FIXTURE_NEEDS_TWO_DISTINCT_RIVALS");
+    const anotherRow=page.locator("#alternativeScout .row").filter({hasText:"#"+another.rank+" "+another.san+" ·"});
+    const anotherResp=page.waitForResponse(r=>r.url().endsWith("/api/review/card")&&r.request().method()==="POST",{timeout:180000});
+    await anotherRow.getByRole("button",{name:"이 수와 비교"}).click();
+    const anotherResponse=await anotherResp;
+    if(anotherResponse.status()!==200)throw Error("P13_SECOND_CARD_HTTP_"+anotherResponse.status());
+    const anotherCard=await anotherResponse.json();
+    await page.getByText("선택 국면 상세 해설 완료",{exact:true}).waitFor();
+    const firstKey=card.ply+"|"+newRival.uci+"|quick",secondKey=card.ply+"|"+another.uci+"|quick";
+    if(anotherCard.engine_report.root_candidates[1].move_uci!==another.uci||
+       await page.locator("#savedComparisons button").count()<3)
+      throw Error("P13_CARD_RETENTION");
+    let switchPosts=0;
+    const countSwitch=r=>{if(r.method()==="POST"&&r.url().includes("/api/"))switchPosts++};
+    page.on("request",countSwitch);
+    await page.locator('#savedComparisons button[data-card-key="'+firstKey+'"]').click();
+    if(switchPosts!==0||!(await page.locator("#detail h3").first().innerText()).endsWith(" vs "+newCard.rival_san)||
+       !(await page.locator("#planCoach .coach-answer").innerText()).includes("첫 응수"))
+      throw Error("P13_CACHED_PAIR_SWITCH");
+    page.off("request",countSwitch);
+    fs.writeFileSync("p13-multiple-cards.json",JSON.stringify({firstKey,secondKey,switchPosts,anotherCard},null,2)+"\n");
     const dl=page.waitForEvent("download");
     await page.locator("#export").click();
     const download=await dl;
@@ -99,6 +122,7 @@ const fs = require("fs");
     if(!fs.readFileSync("p8-browser-review.md","utf8").startsWith(data.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(extra.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes("미래 계획 비교"))
       throw Error("P8_EXPORT_DRIFT");
     if(!fs.readFileSync("p8-browser-review.md","utf8").includes("첫 응수 전체를 기준으로 한 확인 가능 범위"))throw Error("P12_EXPORT_BOUNDS");
+    if(!fs.readFileSync("p8-browser-review.md","utf8").includes(newCard.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(anotherCard.markdown))throw Error("P13_EXPORT_CARDS");
     await page.locator("#bookmark").click();
     await page.locator("#studyNote").fill("P11: 후보별 미래 계획과 응수 범위를 다시 비교");
     await page.locator("#markReviewed").click();
@@ -121,6 +145,10 @@ const fs = require("fs");
     if(!(await page.locator("#planCoach .coach-answer").innerText()).includes("첫 응수 전체를 기준으로 한 확인 가능 범위")||restoreRequests!==0)
       throw Error("P12_RESTORE_BOUNDS");
     await page.getByRole("button",{name:"공통 계획은?",exact:true}).click();
+    if(await page.locator('#savedComparisons button[data-card-key="'+firstKey+'"]').getAttribute("aria-pressed")!=="true"||await page.locator('#savedComparisons button[data-card-key="'+secondKey+'"]').count()!==1)throw Error("P13_RESTORE_CARDS");
+    await page.locator('#savedComparisons button[data-card-key="'+secondKey+'"]').click();
+    if(restoreRequests!==0||!(await page.locator("#detail h3").first().innerText()).endsWith(" vs "+anotherCard.rival_san))throw Error("P13_RESTORE_CACHED_SWITCH");
+    await page.locator('#savedComparisons button[data-card-key="'+firstKey+'"]').click();
     page.off("request",countRequest);
     fs.writeFileSync("p11-study-receipt.json",JSON.stringify({restoreRequests,note:await page.locator("#studyNote").inputValue(),progress:await page.locator("#studyProgress").innerText(),plan:await page.locator("#planCoach .coach-answer").innerText()},null,2)+"\n");
     await page.screenshot({path:"p8-browser-desktop.png",fullPage:true});

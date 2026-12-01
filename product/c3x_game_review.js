@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const PIECES={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
 const REASONS={QUIET_30_100:"조용한 후보 비교",LARGE_ALTERNATIVE_GAP:"큰 대안 차이",NONFINITE_OR_BOUND:"수치 비교 유보",OTHER_CONTRAST:"추가 비교",USER_SELECTED:"직접 선택한 국면"};
-let result=null,current=null,busy=false,extras=new Map(),discoveries=new Map(),plans=new Map(),coachTopics=new Map(),study=new Map(),studyId=null,studyBusy=false,studyRevision=0;
+let result=null,current=null,busy=false,extras=new Map(),selectedCards=new Map(),discoveries=new Map(),plans=new Map(),coachTopics=new Map(),study=new Map(),studyId=null,studyBusy=false,studyRevision=0;
 function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
 function button(parent,text,fn){const b=add(parent,"button",text);b.type="button";b.addEventListener("click",fn);return b}
 function draw(fen,uci){
@@ -69,9 +69,27 @@ function selectPly(ply){
   $("positionNote").textContent=(current.side_to_move==="white"?"백":"흑")+" 차례 · 실제 수 "+current.played_san;
   for(const b of $("timeline").children)b.classList.toggle("selected",Number(b.dataset.ply)===ply);
   const d=$("detail");d.replaceChildren();
-  const card=extras.get(ply)||result.cards.find(c=>c.ply===ply);
+  const savedChoices=C3XReviewCards.choices(ply,result.cards,extras);
+  const selection=C3XReviewCards.selected(ply,result.cards,extras,selectedCards);
+  const card=selection?.card;
   if(current.status==="ONLY_LEGAL_MOVE"){add(d,"p","합법 수가 하나뿐이므로 대안 비교를 하지 않았습니다.");return}
   add(d,"h3",current.played_san+" vs "+(card?.rival_san||current.rival_san));
+  if(savedChoices.length>1){
+    const saved=add(d,"div","","facts");saved.id="savedComparisons";
+    add(saved,"strong","보존된 후보 비교 · 추가 검색 없이 전환");
+    const row=add(saved,"div","","row");
+    for(const item of savedChoices){
+      const label=item.card.rival_san+" · "+(item.key===C3XReviewCards.BASE?"최초 해설":item.card.profile==="audit"?"심층":"예비");
+      const choice=button(row,label,()=>{
+        if(busy)return;
+        selectedCards.set(ply,item.key);studyChanged();selectPly(ply);
+      });
+      choice.dataset.cardKey=item.key;
+      choice.setAttribute("aria-pressed",String(item.key===selection?.key));
+      choice.disabled=busy||item.key===selection?.key;
+      if(item.key===selection?.key)choice.classList.add("selected");
+    }
+  }
   add(d,"p","최초 전수 검사 ("+current.rival_san+" 비교) · 깊이 8 대안−실제: "+pointText(current.gap_cp)+" (수를 두는 쪽 기준).");
   const actions=add(d,"div","","row");
   const quick=button(actions,"이 국면 상세 해설",()=>fetchCard(ply,"quick",card?.engine_report.root_candidates[1].move_uci||current.rival_uci));
@@ -161,7 +179,7 @@ function selectPly(ply){
   add(d,"p","규칙에서 측정한 차이와 제한된 엔진 수순입니다. 인과적 이유나 모든 응수의 최악값을 보장하지 않습니다.","muted");
 }
 function render(data){
-  extras.clear();discoveries.clear();plans.clear();coachTopics.clear();study.clear();studyId=null;studyRevision++;result=data;$("saveStudy").disabled=false;$("review").classList.remove("hidden");$("export").disabled=false;
+  extras.clear();selectedCards.clear();discoveries.clear();plans.clear();coachTopics.clear();study.clear();studyId=null;studyRevision++;result=data;$("saveStudy").disabled=false;$("review").classList.remove("hidden");$("export").disabled=false;
   $("players").textContent=[data.headers.White,data.headers.Black].filter(Boolean).join(" vs ");
   const stats=$("stats");stats.replaceChildren();
   for(const [label,val] of [["전체 반수",data.summary.total_plies],["후보 비교",data.summary.compared],["상세 해설",data.summary.cards],["조용한 30–100cp",data.summary.quiet_30_100_available]]){
@@ -189,7 +207,9 @@ async function fetchCard(ply,profile,rival){
     if(result!==source||data.ply!==ply||data.fen!==row.fen_before||data.profile!==profile||
        data.engine_report.root_candidates.map(x=>x.move_uci).join(",")!==[row.played_uci,rival].join(","))
       throw Error("상세 해설 응답이 요청한 국면과 다릅니다.");
-    extras.set(ply,data);studyChanged();
+    if(!C3XReviewCards.belongs(row,data))throw Error("상세 해설 이력 불일치");
+    const key=C3XReviewCards.key(data);
+    extras.set(key,data);selectedCards.set(ply,key);studyChanged();
     const timelineButton=$("timeline").querySelector('button[data-ply="'+ply+'"]');timelineButton?.classList.add("chosen");
     $("status").textContent="선택 국면 상세 해설 완료";
   }catch(e){$("status").textContent="상세 해설 실패: "+e.message}
@@ -284,7 +304,7 @@ async function saveStudy(){
   try{
     const id=studyId||crypto.randomUUID(),label=[source.headers.White,source.headers.Black].filter(Boolean).join(" vs ")||source.headers.Event||"저장 복기";
     const session={schema:C3XStudyStore.schema,id,label,updated:new Date().toISOString(),pgn:$("pgn").value,
-      result:source,extras:Array.from(extras),discoveries:Array.from(discoveries),plans:Array.from(plans),
+      result:source,extras:Array.from(extras),selectedCards:Array.from(selectedCards),discoveries:Array.from(discoveries),plans:Array.from(plans),
       study:Array.from(study),selectedPly:current?.ply||1};
     await C3XStudyStore.save(session);
     if(result===source){studyId=id;$("studyStatus").textContent=rev===studyRevision?"복기 저장 완료":"복기 저장 완료 · 이후 변경 사항은 다시 저장하세요."}
@@ -302,8 +322,8 @@ async function restoreStudy(id){
     if(result!==prior||studyRevision!==rev||busy)throw Error("불러오는 동안 현재 복기가 변경되었습니다.");
     $("pgn").value=s.pgn;
     render(s.result);
-    extras=new Map(s.extras);discoveries=new Map(s.discoveries);plans=new Map(s.plans);study=new Map(s.study);studyId=id;
-    for(const ply of extras.keys())$("timeline").querySelector('button[data-ply="'+ply+'"]')?.classList.add("chosen");
+    extras=new Map(s.extras);selectedCards=new Map(s.selectedCards);discoveries=new Map(s.discoveries);plans=new Map(s.plans);study=new Map(s.study);studyId=id;
+    for(const c of extras.values())$("timeline").querySelector('button[data-ply="'+c.ply+'"]')?.classList.add("chosen");
     selectPly(s.result.timeline[s.selectedPly-1]?.ply||s.result.timeline[0].ply);
     $("status").textContent="저장 복기를 다시 열었습니다.";
     $("studyStatus").textContent="복기 불러오기 완료 · 저장된 분석을 재사용했습니다.";
@@ -322,7 +342,7 @@ $("studyNote").maxLength=4000;
 $("studyNote").addEventListener("input",()=>{if(current){studyRecord(current.ply).note=$("studyNote").value;studyChanged();renderStudyQueue()}});
 refreshLibrary();
 $("back").addEventListener("click",()=>{if(current)selectPly(current.ply)});
-$("pgn").addEventListener("input",()=>{result=null;current=null;extras.clear();discoveries.clear();plans.clear();coachTopics.clear();study.clear();studyId=null;studyRevision++;$("saveStudy").disabled=true;$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
+$("pgn").addEventListener("input",()=>{result=null;current=null;extras.clear();selectedCards.clear();discoveries.clear();plans.clear();coachTopics.clear();study.clear();studyId=null;studyRevision++;$("saveStudy").disabled=true;$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
 $("run").addEventListener("click",async()=>{
   if(busy||studyBusy||!$("pgn").value.trim())return;
   busy=true;result=null;current=null;studyRevision++;$("saveStudy").disabled=true;$("review").classList.add("hidden");$("export").disabled=true;
@@ -338,6 +358,6 @@ $("run").addEventListener("click",async()=>{
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false}
 });
 $("export").addEventListener("click",()=>{
-  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; ")),...Array.from(plans.entries()).map(([key,p])=>"\n\n## "+key+" — 미래 계획 비교\n\n"+p.answers.coverage.join("\n\n")+"\n\n"+p.answers.common_plan.join("\n\n")+"\n\n"+p.answers.comparison.map(g=>g.label+": "+g.counts.map((n,i)=>n+"/"+g.denominators[i]).join(" / ")).join("\n\n")+"\n\n"+p.roots.map(r=>r.san+": "+r.paths.map(path=>path.frames.map(f=>f.san).join(" ")).join("; ")).join("\n\n")+"\n\n"+(p.answers.first_reply_bounds?.length?"첫 응수 전체를 기준으로 한 확인 가능 범위\n\n"+p.answers.first_reply_bounds.map(item=>formatReplyBounds(item,p.roots)).join("\n")+"\n\n논리적 범위이며 확률이나 평가값 우위가 아닙니다.\n\n":"")+p.answers.limitations),...Array.from(study.entries()).filter(([,n])=>n.bookmarked||n.note).map(([ply,n])=>"\n\n## "+result.timeline[ply-1].display_label+" — 개인 복습 기록\n\n"+(n.bookmarked?(n.reviewed?"복습 완료":"복습 예정")+"\n\n":"")+n.note)],{type:"text/markdown;charset=utf-8"}));
+  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply||C3XReviewCards.key(a).localeCompare(C3XReviewCards.key(b))).map(c=>"\n\n## "+c.label+" — "+c.rival_san+" 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; ")),...Array.from(plans.entries()).map(([key,p])=>"\n\n## "+key+" — 미래 계획 비교\n\n"+p.answers.coverage.join("\n\n")+"\n\n"+p.answers.common_plan.join("\n\n")+"\n\n"+p.answers.comparison.map(g=>g.label+": "+g.counts.map((n,i)=>n+"/"+g.denominators[i]).join(" / ")).join("\n\n")+"\n\n"+p.roots.map(r=>r.san+": "+r.paths.map(path=>path.frames.map(f=>f.san).join(" ")).join("; ")).join("\n\n")+"\n\n"+(p.answers.first_reply_bounds?.length?"첫 응수 전체를 기준으로 한 확인 가능 범위\n\n"+p.answers.first_reply_bounds.map(item=>formatReplyBounds(item,p.roots)).join("\n")+"\n\n논리적 범위이며 확률이나 평가값 우위가 아닙니다.\n\n":"")+p.answers.limitations),...Array.from(study.entries()).filter(([,n])=>n.bookmarked||n.note).map(([ply,n])=>"\n\n## "+result.timeline[ply-1].display_label+" — 개인 복습 기록\n\n"+(n.bookmarked?(n.reviewed?"복습 완료":"복습 예정")+"\n\n":"")+n.note)],{type:"text/markdown;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="C3X-game-review.md";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)
 });
