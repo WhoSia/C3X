@@ -53,6 +53,13 @@ function lineButtons(parent,frames){
     button(parent,frame.san,()=>{draw(frame.fen,frame.uci);$("positionNote").textContent=(i+1)+"반수 이후 · "+frames.slice(0,i+1).map(f=>f.san).join(" ")});
   }
 }
+function formatReplyBounds(item,roots){
+  const line=item.roots.map((r,i)=>roots[i].san+": "+(r.total?
+    r.lower_numerator+"/"+r.total+" ~ "+r.upper_numerator+"/"+r.total+
+    " (확인 "+r.confirmed+", 반증 "+r.refuted+", 미확정 "+r.unresolved+")":"비교 불가")).join(" · ");
+  const label=item.direction==="A"?roots[0].san+" 방향 확인":item.direction==="B"?roots[1].san+" 방향 확인":item.direction==="TIE"?"확정 동률":item.direction==="INELIGIBLE"?"비교 불가":"방향 미확정";
+  return item.label+" — "+line+" · "+label;
+}
 function selectPly(ply){
   current=result.timeline.find(r=>r.ply===ply);
   if(!current)return;
@@ -129,13 +136,7 @@ function selectPly(ply){
       add(answer,"p","표본 경로별 관측 결과이며 목표 달성 비용이나 우열 판정은 아닙니다.","muted");
       if(plan.answers.first_reply_bounds){
         add(answer,"h3","첫 응수 전체를 기준으로 한 확인 가능 범위");
-        for(const item of plan.answers.first_reply_bounds){
-          const line=item.roots.map((r,i)=>plan.roots[i].san+": "+(r.total?
-            r.lower_numerator+"/"+r.total+" ~ "+r.upper_numerator+"/"+r.total+
-            " (확인 "+r.confirmed+", 반증 "+r.refuted+", 미확정 "+r.unresolved+")":"비교 불가")).join(" · ");
-          const label=item.direction==="A"?plan.roots[0].san+" 방향 확인":item.direction==="B"?plan.roots[1].san+" 방향 확인":item.direction==="TIE"?"동일 범위의 확정 동률":"방향 미확정";
-          add(answer,"p",item.label+" — "+line+" · "+label);
-        }
+        for(const item of plan.answers.first_reply_bounds)add(answer,"p",formatReplyBounds(item,plan.roots));
         add(answer,"p","첫 응수마다 선택된 자기 수를 고정하고 두 번째 상대 응수를 검사합니다. 누락·조기 종료의 목표는 미확정으로 남긴 논리적 범위이며 확률, 강제 전략, 평가값 우위가 아닙니다.","muted");
       }
     }else if(topic==="reply"){
@@ -337,6 +338,6 @@ $("run").addEventListener("click",async()=>{
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false}
 });
 $("export").addEventListener("click",()=>{
-  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; ")),...Array.from(plans.entries()).map(([key,p])=>"\n\n## "+key+" — 미래 계획 비교\n\n"+p.answers.coverage.join("\n\n")+"\n\n"+p.answers.common_plan.join("\n\n")+"\n\n"+p.answers.comparison.map(g=>g.label+": "+g.counts.map((n,i)=>n+"/"+g.denominators[i]).join(" / ")).join("\n\n")+"\n\n"+p.roots.map(r=>r.san+": "+r.paths.map(path=>path.frames.map(f=>f.san).join(" ")).join("; ")).join("\n\n")+"\n\n"+p.answers.limitations),...Array.from(study.entries()).filter(([,n])=>n.bookmarked||n.note).map(([ply,n])=>"\n\n## "+result.timeline[ply-1].display_label+" — 개인 복습 기록\n\n"+(n.bookmarked?(n.reviewed?"복습 완료":"복습 예정")+"\n\n":"")+n.note)],{type:"text/markdown;charset=utf-8"}));
+  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; ")),...Array.from(plans.entries()).map(([key,p])=>"\n\n## "+key+" — 미래 계획 비교\n\n"+p.answers.coverage.join("\n\n")+"\n\n"+p.answers.common_plan.join("\n\n")+"\n\n"+p.answers.comparison.map(g=>g.label+": "+g.counts.map((n,i)=>n+"/"+g.denominators[i]).join(" / ")).join("\n\n")+"\n\n"+p.roots.map(r=>r.san+": "+r.paths.map(path=>path.frames.map(f=>f.san).join(" ")).join("; ")).join("\n\n")+"\n\n"+(p.answers.first_reply_bounds?.length?"첫 응수 전체를 기준으로 한 확인 가능 범위\n\n"+p.answers.first_reply_bounds.map(item=>formatReplyBounds(item,p.roots)).join("\n")+"\n\n논리적 범위이며 확률이나 평가값 우위가 아닙니다.\n\n":"")+p.answers.limitations),...Array.from(study.entries()).filter(([,n])=>n.bookmarked||n.note).map(([ply,n])=>"\n\n## "+result.timeline[ply-1].display_label+" — 개인 복습 기록\n\n"+(n.bookmarked?(n.reviewed?"복습 완료":"복습 예정")+"\n\n":"")+n.note)],{type:"text/markdown;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="C3X-game-review.md";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)
 });

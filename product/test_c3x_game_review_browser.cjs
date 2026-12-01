@@ -78,6 +78,11 @@ const fs = require("fs");
     await page.getByRole("button",{name:"무엇이 달라지나?",exact:true}).click();
     if(!(await page.locator("#planCoach .coach-answer").innerText()).includes("기물값 유지 또는 증가"))
       throw Error("P10_GOAL_COMPARE");
+    if(plan.answers.first_reply_bounds?.length!==3||!(await page.locator("#planCoach .coach-answer").innerText()).includes("첫 응수 전체를 기준으로 한 확인 가능 범위"))
+      throw Error("P12_FIRST_REPLY_BOUNDS_NOT_RENDERED");
+    for(const item of plan.answers.first_reply_bounds){
+      if(item.roots.length!==2||item.roots.some(b=>b.confirmed+b.refuted+b.unresolved!==b.total))throw Error("P12_BOUND_PARTITION");
+    }
     await page.getByRole("button",{name:"어떤 응수가 가능한가?",exact:true}).click();
     await page.locator("#planCoach .coach-answer .row button").first().click();
     if(!(await page.locator("#positionNote").innerText()).includes("1반수 이후"))
@@ -93,6 +98,7 @@ const fs = require("fs");
     await download.saveAs("p8-browser-review.md");
     if(!fs.readFileSync("p8-browser-review.md","utf8").startsWith(data.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(extra.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes("미래 계획 비교"))
       throw Error("P8_EXPORT_DRIFT");
+    if(!fs.readFileSync("p8-browser-review.md","utf8").includes("첫 응수 전체를 기준으로 한 확인 가능 범위"))throw Error("P12_EXPORT_BOUNDS");
     await page.locator("#bookmark").click();
     await page.locator("#studyNote").fill("P11: 후보별 미래 계획과 응수 범위를 다시 비교");
     await page.locator("#markReviewed").click();
@@ -111,6 +117,10 @@ const fs = require("fs");
        !(await page.locator("#studyProgress").innerText()).includes("1/1")||
        !(await page.locator("#planCoach .coach-answer").innerText()).includes("첫 응수"))
       throw Error("P11_RESTORE_CONTRACT");
+    await page.getByRole("button",{name:"무엇이 달라지나?",exact:true}).click();
+    if(!(await page.locator("#planCoach .coach-answer").innerText()).includes("첫 응수 전체를 기준으로 한 확인 가능 범위")||restoreRequests!==0)
+      throw Error("P12_RESTORE_BOUNDS");
+    await page.getByRole("button",{name:"공통 계획은?",exact:true}).click();
     page.off("request",countRequest);
     fs.writeFileSync("p11-study-receipt.json",JSON.stringify({restoreRequests,note:await page.locator("#studyNote").inputValue(),progress:await page.locator("#studyProgress").innerText(),plan:await page.locator("#planCoach .coach-answer").innerText()},null,2)+"\n");
     await page.screenshot({path:"p8-browser-desktop.png",fullPage:true});

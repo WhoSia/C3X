@@ -34,6 +34,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R69 / P12 initial first-reply goal envelopes and origin audit](docs/C3X_034_R69_P12_FIRST_REPLY_BOUNDS_AND_ORIGIN_AUDIT_20261202.md): 19,530 abstract support vectors checked in six pure Python tests. Fixed-policy first-reply coverage, conservative logical bounds; UI/export and browser regression added, native acceptance pending. No fresh chess cohort or scientific promotion.
+
 - [R68 complete first-response policy portfolio](docs/C3X_034_R68_RESPONSE_POLICY_PORTFOLIO_RESULTS_20261202.md): 746 native queries, 722 response-depth observations, 22/24 nonmaterial direction agreements, one strict reversal, ten sampled-unanimous/full-not cases; one-own-move material nondecrease is tautological. Exposed diagnostic, not prospective confirmation.
 
 - [R36 operating loop and Claude handoff](docs/C3X_031_R36_RESEARCH_LOOP_AND_COLLABORATION_20261127.md)
