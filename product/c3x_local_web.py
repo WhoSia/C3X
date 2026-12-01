@@ -28,6 +28,7 @@ from c3x_evidence_strategy_commentary import annotate as source_plan_commentary,
 from c3x_pgn_import import MAX_PGN_BYTES, parse_pgn_text
 from c3x_rival_scout import select_distinct_rival
 from c3x_game_review import review_game, build_card, MAX_CARDS
+from c3x_plan_coach import produce as produce_plan_coach
 
 SCHEMA = "c3x030-p3-local-interactive-product-v1"
 MAX_POST_BYTES = 4096
@@ -225,7 +226,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
 
         def do_POST(self):
             path = urlsplit(self.path)
-            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror", "/api/review", "/api/review/card") or path.query:
+            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror", "/api/review", "/api/review/card", "/api/review/plan") or path.query:
                 self._json(404, {"error": "P3_UNKNOWN_ROUTE"})
                 return
             if not self._is_same_origin():
@@ -245,6 +246,19 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                 return
             raw = self.rfile.read(declared_len)
             try:
+                if path.path == "/api/review/plan":
+                    request = request_payload(raw, allow_history=True)
+                    if "history" not in request:
+                        raise ValueError("P10_HISTORY_REQUIRED")
+                    board, a, b = verify_board_and_pair(board_from_history(request["fen"], request["history"]),
+                                                        request["move_a"], request["move_b"])
+                    with engine_mutex:
+                        with chess.engine.SimpleEngine.popen_uci(engine_path, timeout=120) as engine:
+                            provenance = configure_engine(engine, engine_path, profile)
+                            report = produce_plan_coach(board, a.uci(), b.uci(), engine)
+                            report["engine_provenance"] = provenance
+                    self._json(200, report)
+                    return
                 if path.path == "/api/review/card":
                     request = request_payload(raw, allow_history=True, allow_analysis_profile=True)
                     if "history" not in request:
