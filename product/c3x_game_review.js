@@ -69,10 +69,11 @@ function selectPly(ply){
   const quick=button(actions,"이 국면 상세 해설",()=>fetchCard(ply,"quick",card?.engine_report.root_candidates[1].move_uci||current.rival_uci));
   const audit=button(actions,"깊이 22까지 검토",()=>fetchCard(ply,"audit",card?.engine_report.root_candidates[1].move_uci||current.rival_uci));
   quick.disabled=busy||card?.profile==="quick";audit.disabled=busy||card?.profile==="audit";
-  const alternatives=add(d,"div","","branch");
+  const alternatives=add(d,"div","","facts");alternatives.id="alternativeScout";
   add(alternatives,"h3","대안 탐색과 비교할 수 선택");
   const discovery=discoveries.get(ply),scout=discovery||current.scout;
   add(alternatives,"p","탐색 깊이 "+scout.depth+" · MultiPV 상위 "+scout.multipv+"개. 수를 두는 쪽의 점수이며 강제 후보 비교 점수와 다를 수 있습니다.","muted");
+  if(discovery)add(alternatives,"p","최초 깊이 9 상위 후보: "+current.scout.scout_candidates.map(v=>v.san).join(", "),"muted");
   for(const v of scout.scout_candidates){
     const row=add(alternatives,"div","","row");
     add(row,"span","#"+v.rank+" "+v.san+" · "+(v.score_cp===null?"메이트 "+v.mate_plies:pointText(v.score_cp))+(v.bound!=="none"?" ("+v.bound+")":""));
@@ -183,6 +184,6 @@ $("run").addEventListener("click",async()=>{
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false}
 });
 $("export").addEventListener("click",()=>{
-  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown)],{type:"text/markdown;charset=utf-8"}));
+  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; "))],{type:"text/markdown;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="C3X-game-review.md";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)
 });
