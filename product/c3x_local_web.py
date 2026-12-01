@@ -79,9 +79,11 @@ def rival_request_payload(raw):
     except (UnicodeError, ValueError) as exc:
         raise ValueError("P3_MALFORMED_JSON") from exc
     required = {"fen", "played_uci"}
-    allowed = required | {"history"}
+    allowed = required | {"history", "scout_depth"}
     if not isinstance(data, dict) or not required.issubset(data) or set(data) - allowed:
         raise ValueError("P3_RIVAL_UNEXPECTED_REQUEST_FIELDS")
+    if "scout_depth" in data and (type(data["scout_depth"]) is not int or data["scout_depth"] not in (9, 14, 18)):
+        raise ValueError("P9_BAD_SCOUT_DEPTH")
     if not all(isinstance(data[k], str) for k in required):
         raise ValueError("P3_RIVAL_NONSTRING_INPUT")
     if len(data["fen"]) > 160 or len(data["played_uci"]) not in (4, 5):
@@ -305,7 +307,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                                 provenance = configure_engine(engine, engine_path, profile)
                             except ValueError as exc:
                                 raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
-                            report = select_distinct_rival(board, played.uci(), engine)
+                            report = select_distinct_rival(board, played.uci(), engine, depth=request.get("scout_depth", 9))
                             report["fen"] = board.fen(en_passant="fen")
                             report["engine_provenance"] = provenance
                     self._json(200, report)
