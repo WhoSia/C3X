@@ -8,6 +8,7 @@ import chess
 from c3x_recursive_strategy import tree_for_root
 from c3x_game_review import line_frames
 from c3x_strategy_narrative import replay, balance, center
+from c3x_reply_bounds import first_reply_bounds, compare_bounds
 
 SCHEMA="c3x-p10-plan-coach-v1"
 GOALS=("central","material","mobility")
@@ -85,6 +86,10 @@ def answer_pack(roots):
         comparison.append({"goal":g,"label":LABELS[g],
                            "counts":[a["counts"][g],b["counts"][g]],
                            "denominators":[a["comparable_paths"],b["comparable_paths"]]})
+    bounds = []
+    for g in GOALS:
+        ba, bb = (first_reply_bounds(r, g) for r in roots)
+        bounds.append({"goal":g,"label":LABELS[g],"roots":[ba,bb],**compare_bounds(ba,bb)})
     def coverage(r):
         return f"{r['san']}: 첫 응수 {r['first_sampled']}/{r['first_total']}개, 전체 관측 경로 {len(r['paths'])}개, 동일 길이 비종료 경로 {r['comparable_paths']}개."
     def repeat(r):
@@ -92,6 +97,7 @@ def answer_pack(roots):
         return f"{r['san']}: "+(", ".join(labels)+"가 모든 비교 가능 표본 경로에 나타났다." if labels else "여러 첫 응수에 걸쳐 모든 표본에서 반복되는 목표를 확정하지 못했다.")
     return {"coverage":[coverage(r) for r in roots],"common_plan":[repeat(r) for r in roots],
             "comparison":comparison,
+            "first_reply_bounds":bounds,
             "limitations":"첫 상대 응수 최대 2개, 다음 상대 응수 최대 2개, 원래 착수자의 후속 수는 엔진 선택 한 개씩이다. 5반수 비종료 경로만 목표 비교에 사용하며 조기 종료는 별도 표시한다. 목표는 첫 응수 직후 기준의 관측 결과이지 전략적 의도, 강제성, 확률 또는 목표 달성 비용이 아니다. 공격 범위와 활동 범위는 기하학적 지표이며 합법 포획, 기물 안전, 전략적 가치의 증명이 아니다."}
 
 def produce(board, ua, ub, engine):

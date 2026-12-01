@@ -31,6 +31,10 @@ class PlanCoachContracts(unittest.TestCase):
                 self.assertEqual(len(p["frames"]),5)
                 self.assertIsNotNone(p["goals"])
             self.assertEqual(r["comparable_paths"],4)
+        for item in a["answers"]["first_reply_bounds"]:
+            self.assertEqual(len(item["roots"]),2)
+            for bound in item["roots"]:
+                self.assertEqual(bound["confirmed"]+bound["refuted"]+bound["unresolved"],bound["total"])
         self.assertGreater(e.calls,0)
 
     def test_mate_terminal_not_goal_success(self):

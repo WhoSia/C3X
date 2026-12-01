@@ -127,6 +127,17 @@ function selectPly(ply){
         add(answer,"p",item.label+": "+plan.roots.map((r,i)=>r.san+" "+item.counts[i]+"/"+item.denominators[i]+" 경로").join(" · "));
       }
       add(answer,"p","표본 경로별 관측 결과이며 목표 달성 비용이나 우열 판정은 아닙니다.","muted");
+      if(plan.answers.first_reply_bounds){
+        add(answer,"h3","첫 응수 전체를 기준으로 한 확인 가능 범위");
+        for(const item of plan.answers.first_reply_bounds){
+          const line=item.roots.map((r,i)=>plan.roots[i].san+": "+(r.total?
+            r.lower_numerator+"/"+r.total+" ~ "+r.upper_numerator+"/"+r.total+
+            " (확인 "+r.confirmed+", 반증 "+r.refuted+", 미확정 "+r.unresolved+")":"비교 불가")).join(" · ");
+          const label=item.direction==="A"?plan.roots[0].san+" 방향 확인":item.direction==="B"?plan.roots[1].san+" 방향 확인":item.direction==="TIE"?"동일 범위의 확정 동률":"방향 미확정";
+          add(answer,"p",item.label+" — "+line+" · "+label);
+        }
+        add(answer,"p","첫 응수마다 선택된 자기 수를 고정하고 두 번째 상대 응수를 검사합니다. 누락·조기 종료의 목표는 미확정으로 남긴 논리적 범위이며 확률, 강제 전략, 평가값 우위가 아닙니다.","muted");
+      }
     }else if(topic==="reply"){
       for(const r of plan.roots){
         add(answer,"h3",r.san+" 이후");

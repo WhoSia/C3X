@@ -1,0 +1,19 @@
+# C3X 38 / R69-P12 initial — First-response goal identification envelopes
+2026-12-02 KST. 0.34 remains active. Direct self-audit, independent of Claude's new submissions. Base b7f77c54fc231367d54997ded455e85d5e628c43.
+
+## Origin review and operating decision
+Drive C3X 1–37 archive inventory and targeted prompt/closure extraction (not complete line-by-line reading). C3X 1 opens with why Stockfish's marginally preferred move is good and why ordinary learners struggle. C3X 3 calls for attacking our own theories; C3X 11 requires a usable tool and theoretical progress; C3X 12 rejects methodological rigor as an end; C3X 25–26 question micro/data drift; C3X 37 reaffirms balanced research/development. User at C3X 38 requests R&D half and R&E half, self-driven adversarial reasoning rather than dependency on Claude. No rigid quota. Maintain science/product authority separation.
+
+## R69: different estimand, not leaf counting
+For a fixed candidate and the selected own continuation after each first reply, a first reply receives C if every legal second reply is covered and every full-length nonterminal leaf achieves the goal; F if an eligible observed leaf refutes it; otherwise U. Early terminal, missing first/second replies and undefined goals do not count as success. All legal first replies have equal counting weight, regardless of branching factor. This is a partial identification question conditional on a fixed selected policy, not game-theoretic minimax or human response probability. The unknown labels are free binary completions of a partial observation model; actual chess may constrain them, and terminal goals are undefined, not losses.
+
+For total N>0, C confirmed and F refuted, the conservative logical envelope is [C/N,(N-F)/N]. It is sharp in the free-completion abstraction, not claimed sharp for the full chess game. Difference A-B uses opposite endpoints, exact rational arithmetic; a strict direction requires the entire interval to have that sign. If N=0, no interval. A 4/4 sampled-leaf success can still leave [0,1] when neither first branch has complete second support. A counterexample may reduce the upper bound without confirming anything. No causality or optimal strategy inference.
+
+## P12 initial integration
+Add pure product/c3x_reply_bounds.py, additive first_reply_bounds field to P10 answer packet, optional rendering in the tradeoff tab (old saved packets still supported), unit and contract tests, and existing P8 workflow coverage. No automatic extra searches. The new output is deliberately not an evaluation score or pedagogical guarantee. Old archive packets omit the field and are not retroactively rewritten. Markdown export still uses legacy sample summary; add explicit envelope export in follow-up.
+
+## Validation and limitations
+Local pure Python: 6/6 tests, including 19,530 five-state vectors of lengths 1–6 exhaustively enumerating free binary completions, candidate-swap sign, counterexample, terminal undefined and duplicate second reply rejection. Local expected Git blob hashes: code 79b2dc1ec548fd24dc36bebd95ab4f8aef49560c, tests 410887da14504fe507688b00d87b28ec0e6661e6. Local environment lacks python-chess/Stockfish and GitHub DNS; native integration/Chromium pending CI. No new independent chess cohort, no learner validation, no paper reading, no Drive raw preservation. No claim of 0.35 or scientific confirmation.
+
+## Self-critique and next discriminating test
+A tighter interval can merely be a result of more searches, not improved explanation. Compare equal-node budgets: top-k, adversarial counterexample search, and exhaustive support on a frozen fresh quiet-position cohort; predefine goals before evaluation, use a distinct continuation referee, and test nontrivial multi-ply target persistence. Distinguish evidence coverage from engine preference and human useful interpretation. Restore multiple rival cards per ply and evidence-selectable narrative next; retain earlier failures.
