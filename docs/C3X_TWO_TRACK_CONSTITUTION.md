@@ -4,6 +4,8 @@
 
 C3X deliberately maintains two different success functions inside one repository.
 
+**2026-12-02 direction reaffirmation:** C3X is a combined research and development program, with roughly equal program-level priority for explanation science and practical implementation. This is not a per-loop 50:50 quota. Prefer integrated advances that turn research falsifiers into better explanation contracts and practical capabilities into testable research questions. Preserve the authority firewall and all pre-existing evidence gates.
+
 ### Track A — Science / Novelty Mainline
 
 Founding explanandum:
