@@ -1,0 +1,76 @@
+name: C3X P8 full-game review
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'product/c3x_game_review*'
+      - 'product/test_c3x_game_review*'
+      - 'product/c3x_local_web.py'
+      - '.github/workflows/c3x-p8-game-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2'
+      - run: |
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_game_review.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
+          node --check product/c3x_game_review.js
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '44872473600'
+          name: c3x031-p2-pinned-SF16-native-source-build-no-treatments
+          github-token: ${{ github.token }}
+          path: /tmp/p8
+      - name: Native full-game HTTP acceptance
+        run: |
+          chmod +x /tmp/p8/c3x031-p2-SF16-pre-R33-reference
+          export PYTHONPATH=product
+          python - <<'PY'
+          import json,hashlib,threading,urllib.request
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer
+          from c3x_local_web import create_handler
+          b=Path('/tmp/p8/c3x031-p2-SF16-pre-R33-reference')
+          assert hashlib.sha256(b.read_bytes()).hexdigest()=='78cae269c73eb080c8a508e839dcde15ce48888b3fc4317fa3311de49e5ee7bb'
+          server=ThreadingHTTPServer(('127.0.0.1',0),create_handler(str(b)))
+          thread=threading.Thread(target=server.serve_forever,daemon=True)
+          thread.start()
+          url=f'http://127.0.0.1:{server.server_port}'
+          pgn='[Event "Exposed Morphy development game"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0'
+          try:
+              assert b'c3x_game_review.js' in urllib.request.urlopen(url+'/review').read()
+              request=urllib.request.Request(url+'/api/review',data=json.dumps({'pgn':pgn,'max_cards':6}).encode(),headers={'Content-Type':'application/json'})
+              with urllib.request.urlopen(request,timeout=180) as response:
+                  result=json.load(response)
+              assert result['summary']['total_plies']==33
+              assert len(result['timeline'])==33 and len(result['cards'])==6
+              assert result['summary']['compared']+result['summary']['only_legal']==33
+              assert all(c['history_ply_count']==c['ply']-1 for c in result['cards'])
+              assert all(len(c['branches'])==2 for c in result['cards'])
+              Path('p8-review.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+              Path('p8-review.md').write_text(result['markdown'])
+              print('P8_NATIVE_REVIEW',json.dumps(result['summary']),flush=True)
+              print('P8_CARDS',json.dumps([(c['label'],c['rival_san'],c['reason']) for c in result['cards']]),flush=True)
+          finally:
+              server.shutdown();server.server_close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-p8-native-whole-game-review
+          path: |
+            p8-review.json
+            p8-review.md
+          if-no-files-found: error
