@@ -1,0 +1,113 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const PIECES={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+const REASONS={QUIET_30_100:"조용한 후보 비교",LARGE_ALTERNATIVE_GAP:"큰 대안 차이",NONFINITE_OR_BOUND:"수치 비교 유보",OTHER_CONTRAST:"추가 비교"};
+let result=null,current=null,busy=false;
+function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+function button(parent,text,fn){const b=add(parent,"button",text);b.type="button";b.addEventListener("click",fn);return b}
+function draw(fen,uci){
+  const board=$("board");board.replaceChildren();
+  const ranks=fen.split(" ")[0].split("/");
+  const marked=uci?[uci.slice(0,2),uci.slice(2,4)]:[];
+  ranks.forEach((line,r)=>{
+    let f=0;
+    for(const ch of line){
+      const n=/^[1-8]$/.test(ch)?Number(ch):1;
+      for(let j=0;j<n;j++,f++){
+        const sq=String.fromCharCode(97+f)+(8-r);
+        const el=add(board,"div",n===1&&PIECES[ch]?PIECES[ch]:"","sq "+((r+f)%2?"dark":"light")+(marked.includes(sq)?" marked":""));
+        el.title=sq;
+      }
+    }
+  });
+}
+function pointText(v){return v==null?"미정":(v>0?"+":"")+v+" cp"}
+function plot(){
+  const host=$("plot");host.replaceChildren();
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 850 180");
+  svg.setAttribute("role","group");svg.setAttribute("aria-label","백 관점 실제 수의 평가 변화");
+  const make=(tag,attrs)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));svg.append(el);return el};
+  const rows=result.timeline,finite=rows.filter(r=>r.white_played_cp!==null);
+  const bound=Math.max(100,...finite.map(r=>Math.abs(r.white_played_cp)));
+  const x=i=>38+i*784/Math.max(1,rows.length-1);
+  const y=v=>90-68*v/bound;
+  make("line",{x1:38,x2:822,y1:90,y2:90,stroke:"#8190a3","stroke-dasharray":"4 4"});
+  for(const [value,label] of [[bound,"+"+bound],[0,"0"],[-bound,String(-bound)]]){
+    const t=make("text",{x:3,y:y(value)+4,fill:"currentColor","font-size":10});t.textContent=label;
+  }
+  let prev=null;
+  rows.forEach((r,i)=>{
+    if(r.white_played_cp===null){prev=null;return}
+    const pt=[x(i),y(r.white_played_cp)];
+    if(prev)make("line",{x1:prev[0],y1:prev[1],x2:pt[0],y2:pt[1],stroke:"#8ecaff","stroke-width":2});
+    const dot=make("circle",{cx:pt[0],cy:pt[1],r:result.cards.some(c=>c.ply===r.ply)?5:3,fill:"#8ecaff",tabindex:0,role:"button","aria-label":r.display_label+" "+pointText(r.white_played_cp)});
+    dot.addEventListener("click",()=>selectPly(r.ply));dot.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPly(r.ply)}});
+    prev=pt;
+  });
+  host.append(svg);
+}
+function lineButtons(parent,frames){
+  if(!frames.length){add(parent,"p","후속 수순 없음");return}
+  for(const [i,frame] of frames.entries()){
+    button(parent,frame.san,()=>{draw(frame.fen,frame.uci);$("positionNote").textContent=(i+1)+"반수 이후 · "+frames.slice(0,i+1).map(f=>f.san).join(" ")});
+  }
+}
+function selectPly(ply){
+  current=result.timeline.find(r=>r.ply===ply);
+  if(!current)return;
+  $("boardTitle").textContent=current.display_label+" 직전";
+  draw(current.fen_before,current.played_uci);
+  $("positionNote").textContent=(current.side_to_move==="white"?"백":"흑")+" 차례 · 실제 수 "+current.played_san;
+  for(const b of $("timeline").children)b.classList.toggle("selected",Number(b.dataset.ply)===ply);
+  const d=$("detail");d.replaceChildren();
+  const card=result.cards.find(c=>c.ply===ply);
+  if(current.status==="ONLY_LEGAL_MOVE"){add(d,"p","합법 수가 하나뿐이므로 대안 비교를 하지 않았습니다.");return}
+  add(d,"h3",current.played_san+" vs "+current.rival_san);
+  add(d,"p","깊이 8 대안−실제: "+pointText(current.gap_cp)+" (수를 두는 쪽 기준).");
+  if(!card){add(d,"p","전수 예비 분석은 완료했지만 상세 해설 대상에는 선정되지 않았습니다.");return}
+  add(d,"p",REASONS[card.reason]+" · 깊이 8/10 예비 비교, 우열 미확정","muted");
+  const facts=add(d,"div","","facts");
+  if(!card.facts.length)add(facts,"p","측정한 개념에서 차이를 찾지 못했습니다.");
+  for(const f of card.facts){add(facts,"strong",f.label);add(facts,"p",card.played_san+": "+f.a+" / "+card.rival_san+": "+f.b);add(facts,"p",f.limit,"muted")}
+  for(const branch of card.branches){
+    const box=add(d,"div","","branch");add(box,"h3",branch.san+" 이후");
+    add(box,"p","깊이 10 주 변형","muted");lineButtons(box,branch.pv);
+    add(box,"p","상대 응수 "+branch.sampled+"/"+branch.total+"개 예시","muted");
+    for(const reply of branch.replies){const row=add(box,"div","","row");lineButtons(row,reply.frames)}
+  }
+  add(d,"p","규칙에서 측정한 차이와 제한된 엔진 수순입니다. 인과적 이유나 모든 응수의 최악값을 보장하지 않습니다.","muted");
+}
+function render(data){
+  result=data;$("review").classList.remove("hidden");$("export").disabled=false;
+  $("players").textContent=[data.headers.White,data.headers.Black].filter(Boolean).join(" vs ");
+  const stats=$("stats");stats.replaceChildren();
+  for(const [label,val] of [["전체 반수",data.summary.total_plies],["후보 비교",data.summary.compared],["상세 해설",data.summary.cards],["조용한 30–100cp",data.summary.quiet_30_100_available]]){
+    const el=add(stats,"div","","stat");add(el,"span",label);add(el,"strong",String(val));
+  }
+  const timeline=$("timeline");timeline.replaceChildren();
+  for(const r of data.timeline){const b=button(timeline,r.display_label,()=>selectPly(r.ply));b.dataset.ply=r.ply;if(data.cards.some(c=>c.ply===r.ply))b.classList.add("chosen")}
+  const cards=$("cards");cards.replaceChildren();
+  for(const c of data.cards){const box=add(cards,"div","","card");button(box,c.label+" · "+c.rival_san+" 비교",()=>selectPly(c.ply));add(box,"span","  "+REASONS[c.reason],"muted")}
+  plot();selectPly(data.cards[0]?.ply||data.timeline[0].ply);
+}
+$("back").addEventListener("click",()=>{if(current)selectPly(current.ply)});
+$("pgn").addEventListener("input",()=>{result=null;current=null;$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
+$("run").addEventListener("click",async()=>{
+  if(busy||!$("pgn").value.trim())return;
+  busy=true;result=null;current=null;$("review").classList.add("hidden");$("export").disabled=true;
+  $("run").disabled=$("pgn").disabled=$("count").disabled=true;
+  $("status").textContent="전체 수순을 실제 Stockfish로 검사하고 상세 해설을 생성하는 중입니다.";
+  try{
+    const response=await fetch("/api/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pgn:$("pgn").value,max_cards:Number($("count").value)})});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||"분석 실패");
+    if(data.schema!=="c3x-game-review-v1"||data.timeline.length!==data.summary.total_plies)throw Error("복기 응답 불일치");
+    render(data);$("status").textContent="대국 전체 분석 완료";
+  }catch(e){$("status").textContent="복기 실패: "+e.message}
+  finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false}
+});
+$("export").addEventListener("click",()=>{
+  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown],{type:"text/markdown;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="C3X-game-review.md";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)
+});
