@@ -27,6 +27,7 @@ from c3x_metamorphic_gap_audit import case_analysis as analyze_mirror_gap
 from c3x_evidence_strategy_commentary import annotate as source_plan_commentary, markdown as strategy_markdown
 from c3x_pgn_import import MAX_PGN_BYTES, parse_pgn_text
 from c3x_rival_scout import select_distinct_rival
+from c3x_game_review import review_game, MAX_CARDS
 
 SCHEMA = "c3x030-p3-local-interactive-product-v1"
 MAX_POST_BYTES = 4096
@@ -198,6 +199,10 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
             path = urlsplit(self.path)
             if path.path == "/" and not path.query:
                 self._response(200, FRONTEND.read_bytes(), "text/html; charset=utf-8")
+            elif path.path == "/review" and not path.query:
+                self._response(200, FRONTEND.with_name("c3x_game_review.html").read_bytes(), "text/html; charset=utf-8")
+            elif path.path == "/c3x_game_review.js" and not path.query:
+                self._response(200, FRONTEND.with_name("c3x_game_review.js").read_bytes(), "text/javascript; charset=utf-8")
             elif path.path == "/api/health" and not path.query:
                 self._json(200, {"schema": SCHEMA, "ready": True,
                                  "network_binding": "127.0.0.1",
@@ -218,7 +223,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
 
         def do_POST(self):
             path = urlsplit(self.path)
-            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror") or path.query:
+            if path.path not in ("/api/legal", "/api/pgn", "/api/rival", "/api/analyze", "/api/strategy", "/api/mirror", "/api/review") or path.query:
                 self._json(404, {"error": "P3_UNKNOWN_ROUTE"})
                 return
             if not self._is_same_origin():
@@ -231,13 +236,29 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                 declared_len = int(self.headers.get("Content-Length", "-1"))
             except ValueError:
                 declared_len = -1
-            max_len = MAX_PGN_REQUEST_BYTES if path.path == "/api/pgn" else MAX_POST_BYTES
+            max_len = MAX_PGN_REQUEST_BYTES if path.path in ("/api/pgn", "/api/review") else MAX_POST_BYTES
             if not 0 <= declared_len <= max_len:
                 self.close_connection = True
                 self._json(413, {"error": "P3_REQUEST_SIZE_LIMIT"})
                 return
             raw = self.rfile.read(declared_len)
             try:
+                if path.path == "/api/review":
+                    request = json.loads(raw.decode("utf-8"))
+                    if not isinstance(request, dict) or set(request) != {"pgn", "max_cards"}:
+                        raise ValueError("P8_BAD_REQUEST")
+                    if type(request["max_cards"]) is not int or not 1 <= request["max_cards"] <= MAX_CARDS:
+                        raise ValueError("P8_BAD_CARD_LIMIT")
+                    parse_pgn_text(request["pgn"])
+                    with engine_mutex:
+                        with chess.engine.SimpleEngine.popen_uci(engine_path, timeout=120) as engine:
+                            try:
+                                provenance = configure_engine(engine, engine_path, profile)
+                            except ValueError as exc:
+                                raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
+                            report = review_game(request["pgn"], engine, provenance, max_cards=request["max_cards"])
+                    self._json(200, report)
+                    return
                 if path.path == "/api/pgn":
                     self._json(200, pgn_import_payload(raw))
                     return
