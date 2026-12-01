@@ -43,6 +43,28 @@ const fs = require("fs");
        await page.locator("#detail .branch button").count()===0)
       throw Error("P8_DRILLDOWN_CONTRACT");
     await page.locator("#cards button").first().click();
+    if(!(await page.locator("#strategyNarrative").innerText()).includes("같은"))throw Error("P9_NARRATIVE_NOT_RENDERED");
+    const initialPair=await page.locator("#detail h3").first().innerText();
+    const scoutResp=page.waitForResponse(r=>r.url().endsWith("/api/rival")&&r.request().method()==="POST",{timeout:180000});
+    await page.getByRole("button",{name:"깊이 14에서 새 대안 찾기",exact:true}).click();
+    const scoutResponse=await scoutResp;
+    if(scoutResponse.status()!==200)throw Error("P9_SCOUT_HTTP_"+scoutResponse.status());
+    const scout=await scoutResponse.json();
+    await page.getByText("새 대안 탐색 완료",{exact:true}).waitFor();
+    if(scout.depth!==14||await page.locator("#detail h3").first().innerText()!==initialPair)
+      throw Error("P9_SCOUT_CHANGED_FIXED_PAIR");
+    const newRival=scout.scout_candidates.find(v=>v.uci!==card.engine_report.root_candidates[0].move_uci);
+    const alternative=page.locator("#alternativeScout .row").filter({hasText:"#"+newRival.rank+" "+newRival.san+" ·"});
+    const compareResp=page.waitForResponse(r=>r.url().endsWith("/api/review/card")&&r.request().method()==="POST",{timeout:180000});
+    await alternative.getByRole("button",{name:"이 수와 비교"}).click();
+    const compareResponse=await compareResp;
+    if(compareResponse.status()!==200)throw Error("P9_COMPARE_HTTP_"+compareResponse.status());
+    const newCard=await compareResponse.json();
+    await page.getByText("선택 국면 상세 해설 완료",{exact:true}).waitFor();
+    if(newCard.engine_report.root_candidates[1].move_uci!==newRival.uci||
+       newCard.narrative.roots[1].uci!==newRival.uci)
+      throw Error("P9_SELECTED_PAIR_MISMATCH");
+    fs.writeFileSync("p9-rival-and-card.json",JSON.stringify({scout,newCard},null,2)+"\n");
     const dl=page.waitForEvent("download");
     await page.locator("#export").click();
     const download=await dl;
@@ -53,6 +75,6 @@ const fs = require("fs");
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:"p8-browser-mobile.png",fullPage:true});
     if(errors.length)throw Error(errors.join(";"));
-    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,export:true,errors:errors.length}));
+    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,narrative:true,deep_scout:true,explicit_pair:true,export:true,errors:errors.length}));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
