@@ -10,15 +10,13 @@ from c3x_game_review import line_frames
 from c3x_strategy_narrative import replay, balance, center
 
 SCHEMA="c3x-p10-plan-coach-v1"
-GOALS=("central","material","development")
-LABELS={"central":"중앙 공격 범위 확대","material":"기물값 유지 또는 증가","development":"초기 칸의 마이너피스 이동"}
-
-def development(b,color):
-    home=(chess.B1,chess.G1,chess.C1,chess.F1) if color else (chess.B8,chess.G8,chess.C8,chess.F8)
-    return sum(b.piece_at(s) in (chess.Piece(chess.KNIGHT,color),chess.Piece(chess.BISHOP,color)) for s in home)
+GOALS=("central","material","mobility")
+LABELS={"central":"중앙 공격 범위 확대","material":"기물값 유지 또는 증가","mobility":"마이너피스의 기하학적 활동 범위 확대"}
 
 def measures(b,color):
-    return {"central":len(center(b,color)),"material":balance(b,color),"development":-development(b,color)}
+    own=chess.SquareSet(b.occupied_co[color])
+    mobility=sum(len(b.attacks(s)-own) for kind in (chess.KNIGHT,chess.BISHOP) for s in b.pieces(kind,color))
+    return {"central":len(center(b,color)),"material":balance(b,color),"mobility":mobility}
 
 def observed_goals(before,after):
     return [g for g in GOALS if (after[g]>=before[g] if g=="material" else after[g]>before[g])]
@@ -41,14 +39,14 @@ def verify_root(board,root):
         if v in seen:raise ValueError("P10_DUPLICATE_FIRST_REPLY")
         seen.add(v)
         after_reply=b.copy(stack=True);after_reply.push_uci(v)
-        if after_reply.move_stack[-1].uci()!=v:raise ValueError("P10_REPLY_IDENTITY")
+        if b.san(chess.Move.from_uci(v))!=node["opponent_move"]["action_san"]:raise ValueError("P10_REPLY_IDENTITY")
         base=measures(after_reply,color)
         branch_paths=[]
         # Collect leaf paths from actual second layer, not from arbitrary client text.
         children=node["next_opponent_replies"] or [node]
         for leaf in children:
             trace=leaf["trace_uci"]
-            if trace[:2]!=[move.uci(),v] or len(trace)>5:raise ValueError("P10_PATH_IDENTITY")
+            if trace[:2]!=[move.uci(),v] or trace[:len(node["trace_uci"])]!=node["trace_uci"] or len(trace)>5:raise ValueError("P10_PATH_IDENTITY")
             frames=line_frames(board,trace);events=replay(board,frames)
             end=board.copy(stack=True)
             for u in trace:end.push_uci(u)
@@ -94,7 +92,7 @@ def answer_pack(roots):
         return f"{r['san']}: "+(", ".join(labels)+"가 모든 비교 가능 표본 경로에 나타났다." if labels else "여러 첫 응수에 걸쳐 모든 표본에서 반복되는 목표를 확정하지 못했다.")
     return {"coverage":[coverage(r) for r in roots],"common_plan":[repeat(r) for r in roots],
             "comparison":comparison,
-            "limitations":"첫 상대 응수 최대 2개, 다음 상대 응수 최대 2개, 원래 착수자의 후속 수는 엔진 선택 한 개씩이다. 5반수 비종료 경로만 목표 비교에 사용하며 조기 종료는 별도 표시한다. 목표는 첫 응수 직후 기준의 관측 결과이지 전략적 의도, 강제성, 확률 또는 목표 달성 비용이 아니다. 초기 칸 지표는 실제 기물 정체성이나 발전의 질을 보장하지 않는다."}
+            "limitations":"첫 상대 응수 최대 2개, 다음 상대 응수 최대 2개, 원래 착수자의 후속 수는 엔진 선택 한 개씩이다. 5반수 비종료 경로만 목표 비교에 사용하며 조기 종료는 별도 표시한다. 목표는 첫 응수 직후 기준의 관측 결과이지 전략적 의도, 강제성, 확률 또는 목표 달성 비용이 아니다. 공격 범위와 활동 범위는 기하학적 지표이며 합법 포획, 기물 안전, 전략적 가치의 증명이 아니다."}
 
 def produce(board, ua, ub, engine):
     if not isinstance(board,chess.Board) or not board.is_valid() or board.is_game_over(claim_draw=False):
