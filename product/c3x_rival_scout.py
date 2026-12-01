@@ -9,7 +9,9 @@ SCHEMA = "c3x-distinct-rival-scout-v1"
 
 
 def select_distinct_rival(board: chess.Board, played_uci: str,
-                          engine: chess.engine.SimpleEngine) -> dict:
+                          engine: chess.engine.SimpleEngine, *, depth=DEPTH) -> dict:
+    if type(depth) is not int or depth not in (9, 14, 18):
+        raise ValueError("P9_BAD_SCOUT_DEPTH")
     if not isinstance(board, chess.Board) or not board.is_valid() or board.is_game_over(claim_draw=False):
         raise ValueError("P3_RIVAL_INVALID_OR_TERMINAL_BOARD")
     try:
@@ -21,7 +23,7 @@ def select_distinct_rival(board: chess.Board, played_uci: str,
 
     count = min(MULTIPV, board.legal_moves.count())
     infos = engine.analyse(
-        board, chess.engine.Limit(depth=DEPTH), multipv=count,
+        board, chess.engine.Limit(depth=depth), multipv=count,
         game=object(), info=chess.engine.INFO_ALL
     )
     if isinstance(infos, dict):
@@ -39,7 +41,7 @@ def select_distinct_rival(board: chess.Board, played_uci: str,
         if move.uci() in seen:
             raise ValueError("P3_RIVAL_DUPLICATE_SOURCE_MOVE")
         seen.add(move.uci())
-        if (type(info.get("depth")) is not int or info["depth"] < DEPTH
+        if (type(info.get("depth")) is not int or info["depth"] < depth
                 or type(info.get("nodes")) is not int or info["nodes"] <= 0
                 or info.get("score") is None):
             raise ValueError("P3_RIVAL_INCOMPLETE_SOURCE_SCORE")
@@ -69,7 +71,7 @@ def select_distinct_rival(board: chess.Board, played_uci: str,
         "rival": rival,
         "scout_candidates": candidates,
         "selection_rule": "FIRST_STOCKFISH_MULTIPV_RANKED_MOVE_DISTINCT_FROM_PLAYED",
-        "depth": DEPTH,
+        "depth": depth,
         "multipv": count,
         "score_perspective": "SIDE_TO_MOVE",
         "not_global_best_proof": True,
