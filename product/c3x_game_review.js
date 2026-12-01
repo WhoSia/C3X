@@ -98,7 +98,7 @@ function selectPly(ply){
     add(story,"h3","전략 해설 — 수순으로 확인하는 차이");
     add(story,"p",card.narrative.comparison);
     for(const root of card.narrative.roots){
-      add(story,"strong",root.san);add(story,"p",root.immediate_text);
+      add(story,"strong",root.san);add(story,"p",root.immediate_text);add(story,"p",root.pv_material_text);
       for(const line of root.replies)add(story,"p",line.text);
     }
     add(story,"p","단순 기물값과 중앙 공격 그래프를 사용하며, 수순의 강제성 또는 엔진 내부 인과관계를 증명하지 않습니다.","muted");
