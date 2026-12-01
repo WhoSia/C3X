@@ -33,17 +33,26 @@ const fs = require("fs");
     await page.locator('#timeline button[data-ply="'+unc.ply+'"]').click();
     if(!(await page.locator("#detail").innerText()).includes("상세 해설 대상에는 선정되지 않았습니다"))
       throw Error("P8_UNSELECTED_PREVIEW");
+    const cardResponse=page.waitForResponse(r=>r.url().endsWith("/api/review/card")&&r.request().method()==="POST");
+    await page.getByRole("button",{name:"이 국면 상세 해설",exact:true}).click();
+    const extraResponse=await cardResponse;
+    if(extraResponse.status()!==200)throw Error("P8_DRILLDOWN_HTTP_"+extraResponse.status());
+    const extra=await extraResponse.json();
+    await page.getByText("선택 국면 상세 해설 완료",{exact:true}).waitFor();
+    if(extra.ply!==unc.ply||extra.history_ply_count!==unc.ply-1||extra.profile!=="quick"||
+       await page.locator("#detail .branch button").count()===0)
+      throw Error("P8_DRILLDOWN_CONTRACT");
     await page.locator("#cards button").first().click();
     const dl=page.waitForEvent("download");
     await page.locator("#export").click();
     const download=await dl;
     await download.saveAs("p8-browser-review.md");
-    if(fs.readFileSync("p8-browser-review.md","utf8")!==data.markdown)
+    if(!fs.readFileSync("p8-browser-review.md","utf8").startsWith(data.markdown)||!fs.readFileSync("p8-browser-review.md","utf8").includes(extra.markdown))
       throw Error("P8_EXPORT_DRIFT");
     await page.screenshot({path:"p8-browser-desktop.png",fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:"p8-browser-mobile.png",fullPage:true});
     if(errors.length)throw Error(errors.join(";"));
-    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,export:true,errors:errors.length}));
+    console.log("P8_BROWSER_PASS",JSON.stringify({timeline:33,cards:6,board:64,replay:true,drilldown:true,export:true,errors:errors.length}));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
