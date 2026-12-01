@@ -492,6 +492,28 @@
       "Q": 0.97,
       "gate": "HISTORY_AWARE_PLAN_COACH_BROWSER_PASS_UTILITY_HOLD",
       "evidence": "CI46665941464 job142707768830; 44 unit tests; actual Chromium 33 plies/6 cards, 1...e5/d5 plan 2/29 and 2/31 first-response coverage, 4 leaves each, 18 engine queries; central 4/4 vs3/4, material 4/4 vs4/4, geometric mobility 4/4 vs2/4. 0 JS errors. Artifact15497336022 SHA ce06350fd9394c581f0d5364e5bb37b9e9b06662c9d86892cbcd79a75990a395, CRC7/7; no learner claim."
+    },
+    {
+      "id": "B-R68-RESPONSE-POLICY-PORTFOLIO",
+      "scope": "six exposed historical R64 games, 12 roots, 361 legal first replies at two depths, one own move per reply",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.16,
+      "X": 0.82,
+      "Q": 0.98,
+      "gate": "FULL_FIRST_RESPONSE_AUDIT_PASS_UNIVERSAL_PLAN_CLAIM_FAIL",
+      "evidence": "CI46678146390 job142751661654:746 native queries,722 eligible depth-response observations; 8/12 top2 stable across d8/12; 34/36 direction matches including 12 structural material ties,22/24 nonmaterial matches,one strict reversal,10 sample-unanimous/full-not. Material nondecrease tautological at one-own-move horizon. Artifact15504093120 SHA78a3090bddb42e37fa6e1feddc6d3aebbed031cf2efca5026512490817a9b9da CRC verified. Not independent, not P10 five-ply replication."
+    },
+    {
+      "id": "B-P11-STUDY-WORKSPACE",
+      "scope": "one exposed historical PGN, same-origin Chromium saved session restore",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.14,
+      "X": 0.86,
+      "Q": 0.97,
+      "gate": "LOCAL_STUDY_RESTORE_PASS_LEARNER_UTILITY_HOLD",
+      "evidence": "CI46678241501 job142752013049:44 inherited unit tests and native browser acceptance; 33 plies,6 cards, pair-specific plan, note and progress1/1 restored after reload; zero analysis API POSTs, zero JS errors. Artifact15505240958 SHA b59369a790e5e5b0bb4625f4107031140897f145129d9b8cd830a18a11fbdabb CRC8/8. No multi-session stress or learner test."
     }
   ],
   "tasks": [
@@ -1010,12 +1032,26 @@
       "F": 0.82,
       "B": 0.8,
       "Q": 0.96,
+      "gate": "P11_LOCAL_STUDY_RESTORE_PASS",
+      "reason": "P10 deterministic conditional question tabs now usable; macro bottleneck is an integrated study workflow and richer explanation synthesis rather than isolated additional metrics. P11 same-origin IndexedDB archive and real browser restore verified; no learner benefit or durable cloud backup."
+    },
+    {
+      "id": "R36-T37",
+      "track": "B",
+      "action": "Test nontrivial horizon-aware conditional goals and support-sensitive explanation contracts on prospectively admitted quiet positions, with independent value/goal-cost checks and PV-only comparison; connect useful outputs to practical commentary",
+      "V": 0.99,
+      "N": 0.92,
+      "X": 0.88,
+      "U": 0.99,
+      "F": 0.76,
+      "B": 0.82,
+      "Q": 0.96,
       "gate": "READY_DESIGN",
-      "reason": "P10 deterministic conditional question tabs now usable; macro bottleneck is an integrated study workflow and richer explanation synthesis rather than isolated additional metrics."
+      "reason": "R68 direct support audit shows direction reversal, magnitude distortion and structural material tautology. Next distinguish actual strategic advantage from geometrical outcome prevalence and compare human-useful explanations."
     }
   ],
-  "selected": "Track B P11 study workspace T36, richer evidence-linked answers; retain T32/T33 salience/learner validation and T28/T30 independent research.",
-  "selection_reason": "User explicitly prefers macro capabilities before micro optimization. P8 now closes whole-game review workflow; coherent strategy commentary is next product bottleneck. T32 has not passed its prospective gate.",
+  "selected": "Balanced program priority: T37 research on nontrivial plan/response contrasts and T30/T28 independent scientific gates; development of coherent evidence-selectable human-adaptive explanation. T32/T33 prospective salience and blinded comparison remain open.",
+  "selection_reason": "User reaffirmed roughly equal research and development emphasis, not a rigid per-loop ratio. R68 tests a product assumption with native data; P11 enables reuse of resulting explanations. Neither certifies the other.",
   "transitions": [
     {
       "iteration": 1,
@@ -1296,7 +1332,15 @@
       "to": "P10_CONDITIONAL_PLAN_COACH_BROWSER_PASS",
       "evidence": "CI46665941464 artifact15497336022",
       "limit": "single exposed game and selected plan; geometric proxies, no all-reply guarantee, no human trial"
+    },
+    {
+      "iteration": 23,
+      "task": "R36-T36",
+      "from": "READY_DESIGN",
+      "to": "P11_LOCAL_STUDY_RESTORE_PASS",
+      "evidence": "CI46678241501 artifact15505240958",
+      "limit": "single game, same-origin restore; no learner effect"
     }
   ],
-  "next": "P11 completed-game study sessions, reusable review, evidence-linked questions; compare actual explanation quality and usefulness prospectively. Claude A1/A3 independent reproduction remains HOLD."
+  "next": "Research: nontrivial multi-reply goal persistence and independent value checks on prospectively admitted quiet positions; development: coherent evidence-linked explanation, preserve multiple rival cards and learner-level adaptation. Maintain scientific 0.34 gates."
 }
