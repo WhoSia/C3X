@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const PIECES={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
 const REASONS={QUIET_30_100:"조용한 후보 비교",LARGE_ALTERNATIVE_GAP:"큰 대안 차이",NONFINITE_OR_BOUND:"수치 비교 유보",OTHER_CONTRAST:"추가 비교",USER_SELECTED:"직접 선택한 국면"};
-let result=null,current=null,busy=false,extras=new Map(),discoveries=new Map();
+let result=null,current=null,busy=false,extras=new Map(),discoveries=new Map(),plans=new Map(),coachTopics=new Map();
 function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
 function button(parent,text,fn){const b=add(parent,"button",text);b.type="button";b.addEventListener("click",fn);return b}
 function draw(fen,uci){
@@ -103,6 +103,39 @@ function selectPly(ply){
     }
     add(story,"p","단순 기물값과 중앙 공격 그래프를 사용하며, 수순의 강제성 또는 엔진 내부 인과관계를 증명하지 않습니다.","muted");
   }
+  const coach=add(d,"div","","facts");coach.id="planCoach";
+  add(coach,"h3","전략 코치 — 여러 응수에서 나타나는 계획");
+  const pair=card.engine_report.root_candidates.map(x=>x.move_uci),key=ply+"|"+pair.join("|");
+  const plan=plans.get(key);
+  const requestPlan=button(coach,plan?"계획 다시 분석":"두 후보의 미래 계획 비교",()=>fetchPlan(ply,pair));
+  requestPlan.disabled=busy;
+  if(plan){
+    const topic=coachTopics.get(key)||"common";
+    const tabs=add(coach,"div","","row");
+    for(const [id,label] of [["common","공통 계획은?"],["tradeoff","무엇이 달라지나?"],["reply","어떤 응수가 가능한가?"],["limits","어디까지 믿을 수 있나?"]]){
+      const t=button(tabs,label,()=>{coachTopics.set(key,id);selectPly(ply)});
+      t.setAttribute("aria-pressed",String(topic===id));
+      if(topic===id)t.classList.add("selected");
+    }
+    const answer=add(coach,"div","","coach-answer");
+    if(topic==="common"){
+      for(const line of plan.answers.common_plan)add(answer,"p",line);
+      for(const line of plan.answers.coverage)add(answer,"p",line,"muted");
+    }else if(topic==="tradeoff"){
+      for(const item of plan.answers.comparison){
+        add(answer,"p",item.label+": "+plan.roots.map((r,i)=>r.san+" "+item.counts[i]+"/"+item.denominators[i]+" 경로").join(" · "));
+      }
+      add(answer,"p","표본 경로별 관측 결과이며 목표 달성 비용이나 우열 판정은 아닙니다.","muted");
+    }else if(topic==="reply"){
+      for(const r of plan.roots){
+        add(answer,"h3",r.san+" 이후");
+        for(const p of r.paths){
+          const line=add(answer,"div","","row");lineButtons(line,p.frames);
+          add(answer,"p",p.terminal!==null?"종료 결과: "+p.terminal:p.goals===null?"비교 길이 미달":"첫 응수 이후 관측 목표: "+(p.goals.map(g=>plan.answers.comparison.find(x=>x.goal===g).label).join(", ")||"없음"),"muted");
+        }
+      }
+    }else add(answer,"p",plan.answers.limitations);
+  }else add(coach,"p","별도 깊이 8의 두 층 응수 탐색으로 관측된 결과를 비교합니다. 실제 대국 이력을 보존하며, 해설 카드의 후보는 바꾸지 않습니다.","muted");
   const facts=add(d,"div","","facts");
   if(!card.facts.length)add(facts,"p","측정한 개념에서 차이를 찾지 못했습니다.");
   for(const f of card.facts){add(facts,"strong",f.label);add(facts,"p",card.played_san+": "+f.a+" / "+card.rival_san+": "+f.b);add(facts,"p",f.limit,"muted")}
@@ -115,7 +148,7 @@ function selectPly(ply){
   add(d,"p","규칙에서 측정한 차이와 제한된 엔진 수순입니다. 인과적 이유나 모든 응수의 최악값을 보장하지 않습니다.","muted");
 }
 function render(data){
-  extras.clear();discoveries.clear();result=data;$("review").classList.remove("hidden");$("export").disabled=false;
+  extras.clear();discoveries.clear();plans.clear();coachTopics.clear();result=data;$("review").classList.remove("hidden");$("export").disabled=false;
   $("players").textContent=[data.headers.White,data.headers.Black].filter(Boolean).join(" vs ");
   const stats=$("stats");stats.replaceChildren();
   for(const [label,val] of [["전체 반수",data.summary.total_plies],["후보 비교",data.summary.compared],["상세 해설",data.summary.cards],["조용한 30–100cp",data.summary.quiet_30_100_available]]){
@@ -149,6 +182,25 @@ async function fetchCard(ply,profile,rival){
   }catch(e){$("status").textContent="상세 해설 실패: "+e.message}
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false;if(current)selectPly(current.ply)}
 }
+async function fetchPlan(ply,pair){
+  if(busy||!result)return;
+  const source=result,row=source.timeline.find(r=>r.ply===ply),key=ply+"|"+pair.join("|");
+  if(!row||row.status!=="COMPARED")return;
+  busy=true;$("run").disabled=$("pgn").disabled=$("count").disabled=true;selectPly(ply);
+  $("status").textContent="선택 후보의 두 층 미래 계획을 비교합니다.";
+  try{
+    const response=await fetch("/api/review/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      fen:row.fen_before,move_a:pair[0],move_b:pair[1],history:source.timeline.slice(0,ply-1).map(r=>r.played_uci)
+    })});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||"분석 실패");
+    if(result!==source||data.schema!=="c3x-p10-plan-coach-v1"||data.fen!==row.fen_before||
+       data.history_ply_count!==ply-1||data.pair.join(",")!==pair.join(","))
+      throw Error("계획 응답 불일치");
+    plans.set(key,data);$("status").textContent="미래 계획 비교 완료";
+  }catch(e){$("status").textContent="계획 비교 실패: "+e.message}
+  finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false;if(current)selectPly(current.ply)}
+}
 async function findRivals(ply,depth){
   if(busy||!result)return;
   const source=result,row=source.timeline.find(r=>r.ply===ply);
@@ -168,7 +220,7 @@ async function findRivals(ply,depth){
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false;if(current)selectPly(current.ply)}
 }
 $("back").addEventListener("click",()=>{if(current)selectPly(current.ply)});
-$("pgn").addEventListener("input",()=>{result=null;current=null;extras.clear();discoveries.clear();$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
+$("pgn").addEventListener("input",()=>{result=null;current=null;extras.clear();discoveries.clear();plans.clear();coachTopics.clear();$("review").classList.add("hidden");$("export").disabled=true;$("status").textContent="기보가 바뀌었습니다. 다시 분석하세요."});
 $("run").addEventListener("click",async()=>{
   if(busy||!$("pgn").value.trim())return;
   busy=true;result=null;current=null;$("review").classList.add("hidden");$("export").disabled=true;
@@ -184,6 +236,6 @@ $("run").addEventListener("click",async()=>{
   finally{busy=false;$("run").disabled=$("pgn").disabled=$("count").disabled=false}
 });
 $("export").addEventListener("click",()=>{
-  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; "))],{type:"text/markdown;charset=utf-8"}));
+  if(!result)return;const url=URL.createObjectURL(new Blob([result.markdown,...Array.from(extras.values()).sort((a,b)=>a.ply-b.ply).map(c=>"\n\n## "+c.label+" — 추가 상세 해설 ("+c.profile+")\n\n"+c.markdown),...Array.from(discoveries.entries()).sort((a,b)=>a[0]-b[0]).map(([ply,scout])=>"\n\n## "+ply+"번째 반수 — 추가 대안 탐색\n\n깊이 "+scout.depth+" · "+scout.scout_candidates.map(v=>v.rank+". "+v.san+" "+(v.score_cp===null?"mate "+v.mate_plies:v.score_cp+" cp")+" ["+v.bound+"]").join("; ")),...Array.from(plans.entries()).map(([key,p])=>"\n\n## "+key+" — 미래 계획 비교\n\n"+p.answers.coverage.join("\n\n")+"\n\n"+p.answers.common_plan.join("\n\n")+"\n\n"+p.answers.comparison.map(g=>g.label+": "+g.counts.map((n,i)=>n+"/"+g.denominators[i]).join(" / ")).join("\n\n")+"\n\n"+p.roots.map(r=>r.san+": "+r.paths.map(path=>path.frames.map(f=>f.san).join(" ")).join("; ")).join("\n\n")+"\n\n"+p.answers.limitations)],{type:"text/markdown;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="C3X-game-review.md";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)
 });
