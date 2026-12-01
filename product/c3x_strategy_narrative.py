@@ -120,6 +120,22 @@ def narrative(board, branches):
         comparison=f"같은 {horizon}반수의 주 변형에서 {a['san']}의 기물값 변화는 {delta_text(ma)}, {b['san']}는 {delta_text(mb)}이다. 기물값 차이는 위치적 보상이나 강제 결과를 뜻하지 않는다."
     else:
         comparison=f"같은 {horizon}반수의 주 변형에서 두 후보의 기물값 변화는 모두 {delta_text(ma)}이다. 이 물질 비교만으로 우열을 설명할 수 없다."
+    # A concrete material witness belongs to its own branch and horizon.
+    # Mention the actual captures, including later recaptures, instead of
+    # classifying the initial move as a blunder/sacrifice from material alone.
+    for root in roots:
+        sequence=root["pv"][:horizon]
+        captures=[e for e in sequence if e["capture"] is not None]
+        if captures:
+            parts=[]
+            for e in captures:
+                subject="우리 쪽" if e["actor"]=="own" else "상대"
+                parts.append(f"{e['san']}에서 {subject}이 {e['capture_square']}의 {e['capture']}을(를) 잡는다")
+            root["pv_material_text"]="주 변형의 비교 구간: "+"; ".join(parts)+"."
+        else:
+            root["pv_material_text"]="주 변형의 비교 구간에서는 실제 포획이 없다."
+        if sequence[-1]["mate"]:
+            root["pv_material_text"]+=" 이 구간 마지막 수는 체크메이트다."
     if a["total"]!=b["total"]:
         comparison+=f" 직후 합법 응수는 각각 {a['total']}개와 {b['total']}개로 다르지만, 개수 자체가 우열의 근거는 아니다."
     return {"schema":SCHEMA,"roots":roots,"comparison":comparison,"equal_horizon_plies":horizon,
@@ -130,7 +146,7 @@ def narrative(board, branches):
 def markdown(report):
     out=["## 전략 해설 — 수순으로 확인하는 차이","",report["comparison"],""]
     for root in report["roots"]:
-        out.extend([f"### {root['san']}",root["immediate_text"],"",
+        out.extend([f"### {root['san']}",root["immediate_text"],root["pv_material_text"],"",
                     f"전체 합법 응수 {root['total']}개 중 {root['sampled']}개 예시:"])
         for line in root["replies"]:
             out.append("- "+line["text"])
