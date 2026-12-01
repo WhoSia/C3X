@@ -459,6 +459,17 @@
       "Q": 0.98,
       "gate": "PGN_PRODUCT_BROWSER_ACCEPTANCE_PASS_HUMAN_UTILITY_HOLD",
       "evidence": "R52 CI46459622283; P3-V Chromium CI46459757062; four PGN plies, played e7e5, distinct MultiPV rival d7d5, full one-ply history, Quick and Audit browser paths, Audit depths8/10/14/18/22, zero JS exceptions; artifact15399295653 SHA b54bf53593f29a14585644058a3957ed343b163f6271002271634b40fbaa9a29. No learner or competitor superiority claim."
+    },
+    {
+      "id": "B-P8-WHOLE-GAME-REVIEW",
+      "scope": "one exposed Morphy 33-ply standard-start game; fixed finite-depth native and Chromium product acceptance",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.14,
+      "X": 0.88,
+      "Q": 0.98,
+      "gate": "WHOLE_GAME_PRODUCT_ACCEPTANCE_PASS_SALIENCE_UTILITY_HOLD",
+      "evidence": "CI46584703628, 33 plies,32 comparable,1 only legal,30 finite pairs,7 quiet 30–100cp,2 reserved,6 automatic cards,97 scan calls, actual replay and on-demand quick card/export; 0 JS errors; exact local artifact15456058847 SHA fe724b0c323d5dc3366d11e973f6503a23fef0b90f21a1c561dd08e30944920f. No prospective salience validation."
     }
   ],
   "tasks": [
@@ -937,10 +948,24 @@
       "Q": 0.96,
       "gate": "READY_DESIGN",
       "reason": "Claude-reported BinProp label-swap both-direction plausibility is a serious but bundle-HOLD warning. Reproduce before accepting; no single weighted quality score and no learner claim without blind user study."
+    },
+    {
+      "id": "R36-T34",
+      "track": "B",
+      "action": "Build full-game review workspace and user-selectable detailed candidate commentary, then coherent plan and threat narrative P9",
+      "V": 0.98,
+      "N": 0.8,
+      "X": 0.55,
+      "U": 0.99,
+      "F": 0.9,
+      "B": 0.8,
+      "Q": 0.95,
+      "gate": "P8_PRODUCT_ACCEPTANCE_PASS_P9_NEXT",
+      "reason": "User prioritizes macro product development. P8 native + Chromium pass; next missing capability is substantive contextual strategic narrative rather than raw metrics. Keep T32 prospective salience, T33 blind evaluation, T28/T30 independent cohort separate."
     }
   ],
-  "selected": "Track B: R36-T32 pre-outcome full-game moment triage, then T33 label-swap robustness and blinded learner evaluation; keep R36-T04 competitor bundle HOLD. Track A: R36-T30 fresh near-equal cohort and R36-T28 full legal Maia policy remain separate.",
-  "selection_reason": "P7 closes the practical PGN entry bottleneck with native browser acceptance. Next Track B bottleneck is selecting quiet and strategically meaningful moments without outcome leakage, then testing contrastive faithfulness and human utility. Track A keeps its independent prospective/causal gates; no cross-track authority transfer.",
+  "selected": "Track B product-first: T34 P9 coherent strategy commentary; retain T32 prospective salience evaluation and T33 blind contrastive/learner tests. T28/T30 research remain independent.",
+  "selection_reason": "User explicitly prefers macro capabilities before micro optimization. P8 now closes whole-game review workflow; coherent strategy commentary is next product bottleneck. T32 has not passed its prospective gate.",
   "transitions": [
     {
       "iteration": 1,
@@ -1197,7 +1222,15 @@
       "to": "PGN_PRODUCT_BROWSER_ACCEPTANCE_PASS_HUMAN_UTILITY_HOLD",
       "evidence": "P3-V CI46459757062 job141992420724; R52 CI46459622283 job141991961513; P7 artifact15399295653",
       "limit": "one standard-start PGN fixture and one low-material audit fixture; no all-game salience, human evaluation or competitor ranking"
+    },
+    {
+      "iteration": 20,
+      "task": "R36-T34",
+      "from": "READY_DESIGN",
+      "to": "P8_PRODUCT_ACCEPTANCE_PASS_P9_NEXT",
+      "evidence": "CI46584703628 job142427625747; artifact15456058847",
+      "limit": "one exposed PGN; no long-game latency, deep drill-down browser test, or pedagogical validity"
     }
   ],
-  "next": "Track B: T32 full-game moment triage with quiet coverage and frozen source strata; T33 evidence-frozen label swap and blinded multi-axis commentary evaluation. Track A: T30 prospective independent full-response near-equal cohort, T28 complete legal Maia policy; T04 competitor comparison remains bundle HOLD."
+  "next": "P9 contextual plan, threat, role and alternative explanations grounded in replay evidence; P10 interactive coach; P11 study and evaluation. Preserve scientific 0.34 gates."
 }
