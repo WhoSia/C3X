@@ -54,6 +54,36 @@ def choose_cards(rows, limit):
     return sorted(chosen, key=lambda pair: pair[0]["ply"])
 
 
+def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
+    """One commentary card on a validated history-preserving candidate pair."""
+    report = generate(b, row["played_uci"], row["rival_uci"], engine, analysis_profile=profile)
+    if provenance is not None:
+        report["engine_provenance"] = provenance
+    concepts = contrast(b, row["played_uci"], row["rival_uci"])
+    facts = [{"label": DESCRIPTIONS[k], "a": format_concept_value(k, v["first"]),
+              "b": format_concept_value(k, v["second"]), "limit": METRIC_LIMITS[k]}
+             for k,v in concepts["concept_dimensions_different"].items()]
+    branches = []
+    for root in report["root_candidates"]:
+        probe = root["opponent_reply_probe"]
+        lines = []
+        for reply in probe["reply_lines"]:
+            trace = [root["move_uci"], reply["opponent_reply_uci"]]
+            follow = reply["measured_own_contingent_followup_uci_or_null"]
+            if follow is not None:
+                trace.append(follow)
+            lines.append({"frames": line_frames(b, trace)})
+        pv = root["forced_root_evaluations"][str(report["forced_root_depths"][-1])]["pv_uci"]
+        branches.append({"san": root["facts"]["san"], "pv": line_frames(b, pv),
+                         "sampled": probe["sampled_reply_count"], "total": probe["opponent_replies_total"],
+                         "replies": lines})
+    return {"ply": row["ply"], "label": row["display_label"], "reason": reason,
+                  "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
+                  "played_san": row["played_san"], "rival_san": row["rival_san"],
+                  "profile": profile, "facts": facts, "branches": branches, "engine_report": report,
+                  "markdown": make_markdown(report) + "\n\n" + markdown_append(concepts)}
+
+
 def review_game(pgn, engine, provenance=None, *, max_cards=6):
     if type(max_cards) is not int or not 1 <= max_cards <= MAX_CARDS:
         raise ValueError("P8_BAD_CARD_LIMIT")
@@ -99,32 +129,7 @@ def review_game(pgn, engine, provenance=None, *, max_cards=6):
         b = chess.Board()
         for token in pos["history_uci"]:
             b.push_uci(token)
-        report = generate(b, row["played_uci"], row["rival_uci"], engine, analysis_profile="quick")
-        if provenance is not None:
-            report["engine_provenance"] = provenance
-        concepts = contrast(b, row["played_uci"], row["rival_uci"])
-        facts = [{"label": DESCRIPTIONS[k], "a": format_concept_value(k, v["first"]),
-                  "b": format_concept_value(k, v["second"]), "limit": METRIC_LIMITS[k]}
-                 for k,v in concepts["concept_dimensions_different"].items()]
-        branches = []
-        for root in report["root_candidates"]:
-            probe = root["opponent_reply_probe"]
-            lines = []
-            for reply in probe["reply_lines"]:
-                trace = [root["move_uci"], reply["opponent_reply_uci"]]
-                follow = reply["measured_own_contingent_followup_uci_or_null"]
-                if follow is not None:
-                    trace.append(follow)
-                lines.append({"frames": line_frames(b, trace)})
-            pv = root["forced_root_evaluations"]["10"]["pv_uci"]
-            branches.append({"san": root["facts"]["san"], "pv": line_frames(b, pv),
-                             "sampled": probe["sampled_reply_count"], "total": probe["opponent_replies_total"],
-                             "replies": lines})
-        cards.append({"ply": row["ply"], "label": row["display_label"], "reason": reason,
-                      "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
-                      "played_san": row["played_san"], "rival_san": row["rival_san"],
-                      "facts": facts, "branches": branches, "engine_report": report,
-                      "markdown": make_markdown(report) + "\n\n" + markdown_append(concepts)})
+        cards.append(build_card(b, row, reason, engine, provenance))
     compared = sum(r["status"] == "COMPARED" for r in rows)
     quiet = sum(r["status"] == "COMPARED" and r["quiet"] and r["gap_cp"] is not None
                 and 30 <= abs(r["gap_cp"]) <= 100 for r in rows)
