@@ -75,6 +75,10 @@ const fs = require("fs");
        plan.pair.join(",")!==newCard.engine_report.root_candidates.map(x=>x.move_uci).join(",")||
        plan.roots.some(r=>r.paths.length<1||r.paths.length>4))
       throw Error("P10_PLAN_IDENTITY");
+    if(!(await page.locator("#reviewBrief").innerText()).includes("핵심 전략 비교"))throw Error("P14_BRIEF_MISSING");
+    const briefGoal=page.locator("#reviewBrief button[data-goal=central]");
+    await briefGoal.click();
+    if(!(await page.locator("#reviewBrief .coach-answer").innerText()).includes("경로에서 관측"))throw Error("P14_GOAL_WITNESS");
     await page.getByRole("button",{name:"무엇이 달라지나?",exact:true}).click();
     if(!(await page.locator("#planCoach .coach-answer").innerText()).includes("기물값 유지 또는 증가"))
       throw Error("P10_GOAL_COMPARE");

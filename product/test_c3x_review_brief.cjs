@@ -1,0 +1,21 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const B=require("./c3x_review_brief.js");
+function card(){return {played_san:"e4",rival_san:"d4",fen:"fixture",history_ply_count:4,
+engine_report:{root_candidates:[{move_uci:"e2e4"},{move_uci:"d2d4"}],depth_stability:{status:"UNRESOLVED",gaps_cp:{8:12,12:-4}}},
+narrative:{roots:[{uci:"e2e4",immediate_text:"e4 fact"},{uci:"d2d4",immediate_text:"d4 fact"}],comparison:"equal horizon",equal_horizon_plies:1},
+branches:[{san:"e4",pv:[{san:"e4"}]},{san:"d4",pv:[{san:"d4"}]}]};}
+function plan(){return {schema:"c3x-p10-plan-coach-v1",fen:"fixture",history_ply_count:4,pair:["e2e4","d2d4"],roots:[
+{uci:"e2e4",san:"e4",paths:[{terminal:null,goals:["central"],frames:[{san:"e4"}]},{terminal:null,goals:[],frames:[{san:"e4"}]}]},
+{uci:"d2d4",san:"d4",paths:[{terminal:null,goals:[],frames:[{san:"d4"}]},{terminal:"1-0",goals:null,frames:[{san:"d4"}]}]}],
+answers:{comparison:[{goal:"central",counts:[999,999]}]}};}
+test("contrast is recomputed, terminal excluded, concrete witnesses",()=>{
+ const b=B.compile(card(),plan());assert.equal(b.planStatus,"MATCHED");assert.equal(b.selectedGoal,"central");
+ assert.deepEqual(b.goals[0].counts,[1,0]);assert.deepEqual(b.goals[0].ns,[2,1]);assert.equal(b.goals[0].witnesses.length,3);
+ assert.match(b.verdict,/확정되지/);assert.match(B.markdown(card(),plan()),/미충족 예시/);
+});
+test("wrong pair/history cannot enter summary",()=>{for(const p of [{...plan(),pair:["d2d4","e2e4"]},{...plan(),history_ply_count:5},{...plan(),fen:"other"}]){
+ const b=B.compile(card(),p);assert.equal(b.planStatus,"MISMATCH");assert.deepEqual(b.goals,[]);
+}});
+test("absent plan and swapped narrative handled",()=>{assert.equal(B.compile(card(),null).planStatus,"MISSING");let c=card();c.narrative.roots.reverse();assert.throws(()=>B.compile(c,null),/PAIR/);});
+test("zero denominator never becomes a preference",()=>{let p=plan();p.roots[1].paths=[{terminal:"1-0",goals:null,frames:[]}];const b=B.compile(card(),p);assert.equal(b.goals[0].gap,null);assert.match(B.goalText(b.goals[0],b.names),/부족/);});

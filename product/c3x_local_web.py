@@ -206,6 +206,8 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                 self._response(200, FRONTEND.with_name("c3x_game_review.html").read_bytes(), "text/html; charset=utf-8")
             elif path.path == "/c3x_game_review.js" and not path.query:
                 self._response(200, FRONTEND.with_name("c3x_game_review.js").read_bytes(), "text/javascript; charset=utf-8")
+            elif path.path == "/c3x_review_brief.js" and not path.query:
+                self._response(200, FRONTEND.with_name("c3x_review_brief.js").read_bytes(), "text/javascript; charset=utf-8")
             elif path.path == "/c3x_study_store.js" and not path.query:
                 self._response(200, FRONTEND.with_name("c3x_study_store.js").read_bytes(), "text/javascript; charset=utf-8")
             elif path.path == "/api/health" and not path.query:

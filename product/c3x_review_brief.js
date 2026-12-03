@@ -1,0 +1,64 @@
+"use strict";
+// Deterministic presentation compiler. No new search, causal or value claim.
+const C3XReviewBrief=(()=>{
+  const SCOPE="관측된 수순·유한 탐색의 비교입니다. 엔진 내부의 선호 원인이나 실제 학습 효과를 입증하지 않습니다.";
+  const labels={central:"중앙 공격 범위 확대",material:"기물값 유지 또는 증가",mobility:"마이너피스 활동 범위 확대"};
+  function pair(card){return card?.engine_report?.root_candidates?.map(r=>r.move_uci)||[]}
+  function samePair(card,plan){
+    const p=pair(card);
+    return p.length===2&&plan?.schema==="c3x-p10-plan-coach-v1"&&plan.fen===card.fen&&plan.history_ply_count===card.history_ply_count&&
+      Array.isArray(plan.pair)&&plan.pair.length===2&&p.every((u,i)=>u===plan.pair[i]&&u===plan.roots?.[i]?.uci);
+  }
+  function pathWitness(root,goal,want){
+    const p=root.paths.find(p=>p.terminal===null&&Array.isArray(p.goals)&&p.goals.includes(goal)===want);
+    return p?{san:root.san,achieved:want,frames:p.frames}:null;
+  }
+  function goalRecords(plan){
+    const roots=plan.roots;
+    return Object.keys(labels).map(g=>{
+      const counts=roots.map(r=>r.paths.filter(p=>p.terminal===null&&Array.isArray(p.goals)&&p.goals.includes(g)).length);
+      const ns=roots.map(r=>r.paths.filter(p=>p.terminal===null&&Array.isArray(p.goals)).length);
+      const bound=plan.answers?.first_reply_bounds?.find(b=>b.goal===g);
+      const gap=ns.every(n=>n>0)?counts[0]/ns[0]-counts[1]/ns[1]:null;
+      const witnesses=roots.flatMap(r=>[pathWitness(r,g,true),pathWitness(r,g,false)].filter(Boolean));
+      return {goal:g,label:labels[g],counts,ns,gap,bound,witnesses};
+    });
+  }
+  function compile(card,plan){
+    const p=pair(card);
+    if(p.length!==2||p[0]===p[1])throw Error("P14_PAIR_IDENTITY");
+    const ns=card.narrative?.roots;
+    if(ns&&(!Array.isArray(ns)||ns.length!==2||ns.some((r,i)=>r.uci!==p[i])))throw Error("P14_NARRATIVE_PAIR");
+    const names=[card.played_san,card.rival_san];
+    const d=card.engine_report.depth_stability;
+    const preference=d.status==="SAMPLED_A_PREFERENCE"?names[0]:d.status==="SAMPLED_B_PREFERENCE"?names[1]:null;
+    const gaps=Object.entries(d.gaps_cp||{}).map(([depth,value])=>({depth,value}));
+    const verdict=preference?"측정 깊이에서는 "+preference+" 방향의 우세가 관측됐다.":"측정 깊이에서 두 수의 우열이 확정되지 않았다.";
+    const immediate=ns?ns.map(r=>r.immediate_text):[];
+    const pv=ns?{text:card.narrative.comparison,lines:card.branches.map(b=>({san:b.san,frames:b.pv.slice(0,card.narrative.equal_horizon_plies)}))}:null;
+    const validPlan=samePair(card,plan);
+    const goals=validPlan?goalRecords(plan):[];
+    const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
+    return {names,pair:p,verdict,gaps,immediate,pv,goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
+      planStatus:validPlan?"MATCHED":plan?"MISMATCH":"MISSING",scope:SCOPE};
+  }
+  function goalText(g,names){
+    if(g.gap===null)return g.label+": 비교 가능한 경로가 한쪽 이상 부족하다.";
+    const counts=names.map((n,i)=>n+" "+g.counts[i]+"/"+g.ns[i]).join(" · ");
+    return g.label+": "+counts+" 경로에서 관측. "+(g.gap===0?"표본 비율은 같다.":"표본 비율 차이는 전체 응수나 평가값의 우위를 뜻하지 않는다.");
+  }
+  function markdown(card,plan){
+    const b=compile(card,plan);
+    const lines=["### "+b.names.join(" vs ")+" — 근거 연결 요약",b.verdict,...b.immediate];
+    if(b.pv)lines.push(b.pv.text,...b.pv.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
+    for(const g of b.goals){
+      lines.push(goalText(g,b.names));
+      for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));
+    }
+    if(b.planStatus!=="MATCHED")lines.push("이 후보쌍의 미래 계획 근거 미확보.");
+    lines.push(b.scope);
+    return lines.join("\n\n");
+  }
+  return {compile,goalText,markdown};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=C3XReviewBrief;
