@@ -18,6 +18,7 @@ on:
       - 'product/test_c3x_strategy_narrative.py'
       - 'product/c3x_rival_scout.py'
       - 'product/test_c3x_game_review*'
+      - 'product/test_c3x_positive_certificate_browser.cjs'
       - 'product/c3x_local_web.py'
       - '.github/workflows/c3x-p8-game-review.yml'
   workflow_dispatch:
@@ -88,6 +89,30 @@ jobs:
           finally:
               server.shutdown();server.server_close()
           PY
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47094747498'
+          name: c3x-r72-candidate-lock
+          github-token: ${{ github.token }}
+          path: /tmp/p15-source
+      - name: Build exposed positive regression fixture
+        run: |
+          PYTHONPATH=product python - <<'PY'
+          import chess,chess.pgn,json,hashlib
+          from pathlib import Path
+          src=Path('/tmp/p15-source/R72_CANDIDATE_LOCK.json').read_bytes()
+          assert hashlib.sha256(src).hexdigest()=='989557ac9f8c5f96567c62a3268e856545e64bf8c7681835cd37a7bed331acfb'
+          r=next(r for r in json.loads(src)['screenings'] if r['game_sha256']=='faa0fe81a25bca0e0627e42315444d11bcc57aa20c4aa8ea22079089a56559f2')
+          b=chess.Board()
+          for u in r['moves_before_uci']:b.push_uci(u)
+          assert b.fen()==r['root_fen'] and r['pair'][0]=='e2f1'
+          b.push_uci('e2f1')
+          g=chess.pgn.Game.from_board(b)
+          g.headers['Event']='Exposed R72 regression fixture; synthetic final candidate; source Lichess broadcast CC BY-SA 4.0'
+          g.headers['Result']='*'
+          Path('/tmp/p15-positive.pgn').write_text(str(g)+'\n')
+          PY
       - name: Real Chromium review interaction
         run: |
           set -euo pipefail
@@ -98,6 +123,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 50); do curl -fsS http://127.0.0.1:8765/api/health && break || sleep 0.2; done
           node product/test_c3x_game_review_browser.cjs
+          node product/test_c3x_positive_certificate_browser.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: c3x-p8-native-whole-game-review
@@ -112,4 +138,7 @@ jobs:
             p11-study-receipt.json
             p13-multiple-cards.json
             p15-proof-receipt.json
+            p15-positive-receipt.json
+            p15-positive.png
+            p15-positive-export.md
           if-no-files-found: error
