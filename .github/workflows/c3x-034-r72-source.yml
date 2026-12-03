@@ -1,10 +1,5 @@
 name: C3X R72 source-only admission
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'harness/c3x_034_r72_source_intake.py'
-      - '.github/workflows/c3x-034-r72-source.yml'
   workflow_dispatch:
 permissions:
   contents: read

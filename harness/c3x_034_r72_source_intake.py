@@ -32,16 +32,21 @@ def prior_census(r64,g10):
     x,y=json.loads(raw64),json.loads(raw10)
     rows=x["cases"]+y["cases"]
     fens=set()
-    histories=set()
+    histories=set();events=set()
     for r in rows:
+        for key in ('event','event_name','event_family','published_event_family'):
+            if isinstance(r.get(key),str):events.add(normal_event(r[key]))
         f=r.get("root_fen") or r.get("position_fen")
         if f: fens.add(fen4(f))
         if isinstance(r.get("moves_before_uci"),list):
             histories.add(tuple(r["moves_before_uci"]))
     require(len(fens)>=6,"prior census incomplete")
-    return fens,histories
+    return fens,histories,events
 
-def harvest(raw,round_url,old_fens,old_histories,used_games,used_fens):
+def normal_event(s):
+    return " ".join(re.sub(r"[^\w]+"," ",s.casefold()).split())
+
+def harvest(raw,round_url,old_fens,old_histories,used_games,used_fens,old_events=()):
     require(len(raw)>64 and raw[:2]!=b"PK","raw PGN required")
     stream=io.StringIO(raw.decode("utf-8-sig",errors="strict"))
     counters=collections.Counter()
@@ -53,6 +58,8 @@ def harvest(raw,round_url,old_fens,old_histories,used_games,used_fens):
         if g.errors: counters["parse_error"]+=1;continue
         if hdr.get("Result") not in {"1-0","0-1","1/2-1/2"}:
             counters["unfinished"]+=1;continue
+        if normal_event(hdr.get("Event","")) in old_events:
+            counters["known_prior_event"]+=1;continue
         date=hdr.get("Date","").replace(".","-")
         if not re.fullmatch(r"2026-11-(25|26|27|28|29|30)",date):
             counters["date_excluded"]+=1;continue
@@ -91,16 +98,16 @@ def harvest(raw,round_url,old_fens,old_histories,used_games,used_fens):
     return selected,dict(counters)
 
 def run(folder,r64,g10,out):
-    fens,histories=prior_census(r64,g10)
+    fens,histories,events=prior_census(r64,g10)
     used_games,used_fens=set(),set()
     records=[];sources=[]
     for rid,url in ROUNDS:
         raw=(Path(folder)/(rid+".pgn")).read_bytes()
-        selected,census=harvest(raw,url,fens,histories,used_games,used_fens)
+        selected,census=harvest(raw,url,fens,histories,used_games,used_fens,events)
         sources.append({"round":url,"bytes":len(raw),"sha256":sha(raw),"census":census})
         records.extend(selected)
     result={"schema":"c3x-r72-source-only-v1","status":"FROZEN_SOURCE_PILOT" if all(s["census"]["selected"]>=2 for s in sources) else "HOLD_INSUFFICIENT_SOURCE",
-            "seed":SEED,"sources":sources,"known_prior_fen_count":len(fens),"known_prior_prefix_count":len(histories),
+            "seed":SEED,"sources":sources,"known_prior_fen_count":len(fens),"known_prior_prefix_count":len(histories),"known_prior_event_name_count":len(events),
             "full_historical_disjointness_verified":False,"engine_queries":0,"positions":records}
     p=Path(out);p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")

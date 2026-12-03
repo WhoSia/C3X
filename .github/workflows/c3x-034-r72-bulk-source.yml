@@ -1,0 +1,59 @@
+name: C3X R72 monthly archive source admission
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'harness/c3x_034_r72_bulk_source.py'
+      - '.github/workflows/c3x-034-r72-bulk-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2'
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '46392929063'
+          name: c3x-r64-macro-plan
+          github-token: ${{ github.token }}
+          path: /tmp/r64
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '36815595893'
+          name: g10-p1-court-sealed
+          github-token: ${{ github.token }}
+          path: /tmp/g10
+      - name: Acquire published monthly archive once
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r72
+          cd /tmp/r72
+          curl --fail --location --max-time 120 https://database.lichess.org/broadcast/sha256sums.txt -o sha256sums.txt
+          curl --fail --location --max-time 180 https://database.lichess.org/broadcast/lichess_db_broadcast_2026-11.pgn.zst -o lichess_db_broadcast_2026-11.pgn.zst
+          grep '  lichess_db_broadcast_2026-11.pgn.zst
+        if: always()
+        with:
+          name: c3x-r72-bulk-source-lock
+          path: public/R72_SOURCE_LOCK.json
+          if-no-files-found: warn
+ sha256sums.txt | sha256sum -c -
+          zstd -d lichess_db_broadcast_2026-11.pgn.zst -o month.pgn
+      - run: python -u harness/c3x_034_r72_bulk_source.py /tmp/r72 /tmp/r64/R64_RESULTS.json /tmp/g10/g10-p1-scores.json public/R72_SOURCE_LOCK.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3x-r72-source-lock
+          path: public/R72_SOURCE_LOCK.json
+          if-no-files-found: warn
