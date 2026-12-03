@@ -3,7 +3,7 @@ import chess
 from c3x_candidate_hypotheses import HypothesisComposer,liability,rook_files
 class Hypotheses(unittest.TestCase):
     def test_capture_witness_and_swap(self):
-        b=chess.Board("4k3/8/8/3p4/8/8/4Q3/4K3 w - - 0 1")
+        b=chess.Board("6k1/8/8/3p4/8/8/4Q3/4K3 w - - 0 1")
         p=HypothesisComposer().compose(b,"e2e4","e2f3")
         r=p["observations"][0]
         self.assertEqual(r["values"],[900,0])
@@ -17,7 +17,7 @@ class Hypotheses(unittest.TestCase):
         self.assertEqual(p["selected"],[])
         self.assertFalse(p["preference_explained"])
     def test_legal_recapture_removes_loss(self):
-        b=chess.Board("4k3/8/8/3p4/8/5P2/4Q3/4K3 w - - 0 1")
+        b=chess.Board("6k1/8/8/3p4/8/5P2/4Q3/4K3 w - - 0 1")
         r=liability(b,chess.Move.from_uci("e2e4"))
         self.assertEqual(r["loss_cp"],800)
         self.assertTrue(any(x["uci"]=="f3e4" for x in r["rows"][0]["own_moves"]))
