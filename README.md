@@ -36,6 +36,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [0.35 R76 / P19 / R77 results](docs/C3X_035_R76_P19_R77_RESULTS_20261204.md): candidate-specific fact composition native PASS; exposed liability weakly discriminating, response relevance varies by judge; no causal or learner claim.
+
 - [R75 / P18-A results](docs/C3X_034_R75_P18A_RESULTS_20261203.md): prospective 11 stable candidate pairs; generic joint goal primary relevance unsupported. Exact evidence identity integrated and native browser PASS.
 
 - [R74 / P17-A results](docs/C3X_034_R74_P17A_RESULTS_20261203.md): two-engine exposed opportunity-cost pilot and native application-boundary refactor; fresh value relevance and learner gates remain HOLD.

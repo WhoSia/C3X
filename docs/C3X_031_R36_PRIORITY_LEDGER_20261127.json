@@ -679,6 +679,39 @@
       "Q": 0.98,
       "gate": "NATIVE_COMPATIBILITY_PASS_LEGACY_SCOPE_HOLD",
       "evidence": "CI47133795799 61 Python+11 JS, native P8/P15 positive8, restore0 POST/errors; B4 CI47133795812 same repair JSON. Distinct legal transposition same FEN/count test; legacy merge HOLD, not authenticated local storage."
+    },
+    {
+      "id": "B-R76-CANDIDATE-SPECIFIC-FACTS",
+      "scope": "exposed48 R75 source pairs, fixed stable11; legal capture stress and positional facts",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.2,
+      "X": 0.34,
+      "Q": 0.98,
+      "gate": "NATIVE_FACTUAL_CONTRACT_PASS_PREFERENCE_RELEVANCE_NOT_SUPPORTED",
+      "evidence": "CI47136631065 96 searches; liability3 align1 reverse44 tie, stable1 reverse10 ties; 19/48 any different facts,2/11 stable. Raw256 captures9589 own action recount. No fresh or causal claim."
+    },
+    {
+      "id": "B-P19-CANDIDATE-HYPOTHESIS-COMPOSER",
+      "scope": "candidate-specific fact packet, exact identity, native positive and negative browser",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.24,
+      "X": 0.28,
+      "Q": 0.98,
+      "gate": "NATIVE_POSITIVE_NEGATIVE_REPLAY_PASS_LEARNER_HOLD",
+      "evidence": "CI47136777359 PASS then positive fixture47137106754 FAIL (no differences in Morphy), separate actual R76 case47137531608 SUCCESS,65 Python12JS, d5/Kd2 [100,0], replay/export/restore0 POST/errors; no additional engine calls."
+    },
+    {
+      "id": "B-R77-RESPONSE-RELEVANCE",
+      "scope": "four exposed R76 non-tie cases, all opponent replies and own replies after maximizing capture",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.15,
+      "X": 0.5,
+      "Q": 0.98,
+      "gate": "NATIVE_EXPOSED_RESPONSE_VALUE_DIAGNOSTIC_PASS_COMPENSATION_HOLD",
+      "evidence": "CI47137824197 700 searches; top3 SF3/4 Eth2/4 both2/4; Nxa2+3/1, Bxg5 30/25, fxe3 1/21. All8 material-max value costs0. Raw recount exact. No root cause or fresh evidence."
     }
   ],
   "tasks": [
@@ -1337,8 +1370,8 @@
       "F": 0.92,
       "B": 0.46,
       "Q": 0.96,
-      "gate": "P18_A_EVIDENCE_IDENTITY_NATIVE_PASS_NEXT_COMPOSER_READY",
-      "reason": "Immutable shared history/pair identity, typed evidence receipt, same scope across brief/detail/export; legacy data requires reanalysis. Native61+11 tests. Next modular evidence selection/typed application, terminal-safe paths."
+      "gate": "P19_COMPOSABLE_FACT_PACKET_NATIVE_PASS",
+      "reason": "Narrow Probe protocol and context, exact evidence receipt, native positive/negative tests. Next compose conflicting value and facts, no automatic causal sentence, typed requests and modular scan still open."
     },
     {
       "id": "R36-T47",
@@ -1351,11 +1384,25 @@
       "F": 0.73,
       "B": 0.71,
       "Q": 0.94,
+      "gate": "R76_R77_EXPOSED_DIAGNOSTICS_FACTUAL_PASS_RELEVANCE_HOLD",
+      "reason": "R76 weak discrimination and Kd2/d5 opposite, R77 exact response ranks distinguish plausible threats from low-ranked captures. Next independent new source and candidate-specific tradeoff hypotheses, not exposed tuning."
+    },
+    {
+      "id": "R36-T48",
+      "track": "B",
+      "action": "Research candidate-specific tradeoff/compensation evidence using opponent response relevance and concrete piece-role or pawn changes; independent new source; produce paired factual, conflicting, and unresolved explanatory evidence",
+      "V": 0.99,
+      "N": 0.95,
+      "X": 0.79,
+      "U": 0.99,
+      "F": 0.78,
+      "B": 0.64,
+      "Q": 0.95,
       "gate": "READY_DESIGN",
-      "reason": "R75 shows generic central+mobility opportunity fails discrimination/root alignment. Need richer chess concept generation and falsifiable evidence, not threshold tuning."
+      "reason": "R77 shows one real high-ranked local liability contradicts root preference; low-ranked captures can mislead. Need comparative strategic evidence and falsifier, not assume compensation."
     }
   ],
-  "selected": "T47 candidate-specific chess contrast and blinded utility T33; T46 shared evidence composer, typed use-case and modular scan; T45 terminal-safe variable path/mirror; T28 computational cause. Retire generic geometry goal as default preference explanation, retain accurate scoped facts/proofs.",
+  "selected": "0.35 ACTIVE continuous generation; T48/T47 candidate-specific tradeoff hypotheses and response relevance; T46 conflict-aware composer; T33 learner controls; T45 terminal-safe paths/mirror; T28 computational causality. Keep scientific gates independent of version.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -1765,7 +1812,23 @@
       "to": "P18_A_EVIDENCE_IDENTITY_NATIVE_PASS_NEXT_COMPOSER_READY",
       "evidence": "P18 final47133795799 and B447133795812",
       "limit": "legacy full-scope merge held; no authentication, full composer not complete"
+    },
+    {
+      "iteration": 33,
+      "task": "R36-T47",
+      "from": "READY_DESIGN",
+      "to": "R76_R77_EXPOSED_DIAGNOSTICS_FACTUAL_PASS_RELEVANCE_HOLD",
+      "evidence": "R76 CI47136631065, R77 CI47137824197",
+      "limit": "exposed diagnostic, no fresh or causal inference"
+    },
+    {
+      "iteration": 33,
+      "task": "R36-T46",
+      "from": "P18_A_EVIDENCE_IDENTITY_NATIVE_PASS_NEXT_COMPOSER_READY",
+      "to": "P19_COMPOSABLE_FACT_PACKET_NATIVE_PASS",
+      "evidence": "P19 native final47137531608; failed positive fixture47137106754 retained",
+      "limit": "facts only, learner HOLD"
     }
   ],
-  "next": "R76 candidate-specific concept generation and falsifier protocol, P18-B evidence composer plus terminal-safe path handling; no exposed tuning. Maintain0.34 until distinct explanatory object/hypothesis is actually established."
+  "next": "R78 fresh source candidate-specific tradeoff/response relevance and P20 conflicting evidence composition; retain all parent results."
 }
