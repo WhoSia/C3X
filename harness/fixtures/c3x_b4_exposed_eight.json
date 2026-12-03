@@ -1,0 +1,53 @@
+{
+  "source": "Claude v9 tar 8315ceaf5a4f49ba6450a3462e375b6e0b2dc07e3be95ce0c47fe79a100f92a6, frozen T04 eight exposed audit cases; no independent validation",
+  "cases": [
+    {
+      "id": "T04-TAC-2",
+      "fen": "r1b2rk1/ppqn1ppp/3Bpn2/2pp4/3P4/2PBPN2/PP1N1PPP/R2QK2R b KQ - 0 1",
+      "A": "c7d6",
+      "B": "c7b6"
+    },
+    {
+      "id": "T04-TAC-3",
+      "fen": "rn1q1rk1/pbp1bppp/4pn2/1p6/P1pP4/5NP1/1PQ1PPBP/RNB2RK1 w - - 0 1",
+      "A": "a4b5",
+      "B": "c1g5"
+    },
+    {
+      "id": "T04-TAC-4",
+      "fen": "rnbqkb1r/pp2pppp/8/2pp4/3PN2B/8/PPP1PPPP/R2QKBNR b KQkq - 0 1",
+      "A": "d5e4",
+      "B": "c5d4"
+    },
+    {
+      "id": "T04-TAC-5",
+      "fen": "r1bqk2r/pppp1ppp/2n5/8/1N6/8/P1PPPPPP/R2QKBNR b KQkq - 0 1",
+      "A": "c6b4",
+      "B": "e8g8"
+    },
+    {
+      "id": "T04-TAC-6",
+      "fen": "rn1q1rk1/pb1pbppp/1pp2n2/3p4/2P4N/6P1/PP2PPBP/RNBQ1RK1 w - - 0 1",
+      "A": "c4d5",
+      "B": "h4f5"
+    },
+    {
+      "id": "T04-QUI-4",
+      "fen": "r1bq1rk1/pppnppb1/5npp/3p4/3P4/1QP2NP1/PP2PPBP/RNB2RK1 w - - 0 1",
+      "A": "f1e1",
+      "B": "a2a4"
+    },
+    {
+      "id": "T04-PRO-6",
+      "fen": "r1bqk1nr/ppp2ppp/2nbp3/3p4/3P1B2/P4N2/1PP1PPPP/RN1QKB1R w KQkq - 0 1",
+      "A": "e2e3",
+      "B": "f4g3"
+    },
+    {
+      "id": "T04-END-1",
+      "fen": "6bk/6b1/3p4/1p5n/8/1P4PP/2B4K/4R3 w - - 0 1",
+      "A": "c2d1",
+      "B": "c2g6"
+    }
+  ]
+}

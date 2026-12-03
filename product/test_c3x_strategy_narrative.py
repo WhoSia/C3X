@@ -1,6 +1,6 @@
 import unittest
 import chess
-from c3x_strategy_narrative import narrative, replay
+from c3x_strategy_narrative import narrative, replay, late_material_witness
 from c3x_game_review import line_frames
 from c3x_rival_scout import select_distinct_rival
 from test_c3x_explain_two_moves import SimulatedEngine
@@ -29,6 +29,18 @@ class NarrativeContracts(unittest.TestCase):
         self.assertIn("d5의 우리 폰",r["roots"][0]["replies"][0]["text"])
         self.assertIn("e4의 우리 폰",r["roots"][1]["replies"][0]["text"])
         self.assertTrue(r["not_forced_outcome"])
+
+    def test_late_material_common_horizon_and_swap(self):
+        def root(vals):
+            return {"pv":[{"material_from_root_cp":v,"san":"ply"+str(i+1)} for i,v in enumerate(vals)]}
+        a=root([0]*6+[100,0,300]);b=root([0]*8)
+        x=late_material_witness([a,b],6)
+        self.assertEqual(x["ply"],7)
+        self.assertEqual(x["material_cp"],[100,0])
+        self.assertEqual(x["common_end_ply"],8)
+        self.assertEqual(x["common_end_material_cp"],[0,0])
+        self.assertEqual(late_material_witness([b,a],6)["material_cp"],[0,100])
+        self.assertIsNone(late_material_witness([a,root([0]*6)],6))
 
     def test_en_passant_capture_at_actual_victim_square(self):
         b=chess.Board()

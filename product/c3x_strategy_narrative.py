@@ -57,7 +57,18 @@ def delta_text(cp):
     return f"{cp:+d}cp" if cp else "0cp"
 
 
-def narrative(board, branches):
+def late_material_witness(roots, horizon):
+    """First later difference at an equal observed ply, preserving final common endpoint."""
+    common=min(len(r["pv"]) for r in roots)
+    for i in range(horizon,common):
+        vals=[r["pv"][i]["material_from_root_cp"] for r in roots]
+        if vals[0]!=vals[1]:
+            return {"ply":i+1,"material_cp":vals,"moves":[r["pv"][i]["san"] for r in roots],
+                    "common_end_ply":common,"common_end_material_cp":[r["pv"][common-1]["material_from_root_cp"] for r in roots]}
+    return None
+
+
+def narrative(board, branches, *, deepest_gap_cp=None):
     if len(branches)!=2:
         raise ValueError("P9_TWO_BRANCHES_REQUIRED")
     roots=[]
@@ -120,6 +131,18 @@ def narrative(board, branches):
         comparison=f"같은 {horizon}반수의 주 변형에서 {a['san']}의 기물값 변화는 {delta_text(ma)}, {b['san']}는 {delta_text(mb)}이다. 기물값 차이는 위치적 보상이나 강제 결과를 뜻하지 않는다."
     else:
         comparison=f"같은 {horizon}반수의 주 변형에서 두 후보의 기물값 변화는 모두 {delta_text(ma)}이다. 이 물질 비교만으로 우열을 설명할 수 없다."
+    # Keep the original six-ply endpoint, and expose an exact later witness separately.
+    late=late_material_witness(roots,horizon) if ma==mb else None
+    late_highlight=False
+    if late:
+        i=late["ply"];x,y=late["material_cp"];u,v=late["moves"]
+        end=late["common_end_ply"];ex,ey=late["common_end_material_cp"]
+        late["text"]=f"공통 PV의 {i}반수째 {a['san']} 변형의 {u}, {b['san']} 변형의 {v} 이후 기물값 변화가 각각 {delta_text(x)}, {delta_text(y)}로 달라진다. 공통 관측 끝({end}반수)은 각각 {delta_text(ex)}, {delta_text(ey)}이다. 이 차이는 관측된 변형에 한정되며 선호의 원인을 증명하지 않는다."
+        # Use the existing P8 100cp large-gap triage as a presentation heuristic.
+        # Small gaps still retain the factual late witness in the detail packet.
+        late_highlight=type(deepest_gap_cp) is int and abs(deepest_gap_cp)>=100
+        if late_highlight:
+            comparison+=" "+late["text"]
     # A concrete material witness belongs to its own branch and horizon.
     # Mention the actual captures, including later recaptures, instead of
     # classifying the initial move as a blunder/sacrifice from material alone.
@@ -139,12 +162,15 @@ def narrative(board, branches):
     if a["total"]!=b["total"]:
         comparison+=f" 직후 합법 응수는 각각 {a['total']}개와 {b['total']}개로 다르지만, 개수 자체가 우열의 근거는 아니다."
     return {"schema":SCHEMA,"roots":roots,"comparison":comparison,"equal_horizon_plies":horizon,
-            "endpoint_material_cp":[ma,mb],"scope":"selected finite engine lines and exact rule facts",
+            "endpoint_material_cp":[ma,mb],"late_material":late,"late_material_highlighted":late_highlight,
+            "late_material_display_gap_cp":deepest_gap_cp,"scope":"selected finite engine lines and exact rule facts",
             "not_forced_outcome":True,"not_engine_causality":True,"not_learner_validated":True}
 
 
 def markdown(report):
     out=["## 전략 해설 — 수순으로 확인하는 차이","",report["comparison"],""]
+    if report.get("late_material") and not report.get("late_material_highlighted"):
+        out.extend(["세부 관측 (우열 설명으로 채택하지 않음)",report["late_material"]["text"],""])
     for root in report["roots"]:
         out.extend([f"### {root['san']}",root["immediate_text"],root["pv_material_text"],"",
                     f"전체 합법 응수 {root['total']}개 중 {root['sampled']}개 예시:"])

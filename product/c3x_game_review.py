@@ -78,7 +78,10 @@ def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
         branches.append({"san": root["facts"]["san"], "pv": line_frames(b, pv),
                          "sampled": probe["sampled_reply_count"], "total": probe["opponent_replies_total"],
                          "replies": lines})
-    story = narrative(b, branches)
+    deepest=str(report["forced_root_depths"][-1])
+    cps=[exact_cp(r["forced_root_evaluations"][deepest]) for r in report["root_candidates"]]
+    deepest_gap=None if any(x is None for x in cps) else cps[0]-cps[1]
+    story = narrative(b, branches, deepest_gap_cp=deepest_gap)
     return {"ply": row["ply"], "label": row["display_label"], "reason": reason,
                   "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
                   "played_san": row["played_san"], "rival_san": row["rival_san"],

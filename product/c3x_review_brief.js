@@ -35,7 +35,8 @@ const C3XReviewBrief=(()=>{
     const gaps=Object.entries(d.gaps_cp||{}).map(([depth,value])=>({depth,value}));
     const verdict=preference?"측정 깊이에서는 "+preference+" 방향의 우세가 관측됐다.":"측정 깊이에서 두 수의 우열이 확정되지 않았다.";
     const immediate=ns?ns.map(r=>r.immediate_text):[];
-    const pv=ns?{text:card.narrative.comparison,lines:card.branches.map(b=>({san:b.san,frames:b.pv.slice(0,card.narrative.equal_horizon_plies)}))}:null;
+    const horizon=card.narrative?.late_material_highlighted?card.narrative.late_material.common_end_ply:card.narrative?.equal_horizon_plies;
+    const pv=ns?{text:card.narrative.comparison,lines:card.branches.map(b=>({san:b.san,frames:b.pv.slice(0,horizon)}))}:null;
     const validPlan=samePair(card,plan);
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
