@@ -1,13 +1,15 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.34 · ACTIVE · scientific claims gated**  
-Updated 2026-12-03. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+**Research version 0.35 · ACTIVE · scientific claims gated**  
+Updated 2026-12-04. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
 Why is one legal move marginally preferred over a near-equal alternative beyond obvious tactical dominance? Can an explanation link actual search mechanisms to robust legal chess plans and remain useful to a human learner?
 
-0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Activation and gates](docs/C3X_034_MACRO_OPPORTUNITY_PORTFOLIOS_ACTIVATION_20261130.md). [Parent 0.33 gates](docs/C3X_033_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261130.md). [Parent 0.32 gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
+0.35 — *Candidate-Specific Contrastive Hypotheses & Evidence Composition.* [Activation](docs/C3X_035_ACTIVATION_20261204.md).
+
+Parent 0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Activation and gates](docs/C3X_034_MACRO_OPPORTUNITY_PORTFOLIOS_ACTIVATION_20261130.md). [Parent 0.33 gates](docs/C3X_033_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261130.md). [Parent 0.32 gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
 
 ## Two tracks
 
