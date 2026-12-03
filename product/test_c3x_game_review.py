@@ -20,7 +20,7 @@ class ReviewTests(unittest.TestCase):
         for card in result["cards"]:
             self.assertEqual(card["history_ply_count"], card["ply"]-1)
             self.assertEqual(len(card["branches"]), 2)
-            receipt=card["evidence_receipt"];self.assertEqual(receipt["identity"]["history_uci"],result["timeline"][:card["ply"]-1] and [r["played_uci"] for r in result["timeline"][:card["ply"]-1]] or [])
+            receipt=card["evidence_receipt"];self.assertEqual(receipt["identity"]["history_uci"],[r["played_uci"] for r in result["timeline"][:card["ply"]-1]])
             self.assertEqual(card["engine_report"]["depth_stability"]["status"], "UNRESOLVED")
             self.assertTrue(all(x["pv"] for x in card["branches"]))
         self.assertFalse(result["all_legal_moves_scored"])

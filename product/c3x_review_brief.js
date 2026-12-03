@@ -91,6 +91,6 @@ const C3XReviewBrief=(()=>{
     lines.push(b.scope);
     return lines.join("\n\n");
   }
-  return {compile,goalText,certificateText,markdown};
+  return {compile,samePair,goalText,certificateText,markdown};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=C3XReviewBrief;

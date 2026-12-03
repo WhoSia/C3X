@@ -12,7 +12,7 @@ def run(engine,fixture,out):
         e.configure({"Use NNUE":False,"Threads":1,"Hash":16})
         for c in cases:
             b=chess.Board(c["fen"]);a,z=(chess.Move.from_uci(c[k]) for k in ("A","B"))
-            card=build_card(b,{"ply":0,"played_uci":a.uci(),"rival_uci":z.uci(),"display_label":c["id"],"fen_before":c["fen"],"played_san":b.san(a),"rival_san":b.san(z)},"CLAUDE_B4_REPAIR",e)
+            card=build_card(b,{"ply":len(b.move_stack)+1,"played_uci":a.uci(),"rival_uci":z.uci(),"display_label":c["id"],"fen_before":b.fen(en_passant="fen"),"played_san":b.san(a),"rival_san":b.san(z)},"CLAUDE_B4_REPAIR",e)
             n=card["narrative"];base=n["endpoint_material_cp"];late=n.get("late_material")
             results.append({"id":c["id"],"base":base,"old_stated":base[0]!=base[1],"late":late,"highlighted":n["late_material_highlighted"],
                             "gap":n["late_material_display_gap_cp"],"comparison":n["comparison"],
