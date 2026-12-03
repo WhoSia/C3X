@@ -4,6 +4,7 @@ from __future__ import annotations
 import chess
 from c3x_pgn_import import parse_pgn_text
 from c3x_comparison_identity import ComparisonIdentity, EvidenceReceipt
+from c3x_candidate_hypotheses import HypothesisComposer,markdown as hypothesis_markdown,summarize_text
 from c3x_strategy_narrative import narrative, markdown as narrative_markdown
 from c3x_rival_scout import select_distinct_rival
 from c3x_explain_two_moves import root_analysis, generate, make_markdown
@@ -89,11 +90,19 @@ def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
     story = narrative(b, branches, deepest_gap_cp=deepest_gap)
     identity.check_narrative(story)
     receipt=EvidenceReceipt(identity,"CANDIDATE_COMPARISON","finite engine search and replayed rule facts")
-    return {"evidence_receipt":receipt.payload(),"ply": row["ply"], "label": row["display_label"], "reason": reason,
+    hypotheses=HypothesisComposer().compose(b,*identity.pair)
+    if hypotheses["receipt"]["identity"]!=identity.payload():
+        raise ValueError("P19_HYPOTHESIS_SCOPE")
+    names=[b.san(chess.Move.from_uci(u)) for u in identity.pair]
+    for observation in hypotheses["observations"]:
+        observation["text"]=summarize_text(observation,names)
+        for witness in observation["witnesses"]:
+            witness["frames"]=line_frames(b,witness["trace_uci"])
+    return {"evidence_receipt":receipt.payload(),"candidate_hypotheses":hypotheses,"ply": row["ply"], "label": row["display_label"], "reason": reason,
                   "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
                   "played_san": row["played_san"], "rival_san": row["rival_san"],
                   "profile": profile, "facts": facts, "branches": branches, "engine_report": report, "narrative": story,
-                  "markdown": narrative_markdown(story) + "\n\n" + make_markdown(report) + "\n\n" + markdown_append(concepts)}
+                  "markdown": narrative_markdown(story) + "\n\n" + make_markdown(report) + "\n\n" + markdown_append(concepts) + "\n\n" + hypothesis_markdown(hypotheses,names)}
 
 
 def review_game(pgn, engine, provenance=None, *, max_cards=6):

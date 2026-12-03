@@ -74,6 +74,16 @@ function renderBrief(parent,card,plan){
     add(details,"p",b.lateDetail.text);
     for(const l of b.lateDetail.lines){const row=add(details,"div","","row");add(row,"strong",l.san);lineButtons(row,l.frames)}
   }
+  if(b.observations.length){
+    const section=add(box,"div","","facts");section.id="candidateObservations";
+    add(section,"h4","국면별 대조 관측 · 우열 원인 미확정");
+    for(const r of b.observations){
+      add(section,"p",r.text);
+      for(const w of r.witnesses){
+        const row=add(section,"div","","row");lineButtons(row,w.frames);
+      }
+    }
+  }
   if(b.planStatus!=="MATCHED")add(box,"p",b.planStatus==="LEGACY_SCOPE_HOLD"?"이전 저장 자료의 전체 이력 계약이 없어 근거 결합을 보류했습니다. 상세 해설과 계획을 다시 분석하세요.":b.planStatus==="MISMATCH"?"다른 이력 또는 후보의 계획은 결합하지 않습니다.":"이 후보쌍의 미래 계획 근거는 아직 없습니다. 아래 전략 코치에서 분석하세요.","muted");
   else{
     const selector=add(box,"div","","row"),target=add(box,"div","","coach-answer");

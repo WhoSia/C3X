@@ -50,3 +50,13 @@ test("same FEN and count but different exact histories cannot merge",()=>{
  delete p.evidence_receipt;assert.equal(B.compile(c,p).planStatus,"LEGACY_SCOPE_HOLD");
  assert.equal(B.compile(c,p).goals.length,0);
 });
+
+test("candidate-specific evidence bound to full identity and factual scope",()=>{
+ const c=card(),p=plan();
+ c.candidate_hypotheses={schema:"c3x-candidate-hypotheses-v1",receipt:receipt("CANDIDATE_HYPOTHESES"),observations:[
+ {id:"rook_file",status:"DIFFERENT",kind:"RULE_FACT",values:[[],["a1:open"]],text:"rook fact",witnesses:[]}]};
+ assert.equal(B.compile(c,p).observations.length,1);
+ assert.match(B.markdown(c,p),/rook fact/);
+ c.candidate_hypotheses.receipt.identity.history_uci.reverse();
+ assert.equal(B.compile(c,p).observations.length,0);
+});

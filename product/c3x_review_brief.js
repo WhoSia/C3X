@@ -50,6 +50,19 @@ const C3XReviewBrief=(()=>{
       return {goal:g,label:labels[g],counts,ns,gap,bound,witnesses,certificates:roots.flatMap(r=>certificates(plan,r,g))};
     });
   }
+  function candidateObservations(card,p){
+    const packet=card.candidate_hypotheses;
+    const a=identityOf(card,"CANDIDATE_COMPARISON",p);
+    const h=packet?.receipt?.identity;
+    if(!a||packet?.schema!=="c3x-candidate-hypotheses-v1"||
+       packet.receipt?.kind!=="CANDIDATE_HYPOTHESES"||h?.schema!==a.schema||
+       h.fen!==a.fen||h.origin_fen!==a.origin_fen||!sameArray(h.pair,a.pair)||!sameArray(h.history_uci,a.history_uci))return [];
+    return (packet.observations||[]).filter(r=>r.status==="DIFFERENT"&&
+      ["RULE_FACT","BOUNDED_LEGAL_FACT"].includes(r.kind)&&typeof r.text==="string"&&Array.isArray(r.values)&&r.values.length===2&&
+      Array.isArray(r.witnesses)&&r.witnesses.every(w=>[0,1].includes(w.candidate)&&
+        Array.isArray(w.frames)&&Array.isArray(w.trace_uci)&&w.trace_uci[0]===p[w.candidate]&&
+        sameArray(w.frames.map(f=>f.uci),w.trace_uci)));
+  }
   function compile(card,plan){
     const p=pair(card);
     if(p.length!==2||p[0]===p[1])throw Error("P14_PAIR_IDENTITY");
@@ -69,7 +82,7 @@ const C3XReviewBrief=(()=>{
     const validPlan=samePair(card,plan);
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
-    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
+    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
       planStatus:validPlan?"MATCHED":plan?(card.evidence_receipt&&plan.evidence_receipt?"MISMATCH":"LEGACY_SCOPE_HOLD"):"MISSING",scope:SCOPE};
   }
   function goalText(g,names){
@@ -82,6 +95,7 @@ const C3XReviewBrief=(()=>{
     const lines=["### "+b.names.join(" vs ")+" — 근거 연결 요약",b.verdict,...b.immediate];
     if(b.pv)lines.push(b.pv.text,...b.pv.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
     if(b.lateDetail)lines.push("추가 변형 관측 (우열 근거로 채택하지 않음)",b.lateDetail.text,...b.lateDetail.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
+    for(const r of b.observations){lines.push("국면별 대조 관측: "+r.text);for(const w of r.witnesses)lines.push(w.frames.map(f=>f.san).join(" "));}
     for(const g of b.goals){
       lines.push(goalText(g,b.names));
       for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));
