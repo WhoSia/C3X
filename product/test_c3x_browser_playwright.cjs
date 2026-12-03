@@ -223,8 +223,15 @@ const path = require("path");
       await page.getByText(expected.length+"개 반수 이력 검증 완료",{exact:true}).waitFor();
       await page.locator("#moveA").selectOption(a);await page.locator("#moveB").selectOption(b);
       if(await page.locator("#strategy").isDisabled()||!await page.locator("#mirror").isDisabled())throw Error("P16_PGN_GATE");
-      const response=page.waitForResponse(r=>r.url().endsWith("/api/strategy")&&r.request().method()==="POST",{timeout:180000});
-      await page.locator("#strategy").click();const actual=await response;
+      const [analysis]=await Promise.all([
+        page.waitForResponse(r=>r.url().endsWith("/api/analyze")&&r.request().method()==="POST",{timeout:180000}),
+        page.locator("#analyze").click()]);
+      if(analysis.status()!==200)throw Error("P16_ANALYZE_HTTP_"+analysis.status());
+      await page.getByText("실제 Stockfish와 체스 규칙 분석이 완료되었습니다.",{exact:true}).waitFor();
+      if(!await page.locator("#strategy").isVisible())throw Error("P16_STRATEGY_NOT_VISIBLE");
+      const [actual]=await Promise.all([
+        page.waitForResponse(r=>r.url().endsWith("/api/strategy")&&r.request().method()==="POST",{timeout:180000}),
+        page.locator("#strategy").click()]);
       if(actual.status()!==200)throw Error("P16_STRATEGY_HTTP_"+actual.status());
       const result=await actual.json();
       if(result.history_uci.join(",")!==expected.join(",")||result.evidence_verified_strategy_explanation.source_history_uci.join(",")!==expected.join(",")||
