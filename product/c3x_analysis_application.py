@@ -1,0 +1,177 @@
+"""C3X application use cases and engine resource boundary.
+
+Transport-independent orchestration; domain calculations remain in their
+existing modules. Dependencies are injected by composition, not inheritance.
+"""
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from threading import Lock
+from typing import Callable, ContextManager, Protocol
+import chess
+import chess.engine
+from c3x_explain_two_moves import (board_from_history, generate, make_markdown,
+    verify_board_and_pair, configure_engine)
+from c3x_depth_stability import depth_profile
+from c3x_concept_contrast import contrast, markdown_append
+from c3x_recursive_strategy import produce as produce_two_layer_strategy
+from c3x_metamorphic_gap_audit import case_analysis as analyze_mirror_gap
+from c3x_evidence_strategy_commentary import annotate as source_plan_commentary, markdown as strategy_markdown
+from c3x_rival_scout import select_distinct_rival
+from c3x_game_review import review_game, build_card
+from c3x_plan_coach import produce as produce_plan_coach
+from c3x_request_contracts import (SCHEMA, MAX_POST_BYTES, MAX_PGN_REQUEST_BYTES,
+    request_payload, rival_request_payload, pgn_import_payload, legal_request, review_request)
+
+def analyze_payload(payload, engine, provenance=None, analysis_profile="quick"):
+    selected_profile = payload.get("analysis_profile", analysis_profile)
+    depth_profile(selected_profile)
+    original, a, b = verify_board_and_pair(board_from_history(payload["fen"],payload.get("history")),
+                                            payload["move_a"], payload["move_b"])
+    original_report = generate(original, a.uci(), b.uci(), engine, analysis_profile=selected_profile)
+    if provenance is not None:
+        original_report["engine_provenance"] = provenance
+    concept_report = contrast(original, a.uci(), b.uci())
+    if (original_report["input_fen"] != concept_report["source_original_fen"]
+        or [r["move_uci"] for r in original_report["root_candidates"]]
+           != concept_report["root_moves_uci"]):
+        raise RuntimeError("P3_HOLD_P1_P2_RESULT_IDENTITY_MISMATCH")
+    return {
+        "schema": SCHEMA,
+        "fen": original_report["input_fen"],
+        "analysis_profile": selected_profile,
+        "engine_report": original_report,
+        "concept_report": concept_report,
+        "learner_markdown": make_markdown(original_report) +
+                            "\n\n" + markdown_append(concept_report),
+        "evidence": {
+            "native_stockfish": True,
+            "rule_exact_chess_features": True,
+            "independent_referee": False,
+            "all_opponent_replies_judged": False,
+            "source_engine_internal_causality_proven": False,
+            "chesscom_user_benchmark_performed": False,
+        },
+    }
+
+
+
+class EngineSessions(Protocol):
+    def session(self) -> ContextManager[tuple[chess.engine.SimpleEngine, dict]]: ...
+
+
+class NativeEngineSessions:
+    """Serialize native engine work and close every process, including failure."""
+    def __init__(self, engine_path, profile, *, opener=None, configure=None):
+        self._path=str(Path(engine_path).expanduser().resolve())
+        if not Path(self._path).is_file():
+            raise ValueError("P3_STOCKFISH_BINARY_MISSING")
+        self._profile=dict(profile)
+        self._mutex=Lock()
+        self._opener=opener or chess.engine.SimpleEngine.popen_uci
+        self._configure=configure or configure_engine
+
+    @contextmanager
+    def session(self):
+        with self._mutex:
+            with self._opener(self._path,timeout=120) as engine:
+                try:
+                    provenance=self._configure(engine,self._path,self._profile)
+                except ValueError as exc:
+                    raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
+                yield engine,provenance
+
+
+@dataclass(frozen=True)
+class Route:
+    handler: Callable[[bytes],dict]
+    max_bytes: int=MAX_POST_BYTES
+
+
+class AnalysisApplication:
+    """Use cases receive validated inputs and depend only on the session port."""
+    def __init__(self, sessions: EngineSessions, analysis_profile="quick"):
+        depth_profile(analysis_profile)
+        self._sessions=sessions
+        self._analysis_profile=analysis_profile
+
+    def routes(self):
+        return {
+            "/api/legal":Route(legal_request),
+            "/api/pgn":Route(pgn_import_payload,MAX_PGN_REQUEST_BYTES),
+            "/api/rival":Route(self.rival),
+            "/api/analyze":Route(self.analyze),
+            "/api/strategy":Route(self.strategy),
+            "/api/mirror":Route(self.mirror),
+            "/api/review":Route(self.review,MAX_PGN_REQUEST_BYTES),
+            "/api/review/card":Route(self.card),
+            "/api/review/plan":Route(self.plan),
+        }
+
+    @staticmethod
+    def _pair(raw, *, history=False, profile=False, required_history=None):
+        req=request_payload(raw,allow_history=history,allow_analysis_profile=profile)
+        if required_history and "history" not in req:
+            raise ValueError(required_history)
+        board,a,b=verify_board_and_pair(board_from_history(req["fen"],req.get("history")),req["move_a"],req["move_b"])
+        return req,board,a,b
+
+    def analyze(self,raw):
+        req,_,_,_=self._pair(raw,history=True,profile=True)
+        with self._sessions.session() as (engine,provenance):
+            report=analyze_payload(req,engine,provenance,self._analysis_profile)
+            report["engine_provenance"]=provenance
+            return report
+
+    def strategy(self,raw):
+        req,board,a,b=self._pair(raw,history=True)
+        with self._sessions.session() as (engine,provenance):
+            report=produce_two_layer_strategy(board,a.uci(),b.uci(),engine,k=2,depth=8)
+            annotation=source_plan_commentary(report)
+            report["evidence_verified_strategy_explanation"]=annotation
+            report["evidence_verified_strategy_markdown"]=strategy_markdown(annotation)
+            report["engine_provenance"]=provenance
+            return report
+
+    def mirror(self,raw):
+        req,_,a,b=self._pair(raw)
+        with self._sessions.session() as (engine,provenance):
+            report=analyze_mirror_gap(req["fen"],a.uci(),b.uci(),engine,case_id="user_selected_fen_local_not_frozen")
+            report["engine_provenance"]=provenance
+            return report
+
+    def rival(self,raw):
+        req=rival_request_payload(raw)
+        board=board_from_history(req["fen"],req.get("history"))
+        try:
+            played=chess.Move.from_uci(req["played_uci"])
+        except ValueError as exc:
+            raise ValueError("P3_RIVAL_BAD_PLAYED_MOVE") from exc
+        if not board.is_valid() or board.is_game_over(claim_draw=False) or played not in board.legal_moves:
+            raise ValueError("P3_RIVAL_PLAYED_MOVE_NOT_LEGAL")
+        with self._sessions.session() as (engine,provenance):
+            report=select_distinct_rival(board,played.uci(),engine,depth=req.get("scout_depth",9))
+            report["fen"]=board.fen(en_passant="fen")
+            report["engine_provenance"]=provenance
+            return report
+
+    def review(self,raw):
+        req=review_request(raw)
+        with self._sessions.session() as (engine,provenance):
+            return review_game(req["pgn"],engine,provenance,max_cards=req["max_cards"])
+
+    def card(self,raw):
+        req,board,a,b=self._pair(raw,history=True,profile=True,required_history="P8_HISTORY_REQUIRED")
+        row={"ply":len(board.move_stack)+1,
+             "display_label":f"{board.fullmove_number}{'.' if board.turn else '...'} {board.san(a)}",
+             "fen_before":board.fen(en_passant="fen"),"played_uci":a.uci(),"rival_uci":b.uci(),
+             "played_san":board.san(a),"rival_san":board.san(b)}
+        with self._sessions.session() as (engine,provenance):
+            return build_card(board,row,"USER_SELECTED",engine,provenance,profile=req.get("analysis_profile","quick"))
+
+    def plan(self,raw):
+        _,board,a,b=self._pair(raw,history=True,required_history="P10_HISTORY_REQUIRED")
+        with self._sessions.session() as (engine,provenance):
+            report=produce_plan_coach(board,a.uci(),b.uci(),engine)
+            report["engine_provenance"]=provenance
+            return report

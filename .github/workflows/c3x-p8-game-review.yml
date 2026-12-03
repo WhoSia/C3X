@@ -20,6 +20,9 @@ on:
       - 'product/test_c3x_game_review*'
       - 'product/test_c3x_positive_certificate_browser.cjs'
       - 'product/c3x_local_web.py'
+      - 'product/c3x_request_contracts.py'
+      - 'product/c3x_analysis_application.py'
+      - 'product/test_c3x_analysis_application.py'
       - '.github/workflows/c3x-p8-game-review.yml'
   workflow_dispatch:
 permissions:
@@ -45,6 +48,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_reply_bounds.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_analysis_application.py' -v
           node --check product/c3x_game_review.js
           node --check product/c3x_study_store.js
           node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs
