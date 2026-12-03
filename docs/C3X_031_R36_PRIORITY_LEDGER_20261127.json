@@ -569,6 +569,39 @@
       "Q": 0.98,
       "gate": "NATIVE_BROWSER_PASS_LEARNER_UTILITY_HOLD",
       "evidence": "CI47093789724 job144209290286 tested 9542734ddfaf56f13b8ee03cc769e80813cb7425, 50 Python +8 Node tests, legal replay and selectable goals, observed path counts recomputed, 0 browser exceptions. No new search policy, causal inference or learner effect."
+    },
+    {
+      "id": "B-R71-B1-CERTIFICATE-STRATA",
+      "scope": "R70 exposed reanalysis, 31 certificate and17 noncertificate refutable prefix-goals",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.12,
+      "X": 0.22,
+      "Q": 0.98,
+      "gate": "CONSTRUCTIVE_VS_INCREMENTAL_DECOMPOSITION_PASS_GENERALIZATION_HOLD",
+      "evidence": "Raw SHA exact; 31/17 strata, geometry31/16, engine30/14, cert-first31/15; one extra noncert detection vs cert-first. Four B1 tests passed CI47096864501. Claude audit accepted with distinction structural proof vs predictive performance."
+    },
+    {
+      "id": "B-R72-NEW-SOURCE-PILOT",
+      "scope": "7 newly sourced but incomplete historical exclusion, fixed d8 pairs, 28 first prefixes",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.28,
+      "X": 0.28,
+      "Q": 0.98,
+      "gate": "NATIVE_PILOT_PASS_MIN_GAMES_AND_DEPTH_STABILITY_HOLD_COST_EFFICIENCY_NOT_SUPPORTED",
+      "evidence": "CI47096864501 988 final queries,40,490 geometry moves, 27/26 certificate strata. Engine21/20 vs geometry27/24, hybrid26/25, cert-first27/21. Noncert geometry vs engine6 wins2 losses; game aggregate4 wins1 loss2 ties. d14 pair2/7, ordered1/7. Geometry ~8.1x time ex common. No independence/value or learner proof."
+    },
+    {
+      "id": "B-B4-LATE-MATERIAL-WITNESS",
+      "scope": "eight exposed Claude T04 rows, actual pinned SF16 quick card and general native browser",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.13,
+      "X": 0.22,
+      "Q": 0.98,
+      "gate": "FACTUAL_WITNESS_REPAIR_PASS_ORIGINAL_PRIMARY_ACCEPTANCE_FAIL",
+      "evidence": "Initial CI47097153416 FAIL, later CI47097499989 SUCCESS factual tactical5/5, primary4/5 and original4/8 FAIL retained; TAC3 ply7 +100/+300, ply8 +100/0, gap87. General Chromium CI47097500147 51 Python+9 JS,0 errors; dedicated TAC3 browser not tested."
     }
   ],
   "tasks": [
@@ -1129,8 +1162,8 @@
       "F": 0.77,
       "B": 0.58,
       "Q": 0.93,
-      "gate": "SOURCE_ADMISSION_HOLD_UNVERIFIED",
-      "reason": "R72 original API CI47093338095 failed HTTP429 before source lock; R72-B invalid YAML CI47094062250 failed pre-job, repaired in 07482164; bulk CI47094188652 status success. No verified source-lock receipt yet. Broadcast license CC BY-SA 4.0, not general CC0; complete historical disjointness not verified."
+      "gate": "R72_NEW_SOURCE_PILOT_COMPLETE_CONFIRMATORY_HOLD",
+      "reason": "R72 source11/29 from frozen rounds, 7/11 quiet candidate pairs; CI47096864501. B1 strata before goals, 988 queries; 2/7 d14 pair stable. Minimum8 games known unmet; no replacements, no independent claims."
     },
     {
       "id": "R36-T40",
@@ -1143,22 +1176,22 @@
       "F": 0.89,
       "B": 0.55,
       "Q": 0.94,
-      "gate": "P14_EVIDENCE_BRIEF_NATIVE_PASS_STRUCTURAL_CERTIFICATE_AND_LEARNER_HOLD",
-      "reason": "Pair-bound brief, per-goal observed path counts and replayable success/failure witnesses, integrated existing envelope, Markdown. Native Chromium acceptance. Engine-independent structural certificates not deployed; selection by observed contrast is a product heuristic, not explanatory causal authority."
+      "gate": "P14_AND_B4_FACTUAL_WITNESS_PASS_PRIMARY_HDA_FAIL",
+      "reason": "P14 native pass; B4 original 4/8 FAIL, tactical primary4/5 FAIL, factual evidence available5/5 after repair. Threshold retained, transient capture and common endpoint separate. No learner validation."
     },
     {
       "id": "R36-T41",
       "track": "B",
       "action": "Measure all-in wall time, ranking and geometry work, common reply selection under equal compute; distinct engine referee and longer-horizon goal persistence",
-      "V": 0.97,
+      "V": 0.99,
       "N": 0.85,
       "X": 0.7,
       "U": 0.96,
       "F": 0.75,
       "B": 0.7,
       "Q": 0.92,
-      "gate": "DEPENDS_ON_NEW_SOURCE_FREEZE",
-      "reason": "R71 selected final nodes not all-in work; local geometric impossibility not optimal strategy. Need new data and cost comparison rather than exposed retuning."
+      "gate": "READY_DESIGN_EQUAL_TIME_COMPARISON",
+      "reason": "R72 cost accounting shows geometry ~8.1x after common prefix despite fewer selected native nodes; no efficiency superiority. Equal elapsed budget top-k engine and adaptive certificate verification with fresh games, independent value judge."
     },
     {
       "id": "R36-T42",
@@ -1173,9 +1206,23 @@
       "Q": 0.94,
       "gate": "READY_DESIGN",
       "reason": "R71 502 archived local structural refutations; P14 only observed paths. Need independent legality enumeration, typed certificate and falsifiers, avoid interpreting local impossibility as engine preference."
+    },
+    {
+      "id": "R36-T43",
+      "track": "B",
+      "action": "Preserve validated move history through P4 strategy tree and P6 replay annotations; separately specify mirrored history and counter convention, then test native clock0 and repetition",
+      "V": 0.91,
+      "N": 0.67,
+      "X": 0.46,
+      "U": 0.97,
+      "F": 0.89,
+      "B": 0.46,
+      "Q": 0.95,
+      "gate": "READY_DESIGN",
+      "reason": "Claude archive285/285 clock0 exact at SF16 classical d12; no binary digest, D1 only nodes differ. P4 already Board-aware, P6 drops stack and exactly8 guard, P5 mirror drops stack. Prefer full history rather than relax blind FEN-only gate."
     }
   ],
-  "selected": "T39/R72 source lock and quiet-pair prospective execution if admission passes; T42/P15 local structural certificate with independent legal replay and explicit scope; T41 independent referee and total work after new source. T33 blind learner evaluation remains open.",
+  "selected": "T41 equal-time selection and independent value; T42 structural proof object; T43 full-history P4/P6 and separately mirror semantics; fresh adequately sized event-family-disjoint games for T39/T30; T33 blinded utility. No exposed retuning or default geometry rollout.",
   "selection_reason": "P14 closes initial evidence presentation gap. R72 rate limit and source workflow failure block new chess claims; bulk archive path preserves original round constraints. Do not tune exposed data. R71 local structural impossibility requires distinct replay-verified representation, so prioritize over adding more generic commentary.",
   "transitions": [
     {
@@ -1513,7 +1560,23 @@
       "to": "P14_EVIDENCE_BRIEF_NATIVE_PASS_STRUCTURAL_CERTIFICATE_AND_LEARNER_HOLD",
       "evidence": "CI47093789724, 50 Python+8 Node, browser acceptance",
       "limit": "one exposed game; no new engine-independent certificates or human usefulness proof"
+    },
+    {
+      "iteration": 28,
+      "task": "R36-T39",
+      "from": "SOURCE_ADMISSION_HOLD_UNVERIFIED",
+      "to": "R72_NEW_SOURCE_PILOT_COMPLETE_CONFIRMATORY_HOLD",
+      "evidence": "source CI47094188652; candidate47094747498; R72 pilot47096864501",
+      "limit": "7 games,2 stable; incomplete historical overlap exclusion"
+    },
+    {
+      "iteration": 29,
+      "task": "R36-T40",
+      "from": "P14_EVIDENCE_BRIEF_NATIVE_PASS_STRUCTURAL_CERTIFICATE_AND_LEARNER_HOLD",
+      "to": "P14_AND_B4_FACTUAL_WITNESS_PASS_PRIMARY_HDA_FAIL",
+      "evidence": "B4 initial FAIL47097153416; repaired47097499989 and browser47097500147",
+      "limit": "original primary H-DA failure preserved"
     }
   ],
-  "next": "R72 read source-lock receipt or retain HOLD; if valid freeze exact source hash before engine contact. P15 local structural certificate separate from observed sampled witness. Keep 0.34 active; no scientific promotion or new human utility claim."
+  "next": "R73 equal-time engine top-k vs adaptive structural certificates under predeclared fresh cohort; P15 proof object and full-history replay path. 0.34 remains ACTIVE; Claude reciprocity on B1/B2/B3/B4 documented."
 }

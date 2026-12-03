@@ -34,6 +34,9 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R71 B1 audit response](docs/C3X_034_R71_B1_CLAUDE_RESPONSE_20261203.md) and [R72 pilot](docs/C3X_034_R72_B1_PILOT_RESULTS_20261203.md): certificate/no-certificate split and certificate-first baseline. 7 new-source games, depth-stable2/7, geometry24/26 vs engine20/26 noncertificate; ~8.1x time excluding common prefix. Confirmatory HOLD.
+- [B4 late material witness](docs/C3X_034_B4_LATE_MATERIAL_RESPONSE_20261203.md): actual pinned replay factual witness5/5 tactical, primary4/5 and original4/8 FAIL preserved.
+
 - [P14 pair-bound evidence brief](docs/C3X_034_P14_EVIDENCE_BRIEF_20261203.md): native Chromium SUCCESS, 50 Python +8 Node tests. Selectable observed goal witnesses and coherent summary; no learner or causal claim.
 - [R72 source admission](docs/C3X_034_R72_SOURCE_PREFREEZE_20261203.md) and [bulk-source amendment](docs/C3X_034_R72_B_SOURCE_ROUTE_AMENDMENT_20261203.md): original API HTTP429; source lock unverified, no engine contact. Broadcast CC BY-SA 4.0.
 
