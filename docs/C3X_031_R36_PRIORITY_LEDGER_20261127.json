@@ -657,6 +657,28 @@
       "Q": 0.98,
       "gate": "NATIVE_COMPATIBILITY_PASS",
       "evidence": "Initial fixture error47121608476; CI47121920609 58 Python+10JS native full game and positive certificate browser pass. Prior native P3/P3V/R36/R52 pass at implementation head. HTTP394→162 lines; total modules larger; no claim perfect SOLID."
+    },
+    {
+      "id": "B-R75-STABLE-PAIR-ORDINAL-FRONTIER",
+      "scope": "11 newly sourced depth-stable near-equal pairs, 44 source-selected prefixes, distinct SF16/Ethereal12 judges",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.45,
+      "X": 0.45,
+      "Q": 0.98,
+      "gate": "NATIVE_PROSPECTIVE_PASS_PRIMARY_EXPLANATORY_RELEVANCE_NOT_SUPPORTED",
+      "evidence": "CI47134939377 3374 queries plus96 screening,1621 legal children. Joint rank3 non-tie agree1, both tie6,one tie3,opposite1; Eth root agreement SF3/0 reverse/8 tie, Eth2/2/7. Raw recount matched. Partial historical exclusion, mixed time controls, fixed SF policy, finite horizon; no causal/human claim."
+    },
+    {
+      "id": "B-P18A-EXACT-EVIDENCE-IDENTITY",
+      "scope": "candidate comparison and sampled strategy packets, complete origin/FEN/UCI stack and ordered pair",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.25,
+      "X": 0.32,
+      "Q": 0.98,
+      "gate": "NATIVE_COMPATIBILITY_PASS_LEGACY_SCOPE_HOLD",
+      "evidence": "CI47133795799 61 Python+11 JS, native P8/P15 positive8, restore0 POST/errors; B4 CI47133795812 same repair JSON. Distinct legal transposition same FEN/count test; legacy merge HOLD, not authenticated local storage."
     }
   ],
   "tasks": [
@@ -1287,8 +1309,8 @@
       "F": 0.74,
       "B": 0.71,
       "Q": 0.94,
-      "gate": "R74_EXPOSED_DISTINCT_ENGINE_PILOT_PASS_FRESH_ROOT_RELEVANCE_HOLD",
-      "reason": "R74 full local support d6 SF16 and Ethereal12; material nearly trivial, ordinal top3 agreement64/72 incl material,36/44 without. Fresh stable pairs, root-level goal value and learner controls pending."
+      "gate": "R75_NEW_SOURCE_NATIVE_PASS_PRIMARY_GEOMETRIC_RELEVANCE_NOT_SUPPORTED",
+      "reason": "11 stable games (minimum8 met); joint rank3 1 non-tie agreement,6 both tie,3 one tie,1 opposite. Independent Eth root direction SF3 agree/8 ties, Eth2 agree/2 opposite/7 ties. No default geometry feature or exposed tuning."
     },
     {
       "id": "R36-T45",
@@ -1315,11 +1337,25 @@
       "F": 0.92,
       "B": 0.46,
       "Q": 0.96,
-      "gate": "P17_A_NATIVE_PASS_NEXT_BOUNDARIES_READY",
-      "reason": "HTTP adapter split, engine session port, explicit validation and testable resource lifecycle. Further decouple bytes from application and review/card orchestration without abstraction for its own sake."
+      "gate": "P18_A_EVIDENCE_IDENTITY_NATIVE_PASS_NEXT_COMPOSER_READY",
+      "reason": "Immutable shared history/pair identity, typed evidence receipt, same scope across brief/detail/export; legacy data requires reanalysis. Native61+11 tests. Next modular evidence selection/typed application, terminal-safe paths."
+    },
+    {
+      "id": "R36-T47",
+      "track": "B",
+      "action": "Design candidate-specific explanatory contrast hypotheses (pawn structure, king safety, piece roles, tactical threats), compare predictive relevance and blinded human utility against PV-only and geometry controls on untouched source",
+      "V": 0.99,
+      "N": 0.95,
+      "X": 0.79,
+      "U": 0.99,
+      "F": 0.73,
+      "B": 0.71,
+      "Q": 0.94,
+      "gate": "READY_DESIGN",
+      "reason": "R75 shows generic central+mobility opportunity fails discrimination/root alignment. Need richer chess concept generation and falsifiable evidence, not threshold tuning."
     }
   ],
-  "selected": "T44/T37 fresh stable near-equal pairs and value/goal relevance; T46 product modularization; T45 terminal-safe annotation/mirror; T33 learner tests; T28 causal science. Deprioritize material nondecrease as an explanation ranking feature until tested fresh.",
+  "selected": "T47 candidate-specific chess contrast and blinded utility T33; T46 shared evidence composer, typed use-case and modular scan; T45 terminal-safe variable path/mirror; T28 computational cause. Retire generic geometry goal as default preference explanation, retain accurate scoped facts/proofs.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -1713,7 +1749,23 @@
       "to": "P17_A_NATIVE_PASS_NEXT_BOUNDARIES_READY",
       "evidence": "CI47121920609 SUCCESS; implementation native P3/P3V/R36/R52 PASS",
       "limit": "not complete clean architecture, no variable terminal paths"
+    },
+    {
+      "iteration": 32,
+      "task": "R36-T44",
+      "from": "R74_EXPOSED_DISTINCT_ENGINE_PILOT_PASS_FRESH_ROOT_RELEVANCE_HOLD",
+      "to": "R75_NEW_SOURCE_NATIVE_PASS_PRIMARY_GEOMETRIC_RELEVANCE_NOT_SUPPORTED",
+      "evidence": "source47133314082, candidate47134329255, actual R7547134939377",
+      "limit": "11 games, mixed events, exact slug exclusions only, local fixed source policy"
+    },
+    {
+      "iteration": 32,
+      "task": "R36-T46",
+      "from": "P17_A_NATIVE_PASS_NEXT_BOUNDARIES_READY",
+      "to": "P18_A_EVIDENCE_IDENTITY_NATIVE_PASS_NEXT_COMPOSER_READY",
+      "evidence": "P18 final47133795799 and B447133795812",
+      "limit": "legacy full-scope merge held; no authentication, full composer not complete"
     }
   ],
-  "next": "R75 prospective new-source ordinal goal opportunity frontier and independent evaluator with stable candidate pairs; P17-B terminal-safe path and typed application boundaries. Maintain 0.34 ACTIVE."
+  "next": "R76 candidate-specific concept generation and falsifier protocol, P18-B evidence composer plus terminal-safe path handling; no exposed tuning. Maintain0.34 until distinct explanatory object/hypothesis is actually established."
 }

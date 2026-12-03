@@ -34,6 +34,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R75 / P18-A results](docs/C3X_034_R75_P18A_RESULTS_20261203.md): prospective 11 stable candidate pairs; generic joint goal primary relevance unsupported. Exact evidence identity integrated and native browser PASS.
+
 - [R74 / P17-A results](docs/C3X_034_R74_P17A_RESULTS_20261203.md): two-engine exposed opportunity-cost pilot and native application-boundary refactor; fresh value relevance and learner gates remain HOLD.
 
 - [R73 / P15 / P16 actual results](docs/C3X_034_R73_P15_P16_RESULTS_20261203.md): exposed soft-deadline experiment favors engine at100/250ms; local proof and full-history strategy actual browser PASS; no independent value or learner claim.
