@@ -23,16 +23,17 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install 'chess==1.11.2'
       - run: PYTHONPATH=product python -m unittest discover -s harness -p 'test_c3x_034_r74_goal_value.py' -v
-      - name: Install fixed distinct engine
+      - name: Build pinned upstream Ethereal 12.00
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y ethereal-chess=12.00+ds1-1
-          dpkg-query -W ethereal-chess
-          dpkg -L ethereal-chess
-          eth="$(dpkg -L ethereal-chess | grep -E '/(games|bin)/ethereal(-chess)?$' | head -1)"
+          set -euo pipefail
+          git clone -q https://github.com/AndyGrant/Ethereal.git /tmp/ethereal
+          git -C /tmp/ethereal checkout -q 37ccbfe233ac418a49cb9a5c9f54d62b060d44ad
+          test "$(git -C /tmp/ethereal rev-parse HEAD)" = 37ccbfe233ac418a49cb9a5c9f54d62b060d44ad
+          make -C /tmp/ethereal/src nopopcnt
+          eth=/tmp/ethereal/src/Ethereal
           test -x "$eth"
-          echo "ETHEREAL_BIN=$eth" >> "$GITHUB_ENV"
           sha256sum "$eth"
+          echo "ETHEREAL_BIN=$eth" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           repository: WhoSia/C3X

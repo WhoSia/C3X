@@ -8,12 +8,16 @@ from test_c3x_explain_two_moves import SimulatedEngine
 def raw(obj):return json.dumps(obj).encode()
 PAIR={"fen":DEFAULT_FEN,"move_a":"e2e4","move_b":"d2d4"}
 
+FIXTURE_PROVENANCE={"fixture":True,"evaluation_mode":"classical","engine_name":"SimulatedEngine",
+    "engine_binary_sha256":"test-only","nnue_sha256":None,"threads":1,"hash_mib":16,
+    "source_commit_reference":"test-only","source_build_verified_by_this_call":False}
+
 class FakeSessions:
     def __init__(self):self.opens=0;self.closes=0
     @contextmanager
     def session(self):
         self.opens+=1
-        try:yield SimulatedEngine(),{"fixture":True}
+        try:yield SimulatedEngine(),dict(FIXTURE_PROVENANCE)
         finally:self.closes+=1
 
 class ApplicationTests(unittest.TestCase):
@@ -36,7 +40,7 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(len(routes),9)
         self.assertEqual(len(routes["/api/legal"].handler(raw({"fen":DEFAULT_FEN}))["legal_moves"]),20)
         self.assertEqual(s.opens,0)
-        r=a.analyze(raw(PAIR));self.assertEqual(r["engine_provenance"],{"fixture":True})
+        r=a.analyze(raw(PAIR));self.assertEqual(r["engine_provenance"],FIXTURE_PROVENANCE)
         self.assertEqual((s.opens,s.closes),(1,1))
 
     def test_native_provider_cleanup_after_failure(self):
