@@ -1,7 +1,7 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
 **Research version 0.34 · ACTIVE · scientific claims gated**  
-Updated 2026-12-02. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+Updated 2026-12-03. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
@@ -33,6 +33,8 @@ Why is one legal move marginally preferred over a near-equal alternative beyond 
 Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. [P11 local study workspace](docs/C3X_034_P11_STUDY_WORKSPACE_20261202.md) saves and restores completed-game reviews, pair-specific plans, bookmarks and notes with zero new analysis requests during native browser restore. [P10 conditional plan coach](docs/C3X_034_P10_CONDITIONAL_PLAN_COACH_20261201.md) adds full-history two-layer response trees, scoped goal comparisons, replayable question tabs and export, with native browser acceptance. [P9 strategic narrative and rival discovery](docs/C3X_034_P9_STRATEGIC_NARRATIVE_AND_RIVAL_DISCOVERY_20261201.md) adds exact replay-grounded material and conditional narratives plus explicit depth-14/18 rival discovery without automatic comparison-pair changes; native depth-14 browser path passed. [P8 whole-game review](docs/C3X_034_P8_WHOLE_GAME_REVIEW_20261201.md) now provides a complete PGN scan, automatic commentary cards, clickable evaluation timeline and legal variation replay, user-selected drill-down and Markdown export, with real native browser acceptance. [P7 PGN-first commentary workflow](docs/C3X_034_P7_PGN_COMMENTARY_WORKFLOW_20261201.md) now imports a complete standard-start mainline, preserves history, binds the played move to a distinct Stockfish rival and exposes Quick/Audit depth profiles; native Chromium acceptance passed. This is a usable research prototype, not a validated chess commentator or learner intervention. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) remains a feature scan and proposed matched study, not a measured ranking.
 
 ## Active research
+
+- [R73 / P15 / P16 actual results](docs/C3X_034_R73_P15_P16_RESULTS_20261203.md): exposed soft-deadline experiment favors engine at100/250ms; local proof and full-history strategy actual browser PASS; no independent value or learner claim.
 
 - [R71 B1 audit response](docs/C3X_034_R71_B1_CLAUDE_RESPONSE_20261203.md) and [R72 pilot](docs/C3X_034_R72_B1_PILOT_RESULTS_20261203.md): certificate/no-certificate split and certificate-first baseline. 7 new-source games, depth-stable2/7, geometry24/26 vs engine20/26 noncertificate; ~8.1x time excluding common prefix. Confirmatory HOLD.
 - [B4 late material witness](docs/C3X_034_B4_LATE_MATERIAL_RESPONSE_20261203.md): actual pinned replay factual witness5/5 tactical, primary4/5 and original4/8 FAIL preserved.

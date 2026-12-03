@@ -602,6 +602,39 @@
       "Q": 0.98,
       "gate": "FACTUAL_WITNESS_REPAIR_PASS_ORIGINAL_PRIMARY_ACCEPTANCE_FAIL",
       "evidence": "Initial CI47097153416 FAIL, later CI47097499989 SUCCESS factual tactical5/5, primary4/5 and original4/8 FAIL retained; TAC3 ply7 +100/+300, ply8 +100/0, gap87. General Chromium CI47097500147 51 Python+9 JS,0 errors; dedicated TAC3 browser not tested."
+    },
+    {
+      "id": "B-R73-EQUAL-TIME-PILOT",
+      "scope": "28 exposed R72 prefixes, 3 repeats, 25/100/250ms soft deadlines",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.16,
+      "X": 0.38,
+      "Q": 0.98,
+      "gate": "NATIVE_DEVELOPMENT_PASS_HYBRID_SUPERIORITY_NOT_SUPPORTED",
+      "evidence": "CI47099460012 756 trials 8728 queries, engine25/152/159 vs hybrid29/144/156 of159 repeated refutable targets. Proof12/78/81 of81 certificate targets and0 noncert. 25ms overrun ubiquitous; no independent generalization."
+    },
+    {
+      "id": "B-P15-LOCAL-CERTIFICATE",
+      "scope": "sampled four-ply prefixes, all legal next own moves; exposed native positive/negative browser fixtures",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.2,
+      "X": 0.68,
+      "Q": 0.98,
+      "gate": "CONSTRUCTIVE_CONTRACT_AND_NATIVE_BROWSER_PASS_LEARNER_HOLD",
+      "evidence": "CI47099592405 negative16/276 inspected; CI47100349443 actual positive8 central proofs at ply41, replay/export/restore0 POST,0 errors. Separate traversal same python-chess, no independent rule implementation; not value or causal proof."
+    },
+    {
+      "id": "B-P16-HISTORY-STRATEGY",
+      "scope": "P4/P6 exact move stack, full eight paths on two actual history fixtures",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.22,
+      "X": 0.36,
+      "Q": 0.98,
+      "gate": "NATIVE_HISTORY_STRATEGY_PASS_MIRROR_AND_TERMINAL_HOLD",
+      "evidence": "CI47099857205 hidden button failure preserved; CI47100541895 77 tests and actual Chromium clock0/1 with 1/3 history moves,8 clauses each,0 errors. P5 blocked for supplied history; incomplete paths still HOLD."
     }
   ],
   "tasks": [
@@ -1190,8 +1223,8 @@
       "F": 0.75,
       "B": 0.7,
       "Q": 0.92,
-      "gate": "READY_DESIGN_EQUAL_TIME_COMPARISON",
-      "reason": "R72 cost accounting shows geometry ~8.1x after common prefix despite fewer selected native nodes; no efficiency superiority. Equal elapsed budget top-k engine and adaptive certificate verification with fresh games, independent value judge."
+      "gate": "R73_EXPOSED_EQUAL_TIME_PILOT_NEGATIVE_HYBRID_HOLD_FRESH_AND_VALUE",
+      "reason": "R73 actual soft deadline 756 trials; engine all159/159 at250ms, hybrid156/159, at100ms engine152>144. 25ms overshoot. Current hybrid not default; fresh independent value/goal-cost experiment and genuinely equal-time prospective test remain."
     },
     {
       "id": "R36-T42",
@@ -1204,8 +1237,8 @@
       "F": 0.87,
       "B": 0.53,
       "Q": 0.94,
-      "gate": "READY_DESIGN",
-      "reason": "R71 502 archived local structural refutations; P14 only observed paths. Need independent legality enumeration, typed certificate and falsifiers, avoid interpreting local impossibility as engine preference."
+      "gate": "P15_NATIVE_POSITIVE_NEGATIVE_PROOF_PASS_UTILITY_HOLD",
+      "reason": "Proof distinct from empirical failure; early elimination, exact support and re-replay. Native 8 positive central blocks, replay/export/restore pass, no added engine queries. Same python-chess and sampled prefixes, no value/learning inference."
     },
     {
       "id": "R36-T43",
@@ -1218,12 +1251,40 @@
       "F": 0.89,
       "B": 0.46,
       "Q": 0.95,
+      "gate": "P16_FULL_HISTORY_STRATEGY_NATIVE_PASS_MIRROR_TERMINAL_HOLD",
+      "reason": "clock0 and1 full move stack through HTTP/P4/P6 and actual browser. First test hidden button corrected. Mirror stack semantics and early terminal/variable paths remain."
+    },
+    {
+      "id": "R36-T44",
+      "track": "B",
+      "action": "Separate predictive coverage from constructive proof and test strategic goal relevance/value cost against independent engine on fresh stable candidate pairs; use PV-only and observed-example controls",
+      "V": 0.99,
+      "N": 0.94,
+      "X": 0.83,
+      "U": 0.99,
+      "F": 0.74,
+      "B": 0.71,
+      "Q": 0.94,
       "gate": "READY_DESIGN",
-      "reason": "Claude archive285/285 clock0 exact at SF16 classical d12; no binary digest, D1 only nodes differ. P4 already Board-aware, P6 drops stack and exactly8 guard, P5 mirror drops stack. Prefer full history rather than relax blind FEN-only gate."
+      "reason": "R73 negative hybrid timing, P15 proof now real product. Need whether local certificates identify meaningful strategic differences rather than just easy geometric goal failures."
+    },
+    {
+      "id": "R36-T45",
+      "track": "B",
+      "action": "Support terminal-safe variable-length P4/P6 annotations, then audit full mirrored history semantics including counters; test repetition and malformed histories before enabling mirror",
+      "V": 0.89,
+      "N": 0.63,
+      "X": 0.44,
+      "U": 0.97,
+      "F": 0.88,
+      "B": 0.45,
+      "Q": 0.94,
+      "gate": "READY_DESIGN",
+      "reason": "P16 full history two actual complete fixtures; early terminal and mirror still HOLD."
     }
   ],
-  "selected": "T41 equal-time selection and independent value; T42 structural proof object; T43 full-history P4/P6 and separately mirror semantics; fresh adequately sized event-family-disjoint games for T39/T30; T33 blinded utility. No exposed retuning or default geometry rollout.",
-  "selection_reason": "P14 closes initial evidence presentation gap. R72 rate limit and source workflow failure block new chess claims; bulk archive path preserves original round constraints. Do not tune exposed data. R71 local structural impossibility requires distinct replay-verified representation, so prioritize over adding more generic commentary.",
+  "selected": "T44/T37 independent value and goal relevance on fresh stable near-equal pairs, T33 blind learner utility, T45 variable-length terminal-safe annotation and mirror semantics, T39/T30 sufficiently sized disjoint games, T28 computational causal science. Deprioritize hybrid selector tuning on exposed R72.",
+  "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
       "iteration": 1,
@@ -1576,7 +1637,31 @@
       "to": "P14_AND_B4_FACTUAL_WITNESS_PASS_PRIMARY_HDA_FAIL",
       "evidence": "B4 initial FAIL47097153416; repaired47097499989 and browser47097500147",
       "limit": "original primary H-DA failure preserved"
+    },
+    {
+      "iteration": 30,
+      "task": "R36-T41",
+      "from": "READY_DESIGN_EQUAL_TIME_COMPARISON",
+      "to": "R73_EXPOSED_EQUAL_TIME_PILOT_NEGATIVE_HYBRID_HOLD_FRESH_AND_VALUE",
+      "evidence": "CI47099460012, R73 756 real trials",
+      "limit": "exposed R72, soft deadlines, no independent judge"
+    },
+    {
+      "iteration": 30,
+      "task": "R36-T42",
+      "from": "READY_DESIGN",
+      "to": "P15_NATIVE_POSITIVE_NEGATIVE_PROOF_PASS_UTILITY_HOLD",
+      "evidence": "CI47099592405 negative and47100349443 positive browser",
+      "limit": "local proof, same rule library, learner HOLD"
+    },
+    {
+      "iteration": 30,
+      "task": "R36-T43",
+      "from": "READY_DESIGN",
+      "to": "P16_FULL_HISTORY_STRATEGY_NATIVE_PASS_MIRROR_TERMINAL_HOLD",
+      "evidence": "CI47099857205 FAIL then47100541895 SUCCESS",
+      "limit": "two complete native history fixtures; P5 and early terminal HOLD"
     }
   ],
-  "next": "R73 equal-time engine top-k vs adaptive structural certificates under predeclared fresh cohort; P15 proof object and full-history replay path. 0.34 remains ACTIVE; Claude reciprocity on B1/B2/B3/B4 documented."
+  "next": "R74 freeze independent judge and value-constrained goal tradeoff experiment on new source; P17 terminal-safe variable-path explanation, learner-oriented evidence comparison. Keep 0.34 ACTIVE; no default hybrid or new science/learner authority."
 }
