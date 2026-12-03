@@ -1,0 +1,57 @@
+name: C3X R75 source-only fresh cohort
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'harness/c3x_034_r75_source.py'
+      - '.github/workflows/c3x-034-r75-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2'
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '46392929063'
+          name: c3x-r64-macro-plan
+          github-token: ${{ github.token }}
+          path: /tmp/r64
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '36815595893'
+          name: g10-p1-court-sealed
+          github-token: ${{ github.token }}
+          path: /tmp/g10
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47094188652'
+          name: c3x-r72-bulk-source-lock
+          github-token: ${{ github.token }}
+          path: /tmp/r72
+      - run: |
+          set -euo pipefail
+          mkdir -p /tmp/r75
+          curl --fail --location --max-time 180 https://database.lichess.org/broadcast/lichess_db_broadcast_2026-11.pgn.zst -o /tmp/r75/month.zst
+          echo 'b6803dbb689344ada45fd0562a4f921a0b344596918774a1dddc09503977812d  /tmp/r75/month.zst' | sha256sum -c -
+          zstd -d /tmp/r75/month.zst -o /tmp/r75/month.pgn
+          PYTHONPATH=product python -u harness/c3x_034_r75_source.py /tmp/r75/month.zst /tmp/r75/month.pgn /tmp/r64/R64_RESULTS.json /tmp/g10/g10-p1-scores.json /tmp/r72/R72_SOURCE_LOCK.json public/R75_SOURCE_LOCK.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3x-r75-source
+          path: public/R75_SOURCE_LOCK.json
+          if-no-files-found: warn
