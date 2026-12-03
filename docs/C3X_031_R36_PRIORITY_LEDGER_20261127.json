@@ -558,6 +558,17 @@
       "Q": 0.98,
       "gate": "MULTI_CARD_RESTORE_PASS_UTILITY_HOLD",
       "evidence": "CI46684702418 job142775356691, 50 Python+4 Node tests, 2 distinct manual comparisons d7d5/e7e6 at ply2, zero switch/reload analysis POSTs, no JS errors. ZIP15508700781 CRC9/9 SHA exact; legacy v1 actual IndexedDB and audit-profile native path not tested."
+    },
+    {
+      "id": "B-P14-EVIDENCE-BRIEF",
+      "scope": "One exposed 33-ply game, selected pair-bound finite-line brief and plan witness controls",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.15,
+      "X": 0.24,
+      "Q": 0.98,
+      "gate": "NATIVE_BROWSER_PASS_LEARNER_UTILITY_HOLD",
+      "evidence": "CI47093789724 job144209290286 tested 9542734ddfaf56f13b8ee03cc769e80813cb7425, 50 Python +8 Node tests, legal replay and selectable goals, observed path counts recomputed, 0 browser exceptions. No new search policy, causal inference or learner effect."
     }
   ],
   "tasks": [
@@ -1118,8 +1129,8 @@
       "F": 0.77,
       "B": 0.58,
       "Q": 0.93,
-      "gate": "READY_SOURCE_ADMISSION",
-      "reason": "R71 corrects common budget and preserves remaining miss. New games and independent evaluator needed; avoid tuning R70/R71. Publisher rights check: Lichess database exports CC0, October broadcast index available; TWIC1673 7580 games personal-use boundary, not admitted. Need actual duplicate checks and hash freeze before outputs."
+      "gate": "SOURCE_ADMISSION_HOLD_UNVERIFIED",
+      "reason": "R72 original API CI47093338095 failed HTTP429 before source lock; R72-B invalid YAML CI47094062250 failed pre-job, repaired in 07482164; bulk CI47094188652 status success. No verified source-lock receipt yet. Broadcast license CC BY-SA 4.0, not general CC0; complete historical disjointness not verified."
     },
     {
       "id": "R36-T40",
@@ -1132,8 +1143,8 @@
       "F": 0.89,
       "B": 0.55,
       "Q": 0.94,
-      "gate": "READY_DESIGN",
-      "reason": "Macro usefulness beyond metrics; P13 now retains alternatives. Do not make R71 selection default until prospective/cost audit. Use conditional claims and counterexamples; later blind learner evaluation."
+      "gate": "P14_EVIDENCE_BRIEF_NATIVE_PASS_STRUCTURAL_CERTIFICATE_AND_LEARNER_HOLD",
+      "reason": "Pair-bound brief, per-goal observed path counts and replayable success/failure witnesses, integrated existing envelope, Markdown. Native Chromium acceptance. Engine-independent structural certificates not deployed; selection by observed contrast is a product heuristic, not explanatory causal authority."
     },
     {
       "id": "R36-T41",
@@ -1148,10 +1159,24 @@
       "Q": 0.92,
       "gate": "DEPENDS_ON_NEW_SOURCE_FREEZE",
       "reason": "R71 selected final nodes not all-in work; local geometric impossibility not optimal strategy. Need new data and cost comparison rather than exposed retuning."
+    },
+    {
+      "id": "R36-T42",
+      "track": "B",
+      "action": "Implement independently replay-verified local structural goal-impossibility certificate with explicit legal support and terminal exclusions; compare to observed counterexample and integrate in brief only with valid scope",
+      "V": 0.97,
+      "N": 0.89,
+      "X": 0.58,
+      "U": 0.99,
+      "F": 0.87,
+      "B": 0.53,
+      "Q": 0.94,
+      "gate": "READY_DESIGN",
+      "reason": "R71 502 archived local structural refutations; P14 only observed paths. Need independent legality enumeration, typed certificate and falsifiers, avoid interpreting local impossibility as engine preference."
     }
   ],
-  "selected": "Next scientific priority T39/T30 prospectively admit a genuinely new completed-game cohort and freeze selectors (no exposed tuning); practical priority T40 coherent evidence-selectable commentary. T41 all-in cost and independent value referee follows source freeze. Keep T28 independent science and T32/T33 salience/learner evaluation open.",
-  "selection_reason": "Gate/Pareto and bottleneck: R70 native result and R71 shared-budget audit move evidence acquisition forward; P13 solves candidate retention. Main bottleneck is generalization and useful comparative prose, not further repeated exposed measurement or archive housekeeping. Source rights and overlap must pass. Roughly balanced program, no rigid iteration quota.",
+  "selected": "T39/R72 source lock and quiet-pair prospective execution if admission passes; T42/P15 local structural certificate with independent legal replay and explicit scope; T41 independent referee and total work after new source. T33 blind learner evaluation remains open.",
+  "selection_reason": "P14 closes initial evidence presentation gap. R72 rate limit and source workflow failure block new chess claims; bulk archive path preserves original round constraints. Do not tune exposed data. R71 local structural impossibility requires distinct replay-verified representation, so prioritize over adding more generic commentary.",
   "transitions": [
     {
       "iteration": 1,
@@ -1472,7 +1497,23 @@
       "to": "P13_NATIVE_BROWSER_PASS",
       "evidence": "CI46684702418 tested8131bed6; artifact15508700781",
       "limit": "one game; legacy real IndexedDB and audit profile native not tested"
+    },
+    {
+      "iteration": 27,
+      "task": "R36-T39",
+      "from": "READY_SOURCE_ADMISSION",
+      "to": "SOURCE_ADMISSION_HOLD_UNVERIFIED",
+      "evidence": "R72 original API CI47093338095 failed HTTP429 before source lock; R72-B invalid YAML CI47094062250 failed pre-job, repaired in 07482164; bulk CI47094188652 status success. No verified source-lock receipt yet.",
+      "limit": "no new candidate engine outcomes, no fully disjoint game census"
+    },
+    {
+      "iteration": 27,
+      "task": "R36-T40",
+      "from": "READY_DESIGN",
+      "to": "P14_EVIDENCE_BRIEF_NATIVE_PASS_STRUCTURAL_CERTIFICATE_AND_LEARNER_HOLD",
+      "evidence": "CI47093789724, 50 Python+8 Node, browser acceptance",
+      "limit": "one exposed game; no new engine-independent certificates or human usefulness proof"
     }
   ],
-  "next": "R72 source admission and frozen shared-budget prospective experiment, P14 coherent explanation brief with evidence selection. No new independent results yet. Keep 0.34 gates; next generation only if substantive contrastive explanatory object changes. Drive connector rejects file reference; local R68/R70/P13 ZIPs verified."
+  "next": "R72 read source-lock receipt or retain HOLD; if valid freeze exact source hash before engine contact. P15 local structural certificate separate from observed sampled witness. Keep 0.34 active; no scientific promotion or new human utility claim."
 }

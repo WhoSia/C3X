@@ -34,6 +34,9 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [P14 pair-bound evidence brief](docs/C3X_034_P14_EVIDENCE_BRIEF_20261203.md): native Chromium SUCCESS, 50 Python +8 Node tests. Selectable observed goal witnesses and coherent summary; no learner or causal claim.
+- [R72 source admission](docs/C3X_034_R72_SOURCE_PREFREEZE_20261203.md) and [bulk-source amendment](docs/C3X_034_R72_B_SOURCE_ROUTE_AMENDMENT_20261203.md): original API HTTP429; source lock unverified, no engine contact. Broadcast CC BY-SA 4.0.
+
 - [R70 goal-directed counterexample selection](docs/C3X_034_R70_COUNTEREXAMPLE_SELECTION_RESULTS_20261202.md): 746 new native searches, 722 eligible five-ply outcomes, geometry 48/48 versus engine44/48 with two replies per goal. Shared-budget caveat.
 - [R71 shared response portfolio](docs/C3X_034_R71_SHARED_RESPONSE_PORTFOLIO_RESULTS_20261202.md): same exposed raw data, joint geometry47/48 vs engine44/48 at two shared replies; 502 local all-eligible zero-capacity triples. No independent, total-cost, or value superiority claim.
 - [P13 persistent multiple rival cards](docs/C3X_034_P13_MULTIPLE_RIVAL_CARDS_20261202.md): actual native+Chromium PASS, distinct manual comparisons and no-search switch/restore, legacy schema migration unit tests. Learner utility HOLD.
