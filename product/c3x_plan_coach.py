@@ -9,18 +9,10 @@ from c3x_recursive_strategy import tree_for_root
 from c3x_game_review import line_frames
 from c3x_strategy_narrative import replay, balance, center
 from c3x_reply_bounds import first_reply_bounds, compare_bounds
+from c3x_goal_certificate import GOALS, measures, observed_goals, sampled_certificates
 
 SCHEMA="c3x-p10-plan-coach-v1"
-GOALS=("central","material","mobility")
 LABELS={"central":"중앙 공격 범위 확대","material":"기물값 유지 또는 증가","mobility":"마이너피스의 기하학적 활동 범위 확대"}
-
-def measures(b,color):
-    own=chess.SquareSet(b.occupied_co[color])
-    mobility=sum(len(b.attacks(s)-own) for kind in (chess.KNIGHT,chess.BISHOP) for s in b.pieces(kind,color))
-    return {"central":len(center(b,color)),"material":balance(b,color),"mobility":mobility}
-
-def observed_goals(before,after):
-    return [g for g in GOALS if (after[g]>=before[g] if g=="material" else after[g]>before[g])]
 
 def verify_root(board,root):
     move=chess.Move.from_uci(root["root_uci"])
@@ -107,6 +99,8 @@ def produce(board, ua, ub, engine):
     moves=[chess.Move.from_uci(u) for u in (ua,ub)]
     if any(m not in board.legal_moves for m in moves):raise ValueError("P10_ILLEGAL_PAIR")
     roots=[verify_root(board,tree_for_root(board,m,engine,k=2,depth=8)) for m in moves]
+    for root in roots:
+        root["local_certificates"]=sampled_certificates(board,root)
     return {"schema":SCHEMA,"fen":board.fen(en_passant="fen"),"history_ply_count":len(board.move_stack),
             "pair":[ua,ub],"roots":roots,"answers":answer_pack(roots),
             "all_replies_covered":False,"independent_referee":False,"human_utility_validated":False}

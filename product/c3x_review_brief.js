@@ -13,6 +13,22 @@ const C3XReviewBrief=(()=>{
     const p=root.paths.find(p=>p.terminal===null&&Array.isArray(p.goals)&&p.goals.includes(goal)===want);
     return p?{san:root.san,achieved:want,frames:p.frames}:null;
   }
+  function certificates(plan,root,g){
+    return (root.local_certificates||[]).flatMap(r=>{
+      const c=r.certificate;
+      if(r.status!=="CERTIFICATE"||c?.schema!=="c3x-local-goal-certificate-v1"||
+         c.root_fen!==plan.fen||c.history_uci?.length!==plan.history_ply_count||
+         c.trace_uci?.length!==4||c.trace_uci[0]!==root.uci||
+         !Array.isArray(c.goals)||!c.goals.includes(g)||!Number.isInteger(c.legal_count)||c.legal_count<1||
+         c.rows?.length!==c.legal_count||new Set(c.rows.map(v=>v.uci)).size!==c.legal_count)return [];
+      const path=root.paths.find(p=>p.trace_uci?.slice(0,4).join(",")===c.trace_uci.join(","));
+      if(!path||path.goals===null||path.goals.includes(g))return [];
+      return [{san:root.san,frames:path.frames.slice(0,4),legalCount:c.legal_count,goal:g}];
+    });
+  }
+  function certificateText(c){
+    return c.san+" · 이 응수까지 고정하면 합법적인 다음 우리 수 "+c.legalCount+"개 모두 해당 목표를 달성하지 못한다. 이 한 수의 범위에서만 성립한다.";
+  }
   function goalRecords(plan){
     const roots=plan.roots;
     return Object.keys(labels).map(g=>{
@@ -21,7 +37,7 @@ const C3XReviewBrief=(()=>{
       const bound=plan.answers?.first_reply_bounds?.find(b=>b.goal===g);
       const gap=ns.every(n=>n>0)?counts[0]/ns[0]-counts[1]/ns[1]:null;
       const witnesses=roots.flatMap(r=>[pathWitness(r,g,true),pathWitness(r,g,false)].filter(Boolean));
-      return {goal:g,label:labels[g],counts,ns,gap,bound,witnesses};
+      return {goal:g,label:labels[g],counts,ns,gap,bound,witnesses,certificates:roots.flatMap(r=>certificates(plan,r,g))};
     });
   }
   function compile(card,plan){
@@ -59,11 +75,12 @@ const C3XReviewBrief=(()=>{
     for(const g of b.goals){
       lines.push(goalText(g,b.names));
       for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));
+      for(const c of g.certificates)lines.push("국소 불가능성 증명: "+certificateText(c)+" 수순: "+c.frames.map(f=>f.san).join(" "));
     }
     if(b.planStatus!=="MATCHED")lines.push("이 후보쌍의 미래 계획 근거 미확보.");
     lines.push(b.scope);
     return lines.join("\n\n");
   }
-  return {compile,goalText,markdown};
+  return {compile,goalText,certificateText,markdown};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=C3XReviewBrief;

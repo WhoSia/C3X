@@ -2,6 +2,7 @@ import unittest
 import chess
 from c3x_plan_coach import produce, measures, observed_goals, verify_root
 from c3x_recursive_strategy import tree_for_root
+from c3x_goal_certificate import verify
 from test_c3x_explain_two_moves import SimulatedEngine
 
 class HistoryEngine(SimulatedEngine):
@@ -31,6 +32,9 @@ class PlanCoachContracts(unittest.TestCase):
                 self.assertEqual(len(p["frames"]),5)
                 self.assertIsNotNone(p["goals"])
             self.assertEqual(r["comparable_paths"],4)
+            self.assertEqual(len(r["local_certificates"]),4)
+            for receipt in r["local_certificates"]:
+                if receipt["certificate"]:self.assertTrue(verify(b,receipt["certificate"]))
         for item in a["answers"]["first_reply_bounds"]:
             self.assertEqual(len(item["roots"]),2)
             for bound in item["roots"]:

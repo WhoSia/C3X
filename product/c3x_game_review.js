@@ -81,6 +81,11 @@ function renderBrief(parent,card,plan){
       target.replaceChildren();add(target,"p",C3XReviewBrief.goalText(g,b.names));
       if(g.bound)add(target,"p",formatReplyBounds(g.bound,plan.roots),"muted");
       for(const w of g.witnesses){add(target,"p",w.san+" · "+(w.achieved?"목표 관측":"목표 미충족 반례"));const row=add(target,"div","","row");lineButtons(row,w.frames)}
+      for(const c of g.certificates){
+        const proof=add(target,"div","","facts");proof.classList.add("local-certificate");
+        add(proof,"strong","국소 불가능성 증명");add(proof,"p",C3XReviewBrief.certificateText(c));
+        const row=add(proof,"div","","row");lineButtons(row,c.frames);
+      }
       for(const btn of selector.querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.goal===g.goal));
     };
     for(const g of b.goals){const btn=button(selector,g.label,()=>renderGoal(g));btn.dataset.goal=g.goal}

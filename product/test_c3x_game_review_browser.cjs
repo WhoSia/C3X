@@ -76,6 +76,16 @@ const fs = require("fs");
        plan.roots.some(r=>r.paths.length<1||r.paths.length>4))
       throw Error("P10_PLAN_IDENTITY");
     if(!(await page.locator("#reviewBrief").innerText()).includes("핵심 전략 비교"))throw Error("P14_BRIEF_MISSING");
+    const proofReceipts=plan.roots.flatMap(r=>r.local_certificates||[]);
+    if(proofReceipts.length<1)throw Error("P15_RECEIPTS_MISSING");
+    let proofCount=0;
+    for(const goal of ["central","material","mobility"]){
+      await page.locator('#reviewBrief button[data-goal="'+goal+'"]').click();
+      const expected=proofReceipts.filter(r=>r.certificate?.goals.includes(goal)).length;
+      if(await page.locator("#reviewBrief .local-certificate").count()!==expected)throw Error("P15_PROOF_RENDER");
+      proofCount+=expected;
+    }
+    fs.writeFileSync("p15-proof-receipt.json",JSON.stringify({proofCount,receipts:proofReceipts},null,2)+"\n");
     const briefGoal=page.locator("#reviewBrief button[data-goal=central]");
     await briefGoal.click();
     if(!(await page.locator("#reviewBrief .coach-answer").innerText()).includes("경로에서 관측"))throw Error("P14_GOAL_WITNESS");

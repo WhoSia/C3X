@@ -10,6 +10,8 @@ on:
       - 'product/test_c3x_review_brief.cjs'
       - 'product/c3x_strategy_narrative.py'
       - 'product/c3x_plan_coach.py'
+      - 'product/c3x_goal_certificate.py'
+      - 'product/test_c3x_goal_certificate.py'
       - 'product/test_c3x_plan_coach.py'
       - 'product/c3x_reply_bounds.py'
       - 'product/test_c3x_reply_bounds.py'
@@ -38,6 +40,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_game_review.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_strategy_narrative.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_plan_coach.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_goal_certificate.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_reply_bounds.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
@@ -108,4 +111,5 @@ jobs:
             p10-plan-coach.json
             p11-study-receipt.json
             p13-multiple-cards.json
+            p15-proof-receipt.json
           if-no-files-found: error

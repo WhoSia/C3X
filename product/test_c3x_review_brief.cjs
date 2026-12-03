@@ -32,3 +32,13 @@ test("late material detail exposes both lines without changing primary verdict",
  c.narrative.late_material_highlighted=true;
  const h=B.compile(c,null);assert.equal(h.pv.lines[0].frames.length,2);assert.equal(h.lateDetail,null);
 });
+
+test("certificate is pair/path bound and not confused with observed failure",()=>{
+ const c=card(),p=plan(),root=p.roots[0],path=root.paths.find(x=>x.goals.length===0);
+ path.trace_uci=["e2e4","e7e5","g1f3","b8c6","f1b5"];
+ path.frames=path.trace_uci.map(san=>({san}));
+ root.local_certificates=[{status:"CERTIFICATE",certificate:{schema:"c3x-local-goal-certificate-v1",root_fen:c.fen,history_uci:["a","b","c","d"],trace_uci:path.trace_uci.slice(0,4),goals:["central"],legal_count:2,rows:[{uci:"a"},{uci:"b"}]}}];
+ let g=B.compile(c,p).goals[0];assert.equal(g.certificates.length,1);assert.match(B.markdown(c,p),/국소 불가능성 증명/);
+ root.local_certificates[0].certificate.trace_uci[0]="d2d4";
+ assert.equal(B.compile(c,p).goals[0].certificates.length,0);
+});
