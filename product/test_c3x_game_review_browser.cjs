@@ -20,6 +20,27 @@ const fs = require("fs");
        await page.locator("#board .sq").count()!==64||
        await page.locator("#plot circle").count()!==data.timeline.filter(r=>r.white_played_cp!==null).length)
       throw Error("P8_REVIEW_RENDER_COUNTS");
+    // P19: check actual server-produced candidate facts on every selected card.
+    const observations=[];
+    for(const c of data.cards){
+      await page.locator('#timeline button[data-ply="'+c.ply+'"]').click();
+      const selected=c.candidate_hypotheses.observations.filter(r=>r.status==="DIFFERENT");
+      const section=page.locator("#candidateObservations");
+      if((await section.count())!==Number(selected.length>0))throw Error("P19_RENDER_PRESENCE");
+      for(const r of selected){
+        if(!(await section.innerText()).includes(r.text))throw Error("P19_RENDER_FACT");
+        if(!c.markdown.includes(r.text))throw Error("P19_EXPORT_FACT");
+        observations.push({ply:c.ply,id:r.id,text:r.text,witnesses:r.witnesses.length});
+      }
+      if(await section.count()&&await section.locator("button").count()){
+        await section.locator("button").last().click();
+        if(!(await page.locator("#positionNote").innerText()).includes("3반수 이후"))throw Error("P19_WITNESS_REPLAY");
+        await page.locator("#back").click();
+      }
+    }
+    if(!observations.length)throw Error("P19_POSITIVE_FIXTURE_MISSING");
+    fs.writeFileSync("p19-observations.json",JSON.stringify(observations,null,2)+"\n");
+    console.log("P19_BROWSER",JSON.stringify({observations:observations.length,witnesses:observations.reduce((a,r)=>a+r.witnesses,0)}));
     const card=data.cards[0];
     await page.locator('#timeline button[data-ply="'+card.ply+'"]').click();
     const pv=page.locator("#detail .branch button").first();

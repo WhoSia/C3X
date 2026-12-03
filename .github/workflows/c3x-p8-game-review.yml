@@ -151,4 +151,5 @@ jobs:
             p15-positive-receipt.json
             p15-positive.png
             p15-positive-export.md
+            p19-observations.json
           if-no-files-found: error
