@@ -8,6 +8,9 @@ on:
       - 'product/c3x_board.js'
       - 'product/c3x_board.html'
       - 'product/c3x_local_web.py'
+      - 'product/c3x_recursive_strategy.py'
+      - 'product/c3x_evidence_strategy_commentary.py'
+      - 'product/test_c3x_evidence_strategy_commentary.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +34,9 @@ jobs:
             test_c3x_concept_contrast \
             test_c3x_local_web \
             test_c3x_pgn_import \
-            test_c3x_rival_scout
+            test_c3x_rival_scout \
+            test_c3x_recursive_strategy \
+            test_c3x_evidence_strategy_commentary
           node --check product/c3x_board.js
           node --check product/test_c3x_browser_playwright.cjs
       - name: Build verified original Stockfish16 source and native binary
@@ -96,4 +101,5 @@ jobs:
             public/P7_BROWSER_PGN_COMMENTARY.png
             public/P7_BROWSER_PGN_COMMENTARY.json
             public/P7_BROWSER_AUDIT_PROFILE.json
+            public/P16_HISTORY_STRATEGY.json
           if-no-files-found: warn

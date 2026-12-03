@@ -149,6 +149,9 @@ def produce(fen,ua,ub,engine,k=2,depth=8):
         raise ValueError("P4_HOLD_ROOT_PAIR")
     return {"schema":SCHEMA,"fen":board.fen(en_passant="fen"),
             "root_player":"white" if board.turn else "black",
+            "history_origin_fen":board.root().fen(en_passant="fen"),
+            "history_uci":[m.uci() for m in board.move_stack],
+            "history_ply_count":len(board.move_stack),
             "roots":roots,"total_leaf_paths":sum(r["leaf_count"] for r in roots),
             "source_stockfish_commit":ENGINE_GIT_COMMIT,
             "source_family":"Stockfish16 classical",

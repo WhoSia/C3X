@@ -144,8 +144,8 @@ const path = require("path");
     await page.getByText("7개 반수 이력 검증 완료").waitFor();
     await page.locator("#moveA").selectOption("f6g8");
     await page.locator("#moveB").selectOption("f6h5");
-    if(!await page.locator("#strategy").isDisabled()||!await page.locator("#mirror").isDisabled())
-      throw Error("R36_HISTORY_UNSUPPORTED_ANALYSIS_ENABLED");
+    if(await page.locator("#strategy").isDisabled()||!await page.locator("#mirror").isDisabled())
+      throw Error("P16_HISTORY_GATE");
     const historyResponse=page.waitForResponse(r=>r.url().endsWith("/api/analyze")&&r.request().method()==="POST");
     await page.locator("#analyze").click();
     const hr=await historyResponse;
@@ -214,6 +214,25 @@ const path = require("path");
     fs.writeFileSync(path.join(dir,"P7_BROWSER_PGN_COMMENTARY.json"),
                      JSON.stringify({pgn:pgnData,rival:rivalData,analysis:pgnAnalysis},null,2)+"\n");
     await page.screenshot({path:path.join(dir,"P7_BROWSER_PGN_COMMENTARY.png"),fullPage:true});
+
+    // P16: actual history-aware P4/P6, including clock>0; mirror remains gated.
+    const strategyHistory=[];
+    for(const [index,a,b,expected] of [["1","e7e5","d7d5",["e2e4"]],["3","b8c6","d7d6",["e2e4","e7e5","g1f3"]]]){
+      await page.locator("#pgnMove").selectOption(index);
+      await page.locator("#loadPgnMove").click();
+      await page.getByText(expected.length+"개 반수 이력 검증 완료",{exact:true}).waitFor();
+      await page.locator("#moveA").selectOption(a);await page.locator("#moveB").selectOption(b);
+      if(await page.locator("#strategy").isDisabled()||!await page.locator("#mirror").isDisabled())throw Error("P16_PGN_GATE");
+      const response=page.waitForResponse(r=>r.url().endsWith("/api/strategy")&&r.request().method()==="POST",{timeout:180000});
+      await page.locator("#strategy").click();const actual=await response;
+      if(actual.status()!==200)throw Error("P16_STRATEGY_HTTP_"+actual.status());
+      const result=await actual.json();
+      if(result.history_uci.join(",")!==expected.join(",")||result.evidence_verified_strategy_explanation.source_history_uci.join(",")!==expected.join(",")||
+         result.evidence_verified_strategy_explanation.fully_replay_verified_annotations!==8)throw Error("P16_HISTORY_DRIFT");
+      await page.getByText("두 번째 상대 응수까지 실제 전략나무 검색을 완료했습니다.",{exact:true}).waitFor();
+      strategyHistory.push({history:expected,fen:result.fen,tree:result});
+    }
+    fs.writeFileSync(path.join(dir,"P16_HISTORY_STRATEGY.json"),JSON.stringify(strategyHistory,null,2)+"\n");
 
     // Exercise the request-level Audit profile through the real browser and
     // native engine on the same low-material public fixture as R52.

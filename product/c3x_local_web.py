@@ -331,11 +331,11 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                     self._json(200, report)
                     return
                 else:
-                    request = request_payload(raw, allow_history=path.path == "/api/analyze",
+                    request = request_payload(raw, allow_history=path.path in ("/api/analyze", "/api/strategy"),
                                               allow_analysis_profile=path.path == "/api/analyze")
                     # Reject malformed / illegal requests before opening ANY
                     # native chess-engine process.
-                    verify_board_and_pair(board_from_history(request["fen"],request.get("history")),
+                    verified_board, _, _ = verify_board_and_pair(board_from_history(request["fen"],request.get("history")),
                                           request["move_a"], request["move_b"])
                     # Synchronous request is deliberately serialized by mutex.
                     # Do not return plausible synthetic results when UCI fails.
@@ -348,7 +348,7 @@ def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, ana
                                 raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
                             if path.path == "/api/strategy":
                                 report = produce_two_layer_strategy(
-                                    request["fen"], request["move_a"],
+                                    verified_board, request["move_a"],
                                     request["move_b"], engine, k=2, depth=8)
                                 report["evidence_verified_strategy_explanation"] = source_plan_commentary(report)
                                 report["evidence_verified_strategy_markdown"] = strategy_markdown(report["evidence_verified_strategy_explanation"])

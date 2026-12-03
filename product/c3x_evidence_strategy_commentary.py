@@ -49,7 +49,7 @@ def replay_trace(root_board,trace,expected_sans=None):
             move=chess.Move.from_uci(u)
         except ValueError as err:
             raise ValueError("P6_HOLD_INVALID_UCI") from err
-        if move not in board.legal_moves:
+        if board.is_game_over(claim_draw=False) or move not in board.legal_moves:
             raise ValueError("P6_HOLD_ILLEGAL_SOURCE_MOVE")
         sans.append(board.san(move))
         board.push(move)
@@ -66,9 +66,28 @@ def annotate(source):
         or len(source.get("roots",[]))!=2):
         raise ValueError("P6_HOLD_SOURCE_TREE_EVIDENCE_IDENTITY")
     try:
-        root_board=chess.Board(source["fen"])
-    except (ValueError,KeyError) as err:
-        raise ValueError("P6_HOLD_INVALID_ROOT_FEN") from err
+        history_fields={"history_origin_fen","history_uci","history_ply_count"}
+        present=history_fields&set(source)
+        if present and present!=history_fields:
+            raise ValueError("P6_HOLD_PARTIAL_HISTORY")
+        if present:
+            history=source["history_uci"]
+            if not isinstance(history,list) or len(history)>400 or len(history)!=source["history_ply_count"]:
+                raise ValueError("P6_HOLD_HISTORY_COUNT")
+            root_board=chess.Board(source["history_origin_fen"])
+            if not root_board.is_valid():
+                raise ValueError("P6_HOLD_HISTORY_ORIGIN")
+            for u in history:
+                m=chess.Move.from_uci(u)
+                if root_board.is_game_over(claim_draw=False) or m not in root_board.legal_moves:
+                    raise ValueError("P6_HOLD_ILLEGAL_HISTORY")
+                root_board.push(m)
+            if root_board.fen(en_passant="fen")!=source["fen"]:
+                raise ValueError("P6_HOLD_HISTORY_FEN")
+        else:
+            root_board=chess.Board(source["fen"])
+    except (ValueError,KeyError,TypeError) as err:
+        raise ValueError("P6_HOLD_INVALID_ROOT_FEN_OR_HISTORY") from err
     if not root_board.is_valid() or root_board.is_game_over(claim_draw=False):
         raise ValueError("P6_HOLD_INVALID_ROOT_FEN")
     report=[]
@@ -152,6 +171,8 @@ def annotate(source):
     return {
         "schema":SCHEMA,
         "source_fen":source["fen"],
+        "source_history_uci":[m.uci() for m in root_board.move_stack],
+        "source_history_ply_count":len(root_board.move_stack),
         "method":"Cui two-layer actual source tree => chess-law replay-verified annotation",
         "original_papers_drive":{
             "Cui_strategy":CUI_DRIVE,
@@ -173,6 +194,7 @@ def markdown(result):
     lines=["# C3X — 실제 미래 대응을 설명하는 조건부 전략", "",
            "다음 문장은 **체스 규칙으로 수순을 재생하고 원본 엔진의 실제 선택을 확인한** 문장이다. "
            "선택한 상대 응수에 관한 설명이며 상대의 모든 수에 대한 보장은 아니다.", ""]
+    lines.extend(["입력 이력: "+str(result.get("source_history_ply_count",0))+"개 반수. 이력이 제공되지 않은 FEN의 과거 반복은 확인하지 못한다.",""])
     for root in result["roots"]:
         lines.append(f"## 후보 {root['root_san']} ({root['root_uci']})")
         lines.append("")

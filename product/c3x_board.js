@@ -118,7 +118,7 @@ function checkReady() {
   $("importPgn").disabled=busy;
   $("pgnMove").disabled=busy||pgnPositions.length===0;
   $("loadPgnMove").disabled=busy||!$("pgnMove").value;
-  $("strategy").disabled=$("analyze").disabled||currentHistory!==null;
+  $("strategy").disabled=$("analyze").disabled;
   $("mirror").disabled=$("analyze").disabled||currentHistory!==null;
   $("moveA").disabled=$("moveB").disabled=!ready||busy;
 }
@@ -401,14 +401,17 @@ function renderStrategy(data) {
   panel.classList.remove("hidden");
 }
 $("strategy").addEventListener("click",async()=>{
-  if(!ready||busy||currentHistory!==null)return;
+  if(!ready||busy)return;
   const btn=$("strategy");busy=true;const token=revision;checkReady();
   status("Cui 방식의 상대 응수 두 계층을 원본 Stockfish에서 실제 검색 중입니다.");
   try {
     const beforeA=selected.a,beforeB=selected.b,beforeFen=currentFen;
-    const tree=await post("/api/strategy",{
-      fen:beforeFen,move_a:beforeA,move_b:beforeB
-    });
+    const payload={fen:beforeFen,move_a:beforeA,move_b:beforeB};
+    if(currentHistory!==null)payload.history=currentHistory.slice();
+    const tree=await post("/api/strategy",payload);
+    if(tree.history_ply_count!==(currentHistory?.length||0)||tree.history_uci?.join(",")!==(currentHistory||[]).join(",")||
+       tree.evidence_verified_strategy_explanation?.source_history_uci?.join(",")!==(currentHistory||[]).join(","))
+      throw Error("전략나무와 주석의 대국 이력 불일치");
     if(token!==revision || currentFen!==beforeFen || selected.a!==beforeA || selected.b!==beforeB)
       throw Error("분석 도중 후보 수가 변경되었습니다. 다시 실행하세요.");
     renderStrategy(tree);

@@ -65,6 +65,27 @@ class P6(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"ILLEGAL_SOURCE_MOVE"):
             replay_trace(chess.Board(),["e2e5"])
 
+    def test_full_history_through_tree_and_replay(self):
+        b=chess.Board()
+        for u in ("e2e4","e7e5","g1f3"):b.push_uci(u)
+        history=[m.uci() for m in b.move_stack]
+        class HistoryEngine(DeterministicSource):
+            def analyse(self,board,*args,**kwargs):
+                if [m.uci() for m in board.move_stack[:len(history)]]!=history:
+                    raise AssertionError("lost root history")
+                return super().analyse(board,*args,**kwargs)
+        source=produce(b,"b8c6","d7d6",HistoryEngine())
+        report=annotate(source)
+        self.assertEqual(source["history_uci"],history)
+        self.assertEqual(report["source_history_uci"],history)
+        self.assertEqual(report["fully_replay_verified_annotations"],8)
+        self.assertEqual(b.halfmove_clock,1)
+        for key in ("history_uci","history_origin_fen","history_ply_count"):
+            x=copy.deepcopy(source);del x[key]
+            with self.assertRaisesRegex(ValueError,"HISTORY"):annotate(x)
+        x=copy.deepcopy(source);x["history_uci"][0]="d2d4"
+        with self.assertRaisesRegex(ValueError,"HISTORY"):annotate(x)
+
     def test_markdown_wrong_schema(self):
         with self.assertRaisesRegex(ValueError,"WRONG_ANNOTATION"):
             markdown({"schema":"fake"})
