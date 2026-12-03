@@ -19,3 +19,16 @@ test("wrong pair/history cannot enter summary",()=>{for(const p of [{...plan(),p
 }});
 test("absent plan and swapped narrative handled",()=>{assert.equal(B.compile(card(),null).planStatus,"MISSING");let c=card();c.narrative.roots.reverse();assert.throws(()=>B.compile(c,null),/PAIR/);});
 test("zero denominator never becomes a preference",()=>{let p=plan();p.roots[1].paths=[{terminal:"1-0",goals:null,frames:[]}];const b=B.compile(card(),p);assert.equal(b.goals[0].gap,null);assert.match(B.goalText(b.goals[0],b.names),/부족/);});
+
+test("late material detail exposes both lines without changing primary verdict",()=>{
+ let c=card();
+ c.narrative.late_material={text:"late detail",common_end_ply:2};
+ c.narrative.late_material_highlighted=false;
+ c.branches[0].pv.push({san:"e5"});c.branches[1].pv.push({san:"d5"});
+ const b=B.compile(c,null);
+ assert.equal(b.pv.lines[0].frames.length,1);
+ assert.equal(b.lateDetail.lines[0].frames.length,2);
+ assert.match(B.markdown(c,null),/late detail/);
+ c.narrative.late_material_highlighted=true;
+ const h=B.compile(c,null);assert.equal(h.pv.lines[0].frames.length,2);assert.equal(h.lateDetail,null);
+});

@@ -69,6 +69,11 @@ function renderBrief(parent,card,plan){
     add(box,"p",b.pv.text);
     for(const l of b.pv.lines){const row=add(box,"div","","row");add(row,"strong",l.san);lineButtons(row,l.frames)}
   }
+  if(b.lateDetail){
+    const details=add(box,"details","");add(details,"summary","추가 변형 관측 · 우열 근거로 채택하지 않음");
+    add(details,"p",b.lateDetail.text);
+    for(const l of b.lateDetail.lines){const row=add(details,"div","","row");add(row,"strong",l.san);lineButtons(row,l.frames)}
+  }
   if(b.planStatus!=="MATCHED")add(box,"p","이 후보쌍의 미래 계획 근거는 아직 없습니다. 아래 전략 코치에서 분석하세요.","muted");
   else{
     const selector=add(box,"div","","row"),target=add(box,"div","","coach-answer");

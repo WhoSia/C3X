@@ -37,10 +37,13 @@ const C3XReviewBrief=(()=>{
     const immediate=ns?ns.map(r=>r.immediate_text):[];
     const horizon=card.narrative?.late_material_highlighted?card.narrative.late_material.common_end_ply:card.narrative?.equal_horizon_plies;
     const pv=ns?{text:card.narrative.comparison,lines:card.branches.map(b=>({san:b.san,frames:b.pv.slice(0,horizon)}))}:null;
+    const late=card.narrative?.late_material;
+    const lateDetail=late&&!card.narrative.late_material_highlighted?{
+      text:late.text,lines:card.branches.map(b=>({san:b.san,frames:b.pv.slice(0,late.common_end_ply)}))}:null;
     const validPlan=samePair(card,plan);
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
-    return {names,pair:p,verdict,gaps,immediate,pv,goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
+    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
       planStatus:validPlan?"MATCHED":plan?"MISMATCH":"MISSING",scope:SCOPE};
   }
   function goalText(g,names){
@@ -52,6 +55,7 @@ const C3XReviewBrief=(()=>{
     const b=compile(card,plan);
     const lines=["### "+b.names.join(" vs ")+" — 근거 연결 요약",b.verdict,...b.immediate];
     if(b.pv)lines.push(b.pv.text,...b.pv.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
+    if(b.lateDetail)lines.push("추가 변형 관측 (우열 근거로 채택하지 않음)",b.lateDetail.text,...b.lateDetail.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
     for(const g of b.goals){
       lines.push(goalText(g,b.names));
       for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));

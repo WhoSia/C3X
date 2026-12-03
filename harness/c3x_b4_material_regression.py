@@ -18,12 +18,19 @@ def run(engine,fixture,out):
                             "gap":n["late_material_display_gap_cp"],"comparison":n["comparison"],
                             "pv":[r["pv"] for r in n["roots"]]})
     tac=[r for r in results if "-TAC-" in r["id"]];other=[r for r in results if "-TAC-" not in r["id"]]
-    report={"old_stated":sum(r["old_stated"] for r in results),"tactical_now":sum(r["old_stated"] or r["highlighted"] for r in tac),"tactical_n":len(tac),"small_gap_new_highlights":sum(r["highlighted"] for r in other),"rows":results}
+    report={"old_stated":sum(r["old_stated"] for r in results),"tactical_primary":sum(r["old_stated"] or r["highlighted"] for r in tac),
+            "tactical_witness_available":sum(r["old_stated"] or r["late"] is not None for r in tac),
+            "tactical_n":len(tac),"small_gap_new_highlights":sum(r["highlighted"] for r in other),"rows":results}
     p=Path(out);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(report,ensure_ascii=False,sort_keys=True,indent=2)+"\n")
     print("B4_REPAIR",json.dumps({k:v for k,v in report.items() if k!="rows"}),hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
     x=next(r for r in results if r["id"]=="T04-TAC-3");print("B4_TAC3",json.dumps({k:v for k,v in x.items() if k!="pv"},ensure_ascii=False),flush=True)
-    assert report["old_stated"]==4 and report["tactical_now"]==5 and report["small_gap_new_highlights"]==0
-    assert x["late"]["ply"]==7 and x["late"]["material_cp"]==[100,0] and x["highlighted"]
+    # Do NOT redefine original 6/8 or first repair primary target as passed.
+    # Actual pinned run has gap 87; both lines capture on ply 7, B recaptured on ply 8.
+    assert report["old_stated"]==4 and report["tactical_primary"]==4
+    assert report["tactical_witness_available"]==5 and report["small_gap_new_highlights"]==0
+    assert x["late"]["ply"]==7 and x["late"]["material_cp"]==[100,300]
+    assert x["late"]["common_end_ply"]==8 and x["late"]["common_end_material_cp"]==[100,0]
+    assert not x["highlighted"]
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for k in ("engine","fixture","out"):p.add_argument(k)
