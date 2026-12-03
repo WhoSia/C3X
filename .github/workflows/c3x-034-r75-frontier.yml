@@ -1,0 +1,55 @@
+name: C3X R75 prospective ordinal frontier
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'harness/c3x_034_r75_frontier_experiment.py'
+      - '.github/workflows/c3x-034-r75-frontier.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2'
+      - run: PYTHONPATH=product python -m unittest discover -s harness -p 'test_c3x_r75_frontier.py' -v
+      - name: Build pinned upstream Ethereal
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/AndyGrant/Ethereal.git /tmp/ethereal
+          git -C /tmp/ethereal checkout -q 37ccbfe233ac418a49cb9a5c9f54d62b060d44ad
+          test "$(git -C /tmp/ethereal rev-parse HEAD)" = 37ccbfe233ac418a49cb9a5c9f54d62b060d44ad
+          make -C /tmp/ethereal/src nopopcnt
+          sha256sum /tmp/ethereal/src/Ethereal
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47134329255'
+          name: c3x-r75-candidate
+          github-token: ${{ github.token }}
+          path: /tmp/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '44872473600'
+          name: c3x031-p2-pinned-SF16-native-source-build-no-treatments
+          github-token: ${{ github.token }}
+          path: /tmp/engine
+      - run: |
+          chmod +x /tmp/engine/c3x031-p2-SF16-pre-R33-reference
+          PYTHONPATH=product python -u harness/c3x_034_r75_frontier_experiment.py /tmp/candidate/R75_CANDIDATE_LOCK.json /tmp/engine/c3x031-p2-SF16-pre-R33-reference /tmp/ethereal/src/Ethereal public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3x-r75-frontier
+          path: public/R75_*.json
+          if-no-files-found: warn
