@@ -1,11 +1,12 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
 const B=require("./c3x_review_brief.js");
-function card(){return {played_san:"e4",rival_san:"d4",fen:"fixture",history_ply_count:4,
+function receipt(kind){return {schema:"c3x-evidence-receipt-v1",kind,identity:{schema:"c3x-comparison-identity-v1",fen:"fixture",origin_fen:"origin",history_uci:["a","b","c","d"],pair:["e2e4","d2d4"]}};}
+function card(){return {evidence_receipt:receipt("CANDIDATE_COMPARISON"),played_san:"e4",rival_san:"d4",fen:"fixture",history_ply_count:4,
 engine_report:{root_candidates:[{move_uci:"e2e4"},{move_uci:"d2d4"}],depth_stability:{status:"UNRESOLVED",gaps_cp:{8:12,12:-4}}},
 narrative:{roots:[{uci:"e2e4",immediate_text:"e4 fact"},{uci:"d2d4",immediate_text:"d4 fact"}],comparison:"equal horizon",equal_horizon_plies:1},
 branches:[{san:"e4",pv:[{san:"e4"}]},{san:"d4",pv:[{san:"d4"}]}]};}
-function plan(){return {schema:"c3x-p10-plan-coach-v1",fen:"fixture",history_ply_count:4,pair:["e2e4","d2d4"],roots:[
+function plan(){return {evidence_receipt:receipt("SAMPLED_PLAN"),schema:"c3x-p10-plan-coach-v1",fen:"fixture",history_ply_count:4,pair:["e2e4","d2d4"],roots:[
 {uci:"e2e4",san:"e4",paths:[{terminal:null,goals:["central"],frames:[{san:"e4"}]},{terminal:null,goals:[],frames:[{san:"e4"}]}]},
 {uci:"d2d4",san:"d4",paths:[{terminal:null,goals:[],frames:[{san:"d4"}]},{terminal:"1-0",goals:null,frames:[{san:"d4"}]}]}],
 answers:{comparison:[{goal:"central",counts:[999,999]}]}};}
@@ -37,8 +38,15 @@ test("certificate is pair/path bound and not confused with observed failure",()=
  const c=card(),p=plan(),root=p.roots[0],path=root.paths.find(x=>x.goals.length===0);
  path.trace_uci=["e2e4","e7e5","g1f3","b8c6","f1b5"];
  path.frames=path.trace_uci.map(san=>({san}));
- root.local_certificates=[{status:"CERTIFICATE",certificate:{schema:"c3x-local-goal-certificate-v1",root_fen:c.fen,history_uci:["a","b","c","d"],trace_uci:path.trace_uci.slice(0,4),goals:["central"],legal_count:2,rows:[{uci:"a"},{uci:"b"}]}}];
+ root.local_certificates=[{status:"CERTIFICATE",certificate:{schema:"c3x-local-goal-certificate-v1",root_fen:c.fen,history_origin_fen:"origin",history_uci:["a","b","c","d"],trace_uci:path.trace_uci.slice(0,4),goals:["central"],legal_count:2,rows:[{uci:"a"},{uci:"b"}]}}];
  let g=B.compile(c,p).goals[0];assert.equal(g.certificates.length,1);assert.match(B.markdown(c,p),/국소 불가능성 증명/);
  root.local_certificates[0].certificate.trace_uci[0]="d2d4";
  assert.equal(B.compile(c,p).goals[0].certificates.length,0);
+});
+
+test("same FEN and count but different exact histories cannot merge",()=>{
+ const c=card(),p=plan();p.evidence_receipt.identity.history_uci=["b","a","c","d"];
+ assert.equal(B.compile(c,p).planStatus,"MISMATCH");
+ delete p.evidence_receipt;assert.equal(B.compile(c,p).planStatus,"LEGACY_SCOPE_HOLD");
+ assert.equal(B.compile(c,p).goals.length,0);
 });

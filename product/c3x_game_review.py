@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import chess
 from c3x_pgn_import import parse_pgn_text
+from c3x_comparison_identity import ComparisonIdentity, EvidenceReceipt
 from c3x_strategy_narrative import narrative, markdown as narrative_markdown
 from c3x_rival_scout import select_distinct_rival
 from c3x_explain_two_moves import root_analysis, generate, make_markdown
@@ -57,7 +58,11 @@ def choose_cards(rows, limit):
 
 def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
     """One commentary card on a validated history-preserving candidate pair."""
+    identity=ComparisonIdentity.from_board(b,row["played_uci"],row["rival_uci"])
+    if row["fen_before"]!=identity.fen or row["ply"]!=len(identity.history)+1:
+        raise ValueError("P18_CARD_ROW_SCOPE")
     report = generate(b, row["played_uci"], row["rival_uci"], engine, analysis_profile=profile)
+    identity.check_engine_report(report)
     if provenance is not None:
         report["engine_provenance"] = provenance
     concepts = contrast(b, row["played_uci"], row["rival_uci"])
@@ -82,7 +87,9 @@ def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
     cps=[exact_cp(r["forced_root_evaluations"][deepest]) for r in report["root_candidates"]]
     deepest_gap=None if any(x is None for x in cps) else cps[0]-cps[1]
     story = narrative(b, branches, deepest_gap_cp=deepest_gap)
-    return {"ply": row["ply"], "label": row["display_label"], "reason": reason,
+    identity.check_narrative(story)
+    receipt=EvidenceReceipt(identity,"CANDIDATE_COMPARISON","finite engine search and replayed rule facts")
+    return {"evidence_receipt":receipt.payload(),"ply": row["ply"], "label": row["display_label"], "reason": reason,
                   "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
                   "played_san": row["played_san"], "rival_san": row["rival_san"],
                   "profile": profile, "facts": facts, "branches": branches, "engine_report": report, "narrative": story,

@@ -10,6 +10,7 @@ from c3x_game_review import line_frames
 from c3x_strategy_narrative import replay, balance, center
 from c3x_reply_bounds import first_reply_bounds, compare_bounds
 from c3x_goal_certificate import GOALS, measures, observed_goals, sampled_certificates
+from c3x_comparison_identity import ComparisonIdentity, EvidenceReceipt
 
 SCHEMA="c3x-p10-plan-coach-v1"
 LABELS={"central":"중앙 공격 범위 확대","material":"기물값 유지 또는 증가","mobility":"마이너피스의 기하학적 활동 범위 확대"}
@@ -98,9 +99,12 @@ def produce(board, ua, ub, engine):
     if ua==ub:raise ValueError("P10_IDENTICAL_PAIR")
     moves=[chess.Move.from_uci(u) for u in (ua,ub)]
     if any(m not in board.legal_moves for m in moves):raise ValueError("P10_ILLEGAL_PAIR")
+    identity=ComparisonIdentity.from_board(board,ua,ub)
     roots=[verify_root(board,tree_for_root(board,m,engine,k=2,depth=8)) for m in moves]
     for root in roots:
         root["local_certificates"]=sampled_certificates(board,root)
-    return {"schema":SCHEMA,"fen":board.fen(en_passant="fen"),"history_ply_count":len(board.move_stack),
+    identity.check_plan_roots(roots)
+    receipt=EvidenceReceipt(identity,"SAMPLED_PLAN","selected two-layer replies and local legal proofs")
+    return {"evidence_receipt":receipt.payload(),"schema":SCHEMA,"fen":board.fen(en_passant="fen"),"history_ply_count":len(board.move_stack),
             "pair":[ua,ub],"roots":roots,"answers":answer_pack(roots),
             "all_replies_covered":False,"independent_referee":False,"human_utility_validated":False}

@@ -4,9 +4,18 @@ const C3XReviewBrief=(()=>{
   const SCOPE="관측된 수순·유한 탐색의 비교입니다. 엔진 내부의 선호 원인이나 실제 학습 효과를 입증하지 않습니다.";
   const labels={central:"중앙 공격 범위 확대",material:"기물값 유지 또는 증가",mobility:"마이너피스 활동 범위 확대"};
   function pair(card){return card?.engine_report?.root_candidates?.map(r=>r.move_uci)||[]}
+  function sameArray(a,b){return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);}
+  function identityOf(record,kind,p){
+    const r=record?.evidence_receipt,i=r?.identity;
+    if(r?.schema!=="c3x-evidence-receipt-v1"||r.kind!==kind||i?.schema!=="c3x-comparison-identity-v1"||
+       i.fen!==record.fen||typeof i.origin_fen!=="string"||!sameArray(i.pair,p)||
+       !Array.isArray(i.history_uci)||i.history_uci.length!==record.history_ply_count)return null;
+    return i;
+  }
   function samePair(card,plan){
     const p=pair(card);
-    return p.length===2&&plan?.schema==="c3x-p10-plan-coach-v1"&&plan.fen===card.fen&&plan.history_ply_count===card.history_ply_count&&
+    const a=identityOf(card,"CANDIDATE_COMPARISON",p),b=identityOf(plan,"SAMPLED_PLAN",p);
+    return !!a&&!!b&&a.origin_fen===b.origin_fen&&sameArray(a.history_uci,b.history_uci)&&p.length===2&&plan?.schema==="c3x-p10-plan-coach-v1"&&plan.fen===card.fen&&plan.history_ply_count===card.history_ply_count&&
       Array.isArray(plan.pair)&&plan.pair.length===2&&p.every((u,i)=>u===plan.pair[i]&&u===plan.roots?.[i]?.uci);
   }
   function pathWitness(root,goal,want){
@@ -17,7 +26,8 @@ const C3XReviewBrief=(()=>{
     return (root.local_certificates||[]).flatMap(r=>{
       const c=r.certificate;
       if(r.status!=="CERTIFICATE"||c?.schema!=="c3x-local-goal-certificate-v1"||
-         c.root_fen!==plan.fen||c.history_uci?.length!==plan.history_ply_count||
+         c.root_fen!==plan.fen||c.history_origin_fen!==plan.evidence_receipt.identity.origin_fen||
+         !sameArray(c.history_uci,plan.evidence_receipt.identity.history_uci)||
          c.trace_uci?.length!==4||c.trace_uci[0]!==root.uci||
          !Array.isArray(c.goals)||!c.goals.includes(g)||!Number.isInteger(c.legal_count)||c.legal_count<1||
          c.rows?.length!==c.legal_count||new Set(c.rows.map(v=>v.uci)).size!==c.legal_count)return [];
@@ -60,7 +70,7 @@ const C3XReviewBrief=(()=>{
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
     return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
-      planStatus:validPlan?"MATCHED":plan?"MISMATCH":"MISSING",scope:SCOPE};
+      planStatus:validPlan?"MATCHED":plan?(card.evidence_receipt&&plan.evidence_receipt?"MISMATCH":"LEGACY_SCOPE_HOLD"):"MISSING",scope:SCOPE};
   }
   function goalText(g,names){
     if(g.gap===null)return g.label+": 비교 가능한 경로가 한쪽 이상 부족하다.";
