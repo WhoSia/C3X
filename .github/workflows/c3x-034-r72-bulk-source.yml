@@ -42,18 +42,12 @@ jobs:
           cd /tmp/r72
           curl --fail --location --max-time 120 https://database.lichess.org/broadcast/sha256sums.txt -o sha256sums.txt
           curl --fail --location --max-time 180 https://database.lichess.org/broadcast/lichess_db_broadcast_2026-11.pgn.zst -o lichess_db_broadcast_2026-11.pgn.zst
-          grep '  lichess_db_broadcast_2026-11.pgn.zst
-        if: always()
-        with:
-          name: c3x-r72-bulk-source-lock
-          path: public/R72_SOURCE_LOCK.json
-          if-no-files-found: warn
- sha256sums.txt | sha256sum -c -
+          grep '  lichess_db_broadcast_2026-11.pgn.zst$' sha256sums.txt | sha256sum -c -
           zstd -d lichess_db_broadcast_2026-11.pgn.zst -o month.pgn
       - run: python -u harness/c3x_034_r72_bulk_source.py /tmp/r72 /tmp/r64/R64_RESULTS.json /tmp/g10/g10-p1-scores.json public/R72_SOURCE_LOCK.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c3x-r72-source-lock
+          name: c3x-r72-bulk-source-lock
           path: public/R72_SOURCE_LOCK.json
           if-no-files-found: warn
