@@ -635,6 +635,28 @@
       "Q": 0.98,
       "gate": "NATIVE_HISTORY_STRATEGY_PASS_MIRROR_AND_TERMINAL_HOLD",
       "evidence": "CI47099857205 hidden button failure preserved; CI47100541895 77 tests and actual Chromium clock0/1 with 1/3 history moves,8 clauses each,0 errors. P5 blocked for supplied history; incomplete paths still HOLD."
+    },
+    {
+      "id": "B-R74-DISTINCT-ENGINE-LOCAL-COST",
+      "scope": "28 exposed R72 prefixes, all1112 legal final moves, SF16/Ethereal12 d6 child estimates",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.22,
+      "X": 0.52,
+      "Q": 0.98,
+      "gate": "NATIVE_DISTINCT_ENGINE_PILOT_PASS_FRESH_VALUE_RELEVANCE_HOLD",
+      "evidence": "CI47121920454,2224 searches; 72 finite12 impossible; material zero cost28/28 SF27/28 Eth; central11 impossible17 finite; posthoc top3 agreement64/72 excluding material36/44. Cross-engine cp scale not assumed equivalent; no causal root or learner claim."
+    },
+    {
+      "id": "B-P17-A-APPLICATION-BOUNDARIES",
+      "scope": "local HTTP service, injected engine sessions and request contracts",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.24,
+      "X": 0.28,
+      "Q": 0.98,
+      "gate": "NATIVE_COMPATIBILITY_PASS",
+      "evidence": "Initial fixture error47121608476; CI47121920609 58 Python+10JS native full game and positive certificate browser pass. Prior native P3/P3V/R36/R52 pass at implementation head. HTTP394→162 lines; total modules larger; no claim perfect SOLID."
     }
   ],
   "tasks": [
@@ -1265,8 +1287,8 @@
       "F": 0.74,
       "B": 0.71,
       "Q": 0.94,
-      "gate": "READY_DESIGN",
-      "reason": "R73 negative hybrid timing, P15 proof now real product. Need whether local certificates identify meaningful strategic differences rather than just easy geometric goal failures."
+      "gate": "R74_EXPOSED_DISTINCT_ENGINE_PILOT_PASS_FRESH_ROOT_RELEVANCE_HOLD",
+      "reason": "R74 full local support d6 SF16 and Ethereal12; material nearly trivial, ordinal top3 agreement64/72 incl material,36/44 without. Fresh stable pairs, root-level goal value and learner controls pending."
     },
     {
       "id": "R36-T45",
@@ -1281,9 +1303,23 @@
       "Q": 0.94,
       "gate": "READY_DESIGN",
       "reason": "P16 full history two actual complete fixtures; early terminal and mirror still HOLD."
+    },
+    {
+      "id": "R36-T46",
+      "track": "B",
+      "action": "Maintain product composition boundaries; typed use-case requests, explicit evidence assembly and modular whole-game scan/card policies; regression parity and failure-path checks",
+      "V": 0.94,
+      "N": 0.6,
+      "X": 0.32,
+      "U": 0.98,
+      "F": 0.92,
+      "B": 0.46,
+      "Q": 0.96,
+      "gate": "P17_A_NATIVE_PASS_NEXT_BOUNDARIES_READY",
+      "reason": "HTTP adapter split, engine session port, explicit validation and testable resource lifecycle. Further decouple bytes from application and review/card orchestration without abstraction for its own sake."
     }
   ],
-  "selected": "T44/T37 independent value and goal relevance on fresh stable near-equal pairs, T33 blind learner utility, T45 variable-length terminal-safe annotation and mirror semantics, T39/T30 sufficiently sized disjoint games, T28 computational causal science. Deprioritize hybrid selector tuning on exposed R72.",
+  "selected": "T44/T37 fresh stable near-equal pairs and value/goal relevance; T46 product modularization; T45 terminal-safe annotation/mirror; T33 learner tests; T28 causal science. Deprioritize material nondecrease as an explanation ranking feature until tested fresh.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -1661,7 +1697,23 @@
       "to": "P16_FULL_HISTORY_STRATEGY_NATIVE_PASS_MIRROR_TERMINAL_HOLD",
       "evidence": "CI47099857205 FAIL then47100541895 SUCCESS",
       "limit": "two complete native history fixtures; P5 and early terminal HOLD"
+    },
+    {
+      "iteration": 31,
+      "task": "R36-T44",
+      "from": "READY_DESIGN",
+      "to": "R74_EXPOSED_DISTINCT_ENGINE_PILOT_PASS_FRESH_ROOT_RELEVANCE_HOLD",
+      "evidence": "CI47121920454 SUCCESS; raw SHA/CRC verified and rank audit",
+      "limit": "exposed R72, one conditional own move, no fresh causal or learner claim"
+    },
+    {
+      "iteration": 31,
+      "task": "R36-T46",
+      "from": "READY_DESIGN",
+      "to": "P17_A_NATIVE_PASS_NEXT_BOUNDARIES_READY",
+      "evidence": "CI47121920609 SUCCESS; implementation native P3/P3V/R36/R52 PASS",
+      "limit": "not complete clean architecture, no variable terminal paths"
     }
   ],
-  "next": "R74 freeze independent judge and value-constrained goal tradeoff experiment on new source; P17 terminal-safe variable-path explanation, learner-oriented evidence comparison. Keep 0.34 ACTIVE; no default hybrid or new science/learner authority."
+  "next": "R75 prospective new-source ordinal goal opportunity frontier and independent evaluator with stable candidate pairs; P17-B terminal-safe path and typed application boundaries. Maintain 0.34 ACTIVE."
 }

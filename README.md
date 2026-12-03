@@ -34,6 +34,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R74 / P17-A results](docs/C3X_034_R74_P17A_RESULTS_20261203.md): two-engine exposed opportunity-cost pilot and native application-boundary refactor; fresh value relevance and learner gates remain HOLD.
+
 - [R73 / P15 / P16 actual results](docs/C3X_034_R73_P15_P16_RESULTS_20261203.md): exposed soft-deadline experiment favors engine at100/250ms; local proof and full-history strategy actual browser PASS; no independent value or learner claim.
 
 - [R71 B1 audit response](docs/C3X_034_R71_B1_CLAUDE_RESPONSE_20261203.md) and [R72 pilot](docs/C3X_034_R72_B1_PILOT_RESULTS_20261203.md): certificate/no-certificate split and certificate-first baseline. 7 new-source games, depth-stable2/7, geometry24/26 vs engine20/26 noncertificate; ~8.1x time excluding common prefix. Confirmatory HOLD.
