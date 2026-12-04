@@ -1,10 +1,5 @@
 name: C3X R82B stratified source lock
 on:
-  push:
-    branches: [main, research/c3x-037-r82b-p23-ui]
-    paths:
-      - 'harness/c3x_037_r82b_source.py'
-      - '.github/workflows/c3x-037-r82b-source.yml'
   workflow_dispatch:
 permissions:
   contents: read
