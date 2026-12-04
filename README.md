@@ -40,6 +40,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R82B / P23 UI results](docs/C3X_037_R82B_P23_UI_RESULTS_20261204.md): source lock384 (307 train/77 test; all white movers, proxy group limit), model persistence contracts3 PASS, native acquisition started; P23 real browser both-branch evidence overlay PASS, zero extra POSTs. Feature, causal and learner gates remain HOLD.
+
 - [R82A / P23 first execution](docs/C3X_037_R82A_P23_RESULTS_20261204.md): actual exposed R81 dictionary diagnostic, 5 fitted layer/bucket groups (learned lower error than PCA in 3, small shared test); 12 support HOLD; 149 product unit tests PASS for legal capture/sample membership server and export. Native browser, fresh discovery, behavior, causality, and learner gates remain HOLD.
 
 - [R80/R81 native micro-mechanism bridge](docs/C3X_037_R80_R81_RESULTS_20261204.md): actual SF16 NNUE transformed and hidden activation buffers, static parity128, 125 readouts; concept discovery and causality not yet established.
