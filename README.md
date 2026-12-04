@@ -38,6 +38,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R79 / P22](docs/C3X_036_R79_P22_RESULTS_20261204.md): new-source 64 pairs, existing+stationary relation facts46/64; native overlays PASS, preference and learner relevance HOLD.
+
 - [Competitive implementation audit](docs/C3X_035_COMPETITOR_IMPLEMENTATION_AUDIT_20261204.md) · [R78/P20/P21](docs/C3X_036_R78_P20_P21_RESULTS_20261204.md): same-capture evidence graph native PASS; sparse exposed R78 counterexample; guided comparison practice, learner utility HOLD.
 
 - [0.35 R76 / P19 / R77 results](docs/C3X_035_R76_P19_R77_RESULTS_20261204.md): candidate-specific fact composition native PASS; exposed liability weakly discriminating, response relevance varies by judge; no causal or learner claim.

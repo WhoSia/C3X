@@ -745,6 +745,28 @@
       "Q": 0.96,
       "gate": "NATIVE_BROWSER_PASS_LEARNER_HOLD",
       "evidence": "Initial browser fail47316896032 P21_REVEAL retained; correction b0656e4; run47317210271 SUCCESS, actual P21 recall acceptance (64 unmarked squares, reveal, zero new POSTs). No learner study."
+    },
+    {
+      "id": "B-P22-RELATIONAL-OVERLAY",
+      "scope": "exact candidate child occupied-square geometric relations, stationary subset, visual presence/absence",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.26,
+      "X": 0.45,
+      "Q": 0.98,
+      "gate": "NATIVE_BROWSER_PASS_GEOMETRIC_FACT_SCOPE",
+      "evidence": "CI47320507257 73 Python17 JS, six actual overlay branch checks three Morphy cards, clears, existing review and recall pass; no engine queries; no legality/learner claim."
+    },
+    {
+      "id": "B-R79-RELATIONAL-COVERAGE",
+      "scope": "64 newly sourced pairs relative to known exclusions, stable10; stationary relation difference existence and count proxy",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.55,
+      "X": 0.48,
+      "Q": 0.98,
+      "gate": "NATIVE_PROSPECTIVE_FACT_COVERAGE_PASS_PREFERENCE_RELEVANCE_HOLD",
+      "evidence": "CI47320743186 256 native queries 24647062 nodes; P19 19/64, P22 35/64, union46/64; stable0->5/10. Proxy6 agree4 opposite53 one-tie1 both tie; raw recount exact; no learner utility."
     }
   ],
   "tasks": [
@@ -1431,8 +1453,8 @@
       "F": 0.78,
       "B": 0.64,
       "Q": 0.95,
-      "gate": "R78_EXPOSED_SPARSE_COUNTEREXAMPLE_FRESH_HOLD",
-      "reason": "6 edges5/48 games; only one same-capture comparison; both d8 judges opposite residual material. Broaden concrete relational concepts and fresh source, no causal compensation conclusion."
+      "gate": "R79_NEW_SOURCE_FACT_COVERAGE_PASS_PREFERENCE_HOLD",
+      "reason": "New source64, stable10, union46/64; lower attacked relation count 6 agree4 opposite53 one-tie1 both-tie; prioritize legal and sampled relevance."
     },
     {
       "id": "R36-T49",
@@ -1445,8 +1467,8 @@
       "F": 0.86,
       "B": 0.58,
       "Q": 0.96,
-      "gate": "PUBLIC_SOURCE_AUDIT_PASS_P20_IMPLEMENTED",
-      "reason": "Praxis graph and verifier, Chess Vision Studio relational threats, Kibitz imbalance, WhatsThisPosition line preview. No matched baseline performance claims."
+      "gate": "P22_NATIVE_RELATION_OVERLAY_PASS_R79_COVERAGE_PASS",
+      "reason": "Stationary occupied-square relation contrasts + overlay, native PASS; R79 added27/64 factual coverage, stable5/10; legal and value relevance not proven."
     },
     {
       "id": "R36-T50",
@@ -1461,9 +1483,23 @@
       "Q": 0.96,
       "gate": "P21_NATIVE_PASS_LEARNER_STUDY_HOLD",
       "reason": "Lichess review inspired; SUCCESS, actual P21 recall acceptance (64 unmarked squares, reveal, zero new POSTs). Independent learner utility remains open."
+    },
+    {
+      "id": "R36-T51",
+      "track": "B",
+      "action": "R80/P23 separate geometric occupied-square attacks from exact legal opponent captures and sampled engine-response relevance, shared query budgets, evidence-linked salience UI",
+      "V": 0.99,
+      "N": 0.89,
+      "X": 0.76,
+      "U": 0.99,
+      "F": 0.9,
+      "B": 0.58,
+      "Q": 0.96,
+      "gate": "READY_EXPOSED_DIAGNOSTIC_PREFREEZE",
+      "reason": "R79 coverage increased but counts mostly tie and cannot explain preference; need precise legal/candidate scope and prioritization before learner test."
     }
   ],
-  "selected": "0.36 ACTIVE, T49 competitor-derived concrete chess relations/board marks, T48 new independent sample and value disagreement, T50/T33 learner-facing controls, T45 terminal/mirror, T28 Track A. Legacy P32 artifact failure separate.",
+  "selected": "0.36 ACTIVE; T51 legal/response relevance and salience, T50/T33 matched learner control, T45 terminal/history, T28 computational cause. Maintain R79 factual coverage as distinct from preference.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -1913,7 +1949,23 @@
       "to": "P21_NATIVE_PASS_LEARNER_STUDY_HOLD",
       "evidence": "CI47316896032 initial FAIL, corrected47317210271 SUCCESS, actual P21 recall acceptance (64 unmarked squares, reveal, zero new POSTs)",
       "limit": "not a learner trial"
+    },
+    {
+      "iteration": 35,
+      "task": "R36-T49",
+      "from": "PUBLIC_SOURCE_AUDIT_PASS_P20_IMPLEMENTED",
+      "to": "P22_NATIVE_RELATION_OVERLAY_PASS_R79_COVERAGE_PASS",
+      "evidence": "P22 CI47320507257, R79 CI47320743186",
+      "limit": "geometric only, no causal or learner claim"
+    },
+    {
+      "iteration": 35,
+      "task": "R36-T48",
+      "from": "R78_EXPOSED_SPARSE_COUNTEREXAMPLE_FRESH_HOLD",
+      "to": "R79_NEW_SOURCE_FACT_COVERAGE_PASS_PREFERENCE_HOLD",
+      "evidence": "source47320317205 and actual47320743186, 256 searches",
+      "limit": "mixed event levels, incomplete historical disjointness, preference relevance unresolved"
     }
   ],
-  "next": "R79 broader concrete response relations with fresh source; P22 evidence-linked board marks and relational probes; complete P21 verification if not yet finished. Preserve all gates."
+  "next": "R80 exposed geometric vs legal response relevance diagnostic; P23 prioritize and visualize verified evidence; new untouched source for confirmation. Keep continuous versioning and independent gates."
 }
