@@ -3,6 +3,7 @@ import chess
 from c3x_037_r84_move_order import contrast,branch
 from c3x_037_r82c_transport import delta_interval,distance,interval,summarize
 from c3x_037_r82c_native import score_receipt
+from c3x_037_r85_reply_cost import metrics
 import chess.engine
 class TransportTests(unittest.TestCase):
     def test_bound_arithmetic(self):
@@ -30,6 +31,13 @@ class TransportTests(unittest.TestCase):
         z=contrast(b,["g1f3","g1h3"])
         self.assertEqual(z["reconvergence_count"],0)
         self.assertTrue(any("ILLEGAL_NEXT" in x["status"] for x in z["common"]))
+    def test_reply_penalty(self):
+        def row(u,v):return {"reply":u,"score":{"kind":"CP","cp":v}}
+        a=[row("r",10),row("s",0)];b=[row("r",6),row("t",4)]
+        z=metrics([a,b],{"r"});self.assertEqual(z["exact_penalties"],[10,2])
+        self.assertEqual(z["exact_common_gap"],4);self.assertEqual(z["exact_full_gap"],-4)
+        q=metrics([b,a],{"r"});self.assertEqual(q["exact_common_gap"],-4)
+        self.assertEqual(q["exact_full_gap"],4);self.assertEqual(q["exact_penalties"],[2,10])
     def test_pawn_order_clock_difference(self):
         b=chess.Board()
         r=contrast(b,["g1f3","a2a3"])
