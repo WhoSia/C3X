@@ -63,6 +63,22 @@ const C3XReviewBrief=(()=>{
         Array.isArray(w.frames)&&Array.isArray(w.trace_uci)&&w.trace_uci[0]===p[w.candidate]&&
         sameArray(w.frames.map(f=>f.uci),w.trace_uci)));
   }
+  function captureEdges(card,p){
+    const graph=card.capture_graph,a=identityOf(card,"CANDIDATE_COMPARISON",p),h=graph?.receipt?.identity;
+    if(!a||graph?.schema!=="c3x-same-capture-graph-v1"||graph.receipt?.kind!=="SAME_CAPTURE_CONTRAST"||
+      h?.schema!==a.schema||h.fen!==a.fen||h.origin_fen!==a.origin_fen||
+      !sameArray(h.pair,a.pair)||!sameArray(h.history_uci,a.history_uci)||!Array.isArray(graph.edges))return [];
+    const seen=new Set();
+    return graph.edges.filter(e=>{
+      if(typeof e.id!=="string"||seen.has(e.id)||typeof e.text!=="string"||
+        !Array.isArray(e.branches)||e.branches.length!==2||typeof e.capture?.uci!=="string")return false;
+      if(!e.branches.every((r,i)=>r.root===p[i]&&Array.isArray(r.trace_uci)&&r.trace_uci[0]===p[i]&&
+         Array.isArray(r.frames)&&sameArray(r.frames.map(f=>f.uci),r.trace_uci)&&
+         ["TERMINAL","ILLEGAL","DIFFERENT_CAPTURE","UNDEFINED_TERMINAL","MATCHED_CAPTURE"].includes(r.status)&&
+         (r.status==="MATCHED_CAPTURE"?Number.isInteger(r.loss_cp)&&r.loss_cp>=0&&r.trace_uci.length===3&&r.trace_uci[1]===e.capture.uci:r.loss_cp===null)))return false;
+      seen.add(e.id);return true;
+    });
+  }
   function compile(card,plan){
     const p=pair(card);
     if(p.length!==2||p[0]===p[1])throw Error("P14_PAIR_IDENTITY");
@@ -82,7 +98,7 @@ const C3XReviewBrief=(()=>{
     const validPlan=samePair(card,plan);
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
-    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
+    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),captureEdges:captureEdges(card,p),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
       planStatus:validPlan?"MATCHED":plan?(card.evidence_receipt&&plan.evidence_receipt?"MISMATCH":"LEGACY_SCOPE_HOLD"):"MISSING",scope:SCOPE};
   }
   function goalText(g,names){
@@ -96,6 +112,7 @@ const C3XReviewBrief=(()=>{
     if(b.pv)lines.push(b.pv.text,...b.pv.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
     if(b.lateDetail)lines.push("추가 변형 관측 (우열 근거로 채택하지 않음)",b.lateDetail.text,...b.lateDetail.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
     for(const r of b.observations){lines.push("국면별 대조 관측: "+r.text);for(const w of r.witnesses)lines.push(w.frames.map(f=>f.san).join(" "));}
+    for(const e of b.captureEdges){lines.push("같은 포획 응수 대조: "+e.text);if(e.conflict)lines.push(e.conflict);for(const r of e.branches)lines.push(r.frames.map(f=>f.san).join(" "));}
     for(const g of b.goals){
       lines.push(goalText(g,b.names));
       for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));

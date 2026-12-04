@@ -84,6 +84,16 @@ function renderBrief(parent,card,plan){
       }
     }
   }
+  if(b.captureEdges.length){
+    const section=add(box,"div","","facts");section.id="captureGraph";
+    add(section,"h4","같은 포획 응수의 대조");
+    add(section,"p","동일 UCI·포획 기물 종류·위치의 응수만 대조합니다. 전체 전략이나 상대 선택 확률을 뜻하지 않습니다.","muted");
+    for(const e of b.captureEdges){
+      const item=add(section,"div","","branch");add(item,"p",e.text);
+      if(e.conflict)add(item,"p",e.conflict,"muted");
+      for(const r of e.branches){const row=add(item,"div","","row");lineButtons(row,r.frames)}
+    }
+  }
   if(b.planStatus!=="MATCHED")add(box,"p",b.planStatus==="LEGACY_SCOPE_HOLD"?"이전 저장 자료의 전체 이력 계약이 없어 근거 결합을 보류했습니다. 상세 해설과 계획을 다시 분석하세요.":b.planStatus==="MISMATCH"?"다른 이력 또는 후보의 계획은 결합하지 않습니다.":"이 후보쌍의 미래 계획 근거는 아직 없습니다. 아래 전략 코치에서 분석하세요.","muted");
   else{
     const selector=add(box,"div","","row"),target=add(box,"div","","coach-answer");

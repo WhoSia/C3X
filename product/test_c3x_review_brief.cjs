@@ -60,3 +60,15 @@ test("candidate-specific evidence bound to full identity and factual scope",()=>
  c.candidate_hypotheses.receipt.identity.history_uci.reverse();
  assert.equal(B.compile(c,p).observations.length,0);
 });
+
+test("same capture graph requires exact scope and replay branch identity",()=>{
+ const c=card();const frames=[{uci:"e2e4",san:"e4"},{uci:"d5e4",san:"dxe4"},{uci:"g1f3",san:"Nf3"}];
+ c.capture_graph={schema:"c3x-same-capture-graph-v1",receipt:receipt("SAME_CAPTURE_CONTRAST"),edges:[{
+  id:"d5e4:p:P:e4",capture:{uci:"d5e4"},text:"capture contrast",branches:[
+   {root:"e2e4",status:"MATCHED_CAPTURE",loss_cp:100,trace_uci:frames.map(x=>x.uci),frames},
+   {root:"d2d4",status:"ILLEGAL",loss_cp:null,trace_uci:["d2d4"],frames:[{uci:"d2d4",san:"d4"}]}]}]};
+ assert.equal(B.compile(c,null).captureEdges.length,1);
+ assert.match(B.markdown(c,null),/capture contrast/);
+ c.capture_graph.edges[0].branches[0].frames[1].uci="a7a6";
+ assert.equal(B.compile(c,null).captureEdges.length,0);
+});

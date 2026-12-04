@@ -107,6 +107,20 @@ def edge_text(edge,names):
         parts.append(n+": "+t)
     return c["uci"]+" ("+c["square"]+"의 "+c["victim"]+" 포획) — "+" / ".join(parts)
 
-def markdown(graph,names):
+def conflict_text(edge,names,report):
+    """A descriptive conflict, never a claim about compensation or root cause."""
+    status=report["depth_stability"]["status"]
+    preferred=1 if status=="SAMPLED_A_PREFERENCE" else -1 if status=="SAMPLED_B_PREFERENCE" else None
+    d=edge["direction"]
+    if preferred is None or d is None or d==0:return None
+    if d!=preferred:
+        return "측정 깊이의 후보 우세와 이 포획 이후의 단순 기물값 비교가 반대다. 우세 원인은 아직 설명하지 못했다."
+    return None
+
+def markdown(graph,names,report=None):
     if not graph["edges"]:return ""
-    return "## 같은 포획 응수의 대조\n\n"+"\n\n".join(edge_text(e,names) for e in graph["edges"])+"\n\n"+graph["scope"]
+    lines=[]
+    for e in graph["edges"]:
+        lines.append(edge_text(e,names))
+        if report is not None and (note:=conflict_text(e,names,report)):lines.append(note)
+    return "## 같은 포획 응수의 대조\n\n"+"\n\n".join(lines)+"\n\n"+graph["scope"]

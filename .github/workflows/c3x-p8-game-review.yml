@@ -12,6 +12,8 @@ on:
       - 'product/c3x_plan_coach.py'
       - 'product/c3x_comparison_identity.py'
       - 'product/c3x_candidate_hypotheses.py'
+      - 'product/c3x_counterfactual_graph.py'
+      - 'product/test_c3x_counterfactual_graph.py'
       - 'product/test_c3x_candidate_hypotheses.py'
       - 'product/test_c3x_comparison_identity.py'
       - 'product/c3x_goal_certificate.py'
@@ -51,6 +53,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_plan_coach.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_comparison_identity.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_candidate_hypotheses.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_counterfactual_graph.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_goal_certificate.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_reply_bounds.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v

@@ -5,6 +5,7 @@ import chess
 from c3x_pgn_import import parse_pgn_text
 from c3x_comparison_identity import ComparisonIdentity, EvidenceReceipt
 from c3x_candidate_hypotheses import HypothesisComposer,markdown as hypothesis_markdown,summarize_text
+from c3x_counterfactual_graph import CounterfactualGraph,edge_text,conflict_text,markdown as graph_markdown
 from c3x_strategy_narrative import narrative, markdown as narrative_markdown
 from c3x_rival_scout import select_distinct_rival
 from c3x_explain_two_moves import root_analysis, generate, make_markdown
@@ -98,11 +99,20 @@ def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
         observation["text"]=summarize_text(observation,names)
         for witness in observation["witnesses"]:
             witness["frames"]=line_frames(b,witness["trace_uci"])
-    return {"evidence_receipt":receipt.payload(),"candidate_hypotheses":hypotheses,"ply": row["ply"], "label": row["display_label"], "reason": reason,
+    builder=CounterfactualGraph()
+    capture_graph=builder.build(b,*identity.pair,hypotheses=hypotheses,report=report)
+    builder.verify(b,capture_graph,report=report)
+    graph_md=graph_markdown(capture_graph,names,report)
+    for edge in capture_graph["edges"]:
+        edge["text"]=edge_text(edge,names)
+        edge["conflict"]=conflict_text(edge,names,report)
+        for branch in edge["branches"]:
+            branch["frames"]=line_frames(b,branch["trace_uci"])
+    return {"evidence_receipt":receipt.payload(),"candidate_hypotheses":hypotheses,"capture_graph":capture_graph,"ply": row["ply"], "label": row["display_label"], "reason": reason,
                   "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
                   "played_san": row["played_san"], "rival_san": row["rival_san"],
                   "profile": profile, "facts": facts, "branches": branches, "engine_report": report, "narrative": story,
-                  "markdown": narrative_markdown(story) + "\n\n" + make_markdown(report) + "\n\n" + markdown_append(concepts) + "\n\n" + hypothesis_markdown(hypotheses,names)}
+                  "markdown": narrative_markdown(story) + "\n\n" + make_markdown(report) + "\n\n" + markdown_append(concepts) + "\n\n" + hypothesis_markdown(hypotheses,names) + "\n\n" + graph_md}
 
 
 def review_game(pgn, engine, provenance=None, *, max_cards=6):
