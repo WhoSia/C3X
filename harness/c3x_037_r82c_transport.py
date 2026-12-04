@@ -120,4 +120,4 @@ def run(source,candidate,native,model,readout,expected_native,out):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for k in ("source","candidate","native","model","readout","expected_native","out"):p.add_argument(k)
-    a=p.parse_args();run(a.source,a.candidate,a.native,a.model,a.expected_native,a.out)
+    a=p.parse_args();run(a.source,a.candidate,a.native,a.model,a.readout,a.expected_native,a.out)
