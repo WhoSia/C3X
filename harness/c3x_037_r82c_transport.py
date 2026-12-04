@@ -61,8 +61,10 @@ def summarize(rows):
         out[name]={"exact":met,"censored_n":len(ds),"censored_mean_min_distance_cp":float(np.mean(ds)) if ds else None,
                    "censored_outside_count":sum(d>0 for d in ds)}
     return {"n":len(rows),"exact_n":len(exact),"censored_n":len(censored),"vacuous_interval_n":vacuous,"unusable_n":len(rows)-len(exact)-len(censored)-vacuous,"methods":out}
-def run(source,candidate,native,model,expected_native,out):
-    s=load(source,SOURCE);c=load(candidate,sha(candidate));n=load(native,expected_native);m=load(model,MODEL)
+READOUT_SHA="43582b845acedc5aa0b316433464e1bb610b5ff1f4e8c3f0a9fd940998f4e887"
+def run(source,candidate,native,model,readout,expected_native,out):
+    s=load(source,SOURCE);c=load(candidate,sha(candidate));n=load(native,expected_native);m=load(model,MODEL);native_readout=load(readout,READOUT_SHA)
+    require(native_readout["model_sha"]==MODEL,"readout model lineage")
     require(s["status"]=="FROZEN" and s["engine_queries"]==0 and n["source_sha"]==c["source_sha"]==SOURCE and n["candidate_sha"]==sha(candidate),"lineage")
     require(n.get("judge_measurement","").startswith("last score message"),"stale bound protocol")
     require(n["schema"]=="c3x-r82c-native-activation-v1" and len(s["positions"])==len(c["rows"])==len(n["records"])==192,"external scope")
@@ -85,6 +87,15 @@ def run(source,candidate,native,model,expected_native,out):
             met["distinct_group_support"]=[len({f for f,k in zip(families,z[:,j],strict=True) if abs(k)>1e-10}) for j in range(z.shape[1])]
             methods[name]=met
         reports[key]={"status":"EXTERNAL_DIAGNOSTIC","n":len(rows),"groups":len(set(families)),"methods":methods}
+        if key.startswith("ac1:bucket"):
+            bucket=key.split("bucket")[1];w=np.asarray(native_readout["groups"][bucket]["weights"])
+            y=np.asarray([records[case]["children"][0]["activation"]["scalar"][0]-records[case]["children"][1]["activation"]["scalar"][0] for case in ids])
+            require(np.array_equal(x@w,y),"external raw output parity")
+            projection={"zero_mae_raw":float(np.mean(abs(y))),"methods":{}}
+            for name,z in codes.items():
+                pred=z@np.asarray(g["methods"][name]["atoms"])@w
+                projection["methods"][name]={"mae_raw":float(np.mean(abs(y-pred))),"direction_agreement":float(np.mean(np.sign(y)==np.sign(pred)))}
+            reports[key]["raw_output_projection"]=projection
         if key!="transform":continue
         require("prediction" in g,"frozen prediction missing")
         for i,(case,family,_) in enumerate(rows):
@@ -98,7 +109,7 @@ def run(source,candidate,native,model,expected_native,out):
             pred["RAW_NNUE_STATIC"]=static_gap(r,"nnue_white_pawns");pred["FINAL_STATIC"]=static_gap(r,"final_white_pawns")
             require(all(v is not None and math.isfinite(v) for v in pred.values()),"prediction finite")
             behavior_rows.append({"case":case,"group":family,"stable":r["stable"],"target_cp":target,"legacy_exact":a.get("legacy_kind")==b.get("legacy_kind")=="CP","interval":encode(bounds) if bounds is not None else None,"predictions":pred})
-    result={"schema":"c3x-r82c-external-transport-v1","source_sha":SOURCE,"native_sha":expected_native,"model_sha":MODEL,"fit_calls":0,
+    result={"schema":"c3x-r82c-external-transport-v1","source_sha":SOURCE,"native_sha":expected_native,"model_sha":MODEL,"readout_sha":READOUT_SHA,"fit_calls":0,
             "root_pairs":192,"missing_activation_pairs":missing,"cross_bucket_pairs":cross,
             "judge_kind":dict(collections.Counter(v["judge"]["kind"] for r in records.values() for v in r["children"])),
             "judge_legacy_kind":dict(collections.Counter(v["judge"].get("legacy_kind",v["judge"]["kind"]) for r in records.values() for v in r["children"])),
@@ -108,5 +119,5 @@ def run(source,candidate,native,model,expected_native,out):
     print("R82C_TRANSPORT",digest,__import__("json").dumps({k:v for k,v in result.items() if k!="behavior_rows"},sort_keys=True),flush=True)
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    for k in ("source","candidate","native","model","expected_native","out"):p.add_argument(k)
+    for k in ("source","candidate","native","model","readout","expected_native","out"):p.add_argument(k)
     a=p.parse_args();run(a.source,a.candidate,a.native,a.model,a.expected_native,a.out)
