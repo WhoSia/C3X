@@ -59,6 +59,33 @@ const fs = require("fs");
     }
     if(!overlayChecks)throw Error("P22_POSITIVE_FIXTURE_MISSING");
     console.log("P22_BROWSER_PASS",JSON.stringify({overlayChecks,cleared:true}));
+    let legalChecks=0,legalPosts=0;
+    const countPosts=r=>{if(r.method()==="POST"&&r.url().includes("/api/"))legalPosts++};
+    page.on("request",countPosts);
+    for(const c of data.cards){
+      const e=c.legal_relation_responses?.edges.find(e=>e.branches.some(b=>b.status==="LEGAL_CAPTURE"));
+      if(!e)continue;
+      await page.locator('#timeline button[data-ply="'+c.ply+'"]').click();
+      const section=page.locator("#legalRelationResponses");
+      const btns=section.locator("button").filter({hasNotText:"__never__"});
+      if(!await section.count()||!await btns.count())throw Error("P23_RENDER");
+      const all=section.locator("button");
+      for(let i=0;i<await all.count();i++){
+        const b=all.nth(i);if(await b.getAttribute("data-relation")!==e.id)continue;
+        const index=Number(await b.getAttribute("data-branch"));
+        await b.click();
+        if(await page.locator("#board .sq").count()!==64||await page.locator("#board .relation-overlay").count()!==1||
+          await page.locator("#board .relation-overlay polygon").count()!==(e.branches[index].geometric?1:0)||
+          !(await page.locator("#positionNote").innerText()).includes("합법 포획"))throw Error("P23_BOARD");
+        legalChecks++;
+      }
+      await page.screenshot({path:"p23-legal-relations.png",fullPage:true});
+      await page.locator("#back").click();
+      if(await page.locator("#board .relation-overlay").count())throw Error("P23_STALE_OVERLAY");
+    }
+    page.off("request",countPosts);
+    if(legalPosts)throw Error("P23_UNEXPECTED_POST");
+    console.log("P23_BROWSER",JSON.stringify({legalChecks,legalPosts,positive:legalChecks>0}));
     const card=data.cards[0];
     await page.locator('#timeline button[data-ply="'+card.ply+'"]').click();
     const pv=page.locator("#detail .branch button").first();
