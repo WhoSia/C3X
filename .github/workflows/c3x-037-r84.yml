@@ -1,0 +1,41 @@
+name: C3X R84 legal move-order census
+on:
+  push:
+    branches: [research/c3x-037-r82c-transport]
+    paths: ['.github/workflows/c3x-037-r84.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  census:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47346189018'
+          name: c3x-r82c-source
+          github-token: ${{ github.token }}
+          path: /tmp/r82c-source
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47354270920'
+          name: c3x-r82c-native
+          github-token: ${{ github.token }}
+          path: /tmp/r82c-native
+      - run: PYTHONPATH=product python -u harness/c3x_037_r84_move_order.py /tmp/r82c-source/R82C_SOURCE_LOCK.json /tmp/r82c-native/R82C_CANDIDATE_LOCK.json d2d934d0dacdfe221e5cbf6b972bfa25b24f7145fbb45520bd7a75aeef67ee97 public/R84_RESULTS.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r84-legal-move-order
+          path: public/R84_RESULTS.json
+          if-no-files-found: error
