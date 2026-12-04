@@ -1,7 +1,9 @@
 import unittest,math
 import chess
 from c3x_037_r84_move_order import contrast,branch
-from c3x_037_r82c_transport import delta_interval,distance,interval
+from c3x_037_r82c_transport import delta_interval,distance,interval,summarize
+from c3x_037_r82c_native import score_receipt
+import chess.engine
 class TransportTests(unittest.TestCase):
     def test_bound_arithmetic(self):
         a={"kind":"BOUND","reported_cp":12,"bound":"lower"};b={"kind":"CP","cp":5}
@@ -11,6 +13,15 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(distance(8,(7,math.inf)),0)
         self.assertIsNone(interval({"kind":"BOUND","reported_cp":None,"bound":"upper"}))
         self.assertIsNone(interval({"kind":"MATE"}))
+    def test_score_message_bounds(self):
+        info={"score":chess.engine.PovScore(chess.engine.Cp(12),chess.WHITE),"nodes":10,"depth":8,"pv":[chess.Move.from_uci("e2e4")]}
+        old=score_receipt({**info,"lowerbound":True},chess.BLACK)
+        new=score_receipt(info,chess.BLACK)
+        self.assertEqual((old["bound"],old["reported_cp"]),("upper",-12))
+        self.assertEqual((new["bound"],new["cp"]),("none",-12))
+        row={"group":"g","target_cp":None,"interval":[None,None],"predictions":{"ZERO":0.}}
+        self.assertEqual(summarize([row])["vacuous_interval_n"],1)
+        self.assertEqual(summarize([row])["censored_n"],0)
     def test_order_and_noncommuting(self):
         b=chess.Board()
         r=contrast(b,["g1f3","b1c3"])
