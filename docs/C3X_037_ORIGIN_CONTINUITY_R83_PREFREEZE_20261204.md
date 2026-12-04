@@ -1,0 +1,22 @@
+# C3X 0.37 — research continuity and R83A/B output-function gate
+2026-12-04 KST. Preserve all R82B negative prediction outcomes.
+
+## Founding question, not a new origin
+The 2026-08-14 C3X 1 user discussion asks why one near-equal legal move is marginally preferable beneath conventional tactics, not how to detect named tactics. C3X 5 (2026-08-29) distinguishes two situations sharing the human label "pin" but requiring different internal functions, with interactions of piece locations; C3X 38 (2026-12-04) explicitly returns to discovering finer learned patterns and converting them into transferable chess knowledge. Original private conversation retained in its archive, not republished here.
+
+## Reuse contracts
+- [0.14 operational fibers](../c3x/ontology/c3x-014-operational-fibers-of-chess-pin-concepts.md) distinguishes H (human category), G (legal geometry), Phi (native response). Its S29/S28 transfer audit, [harness](../harness/c3x_014_S29_S28_pin_law_fiber_cross_season_audit.py), gives 6/32 law-only versus 16/32 always-null; no law label is a learned neuron.
+- R41–R44/R58–R60: physical state changes and restoration may be asymmetric and context-dependent; scalar endpoint alone is not sufficient mediation.
+- R64–R75: strategic goal existence is not value/choice; sampled continuations can reverse classifications. R76–R79: concrete contrast evidence may point against engine preference. P22/P23 relation and legality facts are not evidence of neural causal importance.
+- R81 native readouts and R82B persisted contrast codes provide Z. R82B reconstruction success and prediction failure are retained, not tuned away.
+
+## Four objects and composition
+For root/history and ordered candidates, maintain G(P,a,b) lawful relations and changes, Z(P,a,b; engine, layer, bucket) actual neural representations, Phi(P,a,b; engine, budget, intervention) measured computational response, H human concepts and lessons. Many-to-many maps are hypotheses, not definitions of native causation. A contextual micro-mechanism candidate must have a scope, a reproducible observation/operation, recurrence, a falsifier, and separately tested explanatory/educational projection. Do not count atoms as concepts. Compare same H/different G or Phi and same Phi/different H, and interaction effects (factorial or matched legal board controls). Missing states remain missing.
+
+## R83A/B frozen exposed diagnostics
+R83A fits the known last affine output from R82B train child ac1 and intercept, separately by bucket. Require rank33, integer weights in int8 range, exact train and test outputs before admitting identified affine relation; underidentified buckets HOLD even if test parity happens to pass. This is inferred from actual native readouts, not direct weight read. For saved ac1 dictionaries only, project unchanged test reconstructions onto the identified output, compare zero/PCA/random/learned, report raw units not centipawns; keep skip separate. No new prediction fit or semantic claim.
+
+R83B query the actual pinned SF16 fc_2 layer on zero and unit basis vectors inside trace-only call, never change the real input or output. Select first two available recorded child worlds per bucket in frozen record order; require exact R82B original static trace and full activation parity, repeated basis vectors match. Check every archived child affine output and scalar skip identity; report bucket-specific weights and persisted ac1 dictionary output projection, including previously rank-deficient groups. Native basis is an isolated function probe, not feature intervention in the game or search; no claims of semantics, strength, causality of move choice or learner benefit. R83C can use these exact local function responses for matched quantized activation edits with zero/sham and legal context controls. Do not infer a chess mechanism from output projection alone.
+
+## Literature method transfer
+Poupart 2024 arXiv:2406.04028: contrastive trajectories; Jenner et al. 2024 arXiv:2406.00877: actual activation patching and look-ahead; Karvonen et al. 2024 arXiv:2408.00113: board-game dictionary evaluation; Lin et al. 2026 arXiv:2604.10158: sparse replacement layers and causal pathway tests. C3X should reuse the experimental distinction, not claim a new sparse decomposition method solely from R82. Exact local readout is a minimal next step toward functional effects, not an independent reproduction of these papers.
