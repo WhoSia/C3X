@@ -81,3 +81,24 @@ test("relation graph binds child FEN and suppresses malformed relation",()=>{
  c.relation_graph.children[0].fen="wrong";assert.equal(B.compile(c,null).relations,null);
  c.relation_graph.children[0].fen="A";c.relation_graph.edges[0].squares[0]="x9";assert.equal(B.compile(c,null).relations,null);
 });
+
+test("P23 only accepts complete relation-bound legal capture and actual sample membership",()=>{
+ const c=card();c.fen="fixture w";c.evidence_receipt.identity.fen=c.fen;
+ c.branches[0].pv[0].fen="A";c.branches[1].pv[0].fen="B";
+ const e={id:"attack:a8:a1:r:R",kind:"attack",squares:["a8","a1"],pieces:["r","R"],present:[true,false],before:false,stationary:true};
+ const rec=kind=>{const r=receipt(kind);r.identity.fen=c.fen;return r};
+ c.relation_graph={schema:"c3x-relational-contrast-v1",receipt:rec("RELATIONAL_CONTRAST"),scope:"geometry",
+ children:[{uci:"e2e4",fen:"A",terminal:false},{uci:"d2d4",fen:"B",terminal:false}],edges:[e]};
+ c.engine_report.root_candidates[0].opponent_reply_probe={reply_lines:[{opponent_reply_uci:"a8a1"}],opponent_replies_total:3};
+ c.engine_report.root_candidates[1].opponent_reply_probe={reply_lines:[{opponent_reply_uci:"h7h6"}],opponent_replies_total:2};
+ const branches=[{status:"LEGAL_CAPTURE",geometric:true,legal_captures:[{uci:"a8a1",san:"Rxa1",sample_status:"SAMPLED"}],sample_size:1,total_legal_replies:3},
+ {status:"GEOMETRY_ABSENT",geometric:false,legal_captures:[],sample_size:1,total_legal_replies:2}];
+ c.legal_relation_responses={schema:"c3x-legal-relation-responses-v1",receipt:rec("LEGAL_RELATION_RESPONSES"),scope:"sample only",edges:[{id:e.id,squares:e.squares,pieces:e.pieces,branches}]};
+ assert.equal(B.compile(c,null).legalRelations.edges.length,1);
+ assert.match(B.markdown(c,null),/Rxa1/);
+ branches[0].legal_captures[0].sample_status="NOT_IN_SAMPLE";assert.equal(B.compile(c,null).legalRelations,null);
+ branches[0].legal_captures[0].sample_status="SAMPLED";
+ c.legal_relation_responses.receipt.identity.history_uci.reverse();assert.equal(B.compile(c,null).legalRelations,null);
+ c.legal_relation_responses.receipt.identity.history_uci.reverse();
+ c.legal_relation_responses.edges=[];assert.equal(B.compile(c,null).legalRelations,null);
+});
