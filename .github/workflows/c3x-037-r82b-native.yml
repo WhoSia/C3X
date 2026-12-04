@@ -1,10 +1,5 @@
 name: C3X R82B native activation and search readout
 on:
-  push:
-    branches: [main, research/c3x-037-r82b-p23-ui]
-    paths:
-      - 'harness/c3x_037_r82b_native.py'
-      - '.github/workflows/c3x-037-r82b-native.yml'
   workflow_dispatch:
 permissions:
   contents: read
