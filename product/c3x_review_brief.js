@@ -99,6 +99,46 @@ const C3XReviewBrief=(()=>{
     const stationary=g.edges.filter(e=>e.stationary);
     return {children:g.children,scope:g.scope,total:g.edges.length,count:stationary.length,edges:stationary.slice(0,12)};
   }
+  function legalRelations(card,p,geometry){
+    const g=card.legal_relation_responses,a=identityOf(card,"CANDIDATE_COMPARISON",p),h=g?.receipt?.identity;
+    if(!geometry||!a||g?.schema!=="c3x-legal-relation-responses-v1"||g.receipt?.kind!=="LEGAL_RELATION_RESPONSES"||
+       h?.schema!==a.schema||h.fen!==a.fen||h.origin_fen!==a.origin_fen||!sameArray(h.pair,a.pair)||!sameArray(h.history_uci,a.history_uci)||
+       !Array.isArray(g.edges)||typeof g.scope!=="string")return null;
+    const victim=a.fen.split(" ")[1]==="w"?/^[PNBRQ]$/:/^[pnbrq]$/;
+    const expected=card.relation_graph.edges.filter(e=>e.stationary&&e.kind==="attack"&&victim.test(e.pieces[1]));
+    if(g.edges.length!==expected.length)return null;
+    const seen=new Set();
+    for(const e of g.edges){
+      const src=expected.find(r=>r.id===e.id);
+      if(!src||seen.has(e.id)||!sameArray(e.squares,src.squares)||!sameArray(e.pieces,src.pieces)||
+         !Array.isArray(e.branches)||e.branches.length!==2)return null;
+      seen.add(e.id);
+      for(const [i,b] of e.branches.entries()){
+        const terminal=geometry.children[i].terminal,probe=card.engine_report.root_candidates[i]?.opponent_reply_probe;
+        if(b.geometric!==src.present[i]||!Array.isArray(b.legal_captures))return null;
+        if(terminal){if(b.status!=="TERMINAL"||b.legal_captures.length)return null;continue;}
+        if(!["GEOMETRY_ABSENT","GEOMETRIC_NOT_LEGAL","LEGAL_CAPTURE"].includes(b.status)||
+           (b.status==="GEOMETRY_ABSENT")!==!src.present[i]||
+           (b.status==="LEGAL_CAPTURE")!==(b.legal_captures.length>0)||
+           !Number.isInteger(b.total_legal_replies)||b.total_legal_replies<1)return null;
+        const tokens=probe?.reply_lines?.map(r=>r.opponent_reply_uci);
+        if(!tokens||b.sample_size!==tokens.length||b.total_legal_replies!==probe.opponent_replies_total)return null;
+        const moves=new Set();
+        for(const c of b.legal_captures){
+          if(typeof c.uci!=="string"||!(/^[a-h][1-8][a-h][1-8][qrbn]?$/).test(c.uci)||
+             c.uci.slice(0,4)!==src.squares.join("")||moves.has(c.uci)||typeof c.san!=="string"||
+             c.sample_status!==(tokens.includes(c.uci)?"SAMPLED":"NOT_IN_SAMPLE"))return null;
+          moves.add(c.uci);
+        }
+      }
+    }
+    return {scope:g.scope,children:geometry.children,edges:g.edges.map(e=>({...e,geometry:expected.find(r=>r.id===e.id)}))};
+  }
+  function legalRelationText(edge,names){
+    const labels={TERMINAL:"종료 국면",GEOMETRY_ABSENT:"공격선 없음",GEOMETRIC_NOT_LEGAL:"공격선은 있으나 합법 포획 없음",LEGAL_CAPTURE:"합법 포획"};
+    return edge.squares.join(" → ")+" · "+edge.branches.map((b,i)=>names[i]+": "+labels[b.status]+
+      (b.legal_captures.length?" — "+b.legal_captures.map(c=>c.san+" ("+(c.sample_status==="SAMPLED"?"기존 표본 포함":"표본에 없음·순위 미확인")+")").join(", "):"")).join(" / ");
+  }
   function relationText(e,names){
     const label={attack:"공격선",defense:"같은 편 기물에 대한 방어선",shield:"차폐 관계"}[e.kind];
     return e.squares.join(" → ")+" "+label+" · "+names.map((n,i)=>n+(e.present[i]?": 있음":": 없음")).join(" / ")+" · 관련 기물 위치 유지";
@@ -122,7 +162,8 @@ const C3XReviewBrief=(()=>{
     const validPlan=samePair(card,plan);
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
-    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),captureEdges:captureEdges(card,p),relations:relationGraph(card,p),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
+    const geometry=relationGraph(card,p);
+    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),captureEdges:captureEdges(card,p),relations:geometry,legalRelations:legalRelations(card,p,geometry),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
       planStatus:validPlan?"MATCHED":plan?(card.evidence_receipt&&plan.evidence_receipt?"MISMATCH":"LEGACY_SCOPE_HOLD"):"MISSING",scope:SCOPE};
   }
   function goalText(g,names){
@@ -138,6 +179,7 @@ const C3XReviewBrief=(()=>{
     for(const r of b.observations){lines.push("국면별 대조 관측: "+r.text);for(const w of r.witnesses)lines.push(w.frames.map(f=>f.san).join(" "));}
     for(const e of b.captureEdges){lines.push("같은 포획 응수 대조: "+e.text);if(e.conflict)lines.push(e.conflict);for(const r of e.branches)lines.push(r.frames.map(f=>f.san).join(" "));}
     if(b.relations){lines.push("기물 관계 대조: "+b.relations.count+" / "+b.relations.total+"개",b.relations.scope);for(const e of b.relations.edges)lines.push(relationText(e,b.names));}
+    if(b.legalRelations?.edges.length){lines.push("간접 공격선과 합법 응수",b.legalRelations.scope);for(const e of b.legalRelations.edges)lines.push(legalRelationText(e,b.names));}
     for(const g of b.goals){
       lines.push(goalText(g,b.names));
       for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));
@@ -147,6 +189,6 @@ const C3XReviewBrief=(()=>{
     lines.push(b.scope);
     return lines.join("\n\n");
   }
-  return {compile,samePair,goalText,certificateText,relationText,markdown};
+  return {compile,samePair,goalText,certificateText,relationText,legalRelationText,markdown};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=C3XReviewBrief;
