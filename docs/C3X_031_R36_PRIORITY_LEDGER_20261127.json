@@ -877,6 +877,39 @@
       "Q": 0.96,
       "gate": "PREDICTIVE_INCREMENT_NEGATIVE_NO_EXPOSED_RETUNING",
       "evidence": "Screen gap MAE47.21, zero66.41, base139.06, learned158.73, learned+base189.45 cp. Stable test8 post-hoc zero14.25 vs learned70.15. No semantic or causal claim."
+    },
+    {
+      "id": "A-R82C-EXTERNAL-BLACK-SOURCE",
+      "scope": "192 source-only black-mover roots from same archive, known prior game and proxy-group exclusions",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.5,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "FROZEN_EXTERNAL_BLACK_SOURCE_PASS_MODEL_TRANSPORT_HOLD",
+      "evidence": "CI47346189018; 192 unique games,38 groups,39 slugs, zero overlap with R82B exact game/group/slug/event; SHA/CRC exact. No engine query, full independence unverified."
+    },
+    {
+      "id": "A-R83A-NATIVE-AC1-INTERVENTION",
+      "scope": "24 exposed train cases, correct-bucket trace-only native ac1 replacement and raw affine+skip output",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.15,
+      "X": 0.55,
+      "Q": 0.97,
+      "gate": "NATIVE_STATIC_INTERVENTION_FIDELITY_PASS_SEARCH_SEMANTIC_HOLD",
+      "evidence": "CI47346472980 build fail no C++ exceptions, fixed CI47346624162 PASS; baseline/sham24 exact,24 raw scalar changes, unchanged upstream and skip, raw readback SHA/CRC and permutation checks. Not full UCI eval or search."
+    },
+    {
+      "id": "A-R83A-ATOM-CONTROL-NEGATIVE",
+      "scope": "13 feasible exact-permutation matched L1/L2 controls; exposed quantized atom removal",
+      "E": 0.98,
+      "C": 0.94,
+      "G": 0.12,
+      "X": 0.25,
+      "Q": 0.96,
+      "gate": "DESCRIPTIVE_SELECTED_ATOM_SUPERIORITY_NEGATIVE",
+      "evidence": "4/13 larger absolute raw effect,9/13 smaller, medians157 vs293; 11 control HOLD,19/24 clipping. No significance or causal semantic claim."
     }
   ],
   "tasks": [
@@ -1619,8 +1652,8 @@
       "F": 0.78,
       "B": 0.73,
       "Q": 0.96,
-      "gate": "R82B_NATIVE_AND_DICTIONARY_PASS_BEHAVIOR_NEGATIVE_R82C_READY",
-      "reason": "706 actual vectors,9 persisted fits,7/9 lower residual than PCA, but learned prediction worse than screen gap, zero and base. Separate prospective black-mover source, censoring-aware targets, feature semantics and native sham controls; no exposed retuning."
+      "gate": "R82C_SOURCE_PASS_R83A_NATIVE_STATIC_FIDELITY_PASS_CONTROL_NEGATIVE",
+      "reason": "R82B predictive negative preserved. R82C 192 external black roots locked; R83A 24 exact sham/native interventions, matched control4/13 superiority only, clipping19/24. Need locked transport and feasible semantic/intervention tests before search mediation."
     },
     {
       "id": "R36-T53",
@@ -1637,7 +1670,7 @@
       "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
     }
   ],
-  "selected": "0.37 ACTIVE; T52 R82C prospective color/censoring audit and feature interpretation, R83 native fidelity/sham separate; T51 sampled response relevance; T53 knowledge transfer discovery-dependent; T28 Maia full policy; T33 learner trial.",
+  "selected": "0.37 ACTIVE; T52 R82C frozen model transport, censoring-aware target and semantic feature audit; R83A raw last-layer intervention fidelity PASS, control negative, search mediation HOLD. T51 sampled relevance; T53 learning discovery-dependent; T28 Maia full policy; T33 learner trial.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -2151,7 +2184,15 @@
       "to": "R82B_NATIVE_AND_DICTIONARY_PASS_BEHAVIOR_NEGATIVE_R82C_READY",
       "evidence": "CI47344542609 native PASS; CI47345469402 persisted actual fits and negative behavior",
       "limit": "white-only, proxy grouping, 34 exact-CP test pairs, 8 stable; no concept/causal proof"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T52",
+      "from": "R82B_NATIVE_AND_DICTIONARY_PASS_BEHAVIOR_NEGATIVE_R82C_READY",
+      "to": "R82C_SOURCE_PASS_R83A_NATIVE_STATIC_FIDELITY_PASS_CONTROL_NEGATIVE",
+      "evidence": "CI47346189018 source; CI47346624162 static native treatment; local raw checks",
+      "limit": "External frozen-model transport, semantics, search/learner HOLD; 4/13 selected atom vs matched control, 19/24 clipping"
     }
   ],
-  "next": "Preserve R82B negative; new black-mover source and exact/bound-aware search target, strong screen/zero controls, groupwise uncertainty, feature recurrence and semantic validation. R83 exact native interventions only with fidelity controls. P23 relevance and learner utility separate."
+  "next": "R82C exact source-locked external frozen-model evaluation with strong raw NNUE and screen controls, report bounds/coverage. R83B feasible no-clipping matched feature interventions and legal-board semantic transport, then search mediation only with parity. P23 relevance and learner independent."
 }
