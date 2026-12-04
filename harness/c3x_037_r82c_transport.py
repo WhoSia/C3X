@@ -47,7 +47,8 @@ def predict(group,base,codes):
 def summarize(rows):
     names=sorted(set.intersection(*(set(r["predictions"]) for r in rows))) if rows else []
     exact=[r for r in rows if r["target_cp"] is not None]
-    censored=[r for r in rows if r["target_cp"] is None and r["interval"] is not None]
+    censored=[r for r in rows if r["target_cp"] is None and r["interval"] is not None and r["interval"]!=[None,None]]
+    vacuous=sum(r["target_cp"] is None and r["interval"]==[None,None] for r in rows)
     out={}
     for name in names:
         if exact:
@@ -59,10 +60,11 @@ def summarize(rows):
         ds=[distance(r["predictions"][name],tuple(-math.inf if i==0 and v is None else math.inf if v is None else v for i,v in enumerate(r["interval"]))) for r in censored]
         out[name]={"exact":met,"censored_n":len(ds),"censored_mean_min_distance_cp":float(np.mean(ds)) if ds else None,
                    "censored_outside_count":sum(d>0 for d in ds)}
-    return {"n":len(rows),"exact_n":len(exact),"censored_n":len(censored),"unusable_n":len(rows)-len(exact)-len(censored),"methods":out}
+    return {"n":len(rows),"exact_n":len(exact),"censored_n":len(censored),"vacuous_interval_n":vacuous,"unusable_n":len(rows)-len(exact)-len(censored)-vacuous,"methods":out}
 def run(source,candidate,native,model,expected_native,out):
     s=load(source,SOURCE);c=load(candidate,sha(candidate));n=load(native,expected_native);m=load(model,MODEL)
     require(s["status"]=="FROZEN" and s["engine_queries"]==0 and n["source_sha"]==c["source_sha"]==SOURCE and n["candidate_sha"]==sha(candidate),"lineage")
+    require(n.get("judge_measurement","").startswith("last score message"),"stale bound protocol")
     require(n["schema"]=="c3x-r82c-native-activation-v1" and len(s["positions"])==len(c["rows"])==len(n["records"])==192,"external scope")
     old_cases={k for g in m["groups"].values() for field in ("train_cases","test_cases") for k in g[field]}
     records={};screens={}
@@ -95,11 +97,13 @@ def run(source,candidate,native,model,expected_native,out):
             pred=predict(g,base,{name:z[i] for name,z in codes.items()})
             pred["RAW_NNUE_STATIC"]=static_gap(r,"nnue_white_pawns");pred["FINAL_STATIC"]=static_gap(r,"final_white_pawns")
             require(all(v is not None and math.isfinite(v) for v in pred.values()),"prediction finite")
-            behavior_rows.append({"case":case,"group":family,"stable":r["stable"],"target_cp":target,"interval":encode(bounds) if bounds is not None else None,"predictions":pred})
+            behavior_rows.append({"case":case,"group":family,"stable":r["stable"],"target_cp":target,"legacy_exact":a.get("legacy_kind")==b.get("legacy_kind")=="CP","interval":encode(bounds) if bounds is not None else None,"predictions":pred})
     result={"schema":"c3x-r82c-external-transport-v1","source_sha":SOURCE,"native_sha":expected_native,"model_sha":MODEL,"fit_calls":0,
             "root_pairs":192,"missing_activation_pairs":missing,"cross_bucket_pairs":cross,
             "judge_kind":dict(collections.Counter(v["judge"]["kind"] for r in records.values() for v in r["children"])),
-            "groups":reports,"behavior":summarize(behavior_rows),"stable_behavior":summarize([r for r in behavior_rows if r["stable"]]),"behavior_rows":behavior_rows}
+            "judge_legacy_kind":dict(collections.Counter(v["judge"].get("legacy_kind",v["judge"]["kind"]) for r in records.values() for v in r["children"])),
+            "judge_kind_changes":sum(v["judge"].get("legacy_kind",v["judge"]["kind"])!=v["judge"]["kind"] for r in records.values() for v in r["children"]),
+            "groups":reports,"behavior":summarize(behavior_rows),"legacy_exact_behavior":summarize([r for r in behavior_rows if r["legacy_exact"] and r["target_cp"] is not None]),"stable_behavior":summarize([r for r in behavior_rows if r["stable"]]),"behavior_rows":behavior_rows}
     p=Path(out);p.parent.mkdir(parents=True,exist_ok=True);digest=write(p,result)
     print("R82C_TRANSPORT",digest,__import__("json").dumps({k:v for k,v in result.items() if k!="behavior_rows"},sort_keys=True),flush=True)
 if __name__=="__main__":
