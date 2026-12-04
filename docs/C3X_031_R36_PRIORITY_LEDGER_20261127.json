@@ -712,6 +712,39 @@
       "Q": 0.98,
       "gate": "NATIVE_EXPOSED_RESPONSE_VALUE_DIAGNOSTIC_PASS_COMPENSATION_HOLD",
       "evidence": "CI47137824197 700 searches; top3 SF3/4 Eth2/4 both2/4; Nxa2+3/1, Bxg5 30/25, fxe3 1/21. All8 material-max value costs0. Raw recount exact. No root cause or fresh evidence."
+    },
+    {
+      "id": "B-P20-SAME-CAPTURE-GRAPH",
+      "scope": "same UCI and capture type/square signature, one own move, exact history, sampled reply presence",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.23,
+      "X": 0.42,
+      "Q": 0.98,
+      "gate": "NATIVE_REPLAY_PASS_CAUSAL_AND_LEARNER_HOLD",
+      "evidence": "CI47316417537 69 Python13 JS real browser d5/Kd2 graph100/0; legal support4/30, export/restore0 POST/errors; existing top-k absence not rank."
+    },
+    {
+      "id": "B-R78-SAME-CAPTURE-VALUE",
+      "scope": "exposed48 R76 pairs, six maximal positive loss signature edges, both matched one",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.12,
+      "X": 0.47,
+      "Q": 0.98,
+      "gate": "NATIVE_EXPOSED_COUNTEREXAMPLE_PASS_GENERAL_RELEVANCE_HOLD",
+      "evidence": "CI47316525091,14 native queries; Kd2/d5 Nxa2 same capture, SF-22/+8 Eth-110/+7 d8 opposite residual loss; one matched signature only."
+    },
+    {
+      "id": "B-P21-RECALL-PRACTICE",
+      "scope": "local prompt, randomized candidate order, answer/abstention and evidence reveal; no persistent answer data",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.12,
+      "X": 0.25,
+      "Q": 0.96,
+      "gate": "NATIVE_BROWSER_PASS_LEARNER_HOLD",
+      "evidence": "Initial browser fail47316896032 P21_REVEAL retained; correction b0656e4; run47317210271 SUCCESS, actual P21 recall acceptance (64 unmarked squares, reveal, zero new POSTs). No learner study."
     }
   ],
   "tasks": [
@@ -1370,8 +1403,8 @@
       "F": 0.92,
       "B": 0.46,
       "Q": 0.96,
-      "gate": "P19_COMPOSABLE_FACT_PACKET_NATIVE_PASS",
-      "reason": "Narrow Probe protocol and context, exact evidence receipt, native positive/negative tests. Next compose conflicting value and facts, no automatic causal sentence, typed requests and modular scan still open."
+      "gate": "P20_NATIVE_GRAPH_PASS",
+      "reason": "Exact replayable capture graph and root preference conflict note, product integration PASS. More relational concepts and typed application boundaries remain."
     },
     {
       "id": "R36-T47",
@@ -1398,11 +1431,39 @@
       "F": 0.78,
       "B": 0.64,
       "Q": 0.95,
-      "gate": "READY_DESIGN",
-      "reason": "R77 shows one real high-ranked local liability contradicts root preference; low-ranked captures can mislead. Need comparative strategic evidence and falsifier, not assume compensation."
+      "gate": "R78_EXPOSED_SPARSE_COUNTEREXAMPLE_FRESH_HOLD",
+      "reason": "6 edges5/48 games; only one same-capture comparison; both d8 judges opposite residual material. Broaden concrete relational concepts and fresh source, no causal compensation conclusion."
+    },
+    {
+      "id": "R36-T49",
+      "track": "B",
+      "action": "Reverse-audit public competitors and implement evidence-linked defender/slider/king-safety contrasts with exact replay and board marks, under verified license boundaries",
+      "V": 0.98,
+      "N": 0.86,
+      "X": 0.65,
+      "U": 0.99,
+      "F": 0.86,
+      "B": 0.58,
+      "Q": 0.96,
+      "gate": "PUBLIC_SOURCE_AUDIT_PASS_P20_IMPLEMENTED",
+      "reason": "Praxis graph and verifier, Chess Vision Studio relational threats, Kibitz imbalance, WhatsThisPosition line preview. No matched baseline performance claims."
+    },
+    {
+      "id": "R36-T50",
+      "track": "B",
+      "action": "Guided comparison practice, evidence reveal, and matched blinded learner evaluation against PV-only; no telemetry or learner effectiveness inference from UI acceptance",
+      "V": 0.97,
+      "N": 0.82,
+      "X": 0.61,
+      "U": 0.99,
+      "F": 0.83,
+      "B": 0.55,
+      "Q": 0.96,
+      "gate": "P21_NATIVE_PASS_LEARNER_STUDY_HOLD",
+      "reason": "Lichess review inspired; SUCCESS, actual P21 recall acceptance (64 unmarked squares, reveal, zero new POSTs). Independent learner utility remains open."
     }
   ],
-  "selected": "0.35 ACTIVE continuous generation; T48/T47 candidate-specific tradeoff hypotheses and response relevance; T46 conflict-aware composer; T33 learner controls; T45 terminal-safe paths/mirror; T28 computational causality. Keep scientific gates independent of version.",
+  "selected": "0.36 ACTIVE, T49 competitor-derived concrete chess relations/board marks, T48 new independent sample and value disagreement, T50/T33 learner-facing controls, T45 terminal/mirror, T28 Track A. Legacy P32 artifact failure separate.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -1828,7 +1889,31 @@
       "to": "P19_COMPOSABLE_FACT_PACKET_NATIVE_PASS",
       "evidence": "P19 native final47137531608; failed positive fixture47137106754 retained",
       "limit": "facts only, learner HOLD"
+    },
+    {
+      "iteration": 34,
+      "task": "R36-T48",
+      "from": "READY_DESIGN",
+      "to": "R78_EXPOSED_SPARSE_COUNTEREXAMPLE_FRESH_HOLD",
+      "evidence": "R78 actual CI47316525091,14 searches",
+      "limit": "one comparable edge, exposed cohort"
+    },
+    {
+      "iteration": 34,
+      "task": "R36-T46",
+      "from": "P19_COMPOSABLE_FACT_PACKET_NATIVE_PASS",
+      "to": "P20_NATIVE_GRAPH_PASS",
+      "evidence": "P20 CI47316417537",
+      "limit": "same capture signature only"
+    },
+    {
+      "iteration": 34,
+      "task": "R36-T50",
+      "from": "READY_DESIGN",
+      "to": "P21_NATIVE_PASS_LEARNER_STUDY_HOLD",
+      "evidence": "CI47316896032 initial FAIL, corrected47317210271 SUCCESS, actual P21 recall acceptance (64 unmarked squares, reveal, zero new POSTs)",
+      "limit": "not a learner trial"
     }
   ],
-  "next": "R78 fresh source candidate-specific tradeoff/response relevance and P20 conflicting evidence composition; retain all parent results."
+  "next": "R79 broader concrete response relations with fresh source; P22 evidence-linked board marks and relational probes; complete P21 verification if not yet finished. Preserve all gates."
 }

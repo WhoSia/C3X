@@ -1,13 +1,15 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.35 · ACTIVE · scientific claims gated**  
+**Research version 0.36 · ACTIVE · scientific claims gated**  
 Updated 2026-12-04. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
 Why is one legal move marginally preferred over a near-equal alternative beyond obvious tactical dominance? Can an explanation link actual search mechanisms to robust legal chess plans and remain useful to a human learner?
 
-0.35 — *Candidate-Specific Contrastive Hypotheses & Evidence Composition.* [Activation](docs/C3X_035_ACTIVATION_20261204.md).
+0.36 — *Counterfactual Evidence Graphs & Guided Comparison Practice.* [Activation and current evidence](docs/C3X_036_R78_P20_P21_RESULTS_20261204.md).
+
+Parent 0.35 — *Candidate-Specific Contrastive Hypotheses & Evidence Composition.* [Activation](docs/C3X_035_ACTIVATION_20261204.md).
 
 Parent 0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Activation and gates](docs/C3X_034_MACRO_OPPORTUNITY_PORTFOLIOS_ACTIVATION_20261130.md). [Parent 0.33 gates](docs/C3X_033_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261130.md). [Parent 0.32 gates](docs/C3X_032_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261129.md). [Parent 0.31 gates](docs/C3X_031_FORMAL_ACTIVATION_AND_GATE_REGISTRY_20261121.md) retain their original evidence authority.
 
@@ -35,6 +37,8 @@ Parent 0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Act
 Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. [P11 local study workspace](docs/C3X_034_P11_STUDY_WORKSPACE_20261202.md) saves and restores completed-game reviews, pair-specific plans, bookmarks and notes with zero new analysis requests during native browser restore. [P10 conditional plan coach](docs/C3X_034_P10_CONDITIONAL_PLAN_COACH_20261201.md) adds full-history two-layer response trees, scoped goal comparisons, replayable question tabs and export, with native browser acceptance. [P9 strategic narrative and rival discovery](docs/C3X_034_P9_STRATEGIC_NARRATIVE_AND_RIVAL_DISCOVERY_20261201.md) adds exact replay-grounded material and conditional narratives plus explicit depth-14/18 rival discovery without automatic comparison-pair changes; native depth-14 browser path passed. [P8 whole-game review](docs/C3X_034_P8_WHOLE_GAME_REVIEW_20261201.md) now provides a complete PGN scan, automatic commentary cards, clickable evaluation timeline and legal variation replay, user-selected drill-down and Markdown export, with real native browser acceptance. [P7 PGN-first commentary workflow](docs/C3X_034_P7_PGN_COMMENTARY_WORKFLOW_20261201.md) now imports a complete standard-start mainline, preserves history, binds the played move to a distinct Stockfish rival and exposes Quick/Audit depth profiles; native Chromium acceptance passed. This is a usable research prototype, not a validated chess commentator or learner intervention. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) remains a feature scan and proposed matched study, not a measured ranking.
 
 ## Active research
+
+- [Competitive implementation audit](docs/C3X_035_COMPETITOR_IMPLEMENTATION_AUDIT_20261204.md) · [R78/P20/P21](docs/C3X_036_R78_P20_P21_RESULTS_20261204.md): same-capture evidence graph native PASS; sparse exposed R78 counterexample; guided comparison practice, learner utility HOLD.
 
 - [0.35 R76 / P19 / R77 results](docs/C3X_035_R76_P19_R77_RESULTS_20261204.md): candidate-specific fact composition native PASS; exposed liability weakly discriminating, response relevance varies by judge; no causal or learner claim.
 
