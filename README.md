@@ -40,6 +40,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [Origin continuity and R83 native readout](docs/C3X_037_R83_NATIVE_READOUT_RESULTS_20261204.md): actual isolated final affine basis probes in all eight SF16 stacks; 706/706 archived raw output exact, 16 trace parity. Fixed learned codes improve raw output MAE in two supported buckets; finite-search prediction failure remains, semantic/causal/learner gates HOLD. Recovered earlier move-order/plan questions.
+
 - [R82B native and feature model results](docs/C3X_037_R82B_NATIVE_MODEL_RESULTS_20261204.md): 384 roots, 706 actual activation vectors, 9 fitted dictionaries, 27 independent residual rechecks; learned lower reconstruction error than PCA in 7/9 but search prediction negative (screen gap MAE47.21 vs learned158.73 cp). White-mover only; no semantic/causal/learner promotion.
 - [R82B / P23 UI results](docs/C3X_037_R82B_P23_UI_RESULTS_20261204.md): source lock384 (307 train/77 test; all white movers, proxy group limit), model persistence contracts3 PASS, native acquisition started; P23 real browser both-branch evidence overlay PASS, zero extra POSTs. Feature, causal and learner gates remain HOLD.
 
