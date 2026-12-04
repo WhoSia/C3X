@@ -767,6 +767,28 @@
       "Q": 0.98,
       "gate": "NATIVE_PROSPECTIVE_FACT_COVERAGE_PASS_PREFERENCE_RELEVANCE_HOLD",
       "evidence": "CI47320743186 256 native queries 24647062 nodes; P19 19/64, P22 35/64, union46/64; stable0->5/10. Proxy6 agree4 opposite53 one-tie1 both tie; raw recount exact; no learner utility."
+    },
+    {
+      "id": "A-R80-CONTEXTUAL-EVALUATOR-BRIDGE",
+      "scope": "exposed64 R79 pairs, legal attack context and SF16 static/forced-child modes",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.24,
+      "X": 0.49,
+      "Q": 0.98,
+      "gate": "NATIVE_MODE_CONTRAST_PASS_LEARNED_ATTRIBUTION_HOLD",
+      "evidence": "CI47323526401 static128, search256; search39 same18 opposite7 tie, static41 same14 opposite6 tie3 undefined; fine10 types from12 contexts,1 repeated cross-game. Raw recount and Drive bytes verified."
+    },
+    {
+      "id": "A-R81-NATIVE-NNUE-ACTIVATION",
+      "scope": "same exposed64 pairs, exact SF16 net, trace-only correct bucket native buffers",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.22,
+      "X": 0.65,
+      "Q": 0.98,
+      "gate": "NATIVE_STATIC_ACTIVATION_ACQUISITION_PASS_CONCEPT_AND_CAUSAL_HOLD",
+      "evidence": "CI47323940437 128 static parity,125 actual readouts,8 repeats,61 complete pairs59 same bucket; transform1536,1307 changed1114 recurrent index. Raw recount and Drive bytes verified."
     }
   ],
   "tasks": [
@@ -1497,9 +1519,37 @@
       "Q": 0.96,
       "gate": "READY_EXPOSED_DIAGNOSTIC_PREFREEZE",
       "reason": "R79 coverage increased but counts mostly tie and cannot explain preference; need precise legal/candidate scope and prioritization before learner test."
+    },
+    {
+      "id": "R36-T52",
+      "track": "A",
+      "action": "Discover contextual micro-mechanisms via bucket-aware NNUE activation acquisition, larger new source, contrastive sparse dictionary, matched reconstruction baselines and exact intervention/sham; link to search only after demonstrated mediation",
+      "V": 0.99,
+      "N": 0.96,
+      "X": 0.88,
+      "U": 0.97,
+      "F": 0.78,
+      "B": 0.73,
+      "Q": 0.96,
+      "gate": "R81_NATIVE_READOUT_PASS_R82_READY",
+      "reason": "Founding C3X5/19/29 aims restored; mode contrast alone insufficient; actual activation buffers now available."
+    },
+    {
+      "id": "R36-T53",
+      "track": "B",
+      "action": "Compress validated micro-mechanisms into human-level contrastive concept prototypes and test transfer to unseen problems against traditional concept/PV controls",
+      "V": 0.99,
+      "N": 0.92,
+      "X": 0.71,
+      "U": 0.99,
+      "F": 0.68,
+      "B": 0.66,
+      "Q": 0.95,
+      "gate": "DESIGN_READY_DISCOVERY_DEPENDENT",
+      "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
     }
   ],
-  "selected": "0.36 ACTIVE; T51 legal/response relevance and salience, T50/T33 matched learner control, T45 terminal/history, T28 computational cause. Maintain R79 factual coverage as distinct from preference.",
+  "selected": "0.37 ACTIVE; T52 native representation discovery and intervention, T53 knowledge transfer, T51 legal response relevance/P23, T28 computational search mediation; T33 learner trial. Keep two tracks and independent gates.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -1965,7 +2015,15 @@
       "to": "R79_NEW_SOURCE_FACT_COVERAGE_PASS_PREFERENCE_HOLD",
       "evidence": "source47320317205 and actual47320743186, 256 searches",
       "limit": "mixed event levels, incomplete historical disjointness, preference relevance unresolved"
+    },
+    {
+      "iteration": 36,
+      "task": "R36-T52",
+      "from": "READY_DESIGN",
+      "to": "R81_NATIVE_READOUT_PASS_R82_READY",
+      "evidence": "R80 CI47323526401, R81 CI47323940437; Drive readback exact",
+      "limit": "exposed data, static-only, no concept or causal identification"
     }
   ],
-  "next": "R80 exposed geometric vs legal response relevance diagnostic; P23 prioritize and visualize verified evidence; new untouched source for confirmation. Keep continuous versioning and independent gates."
+  "next": "R82 larger fresh activation corpus, bucket-aware sparse contrastive discovery and exact intervention controls. P23 legal-response relevance. Do not mistake geometry/channel counts for learned concepts."
 }
