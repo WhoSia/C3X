@@ -789,6 +789,28 @@
       "Q": 0.98,
       "gate": "NATIVE_STATIC_ACTIVATION_ACQUISITION_PASS_CONCEPT_AND_CAUSAL_HOLD",
       "evidence": "CI47323940437 128 static parity,125 actual readouts,8 repeats,61 complete pairs59 same bucket; transform1536,1307 changed1114 recurrent index. Raw recount and Drive bytes verified."
+    },
+    {
+      "id": "A-R82A-SPARSE-RECONSTRUCTION",
+      "scope": "Exposed R81 exact-slug split, matched 8 atom/2 coefficient budget; 5 fitted groups, 12 unsupported",
+      "E": 0.93,
+      "C": 0.9,
+      "G": 0.15,
+      "X": 0,
+      "Q": 0.95,
+      "gate": "EXPOSED_RECONSTRUCTION_DIAGNOSTIC_PASS_CONCEPT_BEHAVIOR_HOLD",
+      "evidence": "CI47341635946; learned lower residual vs PCA in 3/5 fitted groups, hidden test5 shared; transform .9446 vs .9421; no umbrella independence or model persistence."
+    },
+    {
+      "id": "B-P23-LEGAL-RESPONSE",
+      "scope": "server-side exact capture identity and existing sampled membership in review/export",
+      "E": 0.9,
+      "C": 0.92,
+      "G": 0.15,
+      "X": 0,
+      "Q": 0.94,
+      "gate": "UNIT_REGRESSION_PASS_NATIVE_BROWSER_HOLD",
+      "evidence": "CI47341635946 149 Python tests; existing graph unchanged; no response rank/probability or learner claim."
     }
   ],
   "tasks": [
@@ -1517,8 +1539,8 @@
       "F": 0.9,
       "B": 0.58,
       "Q": 0.96,
-      "gate": "READY_EXPOSED_DIAGNOSTIC_PREFREEZE",
-      "reason": "R79 coverage increased but counts mostly tie and cannot explain preference; need precise legal/candidate scope and prioritization before learner test."
+      "gate": "P23_SERVER_AND_EXPORT_UNIT_PASS_BROWSER_HOLD",
+      "reason": "CI47341635946; exact legality and sampled membership, native UI and relevance remain open."
     },
     {
       "id": "R36-T52",
@@ -1531,8 +1553,8 @@
       "F": 0.78,
       "B": 0.73,
       "Q": 0.96,
-      "gate": "R81_NATIVE_READOUT_PASS_R82_READY",
-      "reason": "Founding C3X5/19/29 aims restored; mode contrast alone insufficient; actual activation buffers now available."
+      "gate": "R82A_EXPOSED_DIAGNOSTIC_PASS_FRESH_SOURCE_HOLD",
+      "reason": "CI47341635946 actual R81 data; 5 fits, 12 support HOLD, no learned concept; persist atoms, source and event split for next stage."
     },
     {
       "id": "R36-T53",
@@ -1549,7 +1571,7 @@
       "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
     }
   ],
-  "selected": "0.37 ACTIVE; T52 native representation discovery and intervention, T53 knowledge transfer, T51 legal response relevance/P23, T28 computational search mediation; T33 learner trial. Keep two tracks and independent gates.",
+  "selected": "0.37 ACTIVE; T52 R82B fresh source and persisted feature models; T51 P23 browser and relevance; T53 knowledge transfer dependent on discovery; T28 Maia full policy; T33 learner trial. Computational search mediation remains separate.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -2023,7 +2045,23 @@
       "to": "R81_NATIVE_READOUT_PASS_R82_READY",
       "evidence": "R80 CI47323526401, R81 CI47323940437; Drive readback exact",
       "limit": "exposed data, static-only, no concept or causal identification"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T52",
+      "from": "R81_NATIVE_READOUT_PASS_R82_READY",
+      "to": "R82A_EXPOSED_DIAGNOSTIC_PASS_FRESH_SOURCE_HOLD",
+      "evidence": "CI47341635946 dictionary job 145070709750; 4 tests and actual SHA checked R81 artifact",
+      "limit": "5 fitted groups, 12 support HOLD, no independent conceptual/behavioral evidence"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T51",
+      "from": "READY_EXPOSED_DIAGNOSTIC_PREFREEZE",
+      "to": "P23_SERVER_AND_EXPORT_UNIT_PASS_BROWSER_HOLD",
+      "evidence": "CI47341635946 product job 145070708998; 149 tests",
+      "limit": "native engine browser and learner relevance HOLD"
     }
   ],
-  "next": "R82 larger fresh activation corpus, bucket-aware sparse contrastive discovery and exact intervention controls. P23 legal-response relevance. Do not mistake geometry/channel counts for learned concepts."
+  "next": "R82B source admission and activation collection, train-fit artifacts and stronger held-out behavioral baselines; P23 browser presentation and native replay. Preserve R82A diagnostic, no new feature/causal or learner claims."
 }
