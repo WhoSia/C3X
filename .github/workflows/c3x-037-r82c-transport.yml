@@ -1,0 +1,55 @@
+name: C3X R82C frozen external model transport
+on:
+  push:
+    branches: [research/c3x-037-r82c-transport]
+    paths: ['.github/workflows/c3x-037-r82c-transport.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  external:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6 scikit-learn==1.6.1
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47346189018'
+          name: c3x-r82c-source
+          github-token: ${{ github.token }}
+          path: /tmp/r82c-source
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47354766253'
+          name: c3x-r82c-native
+          github-token: ${{ github.token }}
+          path: /tmp/r82c-native
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47345469402'
+          name: c3x-r82b-locked-analysis
+          github-token: ${{ github.token }}
+          path: /tmp/r82b-model
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47347644196'
+          name: c3x-r83-native-readout
+          github-token: ${{ github.token }}
+          path: /tmp/r83
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=product python -u harness/c3x_037_r82c_transport.py /tmp/r82c-source/R82C_SOURCE_LOCK.json /tmp/r82c-native/R82C_CANDIDATE_LOCK.json /tmp/r82c-native/R82C_ACTIVATIONS.json /tmp/r82b-model/R82B_DICTIONARIES.json /tmp/r83/R83B_READOUT.json 93acf55c0795b9637125568eb81b0975b448bf44cd9cc513e47691c08255269f public/R82C_TRANSPORT.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r82c-external-transport
+          path: public/R82C_TRANSPORT.json
+          if-no-files-found: error
