@@ -1,13 +1,15 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.36 · ACTIVE · scientific claims gated**  
+**Research version 0.37 · ACTIVE · scientific claims gated**  
 Updated 2026-12-04. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
 Why is one legal move marginally preferred over a near-equal alternative beyond obvious tactical dominance? Can an explanation link actual search mechanisms to robust legal chess plans and remain useful to a human learner?
 
-0.36 — *Counterfactual Evidence Graphs & Guided Comparison Practice.* [Activation and current evidence](docs/C3X_036_R78_P20_P21_RESULTS_20261204.md).
+0.37 — *Contextual Micro-Mechanism Discovery & Chess Knowledge Transfer.* [Activation](docs/C3X_037_ACTIVATION_20261204.md).
+
+Parent 0.36 — *Counterfactual Evidence Graphs & Guided Comparison Practice.* [Activation and current evidence](docs/C3X_036_R78_P20_P21_RESULTS_20261204.md).
 
 Parent 0.35 — *Candidate-Specific Contrastive Hypotheses & Evidence Composition.* [Activation](docs/C3X_035_ACTIVATION_20261204.md).
 
