@@ -932,6 +932,50 @@
       "Q": 0.95,
       "gate": "EXPOSED_OUTPUT_PROJECTION_DIAGNOSTIC_PASS_CONCEPT_HOLD",
       "evidence": "Bucket5 raw fc2 MAE learned746.16 vs PCA1249.97; bucket7 316.70 vs508.89, B7 direction 9/11 vs10/11. Real-valued reconstruction, not edited inference; R82B search prediction negative remains."
+    },
+    {
+      "id": "A-R82C-FROZEN-EXTERNAL-REPRESENTATION",
+      "scope": "192 external black-mover roots; frozen R82B dictionaries, R83B affine weights; same provider/month, known group exclusions",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.48,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "EXTERNAL_REPRESENTATION_AND_RAW_PROJECTION_PASS_SEMANTIC_HOLD",
+      "evidence": "CI47354766253/47355783642; 355 actual vectors,169 complete,164 same bucket, no fit; 8/9 reconstruction better than PCA, ac1 raw output MAE B5 730.67 vs1236.32 B7 402.95 vs445.58, direction not uniform. Local ZIP SHA/CRC and numeric checks."
+    },
+    {
+      "id": "A-R82C-EXTERNAL-BEHAVIOR-NEGATIVE",
+      "scope": "63 exact CP pairs,31 proxy groups;89 constrained and17 vacuous intervals, same-engine finite search; color/event confounded",
+      "E": 0.98,
+      "C": 0.95,
+      "G": 0.46,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "EXTERNAL_FROZEN_SEARCH_PREDICTION_NEGATIVE",
+      "evidence": "CI47355783642; screen MAE103.57, zero117.78, raw NNUE142.98, learned178.22, learned+base192.31; equal-group and interval comparisons also negative vs screen; no fit. All11 prediction metrics recalculated locally. Measurement defect potential, no bound changes in this cohort."
+    },
+    {
+      "id": "A-R84-LEGAL-ORDER-RECONVERGENCE",
+      "scope": "192 frozen R82C candidate pairs, exhaustive common immediate reply, three-ply legal reachability",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.41,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "LEGAL_RECONVERGENCE_AND_ASYMMETRY_PASS_PLAN_VALUE_HOLD",
+      "evidence": "CI47354853501; 5253 common replies,3232 FEN4 equal,1776 full FEN;119 roots reconverge,129 unequal response sets,86 both, stable35 both13. Exact witness, not guaranteed plan or search equivalence."
+    },
+    {
+      "id": "A-R85-FULL-REPLY-COST",
+      "scope": "13 exposed stable roots with R84 reconvergence and asymmetry, all legal replies at requested5000 nodes",
+      "E": 0.98,
+      "C": 0.94,
+      "G": 0.18,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "FULL_REPLY_COVERAGE_PASS_VALUE_RELEVANCE_HOLD",
+      "evidence": "CI47355484983; 770 probes,3852439 nodes,503 CP/256 bound/11 mate. Exact gap both1/13; no positive exact penalty. Post-hoc interval tightening17/26 certified zero incl7 identical sets,5 uncertain,4 nonfinite; no positive lower bound. Finite search, not minimax proof."
     }
   ],
   "tasks": [
@@ -1674,8 +1718,8 @@
       "F": 0.78,
       "B": 0.73,
       "Q": 0.96,
-      "gate": "R82C_SOURCE_LOCK_R83_NATIVE_AFFINE_AND_STATIC_INTERVENTION_PASS_CONTROL_NEGATIVE",
-      "reason": "R82C 192 external black roots source-locked; R83A real static ac1 intervention fidelity PASS, matched control 4/13 superiority and clipping19/24. R83B-readout actual native final affine 8 stacks, 706 exact, raw output projection improved MAE in two exposed groups but not uniformly direction. R83-LS denotes separate affine inference diagnostic (original branch label R83A). No search or semantic proof."
+      "gate": "R82C_EXTERNAL_REPRESENTATION_PASS_SEARCH_PREDICTION_NEGATIVE",
+      "reason": "Frozen external readout/transport PASS: 8/9 reconstruction vs PCA, raw fc2 MAE improvement both buckets, behavioral learned loses screen/zero/raw NNUE; no concept or search mediation. R83A matched controls negative preserved; next meaningful semantic recurrence and feasible matched interventions, not retuning."
     },
     {
       "id": "R36-T53",
@@ -1690,10 +1734,38 @@
       "Q": 0.95,
       "gate": "DESIGN_READY_DISCOVERY_DEPENDENT",
       "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
+    },
+    {
+      "id": "R36-T54",
+      "track": "A",
+      "action": "Recover initial move-order theory with exact same-reply legal reconvergence, full-response opportunity cost, and budget-aware interval refinement; distinguish same endpoint, path/history, and actual strategic value",
+      "V": 0.98,
+      "N": 0.94,
+      "X": 0.77,
+      "U": 0.96,
+      "F": 0.82,
+      "B": 0.7,
+      "Q": 0.96,
+      "gate": "R84_LEGAL_CENSUS_PASS_R85_FULL_REPLY_PASS_VALUE_HOLD",
+      "reason": "192 roots,119 reconverge/129 unequal replies/86 both, stable13 both; full770 probes, 1/13 exact gaps; tighter posthoc17 zero penalties,5 uncertain,4 nonfinite. No positive value claim. Next preregister unresolved contender refinement."
+    },
+    {
+      "id": "R36-T55",
+      "track": "B",
+      "action": "P24 replayable move-order comparison and unequal legal reply set witnesses with precise history and status; no ranking claim without measured relevance",
+      "V": 0.99,
+      "N": 0.88,
+      "X": 0.65,
+      "U": 0.98,
+      "F": 0.87,
+      "B": 0.57,
+      "Q": 0.95,
+      "gate": "R84_WITNESS_READY_PRODUCT_IMPLEMENTATION_HOLD",
+      "reason": "Exact R84 witness supports new explanation of alternatives, no strategic value or learner effectiveness certification. Use existing evidence graph and native browser acceptance."
     }
   ],
-  "selected": "0.37 ACTIVE; T52 R82C frozen external model transport, R83 feasible no-clipping controls and semantic recurrence; R83B-readout exact final affine; R83A native intervention negative control retained. Restore C3X3 trajectory reconvergence vs divergent plan; T51 response relevance; T53 learning discovery-dependent; T28 Maia full policy; T33 learner trial.",
-  "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
+  "selected": "0.37 ACTIVE: T52 frozen external result negative for behavior; T54 R84/R85 temporal opportunity and selective interval refinement; T55 P24 legal move-order evidence; T51 response relevance; T53 learner transfer remains gated. Keep original C3X question central.",
+  "selection_reason": "R82C distinguishes representational transport from search prediction; R84/R85 operationalize historical move-order question with exact legal witnesses and full reply value limits. Next target unresolved contenders and product evidence, no exposed tuning.",
   "transitions": [
     {
       "iteration": 1,
@@ -2222,7 +2294,23 @@
       "to": "R82C_SOURCE_LOCK_R83_NATIVE_AFFINE_AND_STATIC_INTERVENTION_PASS_CONTROL_NEGATIVE",
       "evidence": "CI47347644196 readout16/706; R83A actual CI47346624162 and R82C CI47346189018 retained",
       "limit": "Readout projection exposed; R83A control negative; external transport, semantic, search and learner HOLD"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T52",
+      "from": "R82C_SOURCE_LOCK_R83_NATIVE_AFFINE_AND_STATIC_INTERVENTION_PASS_CONTROL_NEGATIVE",
+      "to": "R82C_EXTERNAL_REPRESENTATION_PASS_SEARCH_PREDICTION_NEGATIVE",
+      "evidence": "CI47354766253 corrected native/CI47355783642 transport; 355 vectors,8/9 reconstruction, raw fc2 two-bucket gains, behavior negative",
+      "limit": "same archive, color/event confounded, 63 exact, no semantic/search proof"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T54",
+      "from": "ORIGIN_MOVE_ORDER_QUESTION",
+      "to": "R84_LEGAL_CENSUS_PASS_R85_FULL_REPLY_PASS_VALUE_HOLD",
+      "evidence": "CI47354853501 192 roots, CI47355484983 770 full legal reply probes",
+      "limit": "three-ply reachability; finite-search bounds; no positive penalty proof"
     }
   ],
-  "next": "R82C external frozen-model transport with raw static NNUE, screen and bound-aware control; R83 feasible quantized feature interventions and context/semantic tests before search mediation. Compare same-plan order vs divergent opportunity sets under common horizon; keep H/G/Z/Phi separate. P23 relevance and learner independent."
+  "next": "R85B preregister bound-aware cost-limited refinement of unresolved minima, report actual budget; P24 legal move-order replay/response witness on existing evidence system; R83 feasible quantized matched controls and semantic recurrence on new source before search mediation. Preserve R82C negative and R83A negative. Learner and value separate."
 }
