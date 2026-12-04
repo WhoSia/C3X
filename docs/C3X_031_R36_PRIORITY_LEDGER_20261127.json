@@ -844,6 +844,39 @@
       "Q": 0.95,
       "gate": "UNIT_CONTRACT_PASS_ACTUAL_FIT_HOLD",
       "evidence": "CI47344788537 3 tests; actual native data and fit not yet claimed."
+    },
+    {
+      "id": "A-R82B-NATIVE-ACTIVATIONS",
+      "scope": "384 source-locked white-mover pairs, native SF16 activation and finite-node judge",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.45,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "NATIVE_READOUT_PASS_BEHAVIOR_LABEL_CENSORING",
+      "evidence": "CI47344542609; 706 activation vectors,330 complete/315 same bucket,32 static parity,68 stable; 15,224,610 nodes; 138 finite pair labels. Local bytes SHA/CRC exact."
+    },
+    {
+      "id": "A-R82B-PERSISTED-RECONSTRUCTION",
+      "scope": "9/33 supported layer/bucket fits, proxy-group held-out split",
+      "E": 0.98,
+      "C": 0.95,
+      "G": 0.3,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "RECONSTRUCTION_DIAGNOSTIC_PASS_SEMANTIC_HOLD",
+      "evidence": "CI47345469402; learned lower residual than PCA7/9, 24 support HOLD, max_iter300; 27 residual/norm/budget independent raw replay. Transform residual .86734."
+    },
+    {
+      "id": "A-R82B-BEHAVIOR-NEGATIVE",
+      "scope": "transform 104 train/34 test exact-CP same-engine finite-node labels; only supported behavior group",
+      "E": 0.98,
+      "C": 0.94,
+      "G": 0.25,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "PREDICTIVE_INCREMENT_NEGATIVE_NO_EXPOSED_RETUNING",
+      "evidence": "Screen gap MAE47.21, zero66.41, base139.06, learned158.73, learned+base189.45 cp. Stable test8 post-hoc zero14.25 vs learned70.15. No semantic or causal claim."
     }
   ],
   "tasks": [
@@ -1586,8 +1619,8 @@
       "F": 0.78,
       "B": 0.73,
       "Q": 0.96,
-      "gate": "R82B_SOURCE_FROZEN_NATIVE_ACQUISITION_IN_PROGRESS",
-      "reason": "384 unique white-mover roots, group lock307/77; source SHA exact; model contracts3 PASS; actual fit not done. Black-mover audit separate."
+      "gate": "R82B_NATIVE_AND_DICTIONARY_PASS_BEHAVIOR_NEGATIVE_R82C_READY",
+      "reason": "706 actual vectors,9 persisted fits,7/9 lower residual than PCA, but learned prediction worse than screen gap, zero and base. Separate prospective black-mover source, censoring-aware targets, feature semantics and native sham controls; no exposed retuning."
     },
     {
       "id": "R36-T53",
@@ -1604,7 +1637,7 @@
       "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
     }
   ],
-  "selected": "0.37 ACTIVE; T52 R82B native readout then SHA-locked dictionary fit and behavior, color-generalization audit separately; T51 response relevance; T53 knowledge transfer discovery-dependent; T28 Maia full policy; T33 learner trial.",
+  "selected": "0.37 ACTIVE; T52 R82C prospective color/censoring audit and feature interpretation, R83 native fidelity/sham separate; T51 sampled response relevance; T53 knowledge transfer discovery-dependent; T28 Maia full policy; T33 learner trial.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -2110,7 +2143,15 @@
       "to": "P23_NATIVE_BROWSER_PASS_RELEVANCE_HOLD",
       "evidence": "CI47344279553 P23_BROWSER 2 checks 0 posts",
       "limit": "no independent relevance or learning"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T52",
+      "from": "R82B_SOURCE_FROZEN_NATIVE_ACQUISITION_IN_PROGRESS",
+      "to": "R82B_NATIVE_AND_DICTIONARY_PASS_BEHAVIOR_NEGATIVE_R82C_READY",
+      "evidence": "CI47344542609 native PASS; CI47345469402 persisted actual fits and negative behavior",
+      "limit": "white-only, proxy grouping, 34 exact-CP test pairs, 8 stable; no concept/causal proof"
     }
   ],
-  "next": "Verify R82B native results and exact artifact hashes, then execute persisted feature model on locked split; black-mover independent R82C source; P23 sampled response relevance and independent learner gates. No semantic or causal promotion."
+  "next": "Preserve R82B negative; new black-mover source and exact/bound-aware search target, strong screen/zero controls, groupwise uncertainty, feature recurrence and semantic validation. R83 exact native interventions only with fidelity controls. P23 relevance and learner utility separate."
 }
