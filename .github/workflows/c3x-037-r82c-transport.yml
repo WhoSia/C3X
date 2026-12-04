@@ -1,4 +1,4 @@
-name: C3X R82C frozen external model transport
+name: C3X R82C frozen external model transport (CLI fix)
 on:
   push:
     branches: [research/c3x-037-r82c-transport]
