@@ -1,7 +1,7 @@
 name: C3X P8 full-game review
 on:
   push:
-    branches: [main]
+    branches: [main, research/c3x-037-r82b-p23-ui]
     paths:
       - 'product/c3x_game_review*'
       - 'product/c3x_study_store.js'
@@ -16,6 +16,8 @@ on:
       - 'product/c3x_candidate_hypotheses.py'
       - 'product/c3x_counterfactual_graph.py'
       - 'product/c3x_relational_contrast.py'
+      - 'product/c3x_legal_relation_responses.py'
+      - 'product/test_c3x_legal_relation_responses.py'
       - 'product/test_c3x_relational_contrast.py'
       - 'product/test_c3x_counterfactual_graph.py'
       - 'product/test_c3x_candidate_hypotheses.py'
@@ -64,6 +66,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_local_web.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_analysis_application.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_legal_relation_responses.py' -v
           node --check product/c3x_game_review.js
           node --check product/c3x_study_store.js
           node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs product/test_c3x_recall.cjs
@@ -190,4 +193,5 @@ jobs:
             p19-positive.md
             p19-positive.png
             p22-relations.png
+            p23-legal-relations.png
           if-no-files-found: error
