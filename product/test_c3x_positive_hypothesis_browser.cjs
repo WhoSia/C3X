@@ -55,7 +55,7 @@ const {chromium}=require("playwright"),fs=require("fs");
   await page.locator("#recallReason").fill("비교 근거를 먼저 확인하고 싶다.");
   await page.locator("#recallReveal").click();
   const revealed=await page.locator("#recallResult").innerText();
-  if(!revealed.includes("판단")||!revealed.includes(edge.text)||posts!==0)throw Error("P21_REVEAL");
+  if(!revealed.includes("내 선택: 판단 보류")||!revealed.includes("내 판단 근거: 비교 근거를 먼저 확인하고 싶다.")||!revealed.includes(edge.text)||posts!==0)throw Error("P21_REVEAL "+JSON.stringify({revealed,posts}));
   await page.locator("#recallClose").click();
   if(await recall.isVisible())throw Error("P21_CLOSE");
   console.log("P21_RECALL_PASS",JSON.stringify({posts,board:64,unmarked:true,reveal:true}));

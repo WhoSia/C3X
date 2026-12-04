@@ -84,6 +84,9 @@ $("recallReveal").addEventListener("click",()=>{
   for(const x of $("recallOptions").children)x.disabled=true;
   $("recallReason").disabled=true;$("recallReveal").disabled=true;
   const labels={UNRESOLVED:"측정된 깊이에서 우열 미확정 · 정오 판정하지 않습니다.",ABSTAINED:"판단 보류 선택",ALIGNED:"측정된 엔진 우세 방향과 일치",DIFFERENT:"측정된 엔진 우세 방향과 다름"};
+  const chosen=recallSession.prompt().options.find(v=>v.id===r.answer.id);
+  add(host,"p","내 선택: "+(chosen?.san||"판단 보류"));
+  if(r.answer.reason)add(host,"p","내 판단 근거: "+r.answer.reason);
   add(host,"h3",labels[r.comparison]);add(host,"p",r.verdict);
   for(const fact of [...r.immediate,...(r.pv?[r.pv]:[]),...r.observations,...r.captureEdges])add(host,"p",fact);
 });
