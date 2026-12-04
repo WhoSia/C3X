@@ -1,0 +1,42 @@
+name: C3X R82B frozen feature and behavior analysis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c3x-037-r82b-locked-analysis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ff1ed8d3e995faa44a28320c00726be9f51600e2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'chess==1.11.2' 'numpy==2.2.6' 'scikit-learn==1.6.1'
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47344086917'
+          name: c3x-r82b-source
+          github-token: ${{ github.token }}
+          path: /tmp/r82b-source
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47344542609'
+          name: c3x-r82b-native
+          github-token: ${{ github.token }}
+          path: /tmp/r82b-native
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=product python -u harness/c3x_037_r82b_model.py /tmp/r82b-source/R82B_SOURCE_LOCK.json /tmp/r82b-native/R82B_CANDIDATE_LOCK.json /tmp/r82b-native/R82B_ACTIVATIONS.json edaccdc8e2fe132a5a5c1e8890f2383d3f7c72db0df8530c3cd59734851cc51b public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r82b-locked-analysis
+          path: public/R82B_*.json
+          if-no-files-found: error
