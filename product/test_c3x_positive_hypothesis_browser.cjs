@@ -47,6 +47,18 @@ const {chromium}=require("playwright"),fs=require("fs");
   let posts=0;page.on("request",r=>{if(r.method()==="POST"&&r.url().includes("/api/"))posts++});
   await page.getByRole("button",{name:"이어 보기",exact:true}).click();await page.getByText("저장 복기를 다시 열었습니다.",{exact:true}).waitFor();
   if(!(await section.innerText()).includes(f.text)||!(await graph.innerText()).includes(edge.text)||posts||errors.length)throw Error("P19_P20_RESTORE");
+  await page.getByRole("button",{name:"평가 가리고 다시 비교",exact:true}).click();
+  const recall=page.locator("#recallDialog");
+  if(!await recall.isVisible()||await page.locator("#recallBoard .sq").count()!==64||await page.locator("#recallBoard .marked").count()!==0||
+     (await page.locator("#recallResult").innerText())!==""||!(await page.locator("#recallReveal").isDisabled()))throw Error("P21_PROMPT");
+  await page.locator('#recallOptions button[data-answer="uncertain"]').click();
+  await page.locator("#recallReason").fill("비교 근거를 먼저 확인하고 싶다.");
+  await page.locator("#recallReveal").click();
+  const revealed=await page.locator("#recallResult").innerText();
+  if(!revealed.includes("판단")||!revealed.includes(edge.text)||posts!==0)throw Error("P21_REVEAL");
+  await page.locator("#recallClose").click();
+  if(await recall.isVisible())throw Error("P21_CLOSE");
+  console.log("P21_RECALL_PASS",JSON.stringify({posts,board:64,unmarked:true,reveal:true}));
   fs.writeFileSync("p19-positive-receipt.json",JSON.stringify({ply:row.ply,observation:f,captureEdge:edge,posts,errors},null,2)+"\n");
   await page.screenshot({path:"p19-positive.png",fullPage:true});
   console.log("P19_POSITIVE_PASS",JSON.stringify({ply:row.ply,values:f.values,posts,errors:errors.length}));

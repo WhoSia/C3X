@@ -5,6 +5,8 @@ on:
     paths:
       - 'product/c3x_game_review*'
       - 'product/c3x_study_store.js'
+      - 'product/c3x_recall.js'
+      - 'product/test_c3x_recall.cjs'
       - 'product/test_c3x_study_store.cjs'
       - 'product/c3x_review_brief.js'
       - 'product/test_c3x_review_brief.cjs'
@@ -61,7 +63,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_analysis_application.py' -v
           node --check product/c3x_game_review.js
           node --check product/c3x_study_store.js
-          node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs
+          node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs product/test_c3x_recall.cjs
           node --check product/c3x_review_brief.js
       - uses: actions/download-artifact@v4
         with:

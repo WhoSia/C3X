@@ -5,8 +5,8 @@ const REASONS={QUIET_30_100:"조용한 후보 비교",LARGE_ALTERNATIVE_GAP:"큰
 let result=null,current=null,busy=false,extras=new Map(),selectedCards=new Map(),discoveries=new Map(),plans=new Map(),coachTopics=new Map(),study=new Map(),studyId=null,studyBusy=false,studyRevision=0;
 function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
 function button(parent,text,fn){const b=add(parent,"button",text);b.type="button";b.addEventListener("click",fn);return b}
-function draw(fen,uci){
-  const board=$("board");board.replaceChildren();
+function draw(fen,uci,board=$("board")){
+  board.replaceChildren();
   const ranks=fen.split(" ")[0].split("/");
   const marked=uci?[uci.slice(0,2),uci.slice(2,4)]:[];
   ranks.forEach((line,r)=>{
@@ -60,6 +60,35 @@ function formatReplyBounds(item,roots){
   const label=item.direction==="A"?roots[0].san+" 방향 확인":item.direction==="B"?roots[1].san+" 방향 확인":item.direction==="TIE"?"확정 동률":item.direction==="INELIGIBLE"?"비교 불가":"방향 미확정";
   return item.label+" — "+line+" · "+label;
 }
+let recallSession=null,recallAnswer=null;
+function openRecall(card,plan){
+  if(busy||studyBusy||$("recallDialog").open)return;
+  const brief=C3XReviewBrief.compile(card,plan);
+  recallSession=new C3XRecallSession(card,brief,Boolean(crypto.getRandomValues(new Uint8Array(1))[0]&1));
+  recallAnswer=null;
+  const q=recallSession.prompt(),host=$("recallOptions");
+  host.replaceChildren();$("recallResult").replaceChildren();$("recallReason").value="";$("recallReason").disabled=false;$("recallReveal").disabled=true;
+  draw(q.fen,null,$("recallBoard"));
+  for(const v of [...q.options,{id:"uncertain",san:"판단 보류"}]){
+    const choice=button(host,v.san,()=>{
+      recallAnswer=v.id;for(const x of host.children)x.setAttribute("aria-pressed",String(x===choice));$("recallReveal").disabled=false;
+    });
+    choice.dataset.answer=v.id;choice.setAttribute("aria-pressed","false");
+  }
+  $("recallDialog").showModal();
+}
+$("recallReveal").addEventListener("click",()=>{
+  if(!recallSession||!recallAnswer)return;
+  recallSession.answer(recallAnswer,$("recallReason").value);
+  const r=recallSession.reveal(),host=$("recallResult");
+  for(const x of $("recallOptions").children)x.disabled=true;
+  $("recallReason").disabled=true;$("recallReveal").disabled=true;
+  const labels={UNRESOLVED:"측정된 깊이에서 우열 미확정 · 정오 판정하지 않습니다.",ABSTAINED:"판단 보류 선택",ALIGNED:"측정된 엔진 우세 방향과 일치",DIFFERENT:"측정된 엔진 우세 방향과 다름"};
+  add(host,"h3",labels[r.comparison]);add(host,"p",r.verdict);
+  for(const fact of [...r.immediate,...(r.pv?[r.pv]:[]),...r.observations,...r.captureEdges])add(host,"p",fact);
+});
+$("recallClose").addEventListener("click",()=>$("recallDialog").close());
+$("recallDialog").addEventListener("close",()=>{recallSession=null;recallAnswer=null;$("recallReason").value="";$("recallResult").replaceChildren();$("recallOptions").replaceChildren();$("recallBoard").replaceChildren()});
 function renderBrief(parent,card,plan){
   const b=C3XReviewBrief.compile(card,plan),box=add(parent,"div","","facts");box.id="reviewBrief";
   add(box,"h3","핵심 전략 비교 · 근거 연결");
@@ -184,6 +213,7 @@ function selectPly(ply){
   }
   const selectedPair=card.engine_report.root_candidates.map(x=>x.move_uci);
   const briefKey=ply+"|"+selectedPair.join("|"),briefPlan=plans.get(briefKey);
+  button(d,"평가 가리고 다시 비교",()=>openRecall(card,briefPlan));
   try{renderBrief(d,card,briefPlan)}catch(e){add(d,"p","근거 요약 생성 유보: "+e.message,"muted")}
   const coach=add(d,"div","","facts");coach.id="planCoach";
   add(coach,"h3","전략 코치 — 여러 응수에서 나타나는 계획");

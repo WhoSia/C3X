@@ -33,6 +33,7 @@ STATIC_ASSETS = {
     "/c3x_game_review.js":("c3x_game_review.js","text/javascript; charset=utf-8"),
     "/c3x_review_brief.js":("c3x_review_brief.js","text/javascript; charset=utf-8"),
     "/c3x_study_store.js":("c3x_study_store.js","text/javascript; charset=utf-8"),
+    "/c3x_recall.js":("c3x_recall.js","text/javascript; charset=utf-8"),
 }
 
 
