@@ -1,0 +1,21 @@
+name: C3X R82C transport and R84 contracts
+on:
+  push:
+    branches: [research/c3x-037-r82c-transport, main]
+    paths: ['.github/workflows/c3x-037-r82c-r84-contracts.yml','harness/c3x_037_r82c_transport.py','harness/c3x_037_r84_move_order.py','harness/test_c3x_037_r82c_r84.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6 scikit-learn==1.6.1
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=product:harness python -m unittest discover -s harness -p test_c3x_037_r82c_r84.py -v
