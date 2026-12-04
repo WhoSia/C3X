@@ -7,7 +7,7 @@ def patch(root):
     passive(root)
     path=Path(root)/"src/nnue/nnue_architecture.h"
     s=path.read_text()
-    s=replace(s,"#include <iostream>","#include <iostream>\n#include <cstdlib>\n#include <sstream>\n#include <stdexcept>")
+    s=replace(s,"#include <iostream>","#include <iostream>\n#include <cstdlib>\n#include <sstream>")
     anchor="    fc_2.propagate(buffer.ac_1_out, buffer.fc_2_out);"
     code="""    // Only the explicit correct-bucket diagnostic call can change this buffer.
     if (c3x_trace) {
@@ -16,11 +16,11 @@ def patch(root):
         for (int i = 0; i < FC_1_OUTPUTS; ++i) {
           int value;
           if (!(values >> value) || value < 0 || value > 127)
-            throw std::runtime_error("C3X_R83_AC1 malformed");
+            std::abort();
           buffer.ac_1_out[i] = static_cast<decltype(ac_1)::OutputType>(value);
         }
         std::string excess;
-        if (values >> excess) throw std::runtime_error("C3X_R83_AC1 extra");
+        if (values >> excess) std::abort();
       }
     }
 """
