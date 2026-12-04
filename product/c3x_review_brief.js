@@ -79,6 +79,30 @@ const C3XReviewBrief=(()=>{
       seen.add(e.id);return true;
     });
   }
+  function relationGraph(card,p){
+    const g=card.relation_graph,a=identityOf(card,"CANDIDATE_COMPARISON",p),h=g?.receipt?.identity;
+    if(!a||g?.schema!=="c3x-relational-contrast-v1"||g.receipt?.kind!=="RELATIONAL_CONTRAST"||
+       h?.schema!==a.schema||h.fen!==a.fen||h.origin_fen!==a.origin_fen||!sameArray(h.pair,a.pair)||
+       !sameArray(h.history_uci,a.history_uci)||!Array.isArray(g.children)||g.children.length!==2||
+       !g.children.every((c,i)=>c.uci===p[i]&&c.fen===card.branches?.[i]?.pv?.[0]?.fen)||
+       !Array.isArray(g.edges)||typeof g.scope!=="string")return null;
+    const seen=new Set(),valid=g.edges.every(e=>{
+      if(typeof e.id!=="string"||seen.has(e.id)||!["attack","defense","shield"].includes(e.kind)||
+         !Array.isArray(e.squares)||e.squares.length!==(e.kind==="shield"?3:2)||
+         !e.squares.every(s=>typeof s==="string"&&/^[a-h][1-8]$/.test(s))||new Set(e.squares).size!==e.squares.length||
+         !Array.isArray(e.pieces)||e.pieces.length!==e.squares.length||!e.pieces.every(s=>/^[KQRBNPkqrbnp]$/.test(s))||
+         !Array.isArray(e.present)||e.present.length!==2||!e.present.every(v=>typeof v==="boolean")||
+         e.present[0]===e.present[1]||typeof e.stationary!=="boolean"||typeof e.before!=="boolean")return false;
+      seen.add(e.id);return true;
+    });
+    if(!valid)return null;
+    const stationary=g.edges.filter(e=>e.stationary);
+    return {children:g.children,scope:g.scope,total:g.edges.length,count:stationary.length,edges:stationary.slice(0,12)};
+  }
+  function relationText(e,names){
+    const label={attack:"공격선",defense:"같은 편 기물에 대한 방어선",shield:"차폐 관계"}[e.kind];
+    return e.squares.join(" → ")+" "+label+" · "+names.map((n,i)=>n+(e.present[i]?": 있음":": 없음")).join(" / ")+" · 관련 기물 위치 유지";
+  }
   function compile(card,plan){
     const p=pair(card);
     if(p.length!==2||p[0]===p[1])throw Error("P14_PAIR_IDENTITY");
@@ -98,7 +122,7 @@ const C3XReviewBrief=(()=>{
     const validPlan=samePair(card,plan);
     const goals=validPlan?goalRecords(plan):[];
     const ranked=goals.filter(g=>g.gap!==null&&g.gap!==0).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
-    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),captureEdges:captureEdges(card,p),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
+    return {names,pair:p,verdict,gaps,immediate,pv,lateDetail,observations:candidateObservations(card,p),captureEdges:captureEdges(card,p),relations:relationGraph(card,p),goals,selectedGoal:ranked[0]?.goal||goals[0]?.goal||null,
       planStatus:validPlan?"MATCHED":plan?(card.evidence_receipt&&plan.evidence_receipt?"MISMATCH":"LEGACY_SCOPE_HOLD"):"MISSING",scope:SCOPE};
   }
   function goalText(g,names){
@@ -113,6 +137,7 @@ const C3XReviewBrief=(()=>{
     if(b.lateDetail)lines.push("추가 변형 관측 (우열 근거로 채택하지 않음)",b.lateDetail.text,...b.lateDetail.lines.map(l=>l.san+": "+l.frames.map(f=>f.san).join(" ")));
     for(const r of b.observations){lines.push("국면별 대조 관측: "+r.text);for(const w of r.witnesses)lines.push(w.frames.map(f=>f.san).join(" "));}
     for(const e of b.captureEdges){lines.push("같은 포획 응수 대조: "+e.text);if(e.conflict)lines.push(e.conflict);for(const r of e.branches)lines.push(r.frames.map(f=>f.san).join(" "));}
+    if(b.relations){lines.push("기물 관계 대조: "+b.relations.count+" / "+b.relations.total+"개",b.relations.scope);for(const e of b.relations.edges)lines.push(relationText(e,b.names));}
     for(const g of b.goals){
       lines.push(goalText(g,b.names));
       for(const w of g.witnesses)lines.push(w.san+" · 목표 "+(w.achieved?"관측":"미충족")+" 예시: "+w.frames.map(f=>f.san).join(" "));
@@ -122,6 +147,6 @@ const C3XReviewBrief=(()=>{
     lines.push(b.scope);
     return lines.join("\n\n");
   }
-  return {compile,samePair,goalText,certificateText,markdown};
+  return {compile,samePair,goalText,certificateText,relationText,markdown};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=C3XReviewBrief;

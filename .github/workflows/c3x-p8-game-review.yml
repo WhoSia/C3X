@@ -15,6 +15,8 @@ on:
       - 'product/c3x_comparison_identity.py'
       - 'product/c3x_candidate_hypotheses.py'
       - 'product/c3x_counterfactual_graph.py'
+      - 'product/c3x_relational_contrast.py'
+      - 'product/test_c3x_relational_contrast.py'
       - 'product/test_c3x_counterfactual_graph.py'
       - 'product/test_c3x_candidate_hypotheses.py'
       - 'product/test_c3x_comparison_identity.py'
@@ -56,6 +58,7 @@ jobs:
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_comparison_identity.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_candidate_hypotheses.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_counterfactual_graph.py' -v
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_relational_contrast.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_goal_certificate.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_reply_bounds.py' -v
           PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_rival_scout.py' -v
@@ -186,4 +189,5 @@ jobs:
             p19-positive-receipt.json
             p19-positive.md
             p19-positive.png
+            p22-relations.png
           if-no-files-found: error

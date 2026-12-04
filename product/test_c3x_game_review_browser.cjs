@@ -41,6 +41,24 @@ const fs = require("fs");
     // Morphy cards are a valid zero-difference fixture; positive is tested separately.
     fs.writeFileSync("p19-observations.json",JSON.stringify(observations,null,2)+"\n");
     console.log("P19_BROWSER",JSON.stringify({observations:observations.length,witnesses:observations.reduce((a,r)=>a+r.witnesses,0)}));
+    let overlayChecks=0;
+    for(const c of data.cards){
+      const e=c.relation_graph.edges.find(e=>e.stationary);
+      if(!e)continue;
+      await page.locator('#timeline button[data-ply="'+c.ply+'"]').click();
+      const buttons=page.locator("#relationGraph .relation-item").first().locator("button");
+      for(let i=0;i<2;i++){
+        await buttons.nth(i).click();
+        if(await page.locator("#board .sq").count()!==64||await page.locator("#board .relation-overlay").count()!==1||
+           await page.locator("#board .relation-overlay polygon").count()!==(e.present[i]?e.squares.length-1:0))throw Error("P22_OVERLAY");
+        overlayChecks++;
+      }
+      await page.screenshot({path:"p22-relations.png",fullPage:true});
+      await page.locator("#back").click();
+      if(await page.locator("#board .relation-overlay").count())throw Error("P22_STALE_OVERLAY");
+    }
+    if(!overlayChecks)throw Error("P22_POSITIVE_FIXTURE_MISSING");
+    console.log("P22_BROWSER_PASS",JSON.stringify({overlayChecks,cleared:true}));
     const card=data.cards[0];
     await page.locator('#timeline button[data-ply="'+card.ply+'"]').click();
     const pv=page.locator("#detail .branch button").first();

@@ -21,6 +21,24 @@ function draw(fen,uci,board=$("board")){
     }
   });
 }
+function showRelation(packet,edge,i,names){
+  const c=packet.children[i];draw(c.fen,c.uci);
+  const board=$("board"),ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 800 800");svg.setAttribute("class","relation-overlay");svg.setAttribute("aria-hidden","true");
+  const center=s=>[50+100*(s.charCodeAt(0)-97),50+100*(8-Number(s[1]))];
+  const make=(tag,attrs)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));svg.append(el);return el;};
+  const color=edge.kind==="attack"?"#b91c1c":edge.kind==="defense"?"#0369a1":"#7c3aed";
+  for(const s of edge.squares){const [x,y]=center(s);make("rect",{x:x-45,y:y-45,width:90,height:90,rx:9,fill:"none",stroke:color,"stroke-width":6,"stroke-dasharray":edge.present[i]?"none":"12 10"});}
+  if(edge.present[i]){
+    for(let j=1;j<edge.squares.length;j++){
+      const [x,y]=center(edge.squares[j-1]),[u,v]=center(edge.squares[j]);
+      const d=Math.hypot(u-x,v-y),dx=(u-x)/d,dy=(v-y)/d,tx=u-24*dx,ty=v-24*dy;
+      make("line",{x1:x+24*dx,y1:y+24*dy,x2:tx,y2:ty,stroke:color,"stroke-width":9,"stroke-linecap":"round","stroke-dasharray":edge.kind==="shield"&&j===2?"16 10":"none"});
+      make("polygon",{points:[ [tx,ty],[tx-22*dx-13*dy,ty-22*dy+13*dx],[tx-22*dx+13*dy,ty-22*dy-13*dx]].map(p=>p.join(",")).join(" "),fill:color});
+    }
+  }
+  board.append(svg);$("positionNote").textContent=names[i]+" 이후 · "+(edge.present[i]?"관계 있음":"관계 없음 (칸만 표시)")+" · "+edge.squares.join(" → ");
+}
 function pointText(v){return v==null?"미정":(v>0?"+":"")+v+" cp"}
 function plot(){
   const host=$("plot");host.replaceChildren();
@@ -124,6 +142,16 @@ function renderBrief(parent,card,plan){
       const item=add(section,"div","","branch");add(item,"p",e.text);
       if(e.conflict)add(item,"p",e.conflict,"muted");
       for(const r of e.branches){const row=add(item,"div","","row");lineButtons(row,r.frames)}
+    }
+  }
+  if(b.relations){
+    const section=add(box,"div","","facts");section.id="relationGraph";
+    add(section,"h4","기물 관계 비교 · 간접 변화");
+    add(section,"p",b.relations.count+"개 / 전체 "+b.relations.total+"개 · 최대 12개 표시. "+b.relations.scope,"muted");
+    for(const edge of b.relations.edges){
+      const item=add(section,"div","","relation-item");add(item,"p",C3XReviewBrief.relationText(edge,b.names));
+      const row=add(item,"div","","row");
+      for(let i=0;i<2;i++){const btn=button(row,b.names[i]+" 이후 관계 보기",()=>showRelation(b.relations,edge,i,b.names));btn.dataset.relation=edge.id;btn.dataset.branch=String(i);btn.dataset.present=String(edge.present[i]);}
     }
   }
   if(b.planStatus!=="MATCHED")add(box,"p",b.planStatus==="LEGACY_SCOPE_HOLD"?"이전 저장 자료의 전체 이력 계약이 없어 근거 결합을 보류했습니다. 상세 해설과 계획을 다시 분석하세요.":b.planStatus==="MISMATCH"?"다른 이력 또는 후보의 계획은 결합하지 않습니다.":"이 후보쌍의 미래 계획 근거는 아직 없습니다. 아래 전략 코치에서 분석하세요.","muted");

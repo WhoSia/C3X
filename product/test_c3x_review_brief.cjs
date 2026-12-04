@@ -72,3 +72,12 @@ test("same capture graph requires exact scope and replay branch identity",()=>{
  c.capture_graph.edges[0].branches[0].frames[1].uci="a7a6";
  assert.equal(B.compile(c,null).captureEdges.length,0);
 });
+
+test("relation graph binds child FEN and suppresses malformed relation",()=>{
+ const c=card();c.branches[0].pv[0].fen="A";c.branches[1].pv[0].fen="B";
+ c.relation_graph={schema:"c3x-relational-contrast-v1",receipt:receipt("RELATIONAL_CONTRAST"),scope:"geometry",
+ children:[{uci:"e2e4",fen:"A"},{uci:"d2d4",fen:"B"}],edges:[{id:"edge",kind:"attack",squares:["a1","a8"],pieces:["R","r"],present:[true,false],before:false,stationary:true}]};
+ assert.equal(B.compile(c,null).relations.count,1);assert.match(B.markdown(c,null),/a1 → a8/);
+ c.relation_graph.children[0].fen="wrong";assert.equal(B.compile(c,null).relations,null);
+ c.relation_graph.children[0].fen="A";c.relation_graph.edges[0].squares[0]="x9";assert.equal(B.compile(c,null).relations,null);
+});
