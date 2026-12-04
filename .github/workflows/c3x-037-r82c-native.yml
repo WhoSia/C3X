@@ -1,4 +1,4 @@
-name: C3X R82C external native readout
+name: C3X R82C external native readout (score-message correction)
 on:
   push:
     branches: [research/c3x-037-r82c-transport]
