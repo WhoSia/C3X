@@ -40,6 +40,7 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R82B native and feature model results](docs/C3X_037_R82B_NATIVE_MODEL_RESULTS_20261204.md): 384 roots, 706 actual activation vectors, 9 fitted dictionaries, 27 independent residual rechecks; learned lower reconstruction error than PCA in 7/9 but search prediction negative (screen gap MAE47.21 vs learned158.73 cp). White-mover only; no semantic/causal/learner promotion.
 - [R82B / P23 UI results](docs/C3X_037_R82B_P23_UI_RESULTS_20261204.md): source lock384 (307 train/77 test; all white movers, proxy group limit), model persistence contracts3 PASS, native acquisition started; P23 real browser both-branch evidence overlay PASS, zero extra POSTs. Feature, causal and learner gates remain HOLD.
 
 - [R82A / P23 first execution](docs/C3X_037_R82A_P23_RESULTS_20261204.md): actual exposed R81 dictionary diagnostic, 5 fitted layer/bucket groups (learned lower error than PCA in 3, small shared test); 12 support HOLD; 149 product unit tests PASS for legal capture/sample membership server and export. Native browser, fresh discovery, behavior, causality, and learner gates remain HOLD.
