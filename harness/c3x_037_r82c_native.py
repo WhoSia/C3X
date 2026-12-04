@@ -17,17 +17,30 @@ def write(path,obj):
     path.write_text(json.dumps(obj,indent=2,sort_keys=True,allow_nan=False)+"\n")
     return sha(path)
 
-def judge(engine,board,color):
-    if board.is_game_over(claim_draw=False):return {"kind":"TERMINAL","cp":None,"nodes":0}
-    v=engine.analyse(board,chess.engine.Limit(nodes=NODES),game=object(),info=chess.engine.INFO_ALL)
-    require(v.get("nodes",0)>0 and v.get("pv") and v["pv"][0] in board.legal_moves,"judge incomplete")
+def score_receipt(v,color):
+    # A bound belongs to this score message, not the aggregate of earlier depths.
+    require(v.get("nodes",0)>0 and v.get("pv") and v.get("score") is not None,"judge incomplete")
     s=v["score"].pov(color)
     lower,upper=bool(v.get("lowerbound")),bool(v.get("upperbound"))
-    if board.turn!=color:lower,upper=upper,lower
+    if v["score"].turn!=color:lower,upper=upper,lower
     bound="both" if lower and upper else "lower" if lower else "upper" if upper else "none"
     k="BOUND" if bound!="none" else "MATE" if s.is_mate() else "CP"
-    return {"kind":k,"cp":s.score() if k=="CP" else None,"reported_cp":s.score(),"bound":bound,"mate":s.mate(),"nodes":v["nodes"],"depth":v["depth"],
-            "pv_uci":[m.uci() for m in v["pv"]]}
+    return {"kind":k,"cp":s.score() if k=="CP" else None,"reported_cp":s.score(),"bound":bound,"mate":s.mate(),
+            "nodes":v["nodes"],"depth":v["depth"],"pv_uci":[m.uci() for m in v["pv"]]}
+
+def judge(engine,board,color):
+    if board.is_game_over(claim_draw=False):return {"kind":"TERMINAL","cp":None,"nodes":0}
+    last=None;count=0
+    with engine.analysis(board,chess.engine.Limit(nodes=NODES),game=object(),info=chess.engine.INFO_ALL) as stream:
+        for info in stream:
+            if "score" in info:
+                last=dict(info);count+=1
+        stream.wait();aggregate=dict(stream.info)
+    require(last is not None and last.get("pv") and last["pv"][0] in board.legal_moves,"judge score message incomplete")
+    actual=score_receipt(last,color);legacy=score_receipt(aggregate,color)
+    require(actual["reported_cp"]==legacy["reported_cp"] and actual["mate"]==legacy["mate"],"latest score aggregation mismatch")
+    return {**actual,"legacy_kind":legacy["kind"],"legacy_bound":legacy["bound"],
+            "legacy_nodes":legacy["nodes"],"score_message_count":count}
 
 def features(b,color):
     # Exact simple rule baselines, not a learned concept ontology.
@@ -84,7 +97,8 @@ def run(source,original,patched,out):
     require(sha(out/"R82C_CANDIDATE_LOCK.json")==lock,"candidate lock drift")
     result={"schema":"c3x-r82c-native-activation-v1","source_sha":SOURCE,"candidate_sha":lock,
             "original_sha":sha(original),"patched_sha":sha(patched),"static_parity":parity,"missing_children":missing,
-            "judge_requested_nodes_per_child":NODES,"judge_actual_nodes":sum(c["judge"]["nodes"] for r in records for c in r["children"]),
+            "judge_requested_nodes_per_child":NODES,"judge_actual_nodes":sum(c["judge"].get("legacy_nodes",c["judge"]["nodes"]) for r in records for c in r["children"]),
+            "judge_measurement":"last score message; aggregate flags retained as legacy diagnostic; root screen unchanged",
             "groups":src["groups"],"records":records}
     digest=write(out/"R82C_ACTIVATIONS.json",result)
     print("R82C_NATIVE",digest,"records",len(records),"parity",parity,"missing_children",missing,
