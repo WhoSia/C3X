@@ -811,6 +811,39 @@
       "Q": 0.94,
       "gate": "UNIT_REGRESSION_PASS_NATIVE_BROWSER_HOLD",
       "evidence": "CI47341635946 149 Python tests; existing graph unchanged; no response rank/probability or learner claim."
+    },
+    {
+      "id": "A-R82B-SOURCE-LOCK",
+      "scope": "384 source-only white-mover checkpoints, proxy group train/test separation",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.45,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "FROZEN_KNOWN_EXCLUSIONS_PASS_WHITE_MOVER_ONLY",
+      "evidence": "CI47344086917; 307/77, 94/23 groups, raw SHA+CRC, 384 unique game/FEN/prefix; full umbrella/historical disjointness unverified."
+    },
+    {
+      "id": "B-P23-NATIVE-UI",
+      "scope": "P23 identity-bound legal-response UI, existing full-game native review",
+      "E": 0.98,
+      "C": 0.95,
+      "G": 0.25,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "NATIVE_BROWSER_POSITIVE_PASS_RELEVANCE_LEARNER_HOLD",
+      "evidence": "CI47344279553; 75 Python,18 JS; actual legal overlay2, extra POST0, cleared; dedicated browser export and learner HOLD."
+    },
+    {
+      "id": "A-R82B-PERSISTENCE-CONTRACT",
+      "scope": "train-only dictionary and coefficient persistence, synthetic tests",
+      "E": 0.88,
+      "C": 0.93,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.95,
+      "gate": "UNIT_CONTRACT_PASS_ACTUAL_FIT_HOLD",
+      "evidence": "CI47344788537 3 tests; actual native data and fit not yet claimed."
     }
   ],
   "tasks": [
@@ -1539,8 +1572,8 @@
       "F": 0.9,
       "B": 0.58,
       "Q": 0.96,
-      "gate": "P23_SERVER_AND_EXPORT_UNIT_PASS_BROWSER_HOLD",
-      "reason": "CI47341635946; exact legality and sampled membership, native UI and relevance remain open."
+      "gate": "P23_NATIVE_BROWSER_PASS_RELEVANCE_HOLD",
+      "reason": "CI47344279553 actual native two-branch overlay2 no new POSTs; P23 relevance and learner utility separate."
     },
     {
       "id": "R36-T52",
@@ -1553,8 +1586,8 @@
       "F": 0.78,
       "B": 0.73,
       "Q": 0.96,
-      "gate": "R82A_EXPOSED_DIAGNOSTIC_PASS_FRESH_SOURCE_HOLD",
-      "reason": "CI47341635946 actual R81 data; 5 fits, 12 support HOLD, no learned concept; persist atoms, source and event split for next stage."
+      "gate": "R82B_SOURCE_FROZEN_NATIVE_ACQUISITION_IN_PROGRESS",
+      "reason": "384 unique white-mover roots, group lock307/77; source SHA exact; model contracts3 PASS; actual fit not done. Black-mover audit separate."
     },
     {
       "id": "R36-T53",
@@ -1571,7 +1604,7 @@
       "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
     }
   ],
-  "selected": "0.37 ACTIVE; T52 R82B fresh source and persisted feature models; T51 P23 browser and relevance; T53 knowledge transfer dependent on discovery; T28 Maia full policy; T33 learner trial. Computational search mediation remains separate.",
+  "selected": "0.37 ACTIVE; T52 R82B native readout then SHA-locked dictionary fit and behavior, color-generalization audit separately; T51 response relevance; T53 knowledge transfer discovery-dependent; T28 Maia full policy; T33 learner trial.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -2061,7 +2094,23 @@
       "to": "P23_SERVER_AND_EXPORT_UNIT_PASS_BROWSER_HOLD",
       "evidence": "CI47341635946 product job 145070708998; 149 tests",
       "limit": "native engine browser and learner relevance HOLD"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T52",
+      "from": "R82A_EXPOSED_DIAGNOSTIC_PASS_FRESH_SOURCE_HOLD",
+      "to": "R82B_SOURCE_FROZEN_NATIVE_ACQUISITION_IN_PROGRESS",
+      "evidence": "CI47344086917 actual source SHA; CI47344788537 model contracts3",
+      "limit": "white only, proxy groups; no actual feature model yet"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T51",
+      "from": "P23_SERVER_AND_EXPORT_UNIT_PASS_BROWSER_HOLD",
+      "to": "P23_NATIVE_BROWSER_PASS_RELEVANCE_HOLD",
+      "evidence": "CI47344279553 P23_BROWSER 2 checks 0 posts",
+      "limit": "no independent relevance or learning"
     }
   ],
-  "next": "R82B source admission and activation collection, train-fit artifacts and stronger held-out behavioral baselines; P23 browser presentation and native replay. Preserve R82A diagnostic, no new feature/causal or learner claims."
+  "next": "Verify R82B native results and exact artifact hashes, then execute persisted feature model on locked split; black-mover independent R82C source; P23 sampled response relevance and independent learner gates. No semantic or causal promotion."
 }
