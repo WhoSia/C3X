@@ -910,6 +910,28 @@
       "Q": 0.96,
       "gate": "DESCRIPTIVE_SELECTED_ATOM_SUPERIORITY_NEGATIVE",
       "evidence": "4/13 larger absolute raw effect,9/13 smaller, medians157 vs293; 11 control HOLD,19/24 clipping. No significance or causal semantic claim."
+    },
+    {
+      "id": "A-R83-NATIVE-FINAL-AFFINE",
+      "scope": "pinned SF16 isolated fc2 zero/unit basis probe, eight stacks, exposed R82B actual child vectors",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.43,
+      "X": 0.1,
+      "Q": 0.98,
+      "gate": "NATIVE_ISOLATED_AFFINE_EXACT_PASS_ACTUAL_EDIT_SEARCH_HOLD",
+      "evidence": "CI47347644196, 16 native static/activation parity, 706/706 archived exact affine+skip output; independent local SHA/CRC and replay; four full-rank inferred weights/bias exactly match native. No actual search or semantic authority."
+    },
+    {
+      "id": "A-R83-AC1-OUTPUT-PROJECTION",
+      "scope": "fixed R82B ac1 dictionaries, two supported buckets, 15 and11 held-out exposed pairs",
+      "E": 0.97,
+      "C": 0.94,
+      "G": 0.2,
+      "X": 0,
+      "Q": 0.95,
+      "gate": "EXPOSED_OUTPUT_PROJECTION_DIAGNOSTIC_PASS_CONCEPT_HOLD",
+      "evidence": "Bucket5 raw fc2 MAE learned746.16 vs PCA1249.97; bucket7 316.70 vs508.89, B7 direction 9/11 vs10/11. Real-valued reconstruction, not edited inference; R82B search prediction negative remains."
     }
   ],
   "tasks": [
@@ -1652,8 +1674,8 @@
       "F": 0.78,
       "B": 0.73,
       "Q": 0.96,
-      "gate": "R82C_SOURCE_PASS_R83A_NATIVE_STATIC_FIDELITY_PASS_CONTROL_NEGATIVE",
-      "reason": "R82B predictive negative preserved. R82C 192 external black roots locked; R83A 24 exact sham/native interventions, matched control4/13 superiority only, clipping19/24. Need locked transport and feasible semantic/intervention tests before search mediation."
+      "gate": "R82C_SOURCE_LOCK_R83_NATIVE_AFFINE_AND_STATIC_INTERVENTION_PASS_CONTROL_NEGATIVE",
+      "reason": "R82C 192 external black roots source-locked; R83A real static ac1 intervention fidelity PASS, matched control 4/13 superiority and clipping19/24. R83B-readout actual native final affine 8 stacks, 706 exact, raw output projection improved MAE in two exposed groups but not uniformly direction. R83-LS denotes separate affine inference diagnostic (original branch label R83A). No search or semantic proof."
     },
     {
       "id": "R36-T53",
@@ -1670,7 +1692,7 @@
       "reason": "Schut and CSAE establish prior art; separate teachability from faithfulness. Existing P21 practice not learner trial."
     }
   ],
-  "selected": "0.37 ACTIVE; T52 R82C frozen model transport, censoring-aware target and semantic feature audit; R83A raw last-layer intervention fidelity PASS, control negative, search mediation HOLD. T51 sampled relevance; T53 learning discovery-dependent; T28 Maia full policy; T33 learner trial.",
+  "selected": "0.37 ACTIVE; T52 R82C frozen external model transport, R83 feasible no-clipping controls and semantic recurrence; R83B-readout exact final affine; R83A native intervention negative control retained. Restore C3X3 trajectory reconvergence vs divergent plan; T51 response relevance; T53 learning discovery-dependent; T28 Maia full policy; T33 learner trial.",
   "selection_reason": "R73 negative same-time pilot separates detection from constructive proof; P15 and P16 close high-value product gaps. Founding why-A-over-B requires value/goal relation and independent validation rather than continued geometry optimization.",
   "transitions": [
     {
@@ -2192,7 +2214,15 @@
       "to": "R82C_SOURCE_PASS_R83A_NATIVE_STATIC_FIDELITY_PASS_CONTROL_NEGATIVE",
       "evidence": "CI47346189018 source; CI47346624162 static native treatment; local raw checks",
       "limit": "External frozen-model transport, semantics, search/learner HOLD; 4/13 selected atom vs matched control, 19/24 clipping"
+    },
+    {
+      "iteration": 37,
+      "task": "R36-T52",
+      "from": "R82C_SOURCE_PASS_R83A_NATIVE_STATIC_FIDELITY_PASS_CONTROL_NEGATIVE",
+      "to": "R82C_SOURCE_LOCK_R83_NATIVE_AFFINE_AND_STATIC_INTERVENTION_PASS_CONTROL_NEGATIVE",
+      "evidence": "CI47347644196 readout16/706; R83A actual CI47346624162 and R82C CI47346189018 retained",
+      "limit": "Readout projection exposed; R83A control negative; external transport, semantic, search and learner HOLD"
     }
   ],
-  "next": "R82C exact source-locked external frozen-model evaluation with strong raw NNUE and screen controls, report bounds/coverage. R83B feasible no-clipping matched feature interventions and legal-board semantic transport, then search mediation only with parity. P23 relevance and learner independent."
+  "next": "R82C external frozen-model transport with raw static NNUE, screen and bound-aware control; R83 feasible quantized feature interventions and context/semantic tests before search mediation. Compare same-plan order vs divergent opportunity sets under common horizon; keep H/G/Z/Phi separate. P23 relevance and learner independent."
 }

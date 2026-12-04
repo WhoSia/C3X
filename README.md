@@ -40,6 +40,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [Origin continuity and R83 native readout](docs/C3X_037_R83_NATIVE_READOUT_RESULTS_20261204.md): actual isolated final affine basis probes in all eight SF16 stacks; 706/706 archived raw output exact, 16 trace parity. Fixed learned codes improve raw output MAE in two supported buckets; R82B finite-search prediction and R83A matched-intervention control negative remain. R83-LS denotes separate affine inference diagnostic. Recovered earlier move-order/plan questions.
+
 - [R82C / R83A results](docs/C3X_037_R82C_R83A_RESULTS_20261204.md): 192 external black-mover roots, zero known R82B group overlap; trace-only ac1 intervention24/24 with exact sham and native raw output change; matched control superiority negative (4/13), clipping19/24. No semantic, search or learner promotion.
 
 - [R82B native and feature model results](docs/C3X_037_R82B_NATIVE_MODEL_RESULTS_20261204.md): 384 roots, 706 actual activation vectors, 9 fitted dictionaries, 27 independent residual rechecks; learned lower reconstruction error than PCA in 7/9 but search prediction negative (screen gap MAE47.21 vs learned158.73 cp). White-mover only; no semantic/causal/learner promotion.
