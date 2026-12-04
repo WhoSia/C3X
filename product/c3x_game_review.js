@@ -154,6 +154,21 @@ function renderBrief(parent,card,plan){
       for(let i=0;i<2;i++){const btn=button(row,b.names[i]+" 이후 관계 보기",()=>showRelation(b.relations,edge,i,b.names));btn.dataset.relation=edge.id;btn.dataset.branch=String(i);btn.dataset.present=String(edge.present[i]);}
     }
   }
+  if(b.legalRelations?.edges.length){
+    const section=add(box,"div","","facts");section.id="legalRelationResponses";
+    add(section,"h4","간접 공격선과 합법 응수");
+    add(section,"p",b.legalRelations.scope,"muted");
+    for(const edge of b.legalRelations.edges){
+      const item=add(section,"div","","relation-item");add(item,"p",C3XReviewBrief.legalRelationText(edge,b.names));
+      const row=add(item,"div","","row");
+      for(let i=0;i<2;i++){
+        const btn=button(row,b.names[i]+" 이후 응수 근거 보기",()=>{
+          showRelation(b.legalRelations,edge.geometry,i,b.names);
+          $("positionNote").textContent=C3XReviewBrief.legalRelationText(edge,b.names);
+        });btn.dataset.relation=edge.id;btn.dataset.branch=String(i);btn.dataset.status=edge.branches[i].status;
+      }
+    }
+  }
   if(b.planStatus!=="MATCHED")add(box,"p",b.planStatus==="LEGACY_SCOPE_HOLD"?"이전 저장 자료의 전체 이력 계약이 없어 근거 결합을 보류했습니다. 상세 해설과 계획을 다시 분석하세요.":b.planStatus==="MISMATCH"?"다른 이력 또는 후보의 계획은 결합하지 않습니다.":"이 후보쌍의 미래 계획 근거는 아직 없습니다. 아래 전략 코치에서 분석하세요.","muted");
   else{
     const selector=add(box,"div","","row"),target=add(box,"div","","coach-answer");
