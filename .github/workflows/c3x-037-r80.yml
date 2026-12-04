@@ -1,0 +1,48 @@
+name: C3X R80 contextual micro-pattern and NNUE mode bridge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'harness/c3x_037_r80_contextual_bridge.py'
+      - '.github/workflows/c3x-037-r80.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2
+      - run: |
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_relational_contrast.py' -v
+          python -m unittest discover -s tools -p 'test_c3x_029_p34_r3_direct_eval_trace.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47320743186'
+          name: c3x-r79-relations
+          github-token: ${{ github.token }}
+          path: /tmp/r79
+      - name: Build exact upstream SF16 with official network
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          mkdir -p public
+          sha256sum /tmp/sf16/src/stockfish /tmp/sf16/src/*.nnue | tee public/R80_ENGINE_SHA.txt
+      - run: PYTHONPATH=product python -u harness/c3x_037_r80_contextual_bridge.py /tmp/r79/R79_CANDIDATE_LOCK.json /tmp/r79/R79_RESULTS.json /tmp/sf16/src/stockfish public/R80_RESULTS.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3x-r80-contextual-bridge
+          path: public/R80_*
+          if-no-files-found: warn
