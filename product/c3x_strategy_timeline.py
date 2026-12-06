@@ -107,7 +107,7 @@ def compare(a,b):
 def build(board,branches):
     require(1<=len(branches)<=2,"TIMELINE_BRANCH_COUNT")
     roots=[focus(board,b) for b in branches]
-    return {"schema":SCHEMA,"fen":board.fen(en_passant="fen"),"history_uci":[m.uci() for m in board.move_stack],
+    return {"schema":SCHEMA,"fen":board.fen(en_passant="fen"),"origin_fen":board.root().fen(en_passant="fen"),"history_uci":[m.uci() for m in board.move_stack],
             "roots":roots,"comparison":compare(*roots) if len(roots)==2 else None,
             "scope":"관측된 수순의 규칙상 변화; 전략적 가치·선호 원인·강제 결과 미확정"}
 
