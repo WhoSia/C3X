@@ -114,3 +114,20 @@ def review_request(raw):
         raise ValueError("P8_BAD_CARD_LIMIT")
     parse_pgn_text(request["pgn"])
     return request
+
+def assistant_request(raw):
+    """One position, optional standard-start history and explicitly chosen foil."""
+    if not isinstance(raw,bytes) or len(raw)>MAX_POST_BYTES:raise ValueError("ASSISTANT_REQUEST_SIZE")
+    req=json.loads(raw.decode("utf-8"))
+    if not isinstance(req,dict) or "fen" not in req or set(req)-{"fen","history","manual","elo","nodes","question"}:raise ValueError("ASSISTANT_REQUEST_FIELDS")
+    fen=req["fen"];history=req.get("history")
+    if not isinstance(fen,str) or len(fen)>160:raise ValueError("ASSISTANT_FEN")
+    if "history" in req and (not isinstance(history,list) or len(history)>400 or any(not isinstance(u,str) or len(u) not in (4,5) for u in history)):raise ValueError("ASSISTANT_HISTORY")
+    b=board_from_history(fen,history)
+    if not b.is_valid() or b.is_game_over(claim_draw=False):raise ValueError("ASSISTANT_BOARD")
+    manual=req.get("manual")
+    if manual is not None and (not isinstance(manual,str) or len(manual) not in (4,5) or chess.Move.from_uci(manual) not in b.legal_moves):raise ValueError("ASSISTANT_MANUAL")
+    elo=req.get("elo",1800);nodes=req.get("nodes",40000);question=req.get("question","")
+    if type(elo) is not int or elo not in (1200,1800,2400) or type(nodes) is not int or nodes not in (40000,120000):raise ValueError("ASSISTANT_SETTINGS")
+    if not isinstance(question,str) or len(question)>600:raise ValueError("ASSISTANT_QUESTION")
+    return {**req,"elo":elo,"nodes":nodes,"question":question},b
