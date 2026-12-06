@@ -14,8 +14,8 @@ import statistics
 WIDTH=32
 LIMIT=127
 
-def vector(x):
-    if len(x)!=WIDTH or any(type(v) is not int or not 0<=v<=LIMIT for v in x):
+def vector(x,width=WIDTH):
+    if type(width) is not int or width<2 or len(x)!=width or any(type(v) is not int or not 0<=v<=LIMIT for v in x):
         raise ValueError("PATCH_VECTOR")
     return list(x)
 
@@ -27,11 +27,11 @@ def signed_weights(w):
 def dot(a,b):
     return sum(x*y for x,y in zip(a,b,strict=True))
 
-def patch(base,delta):
-    a=vector(base)
-    if len(delta)!=WIDTH or any(type(v) is not int for v in delta):
+def patch(base,delta,width=WIDTH):
+    a=vector(base,width)
+    if len(delta)!=width or any(type(v) is not int for v in delta):
         raise ValueError("PATCH_DELTA")
-    return vector([x+y for x,y in zip(a,delta)])
+    return vector([x+y for x,y in zip(a,delta)],width)
 
 def negate(d):
     return [-v for v in d]
@@ -43,7 +43,9 @@ def choose_control(a,b,d,case):
     support=[i for i,x in enumerate(d) if x]
     if len(support)!=2:raise ValueError("PATCH_SUPPORT")
     values=[d[i] for i in support]
-    pool=[i for i in range(WIDTH) if i not in support]
+    width=len(a)
+    if len(b)!=width or len(d)!=width:raise ValueError("PATCH_CONTROL_WIDTH")
+    pool=[i for i in range(width) if i not in support]
     feasible=[]
     for i,j in permutations(pool,2):
         x,y=values
@@ -53,32 +55,42 @@ def choose_control(a,b,d,case):
         feasible.append((i,j))
     if not feasible:return None,0
     i,j=min(feasible,key=lambda p:(hashlib.sha256((case+"|"+str(p)).encode()).hexdigest(),p))
-    out=[0]*WIDTH;out[i],out[j]=values
+    out=[0]*width;out[i],out[j]=values
     return out,len(feasible)
 
-def design(a,b,w,case):
-    a,b,w=vector(a),vector(b),signed_weights(w)
+def design_channels(a,b,scores,case,width):
+    a,b=vector(a,width),vector(b,width)
+    if len(scores)!=width or any(type(x) is not int for x in scores):
+        raise ValueError("PATCH_RANK_SCORE")
     d=[y-x for x,y in zip(a,b)]
     candidates=[i for i,x in enumerate(d) if x]
     if len(candidates)<2:return None
-    chosen=sorted(candidates,key=lambda i:(-abs(w[i]*d[i]),i))[:2]
+    chosen=sorted(candidates,key=lambda i:(-abs(scores[i]),i))[:2]
     single=[]
     for i in chosen:
-        v=[0]*WIDTH;v[i]=d[i];single.append(v)
+        v=[0]*width;v[i]=d[i];single.append(v)
     pair=[x+y for x,y in zip(*single)]
     control,n=choose_control(a,b,pair,case)
-    plans={"sham":[0]*WIDTH,"single_1":single[0],"single_2":single[1],"joint":pair,"full":d}
+    plans={"sham":[0]*width,"single_1":single[0],"single_2":single[1],"joint":pair,"full":d}
     if control is not None:plans["matched"]=control
-    # Preflight both recipients; fail rather than clip.
     for v in plans.values():
-        patch(a,v);patch(b,negate(v))
+        patch(a,v,width);patch(b,negate(v),width)
     return {"selected":chosen,"deltas":plans,"feasible_controls":n}
+
+def design(a,b,w,case):
+    a,b,w=vector(a),vector(b),signed_weights(w)
+    return design_channels(a,b,[v*(y-x) for v,x,y in zip(w,a,b)],case,WIDTH)
+
+def mixed0_design(a,b,case):
+    a,b=vector(a,30),vector(b,30)
+    # Rank only by observed activation change, no downstream response.
+    return design_channels(a,b,[y-x for x,y in zip(a,b)],case,30)
 
 def sigmoid(x):
     z=math.exp(-abs(x))
     return 1/(1+z) if x>=0 else z/(1+z)
 
-def metric_report(base,donor,deltas,scale):
+def metric_report(base,donor,deltas,scale,*,expect_affine=True):
     if type(base) is not int or type(donor) is not int or not math.isfinite(scale) or scale<=0:
         raise ValueError("PATCH_METRIC")
     if any(type(v) is not int for v in deltas.values()):raise ValueError("PATCH_METRIC_DELTA")
@@ -87,7 +99,7 @@ def metric_report(base,donor,deltas,scale):
     if deltas["sham"]!=0 or deltas["full"]!=donor-base:
         raise ValueError("PATCH_RECIPROCAL_PARITY")
     raw_joint=deltas["joint"]-deltas["single_1"]-deltas["single_2"]
-    if raw_joint!=0:raise ValueError("PATCH_AFFINE_INTERACTION")
+    if expect_affine and raw_joint!=0:raise ValueError("PATCH_AFFINE_INTERACTION")
     p0=sigmoid(base/scale);p1=sigmoid(donor/scale)
     bounded={k:sigmoid((base+v)/scale)-p0 for k,v in deltas.items()}
     full=donor-base
