@@ -1,0 +1,17 @@
+# Counterexample-directed reply selection — negative result and follow-up
+
+2026-12-07 KST. Research-first, no UI work. Prior exposed b5 sweep: [native MCP plan robustness](C3X_NATIVE_MCP_PLAN_ROBUSTNESS_20261207.md). The new policies rank replies without accessing reference PVs; labels are acquired only after selections.
+
+## Concrete-action policy (frozen first experiment)
+
+Source: product/c3x_reply_selection.py at 1848d264, experiment product/native_c3x_reply_selection_experiment.py at a7aa3654, native CI [47697442287](https://github.com/WhoSia/C3X/actions/runs/47697442287), head e949027b. Pinned original Stockfish 16 NNUE, 12 fixed roots at plies 12/16/20/24 of three completed historical games (Opera, Immortal, Evergreen); no independent holdout claim. Initial 40k root search + 20k MultiPV3; require at least two initial paths with common concrete own action and attacked square/type. Only 1/12 roots eligible. Full legal first-reply reference 31 probes at 40k requested nodes, up to 8 root-relative plies; 30cp margin from minimum unbounded CP, exact mates and UCI bounds excluded.
+
+Immortal ply20: Rg1, h4 attack on g5 queen. Initial replies cxb5, h5, d5. Remaining pool 28. Structural policy selected Qh4/Qxf5/Qxg4; all full nonwitness, but scores +671/+570/+603 cp for root mover. Engine rank chose d6/Ng8/h6; Ng8 +146cp is the only competitive full nonwitness in the pool. Thus structural 0/1 roots detected vs engine 1/1; uniform random 3-of-28 expectation 0.107142857. Structural 3 vs engine 1 generic nonwitnesses. Reference totals 16 witnesses / 10 full nonwitness / 5 short. This is a negative result for structural-only ranking, not a population estimate. Different requested policy costs: 120k vs 140k; actual diagnostic 56 calls and 1,981,609 reported nodes including shared initialization, screening and full reference.
+
+Artifact 16007573758, ZIP SHA256 fd8b9b797a40525d5339f7e04327bff61327c62097efb38f9503113e0869ae35; JSON SHA256 6108418024c585422dbb13107394f6c325481b251826da109569fd5598cbaf78. Downloaded ZIP and JSON hashes and ZIP CRC verified.
+
+## Follow-up (frozen after first result)
+
+The structural-only heuristic prioritizes disruption even when the move is poor for the opponent. Use a shared engine shortlist of six from the remaining replies (40k requested nodes) and three deep probes (40k each). Engine baseline takes first three, hybrid retains first then selects two according to target interruption within shortlist; engine rank breaks structural ties. Same requested budget; reference sweep used for retrospective policy scoring, not separate actual policy runs. Uniform baselines computed for both full remaining pool and shared shortlist. Abstract witness is attacked square + piece type regardless of own UCI; subsequent own ply>=3 only. Choose most supported target from initial MultiPV3, minimum support 2; report unanimous separately. No identity or intent equivalence claim. Both sides, plies 11/12/15/16/19/20/23/24 of same games (24 roots, correlated, not an independent holdout). Source product/native_c3x_relevance_experiment.py at 486328da; native CI [47697802173](https://github.com/WhoSia/C3X/actions/runs/47697802173), head 89d0579b. Results pending at freeze.
+
+Regression CI [47697790155](https://github.com/WhoSia/C3X/actions/runs/47697790155): 198 Python and 18 JS tests passed. Existing native MCP tool surface unchanged; these are research modules, not promoted product defaults. No archive deletion or Drive upload.
