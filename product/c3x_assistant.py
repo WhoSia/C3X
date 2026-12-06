@@ -79,8 +79,24 @@ def analyze(b,engine,*,policy=None,manual=None,nodes=40000):
         thirds=[r["line"]["uci"][2] for r in replies if len(r["line"]["uci"])>=3]
         if len(replies)>=2 and len(thirds)==len(replies) and len(set(thirds))==1:
             common=set.intersection(*[{(t["square"],t["piece"]) for x in r["line"]["targets"] if x["ply"]==3 for t in x["targets"]} for r in replies])
-            repeated={"uci":thirds[0],"san":replies[0]["line"]["san"][2],"targets":[{"square":sq,"piece":p} for sq,p in sorted(common)],"reply_count":len(replies)}
-        candidates.append({"uci":u,"san":score["san"],"labels":labels,"score":{k:score[k] for k in ("cp","mate","bound","depth")},"human_probability":None if policy is None else policy[u],"main":line(b,main,horizon),"replies":replies,"legal_replies":coverage,"repeated":repeated})
+            repeated={"uci":thirds[0],"san":replies[0]["line"]["san"][2].rstrip("+#"),"targets":[{"square":sq,"piece":p} for sq,p in sorted(common)],"reply_count":len(replies)}
+        # Match concrete follow-up and target across different observed timings.
+        shared_plans=[]
+        if len(replies)>=2:
+            maps=[]
+            for r in replies:
+                d={}
+                for x in r["line"]["targets"]:
+                    if x["actor"]!="own" or x["ply"]<3:continue
+                    for t in x["targets"]:
+                        key=(x["uci"],t["square"],t["piece"])
+                        d.setdefault(key,{"ply":x["ply"],"san":x["san"],"target_moves_next":t["next_reply_moves_target"]})
+                maps.append(d)
+            for key in sorted(set.intersection(*(set(m) for m in maps))):
+                observed=[{"reply":r["reply"],**d[key]} for r,d in zip(replies,maps)]
+                shared_plans.append({"uci":key[0],"san":observed[0]["san"].rstrip("+#"),"square":key[1],"piece":key[2],"observed":observed})
+            shared_plans.sort(key=lambda q:(-sum(x["target_moves_next"] for x in q["observed"]),max(x["ply"] for x in q["observed"]),q["uci"],q["square"]))
+        candidates.append({"uci":u,"san":score["san"],"labels":labels,"score":{k:score[k] for k in ("cp","mate","bound","depth")},"human_probability":None if policy is None else policy[u],"main":line(b,main,horizon),"replies":replies,"legal_replies":coverage,"repeated":repeated,"shared_plans":shared_plans})
     return {"schema":"c3x-assistant-v1","fen":b.fen(en_passant="fen"),"history":[m.uci() for m in b.move_stack],"best":best["uci"],"recommendation_score":{k:best[k] for k in ("cp","mate","bound","depth")},"candidates":candidates,"policy_available":policy is not None,"engine_calls":calls,"reported_nodes":reported,"nodes_per_root":nodes}
 
 def score_text(s):
@@ -92,14 +108,19 @@ def summarize(p):
     best=p["candidates"][0];main=best["main"]
     out=[f"추천수는 {best['san']}입니다. 엔진 평가 {score_text(p['recommendation_score'])} (착수자 관점)."]
     repeated=best["repeated"]
-    if repeated:
+    if best["shared_plans"]:
+        plan=best["shared_plans"][0]
+        out.append(f"{best['san']} 이후 조사한 응수 모두에서 {plan['san']}가 등장합니다. 이 수는 {plan['square']}에 있는 상대 {plan['piece']}에 새로운 공격선을 만듭니다. "+", ".join(f"{x['reply']} 뒤 {x['ply']}반수째" for x in plan["observed"])+".")
+        count=sum(x["target_moves_next"] for x in plan["observed"])
+        if count:out.append(f"그중 {count}/{len(plan['observed'])}개 수순에서 상대가 바로 그 기물을 옮겼습니다.")
+    elif repeated:
         sentence=f"이 수 이후 조사한 상대 응수 {repeated['reply_count']}개에서 모두 {repeated['san']}가 다음 우리 수로 등장합니다."
         if repeated["targets"]:
             sentence+=" 이 후속 수는 "+", ".join(t["square"]+"의 상대 "+t["piece"] for t in repeated["targets"])+"에 새로운 공격선을 만듭니다."
         out.append(sentence)
     else:
         early=next((e for e in main["events"] if e["actor"]=="own"),None)
-        if early:out.append(f"주 변형의 {early['ply']}반수째 {early['san']}에서 "+ "; ".join(early["facts"][:3])+"이(가) 관측됩니다.")
+        if early:out.append(f"주 변형의 {early['ply']}반수째 {early['san']}에서 "+ "; ".join(early["facts"][:3])+" 등의 변화가 관측됩니다.")
         else:out.append("현재 조사한 개념만으로는 이 수의 핵심 전략적 목적을 확정하기 어렵습니다.")
     out.append("대표 수순: "+" ".join(main["san"])+".")
     for r in best["replies"]:
