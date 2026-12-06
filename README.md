@@ -1,13 +1,15 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.37 · ACTIVE · scientific claims gated**  
-Updated 2026-12-04. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+**Research version 0.38 · ACTIVE · scientific claims gated**  
+Updated 2026-12-07. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
 
 ## Research question
 
 Why is one legal move marginally preferred over a near-equal alternative beyond obvious tactical dominance? Can an explanation link actual search mechanisms to robust legal chess plans and remain useful to a human learner?
 
-0.37 — *Contextual Micro-Mechanism Discovery & Chess Knowledge Transfer.* [Activation](docs/C3X_037_ACTIVATION_20261204.md).
+0.38 — *Human-Candidate Contrastive Explanation.* [Activation](docs/C3X_038_ACTIVATION_R86_PREFREEZE_20261207.md). Human-plausible alternatives, practical conditional reasons and learner utility first; low-level instrumentation only when needed.
+
+Parent 0.37 — *Contextual Micro-Mechanism Discovery & Chess Knowledge Transfer.* [Activation](docs/C3X_037_ACTIVATION_20261204.md).
 
 Parent 0.36 — *Counterfactual Evidence Graphs & Guided Comparison Practice.* [Activation and current evidence](docs/C3X_036_R78_P20_P21_RESULTS_20261204.md).
 
@@ -39,6 +41,8 @@ Parent 0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Act
 Track B includes PGN replay, typed evidence, tactical/positional proxies and provenance checks. [P11 local study workspace](docs/C3X_034_P11_STUDY_WORKSPACE_20261202.md) saves and restores completed-game reviews, pair-specific plans, bookmarks and notes with zero new analysis requests during native browser restore. [P10 conditional plan coach](docs/C3X_034_P10_CONDITIONAL_PLAN_COACH_20261201.md) adds full-history two-layer response trees, scoped goal comparisons, replayable question tabs and export, with native browser acceptance. [P9 strategic narrative and rival discovery](docs/C3X_034_P9_STRATEGIC_NARRATIVE_AND_RIVAL_DISCOVERY_20261201.md) adds exact replay-grounded material and conditional narratives plus explicit depth-14/18 rival discovery without automatic comparison-pair changes; native depth-14 browser path passed. [P8 whole-game review](docs/C3X_034_P8_WHOLE_GAME_REVIEW_20261201.md) now provides a complete PGN scan, automatic commentary cards, clickable evaluation timeline and legal variation replay, user-selected drill-down and Markdown export, with real native browser acceptance. [P7 PGN-first commentary workflow](docs/C3X_034_P7_PGN_COMMENTARY_WORKFLOW_20261201.md) now imports a complete standard-start mainline, preserves history, binds the played move to a distinct Stockfish rival and exposes Quick/Audit depth profiles; native Chromium acceptance passed. This is a usable research prototype, not a validated chess commentator or learner intervention. [R36 competitor benchmark](docs/C3X_031_R36_EXPLANATION_BENCHMARK_20261127.md) remains a feature scan and proposed matched study, not a measured ranking.
 
 ## Active research
+
+- [R86A/B completed human-candidate comparison](docs/C3X_038_R86A_B_RESULTS_20261207.md): 24 actual completed-game positions, 72 full Maia legal policies (2121 entries), 120 root searches plus 136 same-reply searches; 15/24 Maia1800 top1 disagrees with SF16, only3 of those exact stable E-ahead. 40 reply witnesses,12 legal asymmetries,3 support,1 counterexample,16 unresolved. Practical explanation first; product module exists, web UI and learner validation HOLD.
 
 - [R82C / R84 / R85 actual results](docs/C3X_037_R82C_R84_R85_RESULTS_20261204.md): external 192 black-mover roots, 355 real vectors, frozen dictionaries improve reconstruction 8/9 and raw fc2 MAE in two buckets, but search prediction remains negative (screen103.57 vs learned178.22 cp, 63 exact pairs). R84 exact legal order reconvergence119/192; response asymmetry129; both86. R85 all770 reply probes on 13 exposed roots, value relevance HOLD. Correct individual score-message measurement; no semantic, search-causal or learner promotion.
 
