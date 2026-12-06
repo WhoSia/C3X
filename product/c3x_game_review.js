@@ -188,6 +188,49 @@ function renderBrief(parent,card,plan){
   }
   add(box,"p",b.scope,"muted");
 }
+// Render a focused explanation without additional searches.
+function renderStrategyTimeline(parent,card){
+  const t=card.strategy_timeline,p=card.engine_report.root_candidates.map(x=>x.move_uci);
+  const identity=card.evidence_receipt?.identity;
+  if(t?.schema!=="c3x-strategy-timeline-v1"||t.fen!==card.fen||!identity||
+     JSON.stringify(t.history_uci)!==JSON.stringify(identity.history_uci)||
+     JSON.stringify(t.roots.map(x=>x.uci))!==JSON.stringify(p))return;
+  const panel=add(parent,"div","","facts");panel.id="strategyTimeline";
+  add(panel,"h3","이 수의 의미 — 언제 무엇이 달라지는가?");
+  const tabs=add(panel,"div","","row"),answer=add(panel,"div","","coach-answer");
+  const labels={material:"기물값",passed_pawns:"통과폰",pins:"절대 핀",open_rooks:"열린 파일의 룩"};
+  const choices=t.roots.map((r,i)=>[String(i),r.san+"의 의미"]);
+  if(t.comparison)choices.push(["compare","전략 변화 비교"]);
+  function show(key){
+    answer.replaceChildren();
+    for(const b of tabs.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.focus===key));
+    if(key==="compare"){
+      const c=t.comparison;
+      add(answer,"p","공통 관측 "+c.common_plies+"반수. 첫 차이와 관측 끝까지 지속되는 차이를 구별합니다.");
+      for(const d of c.differences){
+        add(answer,"p",labels[d.concept]+": "+d.first_ply+"반수째 ("+d.first_moves.join(" / ")+") 첫 차이. "+(d.end_equal?"관측 끝에서 같아짐":d.unequal_suffix_from+"반수째부터 관측 끝까지 다름"));
+        for(let i=0;i<t.roots.length;i++){const row=add(answer,"div","","row");lineButtons(row,t.roots[i].main.states.slice(0,d.first_ply))}
+      }
+      if(c.fen4_reconvergence_plies.length)add(answer,"p","FEN4 상태 수렴: "+c.fen4_reconvergence_plies.join(", ")+"반수째. 대국 이력까지 동일하다는 뜻은 아닙니다.");
+      if(!c.differences.length)add(answer,"p","추적한 네 개 개념에 차이가 관측되지 않았습니다.");
+    }else{
+      const r=t.roots[Number(key)];
+      if(!r.main.first_changes.length)add(answer,"p","추적한 네 개 개념의 변화가 관측되지 않았습니다. 다른 이유는 미확정입니다.");
+      for(const c of r.main.first_changes){
+        add(answer,"p",c.ply+"반수째 "+c.san+": "+c.text);
+        const row=add(answer,"div","","row");lineButtons(row,r.main.states.slice(0,c.ply));
+      }
+      add(answer,"p","상대 응수 "+r.replies.length+"개 관측"+(r.total_replies===null?"":" / 합법 응수 "+r.total_replies+"개")+".","muted");
+      for(const r2 of r.replies){
+        add(answer,"p","상대 "+r2.reply+" → "+(r2.continuation.join(" ")||"후속 수 미관측"));
+        const row=add(answer,"div","","row");lineButtons(row,r2.states);
+      }
+    }
+    add(answer,"p",t.scope+".","muted");
+  }
+  for(const [key,label] of choices){const b=button(tabs,label,()=>show(key));b.dataset.focus=key}
+  show("0");
+}
 function selectPly(ply){
   current=result.timeline.find(r=>r.ply===ply);
   if(!current)return;
@@ -247,6 +290,7 @@ function selectPly(ply){
   const st=card.engine_report.depth_stability;
   add(d,"p",REASONS[card.reason]+" · "+(card.profile==="audit"?"심층":"예비")+" 비교 · "+(st.status==="UNRESOLVED"?"우열 미확정":st.status==="SAMPLED_A_PREFERENCE"?"측정 깊이에서 실제 수 방향 우세":"측정 깊이에서 대안 방향 우세"),"muted");
   add(d,"p","깊이별 대안−실제: "+Object.entries(st.gaps_cp).map(([depth,gap])=>"d"+depth+" "+pointText(gap===null?null:-gap)).join(" · "),"muted");
+  renderStrategyTimeline(d,card);
   if(card.narrative){
     const story=add(d,"div","","facts");story.id="strategyNarrative";
     add(story,"h3","전략 해설 — 수순으로 확인하는 차이");
