@@ -5,7 +5,7 @@ def fixture(reply, cp, length, hit=False, bound="none"):
     return {"fen":"fixture", "candidate":"b7b5", "nodes_requested":40000,
             "scope":{"score_pov":"root_side_to_move"}, "reply":reply, "reply_san":reply,
             "forced_reply_score":{"cp":cp,"mate":None,"bound":bound},
-            "line":{"uci":["fixture"]*length,"targets":[{"actor":"own","uci":"b5b4",
+            "line":{"uci":["fixture"]*length,"targets":[{"actor":"own","ply":3,"uci":"b5b4",
                  "targets":[{"square":"c3","piece":"knight"}]}] if hit else []}}
 
 class PlanAuditTests(unittest.TestCase):
@@ -22,6 +22,13 @@ class PlanAuditTests(unittest.TestCase):
             with self.assertRaises(ValueError): audit(ps,["a","b"],**kwargs)
         b["nodes_requested"]=120000
         with self.assertRaises(ValueError): audit([a,b],["a","b"],**kwargs)
+    def test_action_independent_excludes_root(self):
+        p=fixture("a",100,8,True)
+        p["line"]["targets"][0]["uci"]="a7a5"
+        self.assertEqual(audit([p],["a"],action=None,square="c3",piece="knight")["observed"],1)
+        self.assertEqual(audit([p],["a"],action="b5b4",square="c3",piece="knight")["observed"],0)
+        p["line"]["targets"][0]["ply"]=1
+        self.assertEqual(audit([p],["a"],action=None,square="c3",piece="knight")["observed"],0)
     def test_uniform_probability(self):
         self.assertAlmostEqual(uniform_detection_probability(4,2,2),5/6)
         self.assertEqual(uniform_detection_probability(4,0,2),0)
