@@ -2,7 +2,7 @@ name: C3X 0.39 assistant native acceptance
 on:
   push:
     branches: [research/c3x-039-assistant]
-    paths: ['.github/workflows/c3x-039-assistant.yml']
+    paths: ['.github/workflows/c3x-039-assistant.yml', 'product/c3x_assistant.py', 'product/test_c3x_assistant_browser.cjs']
   workflow_dispatch:
 permissions:
   contents: read
