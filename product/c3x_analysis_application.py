@@ -21,6 +21,7 @@ from c3x_rival_scout import select_distinct_rival
 from c3x_game_review import review_game, build_card
 from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
+from c3x_assistant_questions import answer_question
 from c3x_request_contracts import assistant_request
 from c3x_request_contracts import (SCHEMA, MAX_POST_BYTES, MAX_PGN_REQUEST_BYTES,
     request_payload, rival_request_payload, pgn_import_payload, legal_request, review_request)
@@ -189,6 +190,7 @@ class AnalysisApplication:
             report["engine_provenance"]=provenance
         report["elo"]=req["elo"] if policy is not None else None
         report["question"]=req["question"]
+        report["question_answer"]=answer_question(report,req["question"])
         report["explanation"]=assistant_summary(report)
         report["language_status"]="DETERMINISTIC"
         report["language_prompt"]=assistant_prompt(report,req["question"])
