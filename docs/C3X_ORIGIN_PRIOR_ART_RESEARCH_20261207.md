@@ -48,3 +48,21 @@ Artifact16012620932 ZIP SHA256 6fbaa0e18e7a75667b1c675fd46cd05a9d1bf547eef7451ce
 Cui, Ling, Ng, *Communicating Chess Strategies in Natural Language*, Findings EMNLP 2026 DOI 10.18653/2026.findings-emnlp.1560, https://aclanthology.org/2026.findings-emnlp.1560.pdf, sections 4.1/5, figures3/5 and metric section6.1 inspected. product/c3x_strategy_reconstruction.py 35980bfc + tests37b468e1: construct own engine best-response partial strategy with top-k opponent replies; evaluate a supplied solver by screening opponent replies, rolling out one solver move per reply, selecting lowest reported player score, repeating. Adapted root-locked completed-game study (not paper's puzzle corpus, LLM or human study). Native experiment 0e1f15f8, workflow ecdb8e23, [CI 47708378593](https://github.com/WhoSia/C3X/actions/runs/47708378593) in progress when this record written. Fixed initial candidate, 5-ply horizon, k=3, actual Maia1800 deterministic fallback, compare no guidance vs principal subset vs full partial structured guide; common cached search oracle within each candidate, sigmoid .00368*cp per paper, mate/terminal convention explicit. Not exhaustive exploitability; point reports may include UCI bounds, recorded as such. No text generation or human transfer.
 
 [Regression 47708359749](https://github.com/WhoSia/C3X/actions/runs/47708359749) passed 271 Python +18 JS. Prior cancelled regression superseded. No new MCP tools, Drive upload, code deletion, causal or learner promotion.
+
+### Native reconstruction result (observed)
+
+CI 47708378593 SUCCESS at ecdb8e23. Two exposed root positions, four fixed candidate moves, 48 structured guide entries, 113 actual Stockfish calls and 4,523,122 reported nodes; 31 Maia calls. Shared deterministic caches across conditions within each candidate; not separate equal-budget executions. The three settings share the first move and evaluator branching k=3; guidance differs in size and construction cost.
+
+| Condition | Mean final reported player score | Improved/worse versus baseline (point reports) | Guided selected own actions |
+| --- | ---: | ---: | ---: |
+| No guidance | .533087 | — | 0 |
+| Principal subset | .546304 | 1 / 2 (1 tied) | 3 |
+| Partial tree | .566884 | 4 / 0 | 8 |
+
+Each condition has one final UCI-bound report (same b7b6 candidate); do NOT claim four established value improvements or interpret these as confidence bounds. Among three unbounded final-score cases partial-tree point differences are approximately +.07982, +.00052, +.00136. Tiny differences are not meaningful proof of better moves. Four candidates nested in two exposed positions; same engine guides and judges, so this is a plumbing/behavioral proxy, not independent transfer, not a matched-size guidance comparison, and not a natural-language reproduction of Cui. Greedy sampled opponent path can change with solver, not exhaustive exploitability. Need fixed evaluation sets / independent referee and source-disjoint game families; use exactly the same solver with no guidance / concepts / PV / structured tree / natural language at explicit budgets.
+
+Artifact16012267354 ZIP SHA256 c8a7034e77ab24f6bad4cf5bd56e4694c5afa020743c92d5baca6c9c39480618, JSON 7c49641d375540a7c89980f8de82efd8496b7839dcc55b58a93157157963f169; both downloaded hashes and ZIP CRC verified.
+
+## Next decisions
+
+Recover R65 joint affordable opportunity portfolios on current policy-specific legal support, rather than relabel individual capture/check events as strategy. Use already frozen evidence for diagnostics; prospective independent games for confirmation. Reuse ECL typed claim authority and Queen QA to evaluate actual model realization; Cui downstream reconstruction should compare equally furnished structured and text conditions, with separate factuality and human transfer gates. Native internal-source causal intervention remains a separate Track A research program. No automatic version/gate promotion.
