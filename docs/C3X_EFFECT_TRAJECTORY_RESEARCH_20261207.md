@@ -1,0 +1,24 @@
+# Directional effect trajectories — native diagnostic
+
+2026-12-07 KST. Follow-up to [reply selection negative results](C3X_REPLY_SELECTION_RESEARCH_20261207.md). The structural and relevance-gated reply selectors have not demonstrated superiority. Keep engine-ranked default. This experiment changes the representation, not the ranking policy.
+
+## Frozen method and scope
+
+- Source: product/c3x_effect_trajectory.py (5c916cd1), product/native_c3x_effect_trajectory_experiment.py (9ed92df5), workflow 08db82bd. Native [CI 47701067265](https://github.com/WhoSia/C3X/actions/runs/47701067265) succeeded.
+- 24 exposed historical roots (Opera, Immortal, Evergreen) plus 8 fixed plies from Capablanca–Tartakower, New York 1924 (35,36,51,52,67,68,79,80). Game score and result: https://historicchessgames.com/games/new-york-1924-capablanca-tartakower-89/ . New to this experiment, not a certified independent holdout. No inference across independent games.
+- Stockfish 16 pinned NNUE, one 40k requested-node MultiPV2 root search, and one 40k MultiPV3 reply search per candidate. Candidate means first returned MultiPV root, not necessarily the unrestricted best move. Up to 8 root-relative plies, checkpoints 0/2/4/6/8. Full paths required for recurrence, minimum two distinct first replies, same full paths for geometric target and effect comparisons.
+- Root-side-relative 13 scalar metrics: material balance and each side's geometric central attacks, passed pawns, absolute pins, open-file rooks, nonpawn geometric destinations and king central distance. Legacy field name king_centrality means distance from one of the four central squares (smaller = closer). Geometric destination counts are not legal mobility, nor adjusted for piece count. Direction thresholds: 100 conventional material units, 3 destinations, 1 other count/distance. Final-two recurrence means same directional threshold relative to root at plies 6 and 8, not continuous presence or future guarantee. No intent, quality or engine-internal causal claim.
+- A candidate-only recurring effect is absent from foil's recurring set, NOT necessarily absent from all foil paths. Matched reply UCI comparisons use full lines for both, but do not establish an intervention on engine evaluation. Treat adverse as well as favorable effects as observations.
+- Concept selection and teachability are separate questions: Kim et al., NAACL 2025 https://aclanthology.org/2025.naacl-long.481/ ; Schut et al., PNAS 2025 https://doi.org/10.1073/pnas.2406675122 . These motivate a concept/evidence interface; their algorithms are not reproduced here.
+
+## Native results
+
+96 engine calls, 3,842,853 reported nodes. 32 roots, 25 eligible first candidates with >=2 complete reply paths; 7 ineligible. Attack target recurrence 20/25, directional effect recurrence 23/25; overlap 18, effect-only 5, target-only 2, neither 0. Thus union covers 25/25 eligible, not 32/32 and not an accuracy measure. Tactical group 19 eligible: target 15, effect 17, effect-only 4. Capablanca group 6 eligible: target 5, effect 6, effect-only 1.
+
+21 paired roots eligible (>=2 complete paths each). Candidate-only recurring effect in 15/21; shared recurring effect in 15/21. 11 pairs share at least one complete first reply UCI (16 reply pairs); 9 have some matched reply directional effect difference. These overlap counts are descriptive, no independent validation. E.g. Capablanca ply79 Kf8 vs Kh8: both share lower material balance, higher opponent geometric destination count, higher opponent open-file rook count; target recurrence absent for Kf8. The common signature is not a reason for preferring Kf8. At matched Rxc7, Kf8 branch additionally loses own passed-pawn count relative to root, a finite observation only. Another example ply52 h5 vs Re1+: own open-file rook count increase recurs only in h5 sample, but no shared first replies; do not claim causal preference.
+
+Artifact 16008772730 ZIP SHA256 b9beab7bee5913ad8ad3362147a88a008db6e2b1bf9410f8521fdef1ae44966f; JSON SHA256 cbfd99b3494c61cecdd4d86a4271f55131185d9fe64d0cefb5413cb9635f67b3. Downloaded ZIP/JSON independently hashed and CRC clean. [Regression 47701052133](https://github.com/WhoSia/C3X/actions/runs/47701052133): 202 Python, 18 JS passed. Research-only; unchanged MCP tools and browser. No Drive upload or deletion.
+
+## Next decision
+
+Keep attack witnesses plus directional effects as complementary evidence channels, not an automatic explanation selector. Test against matched-reply alternatives, feature frequency/null baselines and independent held-out completed games; separate unfavorable observations, material-mediated mobility changes, transient and delayed effects, and expert-rated relevance. Do not tune ranking on these exposed labels. Prioritize a genuinely different acquisition cohort and calibrated selective claims before product promotion.
