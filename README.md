@@ -1,13 +1,19 @@
 # C3X — Counterfactual Contrastive Chess eXplanation
 
-**Research version 0.38 · ACTIVE · scientific claims gated**  
+**Research version 0.39 · ACTIVE · scientific claims gated**  
 Updated 2026-12-07. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [R36 GPT-6.2 × Claude collaboration](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a)
+
+## Run the Stockfish assistant
+
+**[Quickstart · actual local chess assistant](docs/C3X_039_ASSISTANT_QUICKSTART_20261207.md)** — use `/assistant` on the local server. Input FEN or a completed PGN; Stockfish recommendation, optional Maia candidates, conditional replies, Korean explanation, board replay and JSON export. Optional local Ollama single-call synthesis; deterministic mode needs no LLM. Native browser acceptance verified; model quality and human learning not yet measured.
 
 ## Research question
 
 How can C3X communicate the chess knowledge behind any engine-recommended move, including its purpose, conditional plans, alternatives, temporal divergence and reconvergence, and transferable lessons? Explaining marginal preferences is one important special case, not the full success criterion.
 
-0.38 — *General Strategic Explanation and Knowledge Transfer.* (Scope broadened by user after R86.) [Activation](docs/C3X_038_ACTIVATION_R86_PREFREEZE_20261207.md). Human-plausible alternatives, practical conditional reasons and learner utility first; low-level instrumentation only when needed.
+0.39 — *Practical Stockfish Assistant & Prior-Art Implementation.* [Product quickstart](docs/C3X_039_ASSISTANT_QUICKSTART_20261207.md). User-authorized product-first integration, with TRACE-inspired evidence and optional language synthesis. Scientific evidence gates remain unchanged.
+
+Parent 0.38 — *General Strategic Explanation and Knowledge Transfer.* (Scope broadened by user after R86.) [Activation](docs/C3X_038_ACTIVATION_R86_PREFREEZE_20261207.md). Human-plausible alternatives, practical conditional reasons and learner utility first; low-level instrumentation only when needed.
 
 Parent 0.37 — *Contextual Micro-Mechanism Discovery & Chess Knowledge Transfer.* [Activation](docs/C3X_037_ACTIVATION_20261204.md).
 
