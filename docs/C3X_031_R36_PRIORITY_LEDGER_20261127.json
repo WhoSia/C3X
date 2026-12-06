@@ -1053,6 +1053,50 @@
       "Q": 0.96,
       "gate": "PRODUCT_NATIVE_PASS_LLM_QUALITY_LEARNER_HOLD",
       "evidence": "CI47686970085:169 Python,18 JS;17 searches,540320 nodes,6 candidate entries;PV reply coverage all candidates,2 POSTs,0 additional replay POST,0 JS errors,JSON export and history verified. b5-b4 target at varying ply5/7;3/3 knight relocation. No full TRACE replication or LLM execution."
+    },
+    {
+      "id": "B-C40-RESEARCH-MCP",
+      "scope": "Opt-in adaptive reply and policy contrast tools with pinned SF16 and Maia, two exposed positions",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.2,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "NATIVE_OPT_IN_PASS_LEARNER_HOLD",
+      "evidence": "CI47705993115 and 47706163504; default3 research5; legal replay and policy interval recompute; no external host or Windows acceptance"
+    },
+    {
+      "id": "B-C40-ADAPTIVE",
+      "scope": "Two diagnostic cohorts at same requested ceiling, actual adaptive acquisition versus fixed 80k forced search",
+      "E": 0.98,
+      "C": 0.95,
+      "G": 0.42,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "REPLICATED_DIAGNOSTIC_NOT_DEFAULT",
+      "evidence": "CI47702994184 157/207 vs127/207; CI47703976157 110/135 vs91/135; lower reported nodes; no full archive-disjoint or end-to-end guarantee"
+    },
+    {
+      "id": "B-C40-ORIGIN",
+      "scope": "Exact shallow legal opportunity inventory and restricted plan-value diagnostic on frozen 16 exposed roots",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.22,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "LEGAL_WITNESSES_PASS_VALUE_AND_LEARNER_HOLD",
+      "evidence": "CI47707909364 1163 replies 44669 actions; CI47708135820 79 searches,13/28 available check restrictions lower finite expected score >=.10; no universal value or causal proof"
+    },
+    {
+      "id": "B-C40-RECONSTRUCTION",
+      "scope": "Cui-inspired structured partial guide versus no guidance and principal subset with fixed root and Maia fallback",
+      "E": 0.98,
+      "C": 0.94,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.95,
+      "gate": "NATIVE_STRUCTURED_PROXY_PASS_TEXT_HUMAN_HOLD",
+      "evidence": "CI47708378593 113 searches; four candidate branches at two exposed roots; mean point scores .533087/.546304/.566884, one bound final per condition; not independent learning or paper reproduction"
     }
   ],
   "tasks": [
@@ -1853,10 +1897,52 @@
       "Q": 0.96,
       "gate": "P26_NATIVE_ASSISTANT_PASS_LLM_RECURSIVE_QUALITY_HOLD",
       "reason": "User product-first directive; independent recommendation, optional Maia and foil, actual browser, conditional plan and replay, native acceptance. Next installation and question-quality, real local LLM, recursive baseline and fresh positions."
+    },
+    {
+      "id": "R36-T57",
+      "track": "B",
+      "action": "Recover R65 joint affordable opportunity portfolios with policy-specific legal reply support, explicit goal/value gap and fixed-budget tests",
+      "V": 0.99,
+      "N": 0.87,
+      "X": 0.55,
+      "U": 0.98,
+      "F": 0.9,
+      "B": 0.56,
+      "Q": 0.95,
+      "gate": "EXACT_LEGAL_WITNESS_AND_RESTRICTED_VALUE_DIAGNOSTIC_PASS",
+      "reason": "Origin review and actual CI47707909364/47708135820; avoid repeating failed capture count and persistence proxies."
+    },
+    {
+      "id": "R36-T58",
+      "track": "B",
+      "action": "Queen-inspired board QA and Cui-style strategy reconstruction; equal-information structured versus natural-language solver evaluation with independent referee and fresh games",
+      "V": 0.99,
+      "N": 0.8,
+      "X": 0.35,
+      "U": 0.99,
+      "F": 0.85,
+      "B": 0.62,
+      "Q": 0.95,
+      "gate": "PROGRAMMATIC_QA_AND_NATIVE_STRUCTURED_PROXY_PASS_MODEL_HUMAN_HOLD",
+      "reason": "320 generated QA items; partial guide diagnostic completed CI47708378593, no actual language model evaluation."
+    },
+    {
+      "id": "R36-T59",
+      "track": "B",
+      "action": "Budget-aware recursive frontier selection, downstream uncertainty, provenance and explicit stopping; compare equal-cost baselines on new cohorts",
+      "V": 0.98,
+      "N": 0.89,
+      "X": 0.4,
+      "U": 0.97,
+      "F": 0.86,
+      "B": 0.55,
+      "Q": 0.94,
+      "gate": "NATIVE_TWO_DECISION_DIAGNOSTIC_PASS",
+      "reason": "CI47706163504 six of16 event status changes; one-PV and two-decision estimands distinct."
     }
   ],
-  "selected": "0.39 ACTIVE: T56 practical Stockfish assistant and prior-art implementation first, T51/T53 relevance and transfer in parallel, T28 Maia optional. Preserve original science gates; no default micro-instrumentation.",
-  "selection_reason": "User correction: pair comparison is a special case, not the project's scope. R87 reuses previous trajectories and P25 adds focused presentation with no extra searches. Need standalone recommendation explanation and meaningful strategy selection.",
+  "selected": "0.39 ACTIVE: research-first C3X 40 continuation, T57 historical affordance/value and R65 portfolios, T58 prior-art reconstruction and model factuality, T59 recursive acquisition in parallel; preserve Track A intervention and Track B human gates.",
+  "selection_reason": "Actual native opt-in MCP, partial policy bounds and negative relevance tests motivate semantic, value and downstream evaluation rather than additional UI or indiscriminate feature counts.",
   "transitions": [
     {
       "iteration": 1,
@@ -2443,5 +2529,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Ship usable local assistant; simplify Windows installation, actual LLM single-call and recursive comparison, expand practical explanation features on fresh completed games, test arbitrary questions and learner transfer."
+  "next": "Recover joint affordable opportunities on candidate-specific policies; prospectively test source-disjoint near-equal and moderate cases; compare equally furnished structured and language strategy guidance with independent referee; develop bounded recursive frontier scheduling. No causal/learner promotion."
 }
