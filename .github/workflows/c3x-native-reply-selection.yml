@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/c3x-native-reply-selection.yml'
       - 'product/native_c3x_reply_selection_experiment.py'
+      - 'product/native_c3x_relevance_experiment.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,8 +33,14 @@ jobs:
         run: |
           python product/native_c3x_reply_selection_experiment.py --stockfish /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue
           sha256sum reply-selection-receipt.json
+      - name: Shared-budget relevance comparison
+        run: |
+          python product/native_c3x_relevance_experiment.py --stockfish /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue
+          sha256sum relevance-receipt.json
       - uses: actions/upload-artifact@v4
         with:
           name: reply-selection-experiment
-          path: reply-selection-receipt.json
+          path: |
+            reply-selection-receipt.json
+            relevance-receipt.json
           if-no-files-found: error
