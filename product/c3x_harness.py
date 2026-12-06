@@ -35,7 +35,8 @@ def compact_evidence(report):
     context = {"fen": report["fen"], "history": report["history"],
                "history_supplied": report.get("history_supplied", False),
                "engine_provenance": report["engine_provenance"],
-               "nodes_per_root": report["nodes_per_root"]}
+               "nodes_per_root": report["nodes_per_root"], "elo": report["elo"],
+               "schema": "c3x-harness-evidence-v1"}
     for c in candidates:
         c["evidence_id"] = evidence_id(context, c)
     return {
@@ -73,7 +74,7 @@ class ChessStudyHarness:
             payload["history"] = history
         if manual is not None:
             payload["manual"] = manual
-        return compact_evidence(self._application.assistant(_raw(payload)))
+        return compact_evidence(self._application.assistant_evidence(_raw(payload)))
 
     def probe_reply(self, fen: str, candidate: str, reply: str,
                     history: list[str] | None = None, nodes: int = 40000) -> dict[str, Any]:
@@ -82,4 +83,20 @@ class ChessStudyHarness:
             payload["history"] = history
         report = self._application.probe_reply(_raw(payload))
         report["evidence_id"] = evidence_id({"schema": report["schema"]}, report)
+        return report
+
+    def adaptive_reply(self, fen: str, candidate: str, reply: str,
+                       history: list[str] | None = None) -> dict[str, Any]:
+        payload={"fen":fen,"candidate":candidate,"reply":reply}
+        if history is not None:payload["history"]=history
+        report=self._application.adaptive_reply(_raw(payload))
+        report["evidence_id"]=evidence_id({"schema":report["schema"]},report)
+        return report
+
+    def compare_policies(self, fen: str, candidate_a: str, candidate_b: str,
+                         history: list[str] | None = None, elo: int = 1800) -> dict[str, Any]:
+        payload={"fen":fen,"candidate_a":candidate_a,"candidate_b":candidate_b,"elo":elo}
+        if history is not None:payload["history"]=history
+        report=self._application.compare_policies(_raw(payload))
+        report["evidence_id"]=evidence_id({"schema":report["schema"]},report)
         return report
