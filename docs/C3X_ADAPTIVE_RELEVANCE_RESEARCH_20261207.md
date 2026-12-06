@@ -1,0 +1,20 @@
+# Adaptive acquisition and anchored reply relevance
+
+2026-12-07 KST. Research-only follow-up to [matched specificity](C3X_MATCHED_SPECIFICITY_RESEARCH_20261207.md). Both native diagnostics reacquire the same TWIC1673 frozen cohort and validate the archived receipt. No independent holdout or external AI-host evaluation.
+
+## Adaptive acquisition
+- product/c3x_adaptive_acquisition.py at 48079bfa, native experiment 73a5754a, workflow fef37d0a. CI [47702994184](https://github.com/WhoSia/C3X/actions/runs/47702994184) SUCCESS.
+- Same 207 candidate/reply pairs, pinned Stockfish16 NNUE. Baseline single forced 80k nodes; adaptive forced 40k, then post-pair 40k only if short. Keep complete first result, otherwise retain longer receipt; ties preserve first. No stitching scores or PVs. Same requested ceiling, not equal actual budget. Subsequent receipt validation hardened at 179f4f63; not part of the native run head.
+- Baseline: 127 complete paths, 16 complete triples, 4 roots with >=2 triples, 207 calls, 16,560,000 requested / 16,430,186 reported nodes. Adaptive: 157 complete paths, 32 triples, 8 roots, 292 calls (85 retries), 11,680,000 requested / 11,564,609 reported nodes. Adaptive-only complete 47, baseline-only 17. +14.49 percentage points full paths, -29.61% reported nodes; more engine calls. No wall-clock speed or explanation accuracy claim.
+- Artifact 16010286384 ZIP SHA256 af3433fdff05885421e75b3cf19c8bcf0ebb8437ad65193062e80eaee22c32b7; JSON c99b920eab06987bf3ae42958c80daf2ae5b2d10660d68e1a63cfbb8e464e4a3. Downloaded archive and JSON independently hashed, CRC clean.
+- Regret profile uses only forced search scores of the same convention within each branch (40k first stage vs 80k baseline), never mixes suffix scores. 67 comparable branches, 201 statuses, agreement 128/201; 40k within/outside/unresolved 56/76/69; 80k 56/74/71. Bound interval arithmetic is conditional on finite UCI reports, not certified true values. Mate and ambiguous reports withheld. Among 66 numerically classifiable shared top/second replies at 80k, 6 both within 30cp of sampled minimum, 38 at least one outside. Remaining 22 unresolved.
+
+## Candidate-specific relevance anchors
+- product/c3x_reply_regret.py 3309b80f, product/c3x_anchored_relevance.py 63665289, native experiment 16feaf0d, workflow 351ca84a. CI [47703171799](https://github.com/WhoSia/C3X/actions/runs/47703171799) SUCCESS.
+- 69 independent candidate-specific 40k searches; 47 selected replies already in shared menu, 22 outside. Each missing reply evaluated by same 40k forced search convention as original shared scores. 91 calls, 3,440,012 reported nodes.
+- 198 shared reply status comparisons with numeric intervals in both sets: within/outside/unresolved 56/75/67 before, 46/94/58 after. 20 statuses changed, 9 within-to-outside. A finite anchor can improve coverage, not establish minimax. Across 66 classified top/second shared replies, 5 both within, 42 at least one outside, 19 unresolved. Only 4 roots have at least one both-within reply. Top/random 3 both within, 46 outside, 14 unresolved across 63 classified. Unavailable non-CP cases excluded from these denominators, not treated as negative.
+- Artifact 16010615452 ZIP b51ac9aebe2594f4aee96617362331369e2a5cd8fb06028945400133bc496d38; JSON 36a63181eb035f0c0732def7be58ed207fb9babb146c0acf983adb94a7c8a8d3. Both hashes independently verified after download; CRC clean.
+- Regression [47703158142](https://github.com/WhoSia/C3X/actions/runs/47703158142): 228 Python and 18 JS passed.
+
+## Implications and next audit
+Adaptive acquisition is a promising research result on exposed data, not default promotion. Relevance of a shared reply is not guaranteed by its legality or shared UCI. product/c3x_qualified_effects.py separates matched directional contrasts into both-within, at-least-one-outside, unresolved, unavailable. Offline audit consumes the original specificity and anchored relevance receipts with pinned hashes; no new search. Do not interpret an observed effect in a weaker-reply stratum as an unconditional explanation of a move's preference. No UI changes or Drive archival/deletions.
