@@ -15,6 +15,17 @@ ledger and actual main before continuing in a new chat or agent session.
 - Keep UI, CLI, and MCP as adapters around a common application boundary.
   Local LLM integration is optional; no required provider or fine-tuned model.
 
+## Research-first execution (C3X 40)
+- Prioritize computer-science research in the model-independent harness: active
+  evidence acquisition, counterfactual search, strategic abstraction, claim
+  verification and comparative experiments. UI/visualization is a parallel
+  adapter track, not the main research bottleneck. Keep existing UI working.
+- Turn historical open problems into falsifiable hypotheses, executable
+  methods, matched baselines and actual receipts. Do not repeatedly substitute
+  architecture diagrams or speculative scoring for experiments. Native MCP
+  acceptance before promoting new tool capabilities; use exposed cases for
+  diagnostics and separate fresh cohorts for generalization.
+
 ## Development loop
 Discover -> Plan -> Execute -> Verify -> Iterate is the default, not an
 occasional report. Reassess multiple directions using 0..1 LIRA/JEV-style
