@@ -1,0 +1,93 @@
+name: C3X R89 human policy and native acceptance
+on:
+  push:
+    branches: [research/c3x-039-human-policy]
+    paths: ['.github/workflows/c3x-039-r89.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install chess==1.11.2 zstandard==0.23.0
+      - run: python harness/c3x_039_r89_human_source.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r89-source
+          path: R89_SOURCE.json
+  native:
+    needs: source
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy huggingface-hub
+      - run: |
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_*.py' -v
+          node --check product/c3x_assistant.js
+          node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs product/test_c3x_recall.cjs
+      - name: Acquire pinned Maia
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          git clone -q https://github.com/CSSLab/maia3.git /tmp/maia3
+          git -C /tmp/maia3 checkout --detach 1e13597c42d4858b7cfd7cfdae01e297263364b2
+          python -m pip install /tmp/maia3 --no-deps
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import shutil
+          shutil.copyfile(hf_hub_download(repo_id="UofTCSSLab/Maia3-5M",filename="maia3-5m.pt",revision="b6559de2398d7140b985f28fd2c19fb5e47ddabe"),"/tmp/maia3-5m.pt")
+          PY
+          echo 'ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f  /tmp/maia3-5m.pt' | sha256sum -c -
+      - name: Build original Stockfish16
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          echo '6458324545ef0f43b5a74de75c980e08413251247bba500d9befac113a43f325  /tmp/sf16/src/stockfish' | sha256sum -c -
+          echo '5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b  /tmp/sf16/src/nn-5af11540bbfe.nnue' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        if: needs.source.result == 'success'
+        with:
+          name: c3x-r89-source
+      - name: Evaluate frozen cohort
+        if: needs.source.result == 'success'
+        run: PYTHONPATH=product python harness/c3x_039_r89_human_eval.py --source R89_SOURCE.json --stockfish /tmp/sf16/src/stockfish --checkpoint /tmp/maia3-5m.pt --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue
+      - uses: actions/upload-artifact@v4
+        if: needs.source.result == 'success'
+        with:
+          name: c3x-r89-results
+          path: R89_RESULT.json
+      - name: Browser acceptance
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          PYTHONPATH=product python -u product/c3x_local_web.py --stockfish /tmp/sf16/src/stockfish --evaluation-mode nnue --nnue-file /tmp/sf16/src/nn-5af11540bbfe.nnue --maia-checkpoint /tmp/maia3-5m.pt --port 8765 >/tmp/assistant-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -60 /tmp/assistant-server.log' EXIT
+          for i in $(seq 1 120); do curl -fsS http://127.0.0.1:8765/api/health && break || sleep 0.5; done
+          node product/test_c3x_assistant_browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r89-native
+          path: |
+            assistant-receipt.json
+            assistant-fen.png
+            assistant-pgn.png
+            assistant-export.json
+          if-no-files-found: error
