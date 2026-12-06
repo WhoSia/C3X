@@ -42,6 +42,8 @@ Track B includes PGN replay, typed evidence, tactical/positional proxies and pro
 
 ## Active research
 
+- [R88 standalone recommendation and conditional plan](docs/C3X_038_R88_SINGLE_PLAN_RESULTS_20261207.md): original SF16 NNUE,24 no-foil roots,240 searches,96 sampled paths. R88B post-hoc replay finds identical follow-up across sampled replies4/24, shared attacked target4/4, repeated in separate PV2/4. PV first reply omitted10/24; sample not exhaustive. Practical Korean plan evidence, not unique engine cause or learner validation. TRACE-Chess direct comparator and Wilkins/Herbeck–Barth/Schut reading lineage reviewed.
+
 - [R87 / P25 general explanation and temporal evidence](docs/C3X_038_R87_P25_GENERAL_EXPLANATION_RESULTS_20261207.md): 24 completed-game roots, 1034 archived PV plies replayed, 16/24 delayed first differences, 9/24 transient differences; one observed reconvergence. Native Chromium PASS (6 cards, 12 focus switches, 6 comparisons, 12 replays, zero additional POSTs). Single-candidate presentation supported; standalone single-move search and semantic/learner validation HOLD.
 
 - [R86A/B completed human-candidate comparison](docs/C3X_038_R86A_B_RESULTS_20261207.md): 24 actual completed-game positions, 72 full Maia legal policies (2121 entries), 120 root searches plus 136 same-reply searches; 15/24 Maia1800 top1 disagrees with SF16, only3 of those exact stable E-ahead. 40 reply witnesses,12 legal asymmetries,3 support,1 counterexample,16 unresolved. Practical explanation first; product module exists, web UI and learner validation HOLD.
