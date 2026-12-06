@@ -1,0 +1,44 @@
+name: C3X qualified effects audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-qualified-effects.yml'
+      - 'product/c3x_qualified_effects*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: specificity-experiment
+          run-id: 47701979508
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/spec
+      - uses: actions/download-artifact@v4
+        with:
+          name: anchored-relevance
+          run-id: 47703171799
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/anchor
+      - name: Audit qualified effects
+        run: |
+          python product/c3x_qualified_effects_audit.py --specificity /tmp/spec/specificity-receipt.json --anchor /tmp/anchor/anchored-relevance-receipt.json
+          sha256sum qualified-effects-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qualified-effects
+          path: qualified-effects-receipt.json
+          if-no-files-found: error
