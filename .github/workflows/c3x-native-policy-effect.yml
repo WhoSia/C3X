@@ -1,0 +1,62 @@
+name: C3X native policy effect and replication
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-native-policy-effect.yml'
+      - 'product/native_c3x_policy_effect_experiment.py'
+      - 'product/c3x_policy_effect*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy huggingface-hub
+      - name: Reacquire pinned source and freeze disjoint split
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 90 'https://theweekinchess.com/zips/twic1673g.zip' -o /tmp/twic1673.zip
+          echo 'bce9991b7b5c299ec72bb72e90252a2c99a84f47917c6b68148384523a8ae71a  /tmp/twic1673.zip' | sha256sum -c -
+          python product/c3x_specificity_cohort.py /tmp/twic1673.zip /tmp/prior.json
+          echo '6179b6003a58132a092a5a4e8d4682cc1660d16f4d6e188496827eb967d090a4  /tmp/prior.json' | sha256sum -c -
+          python product/c3x_policy_effect_cohort.py /tmp/twic1673.zip /tmp/prior.json /tmp/policy-cohort.json
+          sha256sum /tmp/policy-cohort.json
+      - name: Acquire pinned Maia
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          git clone -q https://github.com/CSSLab/maia3.git /tmp/maia3
+          git -C /tmp/maia3 checkout --detach 1e13597c42d4858b7cfd7cfdae01e297263364b2
+          python -m pip install /tmp/maia3 --no-deps
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import shutil
+          shutil.copyfile(hf_hub_download(repo_id="UofTCSSLab/Maia3-5M",filename="maia3-5m.pt",revision="b6559de2398d7140b985f28fd2c19fb5e47ddabe"),"/tmp/maia3-5m.pt")
+          PY
+          echo 'ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f  /tmp/maia3-5m.pt' | sha256sum -c -
+      - name: Build original Stockfish16
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          echo '6458324545ef0f43b5a74de75c980e08413251247bba500d9befac113a43f325  /tmp/sf16/src/stockfish' | sha256sum -c -
+          echo '5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b  /tmp/sf16/src/nn-5af11540bbfe.nnue' | sha256sum -c -
+      - name: Native policy contrast and actual acquisition replication
+        run: |
+          python product/native_c3x_policy_effect_experiment.py --stockfish /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue --maia-checkpoint /tmp/maia3-5m.pt --cohort /tmp/policy-cohort.json
+          sha256sum policy-effect-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-effect-research
+          path: policy-effect-receipt.json
+          if-no-files-found: error
