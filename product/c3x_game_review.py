@@ -9,6 +9,7 @@ from c3x_counterfactual_graph import CounterfactualGraph,edge_text,conflict_text
 from c3x_relational_contrast import RelationalContrast,markdown as relation_markdown
 from c3x_legal_relation_responses import LegalRelationResponses,markdown as legal_response_markdown
 from c3x_strategy_narrative import narrative, markdown as narrative_markdown
+from c3x_strategy_timeline import build as build_timeline, markdown as timeline_markdown
 from c3x_rival_scout import select_distinct_rival
 from c3x_explain_two_moves import root_analysis, generate, make_markdown
 from c3x_concept_contrast import contrast, markdown_append, DESCRIPTIONS, METRIC_LIMITS, format_concept_value
@@ -90,6 +91,7 @@ def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
     deepest=str(report["forced_root_depths"][-1])
     cps=[exact_cp(r["forced_root_evaluations"][deepest]) for r in report["root_candidates"]]
     deepest_gap=None if any(x is None for x in cps) else cps[0]-cps[1]
+    timeline = build_timeline(b, branches)
     story = narrative(b, branches, deepest_gap_cp=deepest_gap)
     identity.check_narrative(story)
     receipt=EvidenceReceipt(identity,"CANDIDATE_COMPARISON","finite engine search and replayed rule facts")
@@ -119,8 +121,8 @@ def build_card(b, row, reason, engine, provenance=None, *, profile="quick"):
     return {"evidence_receipt":receipt.payload(),"candidate_hypotheses":hypotheses,"capture_graph":capture_graph,"relation_graph":relation_graph,"legal_relation_responses":legal_responses,"ply": row["ply"], "label": row["display_label"], "reason": reason,
                   "fen": row["fen_before"], "history_ply_count": len(b.move_stack),
                   "played_san": row["played_san"], "rival_san": row["rival_san"],
-                  "profile": profile, "facts": facts, "branches": branches, "engine_report": report, "narrative": story,
-                  "markdown": narrative_markdown(story) + "\n\n" + make_markdown(report) + "\n\n" + markdown_append(concepts) + "\n\n" + hypothesis_markdown(hypotheses,names) + "\n\n" + graph_md + "\n\n" + relation_markdown(relation_graph,names) + "\n\n" + legal_response_markdown(legal_responses,names)}
+                  "profile": profile, "facts": facts, "branches": branches, "engine_report": report, "narrative": story, "strategy_timeline": timeline,
+                  "markdown": timeline_markdown(timeline) + "\n\n" + narrative_markdown(story) + "\n\n" + make_markdown(report) + "\n\n" + markdown_append(concepts) + "\n\n" + hypothesis_markdown(hypotheses,names) + "\n\n" + graph_md + "\n\n" + relation_markdown(relation_graph,names) + "\n\n" + legal_response_markdown(legal_responses,names)}
 
 
 def review_game(pgn, engine, provenance=None, *, max_cards=6):
