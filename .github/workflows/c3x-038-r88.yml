@@ -1,0 +1,42 @@
+name: C3X R88 standalone recommendation
+on:
+  push:
+    branches: [research/c3x-038-r88-single-plan]
+    paths: ['.github/workflows/c3x-038-r88.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  single:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2
+      - run: PYTHONPATH=product python -m unittest discover -s product -p test_c3x_single_recommendation.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47680267988'
+          name: c3x-r86a-human-contrast
+          github-token: ${{ github.token }}
+          path: /tmp/r86a
+      - name: Build pinned original SF16
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          echo '5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b  /tmp/sf16/src/nn-5af11540bbfe.nnue' | sha256sum -c -
+      - run: PYTHONPATH=product python -u harness/c3x_038_r88_single_recommendation.py /tmp/r86a/R86A_RESULTS.json /tmp/sf16/src/stockfish public/R88_RESULTS.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r88-single-recommendation
+          path: public/R88_RESULTS.json
+          if-no-files-found: error
