@@ -1,6 +1,31 @@
 # C3X 0.39 — Stockfish Assistant
 2026-12-07 KST. Product-first user direction: build a usable companion, import strong prior methods into working code, then improve completeness and science. Do not remove historical results or redefine a successful search as a validated explanation.
 
+## Windows first-time checkout (PowerShell)
+
+Run only when local work is needed. From a new PowerShell window, with Git and Python 3.12 already installed:
+
+```powershell
+$Documents = [Environment]::GetFolderPath('MyDocuments')
+Set-Location -LiteralPath $Documents
+$Root = Join-Path $Documents 'C3X'
+if (-not (Test-Path -LiteralPath $Root)) {
+    git clone https://github.com/WhoSia/C3X.git $Root
+    if ($LASTEXITCODE -ne 0) { throw 'Clone failed' }
+} elseif (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) {
+    throw 'C3X exists but is not a Git checkout; do not overwrite it.'
+}
+Set-Location -LiteralPath $Root
+py -3.12 -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed' }
+& .\.venv\Scripts\python.exe -m pip install chess==1.11.2
+if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
+git status --short --branch
+git rev-parse HEAD
+```
+
+The base setup does not download Stockfish or any optional Maia/LLM model. Use the venv Python executable directly; no PowerShell execution-policy changes or venv activation are necessary. A private repository requires the user's normal Git authentication. For subsequent commands, start by setting the same Documents/C3X path. Do not reset, clean or overwrite a user's local checkout.
+
 ## Run locally
 Python 3.12 recommended. From repository root:
 ```sh
