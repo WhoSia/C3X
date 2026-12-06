@@ -1,6 +1,6 @@
 import unittest
 import chess
-from c3x_reply_selection import rank_replies
+from c3x_reply_selection import rank_replies, rank_target_replies, relevance_gated_selection
 
 B5 = "r1bqr1k1/pp1n1pbp/2p2np1/3p4/3Pp3/1PN1P1P1/PBPNQPBP/2KR3R b - - 1 11"
 
@@ -22,6 +22,20 @@ class ReplyRankingTests(unittest.TestCase):
         self.assertNotIn("h2h3",[x["reply"] for x in rows])
         with self.assertRaises(ValueError):
             rank_replies(b,"b7b5","b5b4","c3",chess.KNIGHT,["0000"])
+
+    def test_relevance_gate_keeps_top_and_limits_pool(self):
+        self.assertEqual(relevance_gated_selection(["a","b","c","d"],["x","d","c","b","a"],3),["a","d","c"])
+        self.assertEqual(relevance_gated_selection(["a","b"],["b","a"],1),["a"])
+        for engine,structural,k in [(["a","a"],["a"],1),(["a"],["b"],1),(["a"],["a"],2)]:
+            with self.assertRaises(ValueError):
+                relevance_gated_selection(engine,structural,k)
+
+    def test_target_ranking(self):
+        b=chess.Board(B5)
+        rows=rank_target_replies(b,"b7b5","c3",chess.KNIGHT,["h2h3"])
+        self.assertEqual(len(rows),38)
+        self.assertEqual(rows[0]["features"][0],1)
+        self.assertEqual(len({x["reply"] for x in rows}),38)
 
     def test_terminal_candidate(self):
         b=chess.Board()
