@@ -1108,6 +1108,28 @@
       "Q": 0.96,
       "gate": "AFFINE_PARITY_AND_PARAMETER_SENSITIVITY_DIAGNOSTIC_PASS_SEARCH_CAUSAL_HOLD",
       "evidence": "CI47710205942; 706/706 raw outputs exact,62 pairs,1984 permutations; signed Spearman .005901 vs absolute .967296, active absolute .646598; no physical edit or independent corpus"
+    },
+    {
+      "id": "A-C40-RECIPROCAL-NNUE-TRACE",
+      "scope": "15 exposed same-bucket candidate pairs across eight buckets; two reciprocal directions; ac1 and mixed0 trace-only native interventions",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.16,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "NATIVE_LAYER_LOCAL_INTERACTION_PASS_SEARCH_AND_SEMANTIC_HOLD",
+      "evidence": "CI47711458269 ac1 206 calls raw interaction0/30, synthetic bounded23/30; CI47711926797 mixed0 202 calls fc1 residue0/30, ac1 and raw fc2 30/30; exact integer identity, range-safe matching, Drive bytes verified; different selection criteria at sites; no search intervention"
+    },
+    {
+      "id": "A-C40-SIGNED-SUBSET-ORACLE",
+      "scope": "Exact local raw fc2 signed gap reconstruction, 62 exposed pairs; already observed target",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.15,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "EXACT_ORACLE_AND_NONUNIQUENESS_DIAGNOSTIC_PASS",
+      "evidence": "CI47712157528; k8 raw MAE20.74 vs magnitude295.50; 21 exact strictly compressed,10 exact multi-optimum cases; no predictor or semantic superiority"
     }
   ],
   "tasks": [
@@ -1962,12 +1984,12 @@
       "F": 0.84,
       "B": 0.65,
       "Q": 0.95,
-      "gate": "READOUT_LOCAL_SANITY_DIAGNOSTIC_PASS_NATIVE_MEDIATION_HOLD",
-      "reason": "Adebayo parameter sensitivity adaptation; exact archived readout parity, signed/absolute contrast and active-only control; preserve R82B/C prediction and R83A control negatives."
+      "gate": "NATIVE_RECIPROCAL_AC1_MIXED0_AND_SUBSET_ORACLE_PASS_SEARCH_MEDIATION_HOLD",
+      "reason": "Owned Zhang/Nanda source read; native reciprocal exact arithmetic and metric-only versus raw layer interaction separated; raw subset nonuniqueness. Preserve R82B/C prediction and R83A matched-control negative."
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
-  "selection_reason": "Actual native opt-in MCP, partial policy bounds and negative relevance tests motivate semantic, value and downstream evaluation rather than additional UI or indiscriminate feature counts.",
+  "selection_reason": "Native local activation exchange and output decomposition now verified, but physical intervention in ordinary evaluation/search and independent semantic transfer are still missing. Continue source-level and strategic portfolio research in parallel.",
   "transitions": [
     {
       "iteration": 1,
@@ -2554,5 +2576,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Use coherent bucket controls and range-aware matched native interventions; recover portfolio comparisons and policy tree scheduling; independently test explanation semantics, natural language and learning. Continue one-paper study and source custody separately."
+  "next": "Freeze exact-position ordinary evaluation intervention with hit counts and original/disabled/noop/sham controls; recover affordable joint goal portfolios; budget-aware recursive scheduling and independent explanation reconstruction. Study owned source bytes first; 00 in-place verified."
 }
