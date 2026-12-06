@@ -24,6 +24,11 @@ class PolicyBoundsTests(unittest.TestCase):
         self.assertAlmostEqual(rank_policy(["a","b"])["a"],2/3)
         self.assertEqual(event_set({"a":path(True,False)}),set())
         self.assertAlmostEqual(coverage(p,{"a":path(True,False)})["short_mass"],.5)
+    def test_near_unit_roundoff_does_not_escape_domain(self):
+        p={"a":.5000002,"b":.5000002}
+        result=effect_bounds(p,{"a":path(True),"b":path(True)},E)
+        self.assertEqual(result["lower"],1)
+        self.assertEqual(result["upper"],1)
     def test_bad_policy(self):
         for p in ({},{"a":float("nan")},{"a":.5},{"a":True},{"a":-1}):
             with self.assertRaises(ValueError):validate_policy(p)
