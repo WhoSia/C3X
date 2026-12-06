@@ -29,6 +29,10 @@ class ReviewTests(unittest.TestCase):
             receipt=card["evidence_receipt"];self.assertEqual(receipt["identity"]["history_uci"],[r["played_uci"] for r in result["timeline"][:card["ply"]-1]])
             self.assertEqual(card["engine_report"]["depth_stability"]["status"], "UNRESOLVED")
             self.assertTrue(all(x["pv"] for x in card["branches"]))
+            timeline=card["strategy_timeline"]
+            self.assertEqual(timeline["history_uci"],receipt["identity"]["history_uci"])
+            self.assertEqual([x["uci"] for x in timeline["roots"]],receipt["identity"]["pair"])
+            self.assertIn("추천수의 의미와 시간적 변화",card["markdown"])
         self.assertFalse(result["all_legal_moves_scored"])
         self.assertIn("대국 전체 복기",result["markdown"])
 
