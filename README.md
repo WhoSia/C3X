@@ -36,7 +36,7 @@ Parent 0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Act
 
 ## Current evidence and open frontier
 
-**C3X 40 research-first harness follow-up:** [native policy effects, adaptive replication and selective claims](docs/C3X_POLICY_EFFECT_RESEARCH_20261207.md) · [adaptive relevance](docs/C3X_ADAPTIVE_RELEVANCE_RESEARCH_20261207.md) · [matched specificity](docs/C3X_MATCHED_SPECIFICITY_RESEARCH_20261207.md) · [directional effects](docs/C3X_EFFECT_TRAJECTORY_RESEARCH_20261207.md). Native Stockfish + Maia3 policy contrasts now have missing-mass intervals and two positive adaptive-acquisition diagnostics. Scope is finite one-PV observations under declared policies; no causal or learner gate promotion. Research modules are not yet default MCP tools.
+**C3X 40 research-first harness follow-up:** [native policy effects, adaptive replication and selective claims](docs/C3X_POLICY_EFFECT_RESEARCH_20261207.md) · [adaptive relevance](docs/C3X_ADAPTIVE_RELEVANCE_RESEARCH_20261207.md) · [matched specificity](docs/C3X_MATCHED_SPECIFICITY_RESEARCH_20261207.md) · [directional effects](docs/C3X_EFFECT_TRAJECTORY_RESEARCH_20261207.md). Native Stockfish + Maia3 policy contrasts now have missing-mass intervals and two positive adaptive-acquisition diagnostics. Scope is finite one-PV observations under declared policies; no causal or learner gate promotion. Two research use cases now have [native opt-in MCP acceptance and a downstream policy-tree diagnostic](docs/C3X_RESEARCH_MCP_RECURSIVE_20261207.md); the default three-tool contract remains unchanged.
 
 | Finding | Evidence and scope |
 | --- | --- |
