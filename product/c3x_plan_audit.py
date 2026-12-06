@@ -6,7 +6,8 @@ the plan is impossible. Short PVs are reported separately as censored.
 from math import comb
 
 def has_witness(probe, action, square, piece):
-    return any(step["actor"] == "own" and (action is None or step["uci"] == action)
+    return any(step["actor"] == "own" and step["ply"] >= 3
+               and (action is None or step["uci"] == action)
                and any(t["square"] == square and t["piece"] == piece
                        for t in step["targets"])
                for step in probe["line"]["targets"])
