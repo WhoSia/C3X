@@ -192,7 +192,7 @@ function renderBrief(parent,card,plan){
 function renderStrategyTimeline(parent,card){
   const t=card.strategy_timeline,p=card.engine_report.root_candidates.map(x=>x.move_uci);
   const identity=card.evidence_receipt?.identity;
-  if(t?.schema!=="c3x-strategy-timeline-v1"||t.fen!==card.fen||!identity||
+  if(t?.schema!=="c3x-strategy-timeline-v1"||t.fen!==card.fen||!identity||t.origin_fen!==identity.origin_fen||!Array.isArray(t.roots)||
      JSON.stringify(t.history_uci)!==JSON.stringify(identity.history_uci)||
      JSON.stringify(t.roots.map(x=>x.uci))!==JSON.stringify(p))return;
   const panel=add(parent,"div","","facts");panel.id="strategyTimeline";
@@ -229,7 +229,8 @@ function renderStrategyTimeline(parent,card){
     add(answer,"p",t.scope+".","muted");
   }
   for(const [key,label] of choices){const b=button(tabs,label,()=>show(key));b.dataset.focus=key}
-  show("0");
+  const selected=card.engine_report.root_candidates.findIndex(x=>x.move_uci===current?.scout?.scout_candidates?.[0]?.uci);
+  show(String(selected>=0?selected:0));
 }
 function selectPly(ply){
   current=result.timeline.find(r=>r.ply===ply);
