@@ -19,7 +19,7 @@ const {chromium}=require("playwright"),fs=require("fs");
   }
   await page.locator("#fen").fill("r1bqr1k1/pp1n1pbp/2p2np1/3p4/3Pp3/1PN1P1P1/PBPNQPBP/2KR3R b - - 1 11");
   await page.locator("#manual").fill("a7a5");await page.locator("#question").fill("왜 이 수를 추천하는가?");
-  const a=await run();if(!a.candidates.some(c=>c.uci==="a7a5"&&c.labels.includes("직접 선택")))throw Error("manual");
+  const a=await run();if(a.candidates[0].san!=="b5"||!a.candidates[0].shared_plans.some(p=>p.uci==="b5b4"&&p.square==="c3")||!a.explanation.includes("b4"))throw Error("missing recurring plan");if(!a.candidates.some(c=>c.uci==="a7a5"&&c.labels.includes("직접 선택")))throw Error("manual");
   const before=posts;await page.locator("#candidates button").last().click();await page.locator("#focus .line button").first().click();
   if(!(await page.locator("#boardNote").innerText()).includes("1반수 이후")||posts!==before)throw Error("replay");
   await page.locator("#resetBoard").click();await page.locator("#candidates button").first().click();
