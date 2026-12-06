@@ -36,6 +36,19 @@ inflation. Do not call unrun tests passed; preserve negative results.
 Prefer actual development and research over routine micro-instrumentation.
 Do not use GitHub Actions bots to write commits; CI is read-only verification.
 
+## Literature and study discipline
+- Study owned primary-source bytes first. Verify Drive ID, version, hash,
+  relevant pages, figures and tables before writing a formal shared Paper
+  Study Note. Separate source reading from implementation and verification.
+- Missing papers belong in the single canonical 00_MISSING_LITERATURE.txt,
+  not new formal study notes. Attempt lawful full-text acquisition first;
+  keep unacquired items in the register. Do not duplicate a shared note.
+- Update the existing Drive file in place, preserve unrelated entries,
+  normalize UTF-8 BOM/LF and consecutive numbering, and download again to
+  verify the resulting bytes. Never create a parallel remote missing register.
+- Preserve the existing partial Adebayo draft as a preliminary record, not
+  completed study, until primary bytes are actually acquired.
+
 ## Windows and archives
 - User checkout is Documents/C3X (Windows PowerShell 5.1; Python 3.12 venv
   already initialized as of e5700aac). Give PowerShell only when the user
