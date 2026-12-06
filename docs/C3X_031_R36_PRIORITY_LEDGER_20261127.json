@@ -1042,6 +1042,17 @@
       "Q": 0.96,
       "gate": "CONCRETE_CONDITIONAL_WITNESS_PASS_GENERAL_PLAN_HOLD",
       "evidence": "CI47685576265;4/24 repeated own action, shared target4/4, main PV recurrence2/4, PV first reply included14/24. b5-b4 attacks c3 knight, Bxe6-Rd7 attacks c7 queen. Not exhaustive or causal."
+    },
+    {
+      "id": "B-P26-NATIVE-ASSISTANT",
+      "scope": "Two exposed completed-game positions, native SF16 NNUE + pinned Maia3-5M, actual HTTP and Chromium",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.2,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "PRODUCT_NATIVE_PASS_LLM_QUALITY_LEARNER_HOLD",
+      "evidence": "CI47686970085:169 Python,18 JS;17 searches,540320 nodes,6 candidate entries;PV reply coverage all candidates,2 POSTs,0 additional replay POST,0 JS errors,JSON export and history verified. b5-b4 target at varying ply5/7;3/3 knight relocation. No full TRACE replication or LLM execution."
     }
   ],
   "tasks": [
@@ -1840,11 +1851,11 @@
       "F": 0.88,
       "B": 0.56,
       "Q": 0.96,
-      "gate": "R88_STANDALONE_NATIVE_AND_PLAN_WITNESS_PASS_UI_RELEVANCE_LEARNER_HOLD",
-      "reason": "R88 actual no-foil recommendation and two-layer paths; R88B recurring concrete follow-up, integrated Korean output with contracts; next fresh cohort and meaningful plan abstraction, root PV reply union, selective consequential response tests and UI."
+      "gate": "P26_NATIVE_ASSISTANT_PASS_LLM_RECURSIVE_QUALITY_HOLD",
+      "reason": "User product-first directive; independent recommendation, optional Maia and foil, actual browser, conditional plan and replay, native acceptance. Next installation and question-quality, real local LLM, recursive baseline and fresh positions."
     }
   ],
-  "selected": "0.38 ACTIVE: T56 general strategic explanation and transfer, T51 response relevance, T53 learner transfer, T28 Maia optional salience. TRACE-Chess direct baseline; no new micro-instrumentation absent specific reason.",
+  "selected": "0.39 ACTIVE: T56 practical Stockfish assistant and prior-art implementation first, T51/T53 relevance and transfer in parallel, T28 Maia optional. Preserve original science gates; no default micro-instrumentation.",
   "selection_reason": "User correction: pair comparison is a special case, not the project's scope. R87 reuses previous trajectories and P25 adds focused presentation with no extra searches. Need standalone recommendation explanation and meaningful strategy selection.",
   "transitions": [
     {
@@ -2422,7 +2433,15 @@
       "to": "R88_STANDALONE_NATIVE_AND_PLAN_WITNESS_PASS_UI_RELEVANCE_LEARNER_HOLD",
       "evidence": "CI47685298711 native240 queries, CI47685576265 posthoc witness, CI47685768696 integrated contracts",
       "limit": "exposed cohort, sampled replies, no independent semantic or human validation"
+    },
+    {
+      "iteration": 39,
+      "task": "R36-T56",
+      "from": "R88_STANDALONE_NATIVE_AND_PLAN_WITNESS_PASS_UI_RELEVANCE_LEARNER_HOLD",
+      "to": "P26_NATIVE_ASSISTANT_PASS_LLM_RECURSIVE_QUALITY_HOLD",
+      "evidence": "CI47686747694 and CI47686970085 native browser; actual Maia and SF16; 169+18 tests",
+      "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Fresh completed-game quiet and tactical cohort, matched PV-only/TRACE-like evidence baselines, PV reply union and counterexamples; distinguish same strategic goal realized by different moves; standalone UI and expert relevance/learner tests. Preserve historical negatives and study/Harvest source boundaries."
+  "next": "Ship usable local assistant; simplify Windows installation, actual LLM single-call and recursive comparison, expand practical explanation features on fresh completed games, test arbitrary questions and learner transfer."
 }
