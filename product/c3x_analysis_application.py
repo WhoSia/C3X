@@ -23,6 +23,7 @@ from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
 from c3x_assistant_questions import answer_question
 from c3x_focused_probe import probe_request, execute_probe
+from c3x_research_application import contrast_request, adaptive_probe, policy_contrast
 from c3x_request_contracts import assistant_request
 from c3x_request_contracts import (SCHEMA, MAX_POST_BYTES, MAX_PGN_REQUEST_BYTES,
     request_payload, rival_request_payload, pgn_import_payload, legal_request, review_request)
@@ -191,7 +192,32 @@ class AnalysisApplication:
         report["history"] = req.get("history")
         return report
 
-    def assistant(self,raw):
+    def adaptive_reply(self,raw):
+        req,board,child,candidate,reply=probe_request(raw)
+        if req["nodes"]!=40000:
+            raise ValueError("ADAPTIVE_FIXED_BUDGET")
+        with self._sessions.session() as (engine,provenance):
+            report=adaptive_probe(board,child,candidate,reply,engine)
+        return {"schema":"c3x-adaptive-reply-v1","fen":board.fen(en_passant="fen"),
+                "history":req.get("history"),"candidate":candidate.uci(),"reply":reply.uci(),
+                "engine_provenance":provenance,**report}
+
+    def compare_policies(self,raw):
+        req,board,a,b=contrast_request(raw)
+        policies=None
+        if self._human_policy is not None:
+            policies=[]
+            for m in (a,b):
+                child=board.copy(stack=True);child.push(m)
+                policies.append(self._human_policy(child,req["elo"]))
+        with self._sessions.session() as (engine,provenance):
+            report=policy_contrast(board,a,b,engine,policies,req["elo"])
+        report["engine_provenance"]=provenance
+        report["history"]=req.get("history")
+        report["elo"]=req["elo"] if policies is not None else None
+        return report
+
+    def assistant_evidence(self,raw):
         req,b=assistant_request(raw)
         policy=self._human_policy(b,req["elo"]) if self._human_policy is not None else None
         with self._sessions.session() as (engine,provenance):
@@ -201,9 +227,13 @@ class AnalysisApplication:
         report["history_supplied"]="history" in req
         report["question"]=req["question"]
         report["question_answer"]=answer_question(report,req["question"])
+        return report
+
+    def assistant(self,raw):
+        report=self.assistant_evidence(raw)
         report["explanation"]=assistant_summary(report)
         report["language_status"]="DETERMINISTIC"
-        report["language_prompt"]=assistant_prompt(report,req["question"])
+        report["language_prompt"]=assistant_prompt(report,report["question"])
         if self._language_model is not None:
             try:
                 answer=self._language_model(report["language_prompt"])
