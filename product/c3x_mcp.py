@@ -6,7 +6,7 @@ from c3x_analysis_application import AnalysisApplication, NativeEngineSessions
 from c3x_explain_two_moves import evaluation_profile
 from c3x_harness import ChessStudyHarness
 
-def build_server(harness: ChessStudyHarness):
+def build_server(harness: ChessStudyHarness, *, research=False):
     mcp = FastMCP("C3X chess study")
 
     @mcp.tool()
@@ -39,6 +39,27 @@ def build_server(harness: ChessStudyHarness):
         """
         return harness.probe_reply(fen, candidate, reply, history, nodes)
 
+    if research:
+        @mcp.tool()
+        def adaptive_reply(fen: str, candidate: str, reply: str,
+                           history: list[str] | None = None) -> dict[str, Any]:
+            """Experimental offline-study probe: 40k requested nodes, with one
+            40k suffix search if the first PV is short. Preserve both receipts
+            and their distinct score origins. Maximum requested 80k, not a
+            hard node cap. No live-game assistance or causal guarantee."""
+            return harness.adaptive_reply(fen,candidate,reply,history)
+
+        @mcp.tool()
+        def compare_policies(fen: str, candidate_a: str, candidate_b: str,
+                             history: list[str] | None = None, elo: int = 1800) -> dict[str, Any]:
+            """Experimental offline-study comparison of two explicitly chosen
+            legal candidates. Candidate-specific engine top two and optional
+            human-policy top two, adaptive probes, eight-ply directional
+            effects, and missing-mass intervals. Maximum 720k requested
+            nodes per call, not a hard node cap. Engine ranks are synthetic
+            conditional weights; human policy is a model estimate. One PV
+            per reply; no causal, universal strategic or learner claim."""
+            return harness.compare_policies(fen,candidate_a,candidate_b,history,elo)
     return mcp
 
 def main():
@@ -47,6 +68,7 @@ def main():
     p.add_argument("--evaluation-mode", choices=("classical", "nnue"), default="classical")
     p.add_argument("--nnue-file")
     p.add_argument("--maia-checkpoint")
+    p.add_argument("--research", action="store_true", help="Enable experimental bounded study tools")
     args = p.parse_args()
     profile = evaluation_profile(args.evaluation_mode, args.nnue_file)
     policy = None
@@ -55,7 +77,7 @@ def main():
         policy = MaiaPolicy(args.maia_checkpoint)
     app = AnalysisApplication(NativeEngineSessions(args.stockfish, profile),
                               human_policy=policy)
-    build_server(ChessStudyHarness(app)).run(transport="stdio")
+    build_server(ChessStudyHarness(app), research=args.research).run(transport="stdio")
 
 if __name__ == "__main__":
     main()
