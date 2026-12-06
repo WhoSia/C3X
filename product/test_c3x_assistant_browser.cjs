@@ -14,6 +14,8 @@ const {chromium}=require("playwright"),fs=require("fs");
    if(!d.candidates.some(c=>c.labels.includes("Maia 후보")))throw Error("Maia candidate absent");
    if(new Set(d.candidates.map(c=>c.uci)).size!==d.candidates.length)throw Error("duplicate");
    if(d.candidates.some(c=>c.main.uci.length>1&&!c.replies.some(r=>r.reply_uci===c.main.uci[1])))throw Error("PV reply omitted");
+   const p=d.human_portfolio;if(!p||p.new_mass+1e-9<p.old_mass||p.new_extra_count>2||p.new_union.length!==d.candidates.length||p.new_union.some(u=>!d.candidates.some(c=>c.uci===u)))throw Error("human portfolio");
+   for(const r of d.candidates[0].replies.filter(r=>r.line.uci.length>=3)){const c=r.human_continuation;if(!c||c.engine_move!==r.line.uci[2]||c.engine_probability<0||c.engine_probability>1||c.engine_rank<1||c.engine_rank>c.legal_moves)throw Error("human continuation");}
    if((await page.locator("#best").innerText())!==d.candidates[0].san)throw Error("render");
    return d;
   }
