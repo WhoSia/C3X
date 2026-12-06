@@ -28,6 +28,17 @@ def build_server(harness: ChessStudyHarness):
         Maia, when configured, estimates human choice, not best play."""
         return harness.analyze_position(fen, history, manual, elo, nodes, question)
 
+    @mcp.tool()
+    def probe_reply(fen: str, candidate: str, reply: str,
+                    history: list[str] | None = None, nodes: int = 40000) -> dict[str, Any]:
+        """Investigate one specified legal candidate and opponent reply for offline
+        study or completed-game review only. One forced-reply search, with a
+        root-mover score and replay-grounded evidence. Nodes is 40000 or 120000
+        (requested, not a hard limit). This does not rank all other replies.
+        Supply standard-start history only when known and matching the FEN.
+        """
+        return harness.probe_reply(fen, candidate, reply, history, nodes)
+
     return mcp
 
 def main():
