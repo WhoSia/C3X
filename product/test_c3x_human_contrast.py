@@ -22,7 +22,7 @@ class HumanContrastTests(unittest.TestCase):
         self.assertIn("입증하지 못했다",render_ko(packet))
         with self.assertRaises(ValueError):contrast(b,"a2a4","a2a3",{"1800":p},{"a2a4":{"10000":score("a2a3",10)},"a2a3":{"10000":score("a2a3",0)}})
     def test_same_queen_move_pin(self):
-        from c3x_038_r86b_response_witness import illegal_reason
+        from c3x_human_contrast import illegal_reason
         b=chess.Board("8/3r1p2/2R1pkp1/8/3r1P2/Q6P/5P2/6K1 w - - 3 51")
         a=b.copy();a.push_san("Qc3")
         c=b.copy();c.push_san("Qe3")
