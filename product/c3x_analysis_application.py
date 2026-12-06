@@ -20,6 +20,8 @@ from c3x_evidence_strategy_commentary import annotate as source_plan_commentary,
 from c3x_rival_scout import select_distinct_rival
 from c3x_game_review import review_game, build_card
 from c3x_plan_coach import produce as produce_plan_coach
+from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
+from c3x_request_contracts import assistant_request
 from c3x_request_contracts import (SCHEMA, MAX_POST_BYTES, MAX_PGN_REQUEST_BYTES,
     request_payload, rival_request_payload, pgn_import_payload, legal_request, review_request)
 
@@ -90,14 +92,17 @@ class Route:
 
 class AnalysisApplication:
     """Use cases receive validated inputs and depend only on the session port."""
-    def __init__(self, sessions: EngineSessions, analysis_profile="quick"):
+    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None):
         depth_profile(analysis_profile)
         self._sessions=sessions
         self._analysis_profile=analysis_profile
+        self._human_policy=human_policy
+        self._language_model=language_model
 
     def routes(self):
         return {
             "/api/legal":Route(legal_request),
+            "/api/assistant":Route(self.assistant),
             "/api/pgn":Route(pgn_import_payload,MAX_PGN_REQUEST_BYTES),
             "/api/rival":Route(self.rival),
             "/api/analyze":Route(self.analyze),
@@ -175,3 +180,24 @@ class AnalysisApplication:
             report=produce_plan_coach(board,a.uci(),b.uci(),engine)
             report["engine_provenance"]=provenance
             return report
+
+    def assistant(self,raw):
+        req,b=assistant_request(raw)
+        policy=self._human_policy(b,req["elo"]) if self._human_policy is not None else None
+        with self._sessions.session() as (engine,provenance):
+            report=assistant_analyze(b,engine,policy=policy,manual=req.get("manual"),nodes=req["nodes"])
+            report["engine_provenance"]=provenance
+        report["elo"]=req["elo"] if policy is not None else None
+        report["question"]=req["question"]
+        report["explanation"]=assistant_summary(report)
+        report["language_status"]="DETERMINISTIC"
+        report["language_prompt"]=assistant_prompt(report,req["question"])
+        if self._language_model is not None:
+            try:
+                answer=self._language_model(report["language_prompt"])
+                if not isinstance(answer,str) or not answer.strip():raise ValueError("ASSISTANT_LLM_EMPTY")
+                report["model_explanation"]=answer
+                report["language_status"]="MODEL_DRAFT_UNVERIFIED"
+            except (OSError,RuntimeError,ValueError,TimeoutError):
+                report["language_status"]="MODEL_UNAVAILABLE_DETERMINISTIC_RETAINED"
+        return report
