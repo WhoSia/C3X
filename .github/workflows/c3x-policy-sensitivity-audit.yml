@@ -1,0 +1,37 @@
+name: C3X policy sensitivity audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-policy-sensitivity-audit.yml'
+      - 'product/c3x_policy_sensitivity*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-effect-research
+          run-id: 47703976157
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/policy
+      - name: Policy family sensitivity audit
+        run: |
+          python product/c3x_policy_sensitivity_audit.py /tmp/policy/policy-effect-receipt.json
+          sha256sum policy-sensitivity-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-sensitivity-audit
+          path: policy-sensitivity-audit.json
+          if-no-files-found: error
