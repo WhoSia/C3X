@@ -18,4 +18,6 @@ class LocalOllama:
             answer=result.get("response")
             if not isinstance(answer,str) or not answer.strip():raise RuntimeError("ASSISTANT_LLM_EMPTY")
             return answer
+        except http.client.HTTPException as exc:
+            raise RuntimeError("ASSISTANT_LLM_TRANSPORT") from exc
         finally:conn.close()
