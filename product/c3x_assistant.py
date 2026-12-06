@@ -105,7 +105,7 @@ def summarize(p):
     for r in best["replies"]:
         seq=r["line"]["san"];out.append(f"상대 {r['reply']}에는 "+(" ".join(seq[2:])+"로 이어지는 수순을 관측했습니다." if len(seq)>2 else "후속 수가 관측되지 않았습니다."))
     out.append(f"직후 합법 응수 {best['legal_replies']}개 중 {len(best['replies'])}개를 따로 분석했습니다.")
-    if len(p["candidates"])>1:out.append("\\n다른 후보와 비교 (동일 예산의 개별 강제 탐색)")
+    if len(p["candidates"])>1:out.append("\n다른 후보와 비교 (동일 예산의 개별 강제 탐색)")
     for c in p["candidates"][1:]:
         text=f"{c['san']} {score_text(c['score'])} / {best['san']} {score_text(best['score'])}."
         a,z=best["main"],c["main"];n=min(len(a["material_delta"]),len(z["material_delta"]))
@@ -114,7 +114,7 @@ def summarize(p):
         text+=" 대표 수순: "+" ".join(z["san"])+"."
         out.append(text)
     out.append("기물값 합은 엔진 평가와 다릅니다. 표본 수순의 사실과 해석을 구분했으며 전체 응수에 대한 강제 결과는 아닙니다.")
-    return "\\n".join(out)
+    return "\n".join(out)
 
 def prompt(p,question=""):
     import json
