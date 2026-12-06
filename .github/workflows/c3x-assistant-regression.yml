@@ -1,0 +1,33 @@
+name: C3X assistant regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'product/**'
+      - '.github/workflows/c3x-assistant-regression.yml'
+  pull_request:
+    paths:
+      - 'product/**'
+      - '.github/workflows/c3x-assistant-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: c3x-assistant-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy huggingface-hub
+      - run: PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_*.py' -v
+      - run: |
+          node --check product/c3x_assistant.js
+          node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs product/test_c3x_recall.cjs
