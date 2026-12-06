@@ -36,6 +36,8 @@ Parent 0.34 — *Contrastive Opportunity Portfolios & Strategic Tradeoffs.* [Act
 
 ## Current evidence and open frontier
 
+**C3X 40 research-first harness follow-up:** [native policy effects, adaptive replication and selective claims](docs/C3X_POLICY_EFFECT_RESEARCH_20261207.md) · [adaptive relevance](docs/C3X_ADAPTIVE_RELEVANCE_RESEARCH_20261207.md) · [matched specificity](docs/C3X_MATCHED_SPECIFICITY_RESEARCH_20261207.md) · [directional effects](docs/C3X_EFFECT_TRAJECTORY_RESEARCH_20261207.md). Native Stockfish + Maia3 policy contrasts now have missing-mass intervals and two positive adaptive-acquisition diagnostics. Scope is finite one-PV observations under declared policies; no causal or learner gate promotion. Research modules are not yet default MCP tools.
+
 | Finding | Evidence and scope |
 | --- | --- |
 | P2 predictor | [Negative prospective transport](docs/C3X_031_P2_TWIC1670_TRUE_NATIVE_TRANSPORT_RESULTS_20261121.md): 7/128 flips, M2 Brier .06217 vs M0 .05288. No exposed-cohort retuning as substitute for new evidence. |
