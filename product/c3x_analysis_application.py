@@ -22,6 +22,7 @@ from c3x_game_review import review_game, build_card
 from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
 from c3x_assistant_questions import answer_question
+from c3x_focused_probe import probe_request, execute_probe
 from c3x_request_contracts import assistant_request
 from c3x_request_contracts import (SCHEMA, MAX_POST_BYTES, MAX_PGN_REQUEST_BYTES,
     request_payload, rival_request_payload, pgn_import_payload, legal_request, review_request)
@@ -182,6 +183,14 @@ class AnalysisApplication:
             report["engine_provenance"]=provenance
             return report
 
+    def probe_reply(self, raw):
+        req, board, child, candidate, reply = probe_request(raw)
+        with self._sessions.session() as (engine, provenance):
+            report = execute_probe(board, child, candidate, reply, req["nodes"], engine)
+            report["engine_provenance"] = provenance
+        report["history"] = req.get("history")
+        return report
+
     def assistant(self,raw):
         req,b=assistant_request(raw)
         policy=self._human_policy(b,req["elo"]) if self._human_policy is not None else None
@@ -189,6 +198,7 @@ class AnalysisApplication:
             report=assistant_analyze(b,engine,policy=policy,manual=req.get("manual"),nodes=req["nodes"])
             report["engine_provenance"]=provenance
         report["elo"]=req["elo"] if policy is not None else None
+        report["history_supplied"]="history" in req
         report["question"]=req["question"]
         report["question_answer"]=answer_question(report,req["question"])
         report["explanation"]=assistant_summary(report)
