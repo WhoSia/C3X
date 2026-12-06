@@ -71,7 +71,7 @@ def render_ko(p):
     if r:
         out.append(f"상대가 {' 또는 '.join(r['first_reply_san'])}로 대응한 관측 분기에서 모두 {r['san']}가 후속 수로 등장한다.")
         for t in r["new_attacks_in_all_paths"]:
-            out.append(f"{r['san']} 직후 이동 기물이 {t['square']}의 상대 {t['piece']}을 새로 기하학적으로 공격한다. 관측 경로 {r['paths']}개 중 {t['next_reply_moves_target_count']}개에서 상대는 바로 그 기물을 움직였다.")
+            out.append(f"{r['san']} 직후 이동 기물이 {t['square']}에 있는 상대 {t['piece']}에 새로운 공격선을 만든다. 관측 경로 {r['paths']}개 중 {t['next_reply_moves_target_count']}개에서 상대는 바로 그 기물을 움직였다.")
         if r["main_pv_occurrences"]:
             out.append("별도의 주 변형에서도 같은 착수가 "+", ".join(map(str,r["main_pv_occurrences"]))+"반수째 등장한다.")
     else:out.append("조사한 응수에 공통인 바로 다음 우리 수는 확인되지 않았다. 분기별 계획을 따로 본다.")
