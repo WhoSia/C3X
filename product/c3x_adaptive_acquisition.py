@@ -26,11 +26,16 @@ def acquire(policy: AcquisitionPolicy, forced: Callable, suffix: Callable):
     """Execute first search; retry only a short nonterminal continuation.
     Both callbacks must already be bound to the same validated candidate/reply.
     """
-    first=forced(policy.first_nodes)
+    def checked(callback,n):
+        p=callback(n)
+        if p["nodes_requested"]!=n or len(p["line"]["uci"])<2 or p["engine_calls"] not in (0,1) or p["reported_nodes"]<0:
+            raise ValueError("ACQUISITION_RECEIPT")
+        return p
+    first=checked(forced,policy.first_nodes)
     attempts=[{"method":"forced","receipt":first}]
     def size(p):return len(p["line"]["uci"])
     if size(first)<policy.horizon and first.get("terminal") is None:
-        second=suffix(policy.retry_nodes)
+        second=checked(suffix,policy.retry_nodes)
         if second["line"]["uci"][:2]!=first["line"]["uci"][:2]:
             raise ValueError("ACQUISITION_PAIR_MISMATCH")
         attempts.append({"method":"post_pair","receipt":second})
