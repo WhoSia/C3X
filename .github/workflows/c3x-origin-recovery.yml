@@ -1,0 +1,49 @@
+name: C3X origin recovery audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-origin-recovery.yml'
+      - 'product/c3x_origin_recovery_audit.py'
+      - 'product/c3x_legal_affordances.py'
+      - 'product/c3x_board_qa.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy huggingface-hub
+      - name: Reacquire pinned source and freeze disjoint split
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 90 'https://theweekinchess.com/zips/twic1673g.zip' -o /tmp/twic1673.zip
+          echo 'bce9991b7b5c299ec72bb72e90252a2c99a84f47917c6b68148384523a8ae71a  /tmp/twic1673.zip' | sha256sum -c -
+          python product/c3x_specificity_cohort.py /tmp/twic1673.zip /tmp/prior.json
+          echo '6179b6003a58132a092a5a4e8d4682cc1660d16f4d6e188496827eb967d090a4  /tmp/prior.json' | sha256sum -c -
+          python product/c3x_policy_effect_cohort.py /tmp/twic1673.zip /tmp/prior.json /tmp/policy-cohort.json
+          sha256sum /tmp/policy-cohort.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-effect-research
+          run-id: 47703976157
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/policy
+      - name: Recover and compare shallow legal witnesses and temporal forecasts
+        run: |
+          python product/c3x_origin_recovery_audit.py --receipt /tmp/policy/policy-effect-receipt.json --cohort /tmp/policy-cohort.json
+          sha256sum origin-recovery-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origin-recovery-audit
+          path: origin-recovery-audit.json
+          if-no-files-found: error
