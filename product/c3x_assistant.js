@@ -25,7 +25,7 @@ function focus(i){
  for(const r of c.replies){add(p,"h3","상대 "+r.reply);replayLine(p,r.line)}
 }
 function render(d){report=d;$("result").classList.remove("hidden");$("welcome").classList.add("hidden");$("best").textContent=d.candidates[0].san;$("meta").textContent=d.engine_provenance.engine_name+" · "+d.engine_provenance.evaluation_mode+" · "+d.engine_calls+"회 탐색 · "+(d.policy_available?"Maia "+d.elo:"Maia 미설치")+" · "+d.language_status;
- $("answer").textContent=d.explanation;$("modelSection").classList.toggle("hidden",!d.model_explanation);$("model").textContent=d.model_explanation||"";
+ const qa=d.question_answer; $("answer").textContent=(qa&&qa.text?"질문에 대한 기본 해설기 응답\n"+qa.text+"\n\n일반 분석\n":"")+d.explanation;$("modelSection").classList.toggle("hidden",!d.model_explanation);$("model").textContent=d.model_explanation||"";
  const p=$("candidates");p.replaceChildren();
  d.candidates.forEach((c,i)=>{const x=add(p,"div","","candidate row"),b=button(x,c.san,()=>focus(i));b.dataset.i=i;add(x,"span",score(c.score),"score");add(x,"span",c.labels.join(" / ")+(c.human_probability===null?"":" · Maia "+(100*c.human_probability).toFixed(1)+"%"),"tag")});
  focus(0);draw(d.fen);$("boardNote").textContent="분석 전 국면";
@@ -36,7 +36,7 @@ function selectPosition(){const x=positions[Number($("position").value)];if(!x)r
 $("position").addEventListener("change",selectPosition);$("fen").addEventListener("input",()=>{history=null;clear();draw($("fen").value.trim());$("boardNote").textContent="직접 입력 국면"});
 $("resetBoard").addEventListener("click",()=>{draw(report?report.fen:$("fen").value.trim());$("boardNote").textContent="분석 전 국면"});
 async function copy(s){try{await navigator.clipboard.writeText(s);status("복사 완료")}catch(e){status("복사 실패: "+e.message)}}
-$("copy").addEventListener("click",()=>{if(report)copy(report.model_explanation||report.explanation)});
+$("copy").addEventListener("click",()=>{if(report){const qa=report.question_answer;copy((qa&&qa.text?qa.text+"\n\n":"")+report.explanation)}});
 $("copyPrompt").addEventListener("click",()=>{if(report)copy(report.language_prompt)});
 $("export").addEventListener("click",()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="c3x-analysis.json";a.click();URL.revokeObjectURL(url)});
 draw($("fen").value);
