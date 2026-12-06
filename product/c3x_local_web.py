@@ -27,6 +27,8 @@ from c3x_analysis_application import AnalysisApplication, NativeEngineSessions, 
 FRONTEND = Path(__file__).with_name("c3x_board.html")
 ORIGIN_POLICY = "same-origin-localhost-only"
 STATIC_ASSETS = {
+    "/assistant":("c3x_assistant.html","text/html; charset=utf-8"),
+    "/c3x_assistant.js":("c3x_assistant.js","text/javascript; charset=utf-8"),
     "/":("c3x_board.html","text/html; charset=utf-8"),
     "/review":("c3x_game_review.html","text/html; charset=utf-8"),
     "/c3x_board.js":("c3x_board.js","text/javascript; charset=utf-8"),
@@ -37,12 +39,19 @@ STATIC_ASSETS = {
 }
 
 
-def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, analysis_profile="quick"):
+def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, analysis_profile="quick", *, maia_checkpoint=None, ollama_model=None, ollama_port=11434):
     """Composition root; local transport does not own chess use cases."""
     depth_profile(analysis_profile)
     profile=evaluation_profile(evaluation_mode,nnue_file)
     sessions=NativeEngineSessions(engine_path,profile)
-    return create_http_handler(AnalysisApplication(sessions,analysis_profile),
+    human_policy=language_model=None
+    if maia_checkpoint:
+        from c3x_assistant_maia import MaiaPolicy
+        human_policy=MaiaPolicy(maia_checkpoint)
+    if ollama_model:
+        from c3x_assistant_llm import LocalOllama
+        language_model=LocalOllama(ollama_model,ollama_port)
+    return create_http_handler(AnalysisApplication(sessions,analysis_profile,human_policy=human_policy,language_model=language_model),
                                profile,analysis_profile)
 
 
@@ -148,11 +157,14 @@ def main():
     parser.add_argument("--evaluation-mode",choices=("classical","nnue"),default="classical")
     parser.add_argument("--nnue-file",help="Exact pinned SF16 NNUE, required for nnue mode")
     parser.add_argument("--analysis-profile",choices=("quick","audit"),default="quick")
+    parser.add_argument("--maia-checkpoint",help="Optional pinned Maia3-5m checkpoint")
+    parser.add_argument("--ollama-model",help="Optional local Ollama model name")
+    parser.add_argument("--ollama-port",type=int,default=11434)
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         raise ValueError("P3_INVALID_LOCAL_PORT")
     with ThreadingHTTPServer(("127.0.0.1", args.port),
-                             create_handler(args.stockfish,args.evaluation_mode,args.nnue_file,args.analysis_profile)) as server:
+                             create_handler(args.stockfish,args.evaluation_mode,args.nnue_file,args.analysis_profile,maia_checkpoint=args.maia_checkpoint,ollama_model=args.ollama_model,ollama_port=args.ollama_port)) as server:
         print("C3X_P3_LOCAL_WEB_READY http://127.0.0.1:" + str(args.port),
               flush=True)
         server.serve_forever(poll_interval=0.2)
