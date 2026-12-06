@@ -92,12 +92,18 @@ def audit(native,readout):
         counts["same_bucket_pairs"]+=1
         # Compare original readout with shuffled coefficient vectors.
         # |delta activation| is exactly invariant to this parameter control.
+        active=[i for i,x in enumerate(d) if x!=0]
+        counts["active_coordinates"]+=len(active)
         controls=[]
         for _ in range(REPEATS):
             wp=w.copy();rng.shuffle(wp);cp=contribution(wp,d)
             controls.append({"signed_rank":spearman(c,cp),
                              "absolute_rank":spearman(list(map(abs,c)),list(map(abs,cp))),
-                             "output_delta_changed":sum(cp)!=target})
+                             "output_delta_changed":sum(cp)!=target,
+                             "active_absolute_rank":spearman([abs(c[i]) for i in active],[abs(cp[i]) for i in active]) if len(active)>=2 else None,
+                             "active_signed_rank":spearman([c[i] for i in active],[cp[i] for i in active]) if len(active)>=2 else None,
+                             "top4_overlap":len(set(top(c,4))&set(top(cp,4)))/4,
+                             "active_sign_agreement":sum((c[i]>0)-(c[i]<0)==(cp[i]>0)-(cp[i]<0) for i in active)/len(active) if active else None})
         # Evaluate ranking methods using the same real contributions when
         # retaining channels. Absolute gap error is not necessarily monotone
         # because positive and negative terms can cancel.
@@ -109,11 +115,11 @@ def audit(native,readout):
                 error=abs(target-sum(c[i] for i in top(values,k)))
                 errors[name][str(k)]=error
                 agg[name+"_k"+str(k)].append(error)
-        for name in ("signed_rank","absolute_rank"):
+        for name in ("signed_rank","absolute_rank","active_absolute_rank","active_signed_rank","top4_overlap","active_sign_agreement"):
             agg[name].append(summarize([x[name] for x in controls])["mean"])
         agg["changed_fraction"].append(sum(x["output_delta_changed"] for x in controls)/REPEATS)
         agg["activation_control_rank"].append(spearman(list(map(abs,d)),list(map(abs,d))))
-        rows.append({"case":r["case"],"bucket":a["meta"][0],"gap_raw":target,
+        rows.append({"case":r["case"],"bucket":a["meta"][0],"gap_raw":target,"active_coordinates":len(active),
                      "controls":controls,"errors":errors})
     if counts["verified_children"]!=706:raise ValueError("XAI_ARCHIVE_COUNT")
     return {"summary":{"counts":dict(counts),"metrics":{k:summarize(v) for k,v in agg.items()},
