@@ -1,10 +1,19 @@
 """Model-independent chess study tools around the existing application port."""
+import hashlib
 import json
 from typing import Any
 from c3x_request_contracts import legal_request
 
 def _raw(data):
     return json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+def evidence_id(context, evidence):
+    """Content address of observed evidence and exact study context, not a proof."""
+    payload = json.dumps({"context": context, "evidence": evidence},
+                         ensure_ascii=False, allow_nan=False, sort_keys=True,
+                         separators=(",", ":")).encode("utf-8")
+    return "sha256:" + hashlib.sha256(payload).hexdigest()
+
 
 def _compact_line(line):
     return {k: line[k] for k in ("uci", "san", "events", "material_delta", "targets")}
@@ -23,9 +32,16 @@ def compact_evidence(report):
             "repeated": c["repeated"], "shared_plans": c["shared_plans"],
             "recurring_targets": c.get("recurring_targets", []),
         })
+    context = {"fen": report["fen"], "history": report["history"],
+               "history_supplied": report.get("history_supplied", False),
+               "engine_provenance": report["engine_provenance"],
+               "nodes_per_root": report["nodes_per_root"]}
+    for c in candidates:
+        c["evidence_id"] = evidence_id(context, c)
     return {
         "schema": "c3x-harness-evidence-v1", "fen": report["fen"],
-        "history": report["history"], "best": report["best"],
+        "history": report["history"], "history_supplied": report.get("history_supplied", False),
+        "best": report["best"],
         "recommendation_score": report["recommendation_score"],
         "engine_provenance": report["engine_provenance"],
         "nodes_per_root": report["nodes_per_root"],
@@ -58,3 +74,12 @@ class ChessStudyHarness:
         if manual is not None:
             payload["manual"] = manual
         return compact_evidence(self._application.assistant(_raw(payload)))
+
+    def probe_reply(self, fen: str, candidate: str, reply: str,
+                    history: list[str] | None = None, nodes: int = 40000) -> dict[str, Any]:
+        payload = {"fen": fen, "candidate": candidate, "reply": reply, "nodes": nodes}
+        if history is not None:
+            payload["history"] = history
+        report = self._application.probe_reply(_raw(payload))
+        report["evidence_id"] = evidence_id({"schema": report["schema"]}, report)
+        return report
