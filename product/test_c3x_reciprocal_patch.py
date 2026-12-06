@@ -1,5 +1,5 @@
 import unittest
-from c3x_reciprocal_patch import design,patch,negate,dot,metric_report,train_scale
+from c3x_reciprocal_patch import design,patch,negate,dot,metric_report,train_scale,mixed0_design
 
 class ReciprocalPatchTests(unittest.TestCase):
     def test_donor_and_control_in_both_directions(self):
@@ -29,6 +29,17 @@ class ReciprocalPatchTests(unittest.TestCase):
         self.assertEqual(r["raw_recovery"]["full"],1)
         self.assertAlmostEqual(r["bounded_recovery"]["full"],1)
         with self.assertRaises(ValueError):metric_report(500,1000,{**v,"joint":501},100)
+    def test_earlier_layer_and_raw_interaction(self):
+        a=[60]*30;b=a.copy();b[0]=100;b[3]=25
+        p=mixed0_design(a,b,"mixed")
+        self.assertEqual(p["selected"],[0,3])
+        self.assertEqual(patch(a,p["deltas"]["full"],30),b)
+        self.assertEqual(patch(b,negate(p["deltas"]["full"]),30),a)
+        self.assertIn("matched",p["deltas"])
+        d={"sham":0,"single_1":20,"single_2":30,"joint":70,"full":100}
+        r=metric_report(100,200,d,100,expect_affine=False)
+        self.assertEqual(r["raw_interaction"],20)
+        with self.assertRaises(ValueError):metric_report(100,200,d,100)
     def test_zero_denominator_and_no_fake_restoration(self):
         v={"sham":0,"single_1":20,"single_2":-20,"joint":0,"full":0}
         r=metric_report(100,100,v,1)
