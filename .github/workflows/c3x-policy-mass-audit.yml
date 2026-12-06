@@ -1,0 +1,38 @@
+name: C3X policy mass scheduler audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-policy-mass-audit.yml'
+      - 'product/c3x_mass_scheduler*.py'
+      - 'product/c3x_policy_claims.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: policy-effect-research
+          run-id: 47703976157
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/policy
+      - name: Restricted-pool equal-query audit
+        run: |
+          python product/c3x_mass_scheduler_audit.py /tmp/policy/policy-effect-receipt.json --sha256 8b50f0f252c20d083f6acce1fba9dee2ff2f8e085c1f72e82b8878b781086ea6
+          sha256sum mass-scheduler-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mass-scheduler-audit
+          path: mass-scheduler-audit.json
+          if-no-files-found: error
