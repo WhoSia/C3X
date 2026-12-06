@@ -19,7 +19,13 @@ def illegal_reason(b,m):
     if p is None or p.color!=b.turn:return "출발 칸에 상대의 이동 가능한 기물이 없다."
     q=b.piece_at(m.to_square)
     if q is not None and q.color==b.turn:return "도착 칸에 상대 자신의 기물이 있다."
-    if b.is_pseudo_legal(m):return "이 수를 두면 이동하는 쪽의 킹이 공격받는다."
+    if b.is_pseudo_legal(m):
+        color=b.turn;after=b.copy(stack=True);after.push(m);king=after.king(color)
+        attackers=sorted(after.attackers(not color,king)) if king is not None else []
+        if attackers:
+            labels=", ".join(chess.square_name(s)+"의 "+PIECE_NAMES[after.piece_at(s).piece_type] for s in attackers)
+            return f"{chess.square_name(m.from_square)}의 {PIECE_NAMES[p.piece_type]}을 {chess.square_name(m.to_square)}로 옮기면 {labels}이(가) {chess.square_name(king)}의 킹을 공격하므로 불가능하다."
+        return "이 수를 두면 이동하는 쪽의 킹이 공격받는다."
     return "이 기물의 현재 이동 규칙과 경로에서 합법적이지 않다."
 def score_at(e,b,color,n):
     if b.is_game_over(claim_draw=False):return {"kind":"TERMINAL","cp":None,"bound":"none","pv_uci":[],"actual_nodes":0,"result":b.result(claim_draw=False)}
