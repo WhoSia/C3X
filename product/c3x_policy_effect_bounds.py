@@ -52,7 +52,7 @@ def effect_bounds(probabilities, observations, event):
         else:
             miss.append(p)
     h,m,s,u=map(math.fsum,(hit,miss,short,unsearched))
-    return {"lower":h,"upper":min(1,h+s+u),"hit_mass":h,"observed_absent_mass":m,
+    return {"lower":min(1,h),"upper":min(1,h+s+u),"hit_mass":h,"observed_absent_mass":m,
             "short_mass":s,"unsearched_mass":u,"observed_mass":h+m,
             "conditional_observed_rate":h/(h+m) if h+m>0 else None}
 
