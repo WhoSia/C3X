@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/c3x-native-research-mcp.yml'
       - 'product/native_c3x_research_mcp.py'
+      - 'product/native_c3x_recursive_policy_experiment.py'
+      - 'product/c3x_recursive_policy_bounds.py'
       - 'product/c3x_research_application.py'
       - 'product/c3x_mcp.py'
       - 'product/c3x_harness.py'
@@ -49,8 +51,14 @@ jobs:
         run: |
           python product/native_c3x_research_mcp.py --stockfish /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue --maia-checkpoint /tmp/maia3-5m.pt
           sha256sum research-mcp-receipt.json
+      - name: Two opponent decisions diagnostic
+        run: |
+          python product/native_c3x_recursive_policy_experiment.py --stockfish /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue --maia-checkpoint /tmp/maia3-5m.pt
+          sha256sum recursive-policy-receipt.json
       - uses: actions/upload-artifact@v4
         with:
           name: research-mcp-acceptance
-          path: research-mcp-receipt.json
+          path: |
+            research-mcp-receipt.json
+            recursive-policy-receipt.json
           if-no-files-found: error
