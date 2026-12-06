@@ -72,10 +72,11 @@ local end-to-end testing is necessary.
 
 Domain tests use an explicit fixture engine. The optional SDK regression
 starts a real stdio subprocess, negotiates a session, lists tools and calls
-all three tools with success and invalid-input checks. This does not validate
-real Stockfish on MCP or any particular AI host. Native engine/MCP acceptance,
-host tool-use quality, latency, and explanation/learner outcomes are separate
-gates. Use for offline analysis, not active competitive games.
+all three tools with success and invalid-input checks. The fixture regression alone does not validate real Stockfish.
+Native Stockfish16 NNUE over MCP is now verified on two exposed positions;
+see [native diagnostic and conditional-plan robustness results](C3X_NATIVE_MCP_PLAN_ROBUSTNESS_20261207.md).
+Host tool-use quality, Windows runtime, latency across environments, and
+explanation/learner outcomes are separate gates. Use for offline analysis, not active competitive games.
 
 ## Next research
 
