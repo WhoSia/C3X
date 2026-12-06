@@ -7,6 +7,8 @@ Updated 2026-12-07. [Canonical Notion lab](https://app.notion.com/p/3c4ef561cf92
 
 **[Quickstart · actual local chess assistant](docs/C3X_039_ASSISTANT_QUICKSTART_20261207.md)** — use `/assistant` on the local server. Input FEN or a completed PGN; Stockfish recommendation, optional Maia candidates, conditional replies, Korean explanation, board replay and JSON export. Optional local Ollama single-call synthesis; deterministic mode needs no LLM. Native browser acceptance verified; model quality and human learning not yet measured.
 
+**[AI Harness · MCP tools](docs/C3X_AI_HARNESS.md)** — model-independent, local chess-study tools for AI hosts using the same analysis application as the browser. MCP is optional; language models consume compact evidence rather than becoming the engine of record. Read [AGENTS.md](AGENTS.md) before continuing development.
+
 ## Research question
 
 How can C3X communicate the chess knowledge behind any engine-recommended move, including its purpose, conditional plans, alternatives, temporal divergence and reconvergence, and transferable lessons? Explaining marginal preferences is one important special case, not the full success criterion.
