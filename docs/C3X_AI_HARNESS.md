@@ -26,12 +26,32 @@ not a claim that v1 is the newest SDK. The base browser does not need MCP.
   offline study or completed-game position; manual is a legal UCI alternative.
   Use 40000 or 120000 nodes per root search; total work is separately reported.
   Optional Maia profile requires configured model files.
+- `probe_reply(fen, candidate, reply, history?, nodes=40000)`: validate both
+  UCI moves before acquiring the engine and search only the specified reply
+  from the position after the candidate. The returned score is reoriented
+  to the original side to move (including mate signs and score bounds).
+  The result is `c3x-reply-probe-v1`, with requested/reported nodes and one
+  engine search; the requested node count is not a hard cap.
 
 Results use `c3x-harness-evidence-v1` for analysis. Preserve engine provenance,
 root-mover score perspective, recommendation vs forced score, candidate lines,
 sampled/legal reply counts, material changes and geometric attack witnesses.
 Frames and local LLM drafts are deliberately excluded. Evidence is not a proof
 of engine causal mechanisms, strategy intent or human learning.
+
+Candidate records and probe reports carry `sha256:` evidence identifiers
+computed over canonical JSON and study context. They identify the actual
+content, not just the move: changed provenance, position, history or evidence
+can produce a new ID. They do not provide persistent retrieval or independent
+validation. `history_supplied` distinguishes unknown history from an explicitly
+supplied standard-start history; do not pass an empty history to a non-starting
+FEN when prior moves are unknown. A probe uses null history when not supplied.
+
+A host can first call `analyze_position`, inspect sampled continuations and
+then use `probe_reply` when a particular legal reply is missing. This is an
+explicit targeted exploration primitive, not yet an automatic search policy or
+cross-call session budget. Scores from independent constrained and unconstrained
+searches need not match.
 
 ## Local integration
 
@@ -52,15 +72,15 @@ local end-to-end testing is necessary.
 
 Domain tests use an explicit fixture engine. The optional SDK regression
 starts a real stdio subprocess, negotiates a session, lists tools and calls
-both tools with success and invalid-input checks. This does not validate
+all three tools with success and invalid-input checks. This does not validate
 real Stockfish on MCP or any particular AI host. Native engine/MCP acceptance,
 host tool-use quality, latency, and explanation/learner outcomes are separate
 gates. Use for offline analysis, not active competitive games.
 
 ## Next research
 
-Question-conditioned evidence selection; targeted counterfactual reply
-queries under a shared search budget; stable evidence IDs and claim grounding;
+Automatic question-conditioned evidence selection; shared cross-call search
+budgets; persistent evidence lookup and claim grounding;
 compare PV-only, structured single-call, and recursive synthesis under matched
 engine and model budgets. Keep Maia optional and compare against engine-only
 baselines. Preserve the research and product tracks and follow AGENTS.md.
