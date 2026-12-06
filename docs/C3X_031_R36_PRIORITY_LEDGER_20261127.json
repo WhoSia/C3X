@@ -1020,6 +1020,28 @@
       "Q": 0.97,
       "gate": "NATIVE_BROWSER_PASS_STANDALONE_SEARCH_LEARNER_HOLD",
       "evidence": "CI47683997226 SUCCESS;158 Python,18 Node;6 cards,12 focus switches,6 comparisons,12 replays,0 extra POSTs,0 JS errors. Not standalone single-move search or human study."
+    },
+    {
+      "id": "A-R88-STANDALONE-RECOMMENDATION",
+      "scope": "24 exposed completed-game roots, original SF16 NNUE, 40k root plus depth8 k2 partial two-layer tree",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.3,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "ACTUAL_STANDALONE_NATIVE_PASS_PLAN_RELEVANCE_HOLD",
+      "evidence": "CI47685298711;240 searches,1572051 reported nodes,96 five-ply paths,144/2237 sampled reply slots at72 visited opponent nodes; none exhaustive. Root recommendation repeats24/24. No foil, no independent validation."
+    },
+    {
+      "id": "A-R88B-CONDITIONAL-PLAN-WITNESS",
+      "scope": "Posthoc all24 R88 archived roots, identical own UCI after sampled first replies and new occupied enemy target",
+      "E": 0.99,
+      "C": 0.95,
+      "G": 0.2,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "CONCRETE_CONDITIONAL_WITNESS_PASS_GENERAL_PLAN_HOLD",
+      "evidence": "CI47685576265;4/24 repeated own action, shared target4/4, main PV recurrence2/4, PV first reply included14/24. b5-b4 attacks c3 knight, Bxe6-Rd7 attacks c7 queen. Not exhaustive or causal."
     }
   ],
   "tasks": [
@@ -1818,11 +1840,11 @@
       "F": 0.88,
       "B": 0.56,
       "Q": 0.96,
-      "gate": "R87_TEMPORAL_REPLAY_P25_NATIVE_BROWSER_PASS_STANDALONE_SEARCH_LEARNER_HOLD",
-      "reason": "Explicit broader user goal; R87 archive replay and P25 focus UI verified. Next actual independent single-move analysis, consequential branch selection, quiet positional cases, semantic and learner tests."
+      "gate": "R88_STANDALONE_NATIVE_AND_PLAN_WITNESS_PASS_UI_RELEVANCE_LEARNER_HOLD",
+      "reason": "R88 actual no-foil recommendation and two-layer paths; R88B recurring concrete follow-up, integrated Korean output with contracts; next fresh cohort and meaningful plan abstraction, root PV reply union, selective consequential response tests and UI."
     }
   ],
-  "selected": "0.38 ACTIVE: T56 general strategic explanation and transfer, T28 full policy calibration optional salience, T51 response relevance, T53 learner transfer. Prior micro-instrumentation optional only when justified by a specific question.",
+  "selected": "0.38 ACTIVE: T56 general strategic explanation and transfer, T51 response relevance, T53 learner transfer, T28 Maia optional salience. TRACE-Chess direct baseline; no new micro-instrumentation absent specific reason.",
   "selection_reason": "User correction: pair comparison is a special case, not the project's scope. R87 reuses previous trajectories and P25 adds focused presentation with no extra searches. Need standalone recommendation explanation and meaningful strategy selection.",
   "transitions": [
     {
@@ -2392,7 +2414,15 @@
       "to": "R87_TEMPORAL_REPLAY_P25_NATIVE_BROWSER_PASS_STANDALONE_SEARCH_LEARNER_HOLD",
       "evidence": "CI47683726129 replay1034 plies; CI47683997226 actual browser12 focus/6 compare/12 replay/0 extra POST",
       "limit": "exposed corpus, paired search backend, relevance and learner unvalidated"
+    },
+    {
+      "iteration": 38,
+      "task": "R36-T56",
+      "from": "R87_TEMPORAL_REPLAY_P25_NATIVE_BROWSER_PASS_STANDALONE_SEARCH_LEARNER_HOLD",
+      "to": "R88_STANDALONE_NATIVE_AND_PLAN_WITNESS_PASS_UI_RELEVANCE_LEARNER_HOLD",
+      "evidence": "CI47685298711 native240 queries, CI47685576265 posthoc witness, CI47685768696 integrated contracts",
+      "limit": "exposed cohort, sampled replies, no independent semantic or human validation"
     }
   ],
-  "next": "Standalone completed-game recommendation analysis with no foil, branch-specific own response and future plan, selective consequential divergence/response tests, independent explanation corpus and human evaluation vs PV-only and concept guidance. Preserve R86/R87 scope; no unnecessary low-level analysis."
+  "next": "Fresh completed-game quiet and tactical cohort, matched PV-only/TRACE-like evidence baselines, PV reply union and counterexamples; distinguish same strategic goal realized by different moves; standalone UI and expert relevance/learner tests. Preserve historical negatives and study/Harvest source boundaries."
 }
