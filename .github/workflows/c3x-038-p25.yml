@@ -1,0 +1,50 @@
+name: C3X P25 general explanation native browser
+on:
+  push:
+    branches: [research/c3x-038-general-explanation]
+    paths: ['.github/workflows/c3x-038-p25.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2
+      - run: |
+          PYTHONPATH=product python -m unittest discover -s product -p 'test_c3x_*.py' -v
+          node --check product/c3x_game_review.js
+          node --test product/test_c3x_study_store.cjs product/test_c3x_review_brief.cjs product/test_c3x_recall.cjs
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '44872473600'
+          name: c3x031-p2-pinned-SF16-native-source-build-no-treatments
+          github-token: ${{ github.token }}
+          path: /tmp/p8
+      - run: |
+          set -euo pipefail
+          chmod +x /tmp/p8/c3x031-p2-SF16-pre-R33-reference
+          echo '78cae269c73eb080c8a508e839dcde15ce48888b3fc4317fa3311de49e5ee7bb  /tmp/p8/c3x031-p2-SF16-pre-R33-reference' | sha256sum -c -
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          PYTHONPATH=product python -u product/c3x_local_web.py --stockfish /tmp/p8/c3x031-p2-SF16-pre-R33-reference --port 8765 >/tmp/p25-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 50); do curl -fsS http://127.0.0.1:8765/api/health && break || sleep 0.2; done
+          node product/test_c3x_p25_browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-p25-browser
+          path: |
+            p25-receipt.json
+            p25-browser.png
+          if-no-files-found: error
