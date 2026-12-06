@@ -1,0 +1,32 @@
+name: C3X R88B conditional plan witness
+on:
+  push:
+    branches: [research/c3x-038-r88-single-plan]
+    paths: ['.github/workflows/c3x-038-r88b.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2
+      - run: PYTHONPATH=product python -m unittest discover -s product -p test_c3x_conditional_plan_witness.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          repository: WhoSia/C3X
+          run-id: '47685298711'
+          name: c3x-r88-single-recommendation
+          github-token: ${{ github.token }}
+          path: /tmp/r88
+      - run: PYTHONPATH=product python -u harness/c3x_038_r88b_plan_witness.py /tmp/r88/R88_RESULTS.json public/R88B_RESULTS.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3x-r88b-plan-witness
+          path: public/R88B_RESULTS.json
+          if-no-files-found: error
