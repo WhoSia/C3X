@@ -1097,6 +1097,17 @@
       "Q": 0.95,
       "gate": "NATIVE_STRUCTURED_PROXY_PASS_TEXT_HUMAN_HOLD",
       "evidence": "CI47708378593 113 searches; four candidate branches at two exposed roots; mean point scores .533087/.546304/.566884, one bound final per condition; not independent learning or paper reproduction"
+    },
+    {
+      "id": "A-C40-NNUE-XAI-SANITY",
+      "scope": "Fixed historical same-bucket native NNUE ac1 pairs and isolated raw fc2 weights; offline permutation controls",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.12,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "AFFINE_PARITY_AND_PARAMETER_SENSITIVITY_DIAGNOSTIC_PASS_SEARCH_CAUSAL_HOLD",
+      "evidence": "CI47710205942; 706/706 raw outputs exact,62 pairs,1984 permutations; signed Spearman .005901 vs absolute .967296, active absolute .646598; no physical edit or independent corpus"
     }
   ],
   "tasks": [
@@ -1939,9 +1950,23 @@
       "Q": 0.94,
       "gate": "NATIVE_TWO_DECISION_DIAGNOSTIC_PASS",
       "reason": "CI47706163504 six of16 event status changes; one-PV and two-decision estimands distinct."
+    },
+    {
+      "id": "R36-T60",
+      "track": "A",
+      "action": "Revisit XAI model-dependence, matched reciprocal NNUE activation intervention, output/search mediation and concept probe selectivity; integrate existing SARFA/SHAP/causal abstraction results",
+      "V": 0.99,
+      "N": 0.88,
+      "X": 0.82,
+      "U": 0.95,
+      "F": 0.84,
+      "B": 0.65,
+      "Q": 0.95,
+      "gate": "READOUT_LOCAL_SANITY_DIAGNOSTIC_PASS_NATIVE_MEDIATION_HOLD",
+      "reason": "Adebayo parameter sensitivity adaptation; exact archived readout parity, signed/absolute contrast and active-only control; preserve R82B/C prediction and R83A control negatives."
     }
   ],
-  "selected": "0.39 ACTIVE: research-first C3X 40 continuation, T57 historical affordance/value and R65 portfolios, T58 prior-art reconstruction and model factuality, T59 recursive acquisition in parallel; preserve Track A intervention and Track B human gates.",
+  "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
   "selection_reason": "Actual native opt-in MCP, partial policy bounds and negative relevance tests motivate semantic, value and downstream evaluation rather than additional UI or indiscriminate feature counts.",
   "transitions": [
     {
@@ -2529,5 +2554,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Recover joint affordable opportunities on candidate-specific policies; prospectively test source-disjoint near-equal and moderate cases; compare equally furnished structured and language strategy guidance with independent referee; develop bounded recursive frontier scheduling. No causal/learner promotion."
+  "next": "Use coherent bucket controls and range-aware matched native interventions; recover portfolio comparisons and policy tree scheduling; independently test explanation semantics, natural language and learning. Continue one-paper study and source custody separately."
 }
