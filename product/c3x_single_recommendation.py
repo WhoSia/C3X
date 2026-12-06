@@ -85,8 +85,13 @@ def explain(board,engine,nodes=40000,k=2,depth=8):
     main=build(board,[{"san":rec["san"],"pv":frames_from_uci(board,rec["pv"]),"replies":[]}])
     result=common_consequences(board,paths)
     ledger=tree["source_work_estimate"]
-    return {"schema":"c3x-r88-standalone-recommendation-v1","recommendation":rec,"timeline":main,"tree":tree,
+    packet = {"schema":"c3x-r88-standalone-recommendation-v1","recommendation":rec,"timeline":main,"tree":tree,
             "paths":paths,"coverage":coverage,"consequences":result,
             "engine_queries":1+ledger["opponent_queries"]+ledger["player_queries"],
             "reported_nodes":rec["nodes"]+ledger["opponent_multipv_nodes_estimate"]+ledger["player_nodes"],
             "scope":"observed engine recommendation and partial contingent continuations; not an optimality, causal, or learner certificate"}
+
+    from c3x_conditional_plan_witness import compile_plan,render_ko
+    packet["plan_witness"]=compile_plan(board,packet)
+    packet["ko"]=render_ko(packet["plan_witness"])
+    return packet
