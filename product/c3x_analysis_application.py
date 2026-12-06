@@ -185,7 +185,7 @@ class AnalysisApplication:
         req,b=assistant_request(raw)
         policy=self._human_policy(b,req["elo"]) if self._human_policy is not None else None
         with self._sessions.session() as (engine,provenance):
-            report=assistant_analyze(b,engine,policy=policy,manual=req.get("manual"),nodes=req["nodes"])
+            report=assistant_analyze(b,engine,policy=policy,manual=req.get("manual"),nodes=req["nodes"],follow_policy=(lambda pos:self._human_policy(pos,req["elo"])) if policy is not None else None)
             report["engine_provenance"]=provenance
         report["elo"]=req["elo"] if policy is not None else None
         report["question"]=req["question"]
