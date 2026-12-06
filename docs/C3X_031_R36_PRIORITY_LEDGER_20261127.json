@@ -1,6 +1,6 @@
 {
   "schema": "c3x-r36-priority-v1",
-  "date": "2026-11-27",
+  "date": "2026-12-07",
   "scale": "ordinal anchored estimates; not probabilities; null=unknown",
   "base": "c4efc97438f31763dc63b93e33969da96d88dd95",
   "policy": "gate then Pareto, explicit bottleneck tie-break; no weighted sum",
@@ -976,6 +976,28 @@
       "Q": 0.97,
       "gate": "FULL_REPLY_COVERAGE_PASS_VALUE_RELEVANCE_HOLD",
       "evidence": "CI47355484983; 770 probes,3852439 nodes,503 CP/256 bound/11 mate. Exact gap both1/13; no positive exact penalty. Post-hoc interval tightening17/26 certified zero incl7 identical sets,5 uncertain,4 nonfinite; no positive lower bound. Finite search, not minimax proof."
+    },
+    {
+      "id": "A-R86A-FULL-LEGAL-MAIA-POLICY",
+      "scope": "24 exposed completed-game positions, 3 skill labels, exact frozen Maia3 checkpoint and SF16",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.31,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "ACTUAL_FULL_POLICY_PASS_POPULATION_CALIBRATION_HOLD",
+      "evidence": "CI47680267988,72 full distributions,2121 legal entries, mass error <=1.81e-7; 1800 top1 vs SF9/24, 15 disagree, only3 exact E-ahead; 120 searches. No actual motive or intended rating calibration."
+    },
+    {
+      "id": "A-R86B-CONDITIONAL-RESPONSE-CONTRAST",
+      "scope": "24 exposed fixed pairs; first opponent replies from forced40k PVs, same-reply tests 10k/40k",
+      "E": 0.98,
+      "C": 0.94,
+      "G": 0.2,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "CONDITIONAL_WITNESS_PASS_COMPLETE_REASON_HOLD",
+      "evidence": "CI47680494646;40 witnesses,136 searches,12 legality asymmetries,3 supports,1 counterexample,16 unresolved. Concrete Qc3 vs Qe3 pin; finite conditional evidence not global causal reason."
     }
   ],
   "tasks": [
@@ -1382,8 +1404,8 @@
       "F": 0.77,
       "B": 0.54,
       "Q": 0.91,
-      "gate": "READY_DESIGN",
-      "reason": "R63 11 omitted entries and wide policy-TV bounds, conditional-share misleading at low joint mass; archival top-k inadequate for full distribution."
+      "gate": "R86A_ACTUAL_FULL_POLICY_PASS_CALIBRATION_HOLD",
+      "reason": "72 exact legal policies; no top-k omission. 24 elite completed-game positions not intended skill validation; next independent human-rating cohort."
     },
     {
       "id": "R36-T29",
@@ -1762,10 +1784,24 @@
       "Q": 0.95,
       "gate": "R84_WITNESS_READY_PRODUCT_IMPLEMENTATION_HOLD",
       "reason": "Exact R84 witness supports new explanation of alternatives, no strategic value or learner effectiveness certification. Use existing evidence graph and native browser acceptance."
+    },
+    {
+      "id": "R36-T56",
+      "track": "B",
+      "action": "P25 human question mode: completed PGN, user-selected or Maia-supported foil, strongest measured rival, concise contrastive Korean explanation grounded in specific relevant replies, positional tradeoffs and evidence; evaluate usefulness vs PV-only",
+      "V": 0.99,
+      "N": 0.93,
+      "X": 0.8,
+      "U": 0.99,
+      "F": 0.88,
+      "B": 0.56,
+      "Q": 0.96,
+      "gate": "R86A_B_OFFLINE_NATIVE_PASS_UI_LEARNER_HOLD",
+      "reason": "R86A/B actual full policy and 256 searches; concrete conditional evidence, not universally decisive reasons. User explicitly prioritizes practical explanation over microscopic instrumentation."
     }
   ],
-  "selected": "0.37 ACTIVE: T52 frozen external result negative for behavior; T54 R84/R85 temporal opportunity and selective interval refinement; T55 P24 legal move-order evidence; T51 response relevance; T53 learner transfer remains gated. Keep original C3X question central.",
-  "selection_reason": "R82C distinguishes representational transport from search prediction; R84/R85 operationalize historical move-order question with exact legal witnesses and full reply value limits. Next target unresolved contenders and product evidence, no exposed tuning.",
+  "selected": "0.38 ACTIVE: T56 practical human-candidate contrast explanation, T28 full policy calibration, T51 response relevance, T53 learner transfer. T52 neural micro research optional escalation only when a specific explanation needs it; preserve all negative results.",
+  "selection_reason": "Explicit user reauthorization: human-plausible move vs engine preference, natural-language chess reasons, practical examples rather than default low-level analysis. Full policy now actually measured.",
   "transitions": [
     {
       "iteration": 1,
@@ -2310,7 +2346,23 @@
       "to": "R84_LEGAL_CENSUS_PASS_R85_FULL_REPLY_PASS_VALUE_HOLD",
       "evidence": "CI47354853501 192 roots, CI47355484983 770 full legal reply probes",
       "limit": "three-ply reachability; finite-search bounds; no positive penalty proof"
+    },
+    {
+      "iteration": 38,
+      "task": "R36-T28",
+      "from": "READY_DESIGN",
+      "to": "R86A_ACTUAL_FULL_POLICY_PASS_CALIBRATION_HOLD",
+      "evidence": "CI47680267988 actual full policy72/2121",
+      "limit": "exposed elite cohort, not calibration"
+    },
+    {
+      "iteration": 38,
+      "task": "R36-T56",
+      "from": "USER_REFOCUS",
+      "to": "R86A_B_OFFLINE_NATIVE_PASS_UI_LEARNER_HOLD",
+      "evidence": "CI47680267988 and 47680494646; same-reply witnesses",
+      "limit": "UI and reader utility untested; no source causal claim"
     }
   ],
-  "next": "R85B preregister bound-aware cost-limited refinement of unresolved minima, report actual budget; P24 legal move-order replay/response witness on existing evidence system; R83 feasible quantized matched controls and semantic recurrence on new source before search mediation. Preserve R82C negative and R83A negative. Learner and value separate."
+  "next": "P25 integrate existing full-history review with Maia/manual foil and concise chess-consequence contrast; evaluate against PV-only and ordinary LLM explanations on independent completed-game corpus, human-rating calibration, learner relevance. No new microscopic instrumentation without concrete need."
 }
