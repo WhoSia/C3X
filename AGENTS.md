@@ -1,0 +1,44 @@
+# C3X project operating rules
+
+User direction recorded 2026-12-07 KST. Read this file, README, latest evidence
+ledger and actual main before continuing in a new chat or agent session.
+
+## Purpose
+- Product-first: usable chess analysis harness and teaching assistant for
+  completed-game review and study, model-independent by default.
+- Preserve both scientific and product tracks. Reuse strong prior work in
+  functioning implementations; no novelty or superiority claim without evidence.
+- Contrastive explanations are a special case; standalone recommendations,
+  conditional plans, transferable strategic knowledge and coaching also matter.
+- Stockfish/replay/structured evidence are authorities for their measured scope.
+  An LLM synthesizes, it does not certify engine causality or semantic quality.
+- Keep UI, CLI, and MCP as adapters around a common application boundary.
+  Local LLM integration is optional; no required provider or fine-tuned model.
+
+## Development loop
+Discover -> Plan -> Execute -> Verify -> Iterate is the default, not an
+occasional report. Reassess multiple directions using 0..1 LIRA/JEV-style
+scores (clearly distinguish estimated priority from measured evidence).
+Prefer meaningful small commits, SOLID, explicit contracts, regression
+tests, and actual run receipts. No artificial version or iteration-number
+inflation. Do not call unrun tests passed; preserve negative results.
+Prefer actual development and research over routine micro-instrumentation.
+Do not use GitHub Actions bots to write commits; CI is read-only verification.
+
+## Windows and archives
+- User checkout is Documents/C3X (Windows PowerShell 5.1; Python 3.12 venv
+  already initialized as of e5700aac). Give PowerShell only when the user
+  must run something locally; every snippet starts from a fresh shell and
+  locates Documents via GetFolderPath('MyDocuments'). Do not reset or clean
+  the checkout. Keep external engine/model bytes out of Git.
+- If needed and accessible, inspect Google Drive Computers/current
+  computer/Documents/C3X. Do not assume local files are synced.
+- Retired code: audit call sites, tests and replacement; preserve original
+  bytes plus source commit, relative path and SHA-256 in My Drive/C3X
+  archive; verify readback; only then remove the retired Git path and
+  re-test. No deletion merely because old or a failed research result.
+- Four-line handoff: completed / next / hold / user action. Report blockers
+  and distinguish actual results from plans. Read this document on handoff.
+
+Keep these rules across chats. Do not invent access, tests, artifacts or
+background work.
