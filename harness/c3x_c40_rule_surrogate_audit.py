@@ -39,7 +39,7 @@ def summarize(rows):
         for r in rows:err[r["family"]].append(abs(r["pred"][m]-r["gap"]))
         out[m]={"mae":statistics.mean(e for es in err.values() for e in es),
                 "family_equal_mae":statistics.mean(statistics.mean(es) for es in err.values()),
-                "sign_agreement":sum(np.sign(r["pred"][m])==np.sign(r["gap"]) for r in rows)}
+                "sign_agreement":sum(int(np.sign(r["pred"][m])==np.sign(r["gap"])) for r in rows)}
     return {"pairs":len(rows),"families":len({r["family"] for r in rows}),"metrics":out}
 
 def audit(n,r,e):
