@@ -22,10 +22,7 @@ DOSES=(-4000,-2000,2000,4000)
 MAX_ABS_CP=1000
 MIN_GAP_CP=10
 
-def exact_gap(report,pair):
-    rows={r["pv"][0]:r for r in report["rows"]}
-    if set(rows)!=set(pair) or not all(r["kind"]=="cp" and r["bound"]=="none" for r in rows.values()):return None
-    return rows[pair[0]]["score"]-rows[pair[1]]["score"]
+from c3x_multipv_comparability import gap as exact_gap
 
 def consistent(report,pair):
     gap=exact_gap(report,pair)
