@@ -60,13 +60,17 @@ async def run(args):
             game=result.structuredContent
             assert game["summary"]["plies"]==33 and game["summary"]["selected_side_plies"]==16
             assert len(game["lessons"])==3 and len(game["timeline"])==33
-            for lesson in game["lessons"]:
+            assert game["coaching"]["lesson_count"]==len(game["lessons"])
+            assert sum(game["coaching"]["detail_status_counts"].values())==len(game["lessons"])
+            for lesson,index in zip(game["lessons"],game["coaching"]["lesson_index"],strict=True):
                 b=chess.Board()
                 for u in lesson["history"]:b.push_uci(u)
                 assert b.fen(en_passant="fen")==lesson["fen"] and b.turn==chess.BLACK
                 assert lesson["evidence_id"].startswith("sha256:")
                 candidate=lesson["detail"]["candidates"][1]["uci"]
-                result=await s.call_tool("study_plan",{"fen":lesson["fen"],"history":lesson["history"],"candidate":candidate})
+                action=index["next_study"][0]
+                assert action["tool"]=="study_plan" and action["arguments"]=={"fen":lesson["fen"],"history":lesson["history"],"candidate":candidate}
+                result=await s.call_tool(action["tool"],action["arguments"])
                 assert not result.isError,result
                 plan=result.structuredContent
                 assert plan["candidate"]==candidate and plan["history"]==lesson["history"]
@@ -78,7 +82,7 @@ async def run(args):
                 plans.append(plan)
             invalid=await s.call_tool("study_game",{"pgn":"1. e4 *"})
             assert invalid.isError
-    summary={"game_summary":game["summary"],"game_calls":game["engine_calls"],"game_nodes":game["reported_nodes"],
+    summary={"game_summary":game["summary"],"coaching_status":game["coaching"]["detail_status_counts"],"coaching_themes":len(game["coaching"]["themes"]),"game_calls":game["engine_calls"],"game_nodes":game["reported_nodes"],
         "plan_count":len(plans),"plan_paths":sum(len(p["paths"]) for p in plans),
         "plan_calls":sum(p["engine_calls"] for p in plans),"plan_nodes":sum(p["reported_nodes"] for p in plans),
         "positions":len(rows),"candidates":sum(len(r["report"]["candidates"]) for r in rows),
