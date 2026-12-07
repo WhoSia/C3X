@@ -8,6 +8,7 @@ import chess
 from c3x_pgn_import import parse_pgn_text
 from c3x_assistant import search
 from c3x_focused_comparison import compare_moves
+from c3x_game_coaching import coaching
 from c3x_request_contracts import MAX_PGN_REQUEST_BYTES
 
 SCAN_NODES=10000
@@ -73,7 +74,7 @@ def study_game(game,side,limit,engine):
         lessons.append({"ply":row["ply"],"label":row["display_label"],"fen":pos["fen_before"],"history":pos["history_uci"],
                         "selection":"COMPARABLE_POSITIVE_SCAN_GAP" if row["gap_cp"] is not None and row["gap_cp"]>=30 else "OBSERVED_ALTERNATIVE",
                         "scan_gap_cp":row["gap_cp"],"detail_alternative_minus_played_cp":None if d["gap_cp"] is None else -d["gap_cp"],"detail":d})
-    return {"schema":"c3x-game-study-v1","headers":game["headers"],"side":side,"timeline":rows,"lessons":lessons,
+    return {"schema":"c3x-game-study-v1","headers":game["headers"],"side":side,"timeline":rows,"lessons":lessons,"coaching":coaching(lessons),
             "summary":{"plies":len(rows),"selected_side_plies":sum(r["status"]!="SIDE_NOT_SELECTED" for r in rows),
                        "alternatives":sum(r["status"]=="ALTERNATIVE_OBSERVED" for r in rows),
                        "comparable_pairs":sum(r["gap_cp"] is not None for r in rows),"lessons":len(lessons)},
