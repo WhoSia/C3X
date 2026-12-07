@@ -65,7 +65,7 @@ class ResearchStdioTests(unittest.TestCase):
                 async with ClientSession(reader,writer) as s:
                     await s.initialize()
                     names={t.name for t in (await s.list_tools()).tools}
-                    self.assertEqual(names,{"legal_moves","analyze_position","probe_reply","compare_moves","adaptive_reply","compare_policies"})
+                    self.assertEqual(names,{"legal_moves","analyze_position","probe_reply","compare_moves","study_game","adaptive_reply","compare_policies"})
                     r=await s.call_tool("adaptive_reply",{"fen":chess.STARTING_FEN,"candidate":"e2e4","reply":"e7e5"})
                     self.assertFalse(r.isError)
                     r=await s.call_tool("compare_policies",{"fen":chess.STARTING_FEN,"candidate_a":"e2e4","candidate_b":"d2d4"})
