@@ -72,11 +72,12 @@ def study_game(game,side,limit,engine):
         calls+=d["engine_calls"];reported+=d["reported_nodes"];requested+=d["requested_ceiling"]
         lessons.append({"ply":row["ply"],"label":row["display_label"],"fen":pos["fen_before"],"history":pos["history_uci"],
                         "selection":"COMPARABLE_POSITIVE_SCAN_GAP" if row["gap_cp"] is not None and row["gap_cp"]>=30 else "OBSERVED_ALTERNATIVE",
-                        "scan_gap_cp":row["gap_cp"],"detail":d})
+                        "scan_gap_cp":row["gap_cp"],"detail_alternative_minus_played_cp":None if d["gap_cp"] is None else -d["gap_cp"],"detail":d})
     return {"schema":"c3x-game-study-v1","headers":game["headers"],"side":side,"timeline":rows,"lessons":lessons,
             "summary":{"plies":len(rows),"selected_side_plies":sum(r["status"]!="SIDE_NOT_SELECTED" for r in rows),
                        "alternatives":sum(r["status"]=="ALTERNATIVE_OBSERVED" for r in rows),
                        "comparable_pairs":sum(r["gap_cp"] is not None for r in rows),"lessons":len(lessons)},
             "engine_calls":calls,"reported_nodes":reported,"requested_ceiling":requested,
             "scope":{"completed_pgn_declared_result":True,"scout_nodes":SCAN_NODES,"detail_nodes":DETAIL_NODES,
+                     "gap_pov":"alternative_minus_played_root_mover_cp","detail_raw_gap_pov":"played_minus_alternative_root_mover_cp",
                      "all_legal_moves_scored":False,"independent_referee":False,"learner_transfer_validated":False}}
