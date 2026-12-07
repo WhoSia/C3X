@@ -29,6 +29,14 @@ def build_server(harness: ChessStudyHarness, *, research=False):
         return harness.analyze_position(fen, history, manual, elo, nodes, question)
 
     @mcp.tool()
+    def study_game(pgn: str,side: str="both",max_lessons: int=3) -> dict[str,Any]:
+        """Review one declared completed standard-start PGN, at most 200 plies.
+        Choose white, black or both and 1–6 lessons. Scout selected plies,
+        then compare the actual move with an observed alternative. A scout
+        disagreement is not proof of a mistake. Full history is retained."""
+        return harness.study_game(pgn,side,max_lessons)
+
+    @mcp.tool()
     def compare_moves(fen: str,candidate_a: str,candidate_b: str,
                       history: list[str] | None=None,nodes: int=40000) -> dict[str,Any]:
         """Compare two explicit legal UCI moves for offline study/completed games.
