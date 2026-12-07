@@ -77,6 +77,13 @@ class ChessStudyHarness:
             payload["manual"] = manual
         return compact_evidence(self._application.assistant_evidence(_raw(payload)))
 
+    def study_game(self,pgn: str,side: str="both",max_lessons: int=3) -> dict[str,Any]:
+        report=self._application.study_game(_raw({"pgn":pgn,"side":side,"max_lessons":max_lessons}))
+        for lesson in report["lessons"]:
+            lesson["evidence_id"]=evidence_id({"schema":report["schema"],"engine":report["engine_provenance"]},lesson)
+        report["evidence_id"]=evidence_id({"schema":report["schema"]},report)
+        return report
+
     def compare_moves(self,fen: str,candidate_a: str,candidate_b: str,
                       history: list[str] | None=None,nodes: int=40000) -> dict[str,Any]:
         payload={"fen":fen,"candidate_a":candidate_a,"candidate_b":candidate_b,"nodes":nodes}
