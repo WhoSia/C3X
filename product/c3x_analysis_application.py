@@ -20,6 +20,7 @@ from c3x_evidence_strategy_commentary import annotate as source_plan_commentary,
 from c3x_rival_scout import select_distinct_rival
 from c3x_game_review import review_game, build_card
 from c3x_game_study import study_request,study_game
+from c3x_study_plan import plan_request,study_plan
 from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
 from c3x_assistant_questions import answer_question
@@ -116,6 +117,7 @@ class AnalysisApplication:
             "/api/mirror":Route(self.mirror),
             "/api/review":Route(self.review,MAX_PGN_REQUEST_BYTES),
             "/api/study-game":Route(self.study_game,MAX_PGN_REQUEST_BYTES),
+            "/api/study-plan":Route(self.study_plan),
             "/api/review/card":Route(self.card),
             "/api/review/plan":Route(self.plan),
         }
@@ -166,6 +168,14 @@ class AnalysisApplication:
             report["fen"]=board.fen(en_passant="fen")
             report["engine_provenance"]=provenance
             return report
+
+    def study_plan(self,raw):
+        req,board,move=plan_request(raw)
+        with self._sessions.session() as (engine,provenance):
+            report=study_plan(board,move,engine)
+        report["engine_provenance"]=provenance
+        report["history"]=req.get("history")
+        return report
 
     def study_game(self,raw):
         game,side,limit=study_request(raw)
