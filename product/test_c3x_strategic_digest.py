@@ -3,7 +3,7 @@ from unittest.mock import patch
 import chess
 from c3x_assistant import analyze,summarize
 from c3x_assistant_questions import answer_question
-from c3x_strategic_digest import immediate,digest_candidate,compare_digest
+from c3x_strategic_digest import immediate,digest_candidate,compare_digest,observed_comparison
 from test_c3x_assistant import Engine,rec
 
 class StrategicDigestTests(unittest.TestCase):
@@ -21,6 +21,9 @@ class StrategicDigestTests(unittest.TestCase):
         self.assertEqual(a["strategic_digest"]["horizon"],4)
         self.assertEqual(a["strategic_digest"]["sampled_replies"],len(a["replies"]))
         self.assertEqual(compare_digest(a,c)["status"],"SHORT_LINE")
+        d=observed_comparison(a,c)
+        self.assertEqual(d["source"],"distinct_sampled_reply_lines")
+        self.assertEqual([len(x) for x in d["witnesses"]],[4,4])
         for q in ("왜 e4인가요?","e4와 d4의 차이?","추천수의 계획은?","상대 e5에는?"):
             self.assertEqual(answer_question(report,q)["status"],"EVIDENCE_ANSWER",q)
         self.assertIn("착수 직후",summarize(report))
