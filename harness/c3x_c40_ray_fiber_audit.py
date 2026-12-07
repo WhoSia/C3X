@@ -17,7 +17,8 @@ MIN_SUPPORT=4
 MIN_FAMILIES=3
 ALPHA=10.
 
-def extract(path,sha,tag,weights):
+def extract(path,sha,tag,weights,*,feature_fn=None,include_vectors=False):
+    feature_fn=features if feature_fn is None else feature_fn
     native=load(path,sha,tag+"_ACTIVATIONS.json")
     with zipfile.ZipFile(path) as z:
         raw=z.read(tag+"_CANDIDATE_LOCK.json")
@@ -40,7 +41,7 @@ def extract(path,sha,tag,weights):
             m=chess.Move.from_uci(c["uci"])
             if m not in b.legal_moves:raise ValueError("RAY_ILLEGAL_CANDIDATE")
             b.push(m)
-            ray=ray_fibers(b);feat=features(ray,b.turn)
+            ray=ray_fibers(b);feat=feature_fn(ray,b.turn)
             counts["children"]+=1;counts["rays"]+=len(ray)
             for x in ray:
                 for h in x["geometry"]["labels"]:
@@ -52,14 +53,16 @@ def extract(path,sha,tag,weights):
             if sum(x*y for x,y in zip(w["weights"],a["ac1"],strict=True))+w["bias"]!=a["scalar"][0]:raise ValueError("RAY_AFFINE")
             if a["meta"][2]!=int(not b.turn) or bucket!=(len(b.piece_map())-1)//4:raise ValueError("RAY_ACT_SCOPE")
             counts["readout_children"]+=1
-            data.append((bucket,feat,c["rule_features"],a["scalar"][0],a["scalar"][2]))
+            data.append((bucket,feat,c["rule_features"],a["scalar"][0],a["scalar"][2],a["ac1"]))
         if len(data)!=2:counts["missing_pairs"]+=1;continue
         a,b=data
         if a[0]!=b[0]:counts["cross_bucket"]+=1;continue
         fs={k:a[1].get(k,0)-b[1].get(k,0) for k in a[1].keys()|b[1].keys()}
-        rows.append({"case":n["case"],"family":n["family"],"split":n["split"],"bucket":a[0],
+        row={"case":n["case"],"family":n["family"],"split":n["split"],"bucket":a[0],
                      "features":{k:v for k,v in fs.items() if v},"base":[x-y for x,y in zip(a[2],b[2],strict=True)],
-                     "target":{"fc2":b[3]-a[3],"positional":b[4]-a[4]}})
+                     "target":{"fc2":b[3]-a[3],"positional":b[4]-a[4]}}
+        if include_vectors:row["activation_delta"]=[y-x for x,y in zip(a[5],b[5],strict=True)]
+        rows.append(row)
         counts["pairs"]+=1
     return rows,{"counts":dict(counts),"shapes":{k:len(v) for k,v in sorted(fibers.items())},
                  "contexts":{k:len(v) for k,v in sorted(contexts.items())}}
