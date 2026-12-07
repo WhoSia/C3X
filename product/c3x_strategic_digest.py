@@ -47,7 +47,8 @@ def digest_candidate(board,c):
         rows.append({"reply_uci":r["reply_uci"],"reply":r["reply"],
                      "continuation":r["line"]["san"][2:HORIZON],
                      "observed_plies":min(len(seq),HORIZON),"complete":t["complete"],
-                     "endpoint_material_delta":r["line"]["material_delta"][HORIZON-1] if t["complete"] else None})
+                     "endpoint_material_delta":r["line"]["material_delta"][HORIZON-1] if t["complete"] else None,
+                     "endpoint":t["checkpoints"][-1]["values"] if t["complete"] else None})
     recurring=recurring_effects(paths)
     if c["main"]["uci"][:1]!=[u]:raise ValueError("DIGEST_MAIN_SCOPE")
     main=trajectory(board,c["main"]["uci"],HORIZON)
@@ -70,8 +71,10 @@ def immediate_text(d):
     if x["outcome"]:parts.append("대국 종료 "+x["outcome"])
     if x["center_added"]:parts.append("중앙 "+", ".join(x["center_added"])+"에 기하학적 공격 추가")
     if x["center_removed"]:parts.append("중앙 "+", ".join(x["center_removed"])+"의 기하학적 공격 소멸")
-    if x["new_opponent_pins"]:parts.append("상대 "+", ".join(x["new_opponent_pins"])+"에 절대 핀 발생")
-    if x["released_own_pins"]:parts.append("우리 "+", ".join(x["released_own_pins"])+"의 절대 핀 해소")
+    def pin_names(rows):
+        return ", ".join(sq+"의 "+NAMES[chess.Piece.from_symbol(piece).piece_type] for sq,piece in (v.split(":") for v in rows))
+    if x["new_opponent_pins"]:parts.append("상대 "+pin_names(x["new_opponent_pins"])+"에 절대 핀 발생")
+    if x["released_own_pins"]:parts.append("우리 "+pin_names(x["released_own_pins"])+"의 절대 핀 해소")
     return "; ".join(parts)+"."
 
 def recurrence_text(d,limit=3):
@@ -88,3 +91,37 @@ def compare_digest(a,b):
         return {"status":"SHORT_LINE","horizon":x["horizon"],"differences":[]}
     diffs=[{"metric":m,"a":v,"b":y["main_endpoint"][m]} for m,v in x["main_endpoint"].items() if v!=y["main_endpoint"][m]]
     return {"status":"OBSERVED","horizon":x["horizon"],"differences":diffs}
+
+def observed_comparison(a,b):
+    """Prefer comparable main PVs; otherwise select one observed complete
+    reply line per candidate, without mixing scores or claiming a common reply.
+    Selection by UCI is outcome-independent among the complete lines.
+    """
+    original=compare_digest(a,b)
+    if original["status"]=="OBSERVED":
+        return {**original,"source":"main_pv","witnesses":[a["main"]["san"][:HORIZON],b["main"]["san"][:HORIZON]]}
+    selected=[]
+    for c in (a,b):
+        rows=sorted((r for r in c["strategic_digest"]["reply_plans"] if r["complete"]),key=lambda r:r["reply_uci"])
+        if not rows:return {**original,"source":"unavailable","witnesses":[]}
+        r=rows[0];selected.append((r["endpoint"],[c["san"],r["reply"],*r["continuation"]]))
+    x,y=selected[0][0],selected[1][0]
+    return {"status":"OBSERVED","horizon":HORIZON,"source":"distinct_sampled_reply_lines",
+            "witnesses":[selected[0][1],selected[1][1]],
+            "differences":[{"metric":m,"a":v,"b":y[m]} for m,v in x.items() if v!=y[m]]}
+
+def comparison_text(d,limit=5):
+    if d["status"]!="OBSERVED":return "같은 4반수 비교 자료가 부족합니다."
+    label="같은 4반수 주 변형" if d["source"]=="main_pv" else "각 후보에서 따로 조사한 4반수 응수 변형 (상대 응수가 다를 수 있음)"
+    lines=" / ".join(" ".join(s) for s in d["witnesses"])
+    changes=", ".join(f"{metric_text(x['metric'])} {x['a']}/{x['b']}" for x in d["differences"][:limit]) or "측정한 지표의 끝값이 같음"
+    return f"{label}: {lines}. 관측 차이: {changes}."
+
+def concrete_plan_text(c):
+    if c.get("shared_plans"):
+        p=c["shared_plans"][0]
+        return f"조사한 응수 모두에서 {p['san']}로 {p['square']}의 상대 {p['piece']}에 새 공격선이 생기는 수순이 관측됩니다. ("+", ".join(f"{r['reply']} 뒤 {r['ply']}반수째" for r in p["observed"])+")."
+    if c.get("recurring_targets"):
+        p=c["recurring_targets"][0]
+        return f"여러 조사 변형에서 {p['square']}의 상대 {p['piece']}에 새 공격선이 관측됩니다. ("+", ".join(f"{r['reply']} 뒤 {r['san']}" for r in p["observed"])+")."
+    return None
