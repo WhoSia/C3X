@@ -1,0 +1,39 @@
+name: C3X native study acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-native-study-acceptance.yml'
+      - 'product/native_c3x_study_acceptance.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy huggingface-hub -r product/requirements-mcp.txt
+      - name: Build pinned Stockfish 16
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          echo '6458324545ef0f43b5a74de75c980e08413251247bba500d9befac113a43f325  /tmp/sf16/src/stockfish' | sha256sum -c -
+          echo '5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b  /tmp/sf16/src/nn-5af11540bbfe.nnue' | sha256sum -c -
+      - name: Native strategic study acceptance
+        run: |
+          python product/native_c3x_study_acceptance.py --stockfish /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue --output study-acceptance.json
+          sha256sum study-acceptance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-acceptance
+          path: study-acceptance.json
+          if-no-files-found: error
