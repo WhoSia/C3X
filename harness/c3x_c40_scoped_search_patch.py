@@ -17,6 +17,8 @@ import chess
 from c3x_c40_native_reciprocal_patch import inputs,eligible,source_history,require,sha,SALT,CAP_PER_BUCKET
 from c3x_reciprocal_patch import design,patch,negate,dot
 
+from c3x_multipv_comparability import gap as comparable_gap
+
 NODES=40000
 ENV=("C3X_TARGET_FEN","C3X_EXPECTED_AC1","C3X_REPLACEMENT_AC1")
 
@@ -63,7 +65,7 @@ def search(binary,board,history,pair,target=None,expected=None,replacement=None,
         raw.append(line);return line
     def until(marker):
         while receive()!=marker:pass
-    rows={};hits=[]
+    rows={};hits=[];info_stream=[]
     try:
         send("uci");until("uciok")
         for name,value in (("Threads",1),("Hash",16),("Use NNUE","true"),("MultiPV",2)):
@@ -80,7 +82,7 @@ def search(binary,board,history,pair,target=None,expected=None,replacement=None,
             else:
                 r=parse_info(line)
                 if r:
-                    validate_pv(board,r["pv"],pair);rows[r["rank"]]=r
+                    validate_pv(board,r["pv"],pair);rows[r["rank"]]=r;info_stream.append(r)
         send("quit");p.wait(timeout=10);require(p.returncode==0,"SEARCH_EXIT")
     finally:
         if p.poll() is None:p.kill();p.wait()
@@ -89,19 +91,18 @@ def search(binary,board,history,pair,target=None,expected=None,replacement=None,
     require({r["pv"][0] for r in rows.values()}==set(pair),"SEARCH_FINAL_PAIR")
     require(rows[1]["pv"][0]==best,"SEARCH_BESTMOVE")
     return {"best":best,"rows":[rows[1],rows[2]],"hits":hits,
-            "reported_nodes":max(r["nodes"] for r in rows.values()),
+            "reported_nodes":max(r["nodes"] for r in rows.values()),"info_stream":info_stream,
             "transcript_sha256":hashlib.sha256(("\n".join(raw)+"\n").encode()).hexdigest()}
 
 def signature(r):
     return r["best"],r["rows"]
 
 def compare(base,arm,pair):
-    a={r["pv"][0]:r for r in base["rows"]};b={r["pv"][0]:r for r in arm["rows"]}
-    exact=all(r["kind"]=="cp" and r["bound"]=="none" for r in [*a.values(),*b.values()])
-    gap=lambda x:x[pair[0]]["score"]-x[pair[1]]["score"]
+    a,b=comparable_gap(base,pair),comparable_gap(arm,pair)
+    exact=a is not None and b is not None
     return {"best_changed":base["best"]!=arm["best"],
-            "gap_delta_cp":gap(b)-gap(a) if exact else None,
-            "base_gap_cp":gap(a) if exact else None,"arm_gap_cp":gap(b) if exact else None,
+            "gap_delta_cp":b-a if exact else None,
+            "base_gap_cp":a if exact else None,"arm_gap_cp":b if exact else None,
             "hit":bool(arm["hits"]),"exact_cp":exact}
 
 def run(args):
