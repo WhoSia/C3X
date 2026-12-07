@@ -24,7 +24,8 @@ class ApplicationTests(unittest.TestCase):
     def test_validation_before_engine_acquisition(self):
         s=FakeSessions();a=AnalysisApplication(s)
         routes=a.routes()
-        invalid={"/api/assistant":{"fen":DEFAULT_FEN,"manual":"e2e5"},
+        invalid={"/api/compare-moves":{"fen":DEFAULT_FEN,"candidate_a":"e2e4","candidate_b":"e2e4"},
+                 "/api/assistant":{"fen":DEFAULT_FEN,"manual":"e2e5"},
                  "/api/analyze":{**PAIR,"move_a":"e2e5"},
                  "/api/strategy":{**PAIR,"history":["e2e4"]},
                  "/api/mirror":{**PAIR,"history":[]},
@@ -38,7 +39,8 @@ class ApplicationTests(unittest.TestCase):
 
     def test_pure_requests_and_provenance(self):
         s=FakeSessions();a=AnalysisApplication(s);routes=a.routes()
-        self.assertEqual(len(routes),10)
+        self.assertEqual(len(routes),11)
+        self.assertIn("/api/compare-moves",routes)
         self.assertEqual(len(routes["/api/legal"].handler(raw({"fen":DEFAULT_FEN}))["legal_moves"]),20)
         self.assertEqual(s.opens,0)
         r=a.analyze(raw(PAIR));self.assertEqual(r["engine_provenance"],FIXTURE_PROVENANCE)
