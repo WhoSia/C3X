@@ -14,7 +14,9 @@ METHODS=("mass_lex","static_goal","adaptive")
 def width(p):
     return math.fsum(p[g]["upper"]-p[g]["lower"] for g in JOINT)/len(JOINT)
 
-def choose(policy,masks,tables,evidence,method):
+def rank_actions(policy,masks,tables,evidence,method,weights=None):
+    weights=dict.fromkeys(JOINT,1.) if weights is None else weights
+    if set(weights)!=set(JOINT) or any(not math.isfinite(v) or v<0 for v in weights.values()):raise ValueError("ACTION_WEIGHTS")
     rows=[]
     for r,ms in sorted(masks.items()):
         if ms is None:continue
@@ -34,10 +36,13 @@ def choose(policy,masks,tables,evidence,method):
                 missing_witness=sum(u in evidence[r][g]["possible"] for g in unresolved)
                 observed_witness=sum(any(tables[r][0][v] is not None for v in evidence[r][g]["possible"]) for g in unresolved)
                 gain=missing_witness+observed_witness
-                priority=(policy[r]*len(unresolved)/len(pending),gain,missing_witness)
+                priority=(policy[r]*math.fsum(weights[g] for g in unresolved)/len(pending),gain,missing_witness)
             rows.append((priority,r,u))
-    if not rows:return None
-    return min(rows,key=lambda x:(tuple(-v for v in x[0]),x[1],x[2]))[1:]
+    return sorted(rows,key=lambda x:(tuple(-v for v in x[0]),x[1],x[2]))
+
+def choose(policy,masks,tables,evidence,method):
+    rows=rank_actions(policy,masks,tables,evidence,method)
+    return rows[0][1:] if rows else None
 
 def acquire_actions(policy,masks,method,budget,query,checkpoints=()):
     validate_policy(policy)
