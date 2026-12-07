@@ -29,11 +29,17 @@ def extract(path,sha,tag,weights):
         if r["game_sha256"]!=n["case"] or r["group"]!=n["family"] or r["split"]!=n["split"] or r["pair"]!=n["pair"] or [c["uci"] for c in n["children"]]!=r["pair"]:
             raise ValueError("RAY_JOIN")
         board=chess.Board(r["initial_fen"])
-        for u in r["moves_before_uci"]:board.push_uci(u)
-        if board.fen(en_passant="fen")!=r["root_fen"] or board.turn!=n["mover_white"]:raise ValueError("RAY_HISTORY")
+        for u in r["moves_before_uci"]:
+            m=chess.Move.from_uci(u)
+            if board.is_game_over(claim_draw=False) or m not in board.legal_moves:raise ValueError("RAY_ILLEGAL_PREFIX")
+            board.push(m)
+        if board.fen()!=r["root_fen"] or board.turn!=n["mover_white"] or board.legal_moves.count()!=r["legal_count"]:raise ValueError("RAY_HISTORY")
         data=[]
         for c in n["children"]:
-            b=board.copy(stack=True);b.push_uci(c["uci"])
+            b=board.copy(stack=True)
+            m=chess.Move.from_uci(c["uci"])
+            if m not in b.legal_moves:raise ValueError("RAY_ILLEGAL_CANDIDATE")
+            b.push(m)
             ray=ray_fibers(b);feat=features(ray,b.turn)
             counts["children"]+=1;counts["rays"]+=len(ray)
             for x in ray:
