@@ -1152,6 +1152,28 @@
       "Q": 0.97,
       "gate": "NATIVE_PORTFOLIO_DIAGNOSTIC_PASS_JOINT_COMPARISON_NEGATIVE",
       "evidence": "CI47771990527:267 legal replies,9667 enumerated actions,692 searches,243 nonexact reports; 0/44 joint directions resolved for each policy, one Maia singleton capture resolved; no true value or human claim."
+    },
+    {
+      "id": "A-C40-SCOPED-BUDGET",
+      "scope": "Same 15 exposed pairs across 20k/40k/80k restricted root search, scoped NNUE exchange",
+      "E": 0.99,
+      "C": 0.95,
+      "G": 0.13,
+      "X": 0.3,
+      "Q": 0.97,
+      "gate": "MULTIBUDGET_NATIVE_DIAGNOSTIC_PASS_SELECTED_CHANNEL_SUPERIORITY_NEGATIVE",
+      "evidence": "CI47772962127; 292 new searches; common exact reached support joint7/full7/matched6; all-three strict reversals0/0/1; no independent cohort or semantic inference"
+    },
+    {
+      "id": "B-C40-GOAL-COST-ACQUISITION",
+      "scope": "Four other exposed roots from frozen policy source; same requested per-candidate ceiling, shared forced-score receipts",
+      "E": 0.99,
+      "C": 0.95,
+      "G": 0.18,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "NATIVE_COST_AWARE_DIAGNOSTIC_PASS_GENERALIZATION_HOLD",
+      "evidence": "CI47773167422;1978 actual calls,26.28M/26.16M/19.47M nominal requested nodes; widths .01828/.01804/.01761, same4/44 resolved;217/227 savings in one root; not equal realized costs"
     }
   ],
   "tasks": [
@@ -1964,8 +1986,8 @@
       "F": 0.9,
       "B": 0.56,
       "Q": 0.95,
-      "gate": "CANDIDATE_SPECIFIC_DUAL_BUDGET_PORTFOLIO_NEGATIVE_JOINT_DIAGNOSTIC",
-      "reason": "CI47771990527: no joint comparisons resolve, need efficient goal-relevant uncertain-mass acquisition rather than uniform expansion."
+      "gate": "COST_AWARE_PORTFOLIO_SELECTION_DIAGNOSTIC_PASS_EXTERNAL_HOLD",
+      "reason": "Goal-aware legal mask selection saved 25.9% nominal nodes on four exposed roots with same resolution; savings concentrated in one root, equal-cost and fresh strata needed."
     },
     {
       "id": "R36-T58",
@@ -2006,8 +2028,8 @@
       "F": 0.84,
       "B": 0.65,
       "Q": 0.95,
-      "gate": "SCOPED_NATIVE_AC1_SEARCH_DIAGNOSTIC_PASS_SEMANTIC_GENERALIZATION_HOLD",
-      "reason": "Actual position-scoped ordinary evaluation intervention, controls pass, strict CP rank reversals on exposed cases; no-hit diagnosis and independent budgets/cohort remain."
+      "gate": "MULTIBUDGET_SCOPED_NATIVE_PASS_SELECTED_CHANNEL_SUPERIORITY_NEGATIVE",
+      "reason": "One matched control strict reversal across three budgets; none among selected joint/full. Pîslar combined causal hypotheses study; no complete graph or independent intervention matrix."
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
@@ -2598,5 +2620,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Diagnose evaluation reach, compare independent budgets and unrestricted root searches with source-disjoint positions; implement goal-aware acquisition and bound resolution, preserve all semantic and learner HOLDs. Continue owned-source study; missing register unchanged on unsuccessful acquisition."
+  "next": "Build genuinely observation-adaptive acquisition and equal-cost baselines; diagnose no-hit routing and unrestricted root decisions, freeze source-disjoint games; formalize competing high-level causal hypotheses with measured cross-input interventions and disjoint validation. Continue owned-source study and missing ledger custody."
 }
