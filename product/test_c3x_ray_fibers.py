@@ -1,6 +1,6 @@
 import unittest
 import chess
-from c3x_ray_fibers import ray_fibers,candidate_delta
+from c3x_ray_fibers import ray_fibers,candidate_delta,contrast_projection
 
 class RayFiberTests(unittest.TestCase):
     def find(self,b,squares):
@@ -31,6 +31,15 @@ class RayFiberTests(unittest.TestCase):
         self.assertIn("royal_skewer_geometry",x["geometry"]["labels"])
         self.assertTrue(x["legal"]["front_legal"])
         self.assertEqual(sum(x["legal"]["counts"].values()),b.legal_moves.count())
+    def test_same_label_distinct_shape_projection(self):
+        b=chess.Board("4k3/3n1n2/8/5B2/2B5/8/8/4K3 w - - 0 1")
+        self.assertTrue(b.is_valid())
+        a,c=(candidate_delta(b,u) for u in ("c4b5","f5g6"))
+        d=contrast_projection(a,c)
+        r=next(r for r in d["rows"] if r["label"]=="absolute_pin" and r["role"]=="mover_attacks")
+        self.assertEqual(r["status"],"DIFFERENT_SHAPE_MULTISET")
+        self.assertEqual(r["a"][0]["distances"],[2,1])
+        self.assertEqual(r["b"][0]["distances"],[1,1])
     def test_nonmoving_victim_unknown_and_created(self):
         b=chess.Board("4k3/3n4/8/8/2B5/8/8/4K3 w - - 0 1")
         d=candidate_delta(b,"c4b5")
