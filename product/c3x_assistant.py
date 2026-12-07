@@ -7,6 +7,7 @@ from c3x_strategy_timeline import frames_from_uci,replay,change_text
 from c3x_conditional_plan_witness import trace
 from c3x_target_recurrence import recurring_targets
 from c3x_strategy_narrative import NAMES, balance, center
+from c3x_strategic_digest import digest_candidate,immediate_text,recurrence_text,compare_digest,metric_text
 
 def require(ok,msg):
     if not ok:raise ValueError(msg)
@@ -98,6 +99,7 @@ def analyze(b,engine,*,policy=None,manual=None,nodes=40000):
                 shared_plans.append({"uci":key[0],"san":observed[0]["san"].rstrip("+#"),"square":key[1],"piece":key[2],"observed":observed})
             shared_plans.sort(key=lambda q:(-sum(x["target_moves_next"] for x in q["observed"]),max(x["ply"] for x in q["observed"]),q["uci"],q["square"]))
         candidates.append({"uci":u,"san":score["san"],"labels":labels,"score":{k:score[k] for k in ("cp","mate","bound","depth")},"human_probability":None if policy is None else policy[u],"main":line(b,main,horizon),"replies":replies,"legal_replies":coverage,"repeated":repeated,"shared_plans":shared_plans,"recurring_targets":recurring_targets(replies)})
+    for c in candidates:c["strategic_digest"]=digest_candidate(b,c)
     return {"schema":"c3x-assistant-v1","fen":b.fen(en_passant="fen"),"history":[m.uci() for m in b.move_stack],"best":best["uci"],"recommendation_score":{k:best[k] for k in ("cp","mate","bound","depth")},"candidates":candidates,"policy_available":policy is not None,"engine_calls":calls,"reported_nodes":reported,"nodes_per_root":nodes}
 
 def score_text(s):
@@ -108,6 +110,9 @@ def score_text(s):
 def summarize(p):
     best=p["candidates"][0];main=best["main"]
     out=[f"추천수는 {best['san']}입니다. 엔진 평가 {score_text(p['recommendation_score'])} (착수자 관점)."]
+    if "strategic_digest" in best:
+        out.append("착수 직후: "+immediate_text(best["strategic_digest"]))
+        out.extend(recurrence_text(best["strategic_digest"]))
     repeated=best["repeated"]
     if best["shared_plans"]:
         plan=best["shared_plans"][0]
@@ -137,6 +142,11 @@ def summarize(p):
         a,z=best["main"],c["main"];n=min(len(a["material_delta"]),len(z["material_delta"]))
         i=next((j for j in range(n) if a["material_delta"][j]!=z["material_delta"][j]),None)
         if i is not None:text+=f" {i+1}반수째 주 변형의 기물값 변화 차이가 처음 나타납니다 ({a['material_delta'][i]:+d} / {z['material_delta'][i]:+d})."
+        if "strategic_digest" in c and "strategic_digest" in best:
+            text+=" 착수 직후: "+immediate_text(c["strategic_digest"])
+            d=compare_digest(best,c)
+            if d["differences"]:
+                text+=" 같은 4반수 주 변형의 차이(추천/대안): "+", ".join(f"{metric_text(x['metric'])} {x['a']}/{x['b']}" for x in d["differences"][:3])+"."
         text+=" 대표 수순: "+" ".join(z["san"])+"."
         out.append(text)
     out.append("기물값 합은 엔진 평가와 다릅니다. 표본 수순의 사실과 해석을 구분했으며 전체 응수에 대한 강제 결과는 아닙니다.")
