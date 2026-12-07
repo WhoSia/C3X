@@ -1,0 +1,40 @@
+name: C3X rule surrogate audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-rule-surrogate.yml'
+      - 'product/c3x_rule_surrogate.py'
+      - 'harness/c3x_c40_rule_surrogate_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - name: Recover original native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/${{ github.repository }}/actions/artifacts/15845803430/zip > r82b-native.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/15849740039/zip > r83-readout.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/15852641024/zip > r82c-native.zip
+      - name: Run held-out natural raw contrast surrogate audit
+        run: |
+          PYTHONPATH=product python harness/c3x_c40_rule_surrogate_audit.py --native r82b-native.zip --readout r83-readout.zip --external r82c-native.zip --output rule-surrogate.json
+          sha256sum rule-surrogate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rule-surrogate
+          path: rule-surrogate.json
+          if-no-files-found: error
