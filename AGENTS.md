@@ -36,6 +36,21 @@ inflation. Do not call unrun tests passed; preserve negative results.
 Prefer actual development and research over routine micro-instrumentation.
 Do not use GitHub Actions bots to write commits; CI is read-only verification.
 
+## Mechanistic claim authority (Claude S1/S2 audit, 2026-12-07)
+- A scoped SF16 ac1 intervention reaches ordinary search only as a signed
+  raw positional scalar delta before complexity/scaling. Equal position,
+  state and scalar sequence imply identical deterministic search. Do not
+  compare norm-matched channel arms as evidence for channel specificity.
+- Separate representation/output attribution, semantic interchange
+  hypotheses, and scalar-to-search sensitivity. A scalar-equivalent control
+  is a positive equivalence check, not an independent channel null.
+- Predeclare baseline strata (mate/bound, decided, tie, small gap, moderate),
+  signed dose, full legal history, and node neighbourhood before new results.
+  A strict stable reversal requires reached interventions, exact finite CP,
+  consistent score order and bestmove, and stable baseline across budgets.
+- Preserve all failed controls and nonidentifiable findings; no promotion
+  based on repeat counts or previously exposed cohort tuning.
+
 ## Literature and study discipline
 - Study owned primary-source bytes first. Verify Drive ID, version, hash,
   relevant pages, figures and tables before writing a formal shared Paper
