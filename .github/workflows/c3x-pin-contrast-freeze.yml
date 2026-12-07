@@ -1,0 +1,44 @@
+name: C3X pin contrast source freeze
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-pin-contrast-freeze.yml'
+      - 'product/c3x_pin_contrast_cohort.py'
+      - 'product/c3x_pin_contrast.py'
+      - 'product/c3x_joint_portfolio.py'
+      - 'product/c3x_legal_affordances.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy
+      - name: Reacquire pinned source and freeze disjoint split
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 90 'https://theweekinchess.com/zips/twic1673g.zip' -o /tmp/twic1673.zip
+          echo 'bce9991b7b5c299ec72bb72e90252a2c99a84f47917c6b68148384523a8ae71a  /tmp/twic1673.zip' | sha256sum -c -
+          python product/c3x_specificity_cohort.py /tmp/twic1673.zip /tmp/prior.json
+          echo '6179b6003a58132a092a5a4e8d4682cc1660d16f4d6e188496827eb967d090a4  /tmp/prior.json' | sha256sum -c -
+          python product/c3x_policy_effect_cohort.py /tmp/twic1673.zip /tmp/prior.json /tmp/policy-cohort.json
+          sha256sum /tmp/policy-cohort.json
+      - name: Freeze outcome-blind pin contrasts
+        run: |
+          python product/c3x_pin_contrast_cohort.py --source /tmp/twic1673.zip --prior /tmp/prior.json --policy /tmp/policy-cohort.json --output pin-contrast-lock.json
+          sha256sum pin-contrast-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pin-contrast-lock
+          path: pin-contrast-lock.json
+          if-no-files-found: error
