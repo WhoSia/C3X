@@ -6,7 +6,7 @@ import chess
 from c3x_effect_trajectory import measure,trajectory,recurring_effects
 from c3x_strategy_narrative import NAMES,center
 from c3x_strategy_timeline import snapshot
-from c3x_ray_fibers import candidate_delta
+from c3x_ray_fibers import candidate_delta,contrast_projection
 
 HORIZON=4
 METRICS={"material_balance":"기물값 균형","center_attacks":"중앙 공격 칸 수",
@@ -142,3 +142,20 @@ def microstructure_text(d,limit=2):
             if n:text+=f" 상대 합법 응수 {p['legal_replies']}개 중 {n}개 뒤에는 원래 뒤 기물을 합법적으로 포획할 수 있습니다."
         out.append(text+" 실제 이득이나 엔진 선택의 원인은 별도 검증이 필요합니다.")
     return out
+
+def concept_comparison(a,b):
+    x=a.get("strategic_digest",{}).get("ray_fibers")
+    y=b.get("strategic_digest",{}).get("ray_fibers")
+    if x is None or y is None:return {"rows":[],"scope":"unavailable"}
+    return contrast_projection(x,y)
+
+def concept_comparison_text(a,b,limit=2):
+    labels={"absolute_pin":"절대 핀","relative_pin_geometry":"상대적 핀 형태",
+            "royal_skewer_geometry":"킹을 앞에 둔 스큐어 형태",
+            "relative_skewer_geometry":"상대적 스큐어 형태","equal_value_ray":"동일 기물값의 X-ray 관계"}
+    out=[]
+    for r in concept_comparison(a,b)["rows"]:
+        if r["status"] not in ("DIFFERENT_SHAPE_MULTISET","SAME_SHAPES_DIFFERENT_CONTEXT") or r["label"] not in labels:continue
+        sides=" / ".join(", ".join("→".join(x["squares"]) for x in r[k]) for k in ("a","b"))
+        out.append(f"두 수 모두 {labels[r['label']]}를 만들지만 "+("세부 기하학적 구조" if r["status"]=="DIFFERENT_SHAPE_MULTISET" else "주변 관계와 합법 응수의 서명")+"가 다릅니다. "+sides+".")
+    return out[:limit]
