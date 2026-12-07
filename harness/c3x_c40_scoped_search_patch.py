@@ -38,11 +38,14 @@ def validate_pv(board,pv,pair):
         require(m in b.legal_moves,"SEARCH_PV_ILLEGAL")
         b.push(m)
 
-def search(binary,board,history,pair,target=None,expected=None,replacement=None,*,nodes=NODES):
+def search(binary,board,history,pair,target=None,expected=None,replacement=None,*,nodes=NODES,scalar_delta=None):
     require(type(nodes) is int and nodes>0,"SEARCH_BUDGET")
     env=os.environ.copy()
-    for k in ENV:env.pop(k,None)
-    if target is not None:
+    for k in (*ENV,"C3X_SCALAR_DELTA"):env.pop(k,None)
+    if scalar_delta is not None:
+        require(target is not None and expected is None and replacement is None and type(scalar_delta) is int and abs(scalar_delta)<=100000,"SEARCH_SCALAR_CONFIG")
+        env.update({"C3X_TARGET_FEN":target,"C3X_SCALAR_DELTA":str(scalar_delta)})
+    elif target is not None:
         require(expected is not None and replacement is not None,"SEARCH_CONFIG")
         env.update(dict(zip(ENV,[target," ".join(map(str,expected))," ".join(map(str,replacement))])))
     q=queue.Queue();raw=[]
