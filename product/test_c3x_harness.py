@@ -108,7 +108,7 @@ class StdioTests(unittest.TestCase):
                     await session.initialize()
                     tools = await session.list_tools()
                     self.assertEqual({t.name for t in tools.tools},
-                                     {"legal_moves", "analyze_position", "probe_reply"})
+                                     {"legal_moves", "analyze_position", "probe_reply", "compare_moves"})
                     result = await session.call_tool("legal_moves", {"fen": chess.STARTING_FEN})
                     self.assertFalse(result.isError)
                     self.assertEqual(len(result.structuredContent["legal_moves"]), 20)
@@ -117,6 +117,9 @@ class StdioTests(unittest.TestCase):
                     self.assertFalse(result.isError)
                     self.assertEqual(result.structuredContent["best"], "e2e4")
                     self.assertEqual(result.structuredContent["schema"], "c3x-harness-evidence-v1")
+                    cmp = await session.call_tool("compare_moves", {"fen": chess.STARTING_FEN,"candidate_a":"e2e4","candidate_b":"d2d4"})
+                    self.assertFalse(cmp.isError)
+                    self.assertEqual([c["uci"] for c in cmp.structuredContent["candidates"]],["e2e4","d2d4"])
                     probe = await session.call_tool("probe_reply", {"fen": chess.STARTING_FEN, "candidate": "e2e4", "reply": "e7e5"})
                     self.assertFalse(probe.isError)
                     self.assertEqual(probe.structuredContent["engine_calls"], 1)
