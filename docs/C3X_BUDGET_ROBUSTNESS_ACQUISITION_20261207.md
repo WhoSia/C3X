@@ -32,3 +32,6 @@ Pîslar, Magliacane & Geiger (2025), Combining Causal Models for More Accurate A
 
 ## Subsequent identification correction — Claude S1/S2
 See [full correction and scalar-control results](C3X_CLAUDE_S1_S2_RESPONSE_20261207.md). The actual receipts above remain unchanged. For a fixed position and search state, ac1 changes reach search solely through signed positional delta; inter-arm flip counts cannot identify channel specificity. Full-history scalar controls reproduce116/116 archived arms, including nonhits. Do not use earlier norm-matched arm comparison as evidence of semantic or channel-specific search mediation.
+
+## Subsequent Claude Q1–Q3 correction
+[Authoritative re-score](C3X_PIN_PILOT_CLAUDE_Q123_20261207.md), CI47787541755. Mixed-depth MultiPV reports are censored; prior reversal counts superseded. No common reached non-sham support across all three budgets. Same-depth scalar neighbourhood: two stable moderate roots, seven no reversal and nine censored cells. S1 116/116 unchanged. Common relevance/stop baseline yields identical 649 action pairs, width and decisions across all three block policies; prior 25.9% ranking advantage withdrawn. Preserve original records.
