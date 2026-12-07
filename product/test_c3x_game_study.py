@@ -35,6 +35,10 @@ class GameStudyTests(unittest.TestCase):
             self.assertEqual(b.fen(en_passant="fen"),l["fen"])
             self.assertEqual(l["detail"]["candidates"][0]["uci"],r["timeline"][l["ply"]-1]["played_uci"])
             self.assertTrue(l["evidence_id"].startswith("sha256:"))
+        self.assertEqual(r["coaching"]["lesson_count"],len(r["lessons"]))
+        index=r["coaching"]["lesson_index"][0]
+        self.assertEqual(index["next_study"][0]["arguments"]["history"],r["lessons"][0]["history"])
+        self.assertEqual(index["next_study"][0]["tool"],"study_plan")
         self.assertLessEqual(r["requested_ceiling"],220000)
         self.assertEqual(s.opens,1)
     def test_invalid_before_engine(self):
