@@ -23,6 +23,7 @@ from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
 from c3x_assistant_questions import answer_question
 from c3x_focused_probe import probe_request, execute_probe
+from c3x_focused_comparison import comparison_request,compare_moves
 from c3x_research_application import contrast_request, adaptive_probe, policy_contrast
 from c3x_request_contracts import assistant_request
 from c3x_request_contracts import (SCHEMA, MAX_POST_BYTES, MAX_PGN_REQUEST_BYTES,
@@ -106,6 +107,7 @@ class AnalysisApplication:
         return {
             "/api/legal":Route(legal_request),
             "/api/assistant":Route(self.assistant),
+            "/api/compare-moves":Route(self.compare_moves),
             "/api/pgn":Route(pgn_import_payload,MAX_PGN_REQUEST_BYTES),
             "/api/rival":Route(self.rival),
             "/api/analyze":Route(self.analyze),
@@ -183,6 +185,14 @@ class AnalysisApplication:
             report=produce_plan_coach(board,a.uci(),b.uci(),engine)
             report["engine_provenance"]=provenance
             return report
+
+    def compare_moves(self,raw):
+        req,board,pair=comparison_request(raw)
+        with self._sessions.session() as (engine,provenance):
+            report=compare_moves(board,pair,engine,req["nodes"])
+        report["engine_provenance"]=provenance
+        report["history"]=req.get("history")
+        return report
 
     def probe_reply(self, raw):
         req, board, child, candidate, reply = probe_request(raw)
