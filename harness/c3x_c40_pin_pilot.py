@@ -45,11 +45,16 @@ def run(a):
                     z,k=search(engine,b,n,forced=chess.Move.from_uci(u))
                     rr[str(n)]=z[0];counts["searches"]+=1;counts["nodes"]+=k
                 children.append({"arm":arm,"uci":u,"trace":t,"activation":h,"search":rr})
-            x,y=children;require(x["activation"]["meta"]==y["activation"]["meta"],"PIN_BUCKET")
+            x,y=children
+            # meta[1] is the learned PSQT scalar, not a material-count label.
+            # Quiet moves preserve bucket and side, not PSQT values.
+            require(all(x["activation"]["meta"][i]==y["activation"]["meta"][i] for i in (0,2)),"PIN_BUCKET")
             # raw scores are in side-to-move (opponent) perspective.
             raw_gap=y["activation"]["scalar"][0]-x["activation"]["scalar"][0]
             mover_sign=1 if b.turn else -1
-            gaps={"raw_fc2":raw_gap,"nnue_pawns":mover_sign*(x["trace"]["nnue_white_pawns"]-y["trace"]["nnue_white_pawns"]),
+            gaps={"raw_fc2":raw_gap,"raw_skip":y["activation"]["scalar"][1]-x["activation"]["scalar"][1],
+                  "raw_positional":y["activation"]["scalar"][2]-x["activation"]["scalar"][2],
+                  "raw_psqt":y["activation"]["meta"][1]-x["activation"]["meta"][1],"nnue_pawns":mover_sign*(x["trace"]["nnue_white_pawns"]-y["trace"]["nnue_white_pawns"]),
                   "final_pawns":mover_sign*(x["trace"]["final_white_pawns"]-y["trace"]["final_white_pawns"]),
                   "classical_pawns":mover_sign*(x["trace"]["classical_white_pawns"]-y["trace"]["classical_white_pawns"])}
             for n in BUDGETS:gaps[str(n)]=exact_gap(x["search"][str(n)],y["search"][str(n)])
