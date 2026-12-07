@@ -4,7 +4,7 @@ Unsupported or ambiguous questions remain unanswered, rather than silently
 returning a generic report as if it answered the question.
 """
 import re
-from c3x_strategic_digest import immediate_text,recurrence_text,observed_comparison,comparison_text,concrete_plan_text
+from c3x_strategic_digest import immediate_text,recurrence_text,observed_comparison,comparison_text,concrete_plan_text,microstructure_text
 
 def find_candidate(report, token):
     rows=[c for c in report['candidates'] if token in (c.get('uci'),c['san'])]
@@ -14,6 +14,7 @@ def candidate_answer(c):
     d=c.get('strategic_digest')
     if d is None:return {'status':'EVIDENCE_UNAVAILABLE','text':'후보의 전략적 관측 자료가 없습니다.'}
     parts=[c['san']+' 직후: '+immediate_text(d),*recurrence_text(d)]
+    parts.extend(microstructure_text(d))
     plan=concrete_plan_text(c)
     if plan:parts.append(plan)
     parts.append('대표 수순: '+' '.join(c['main']['san'])+'.')
