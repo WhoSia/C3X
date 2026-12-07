@@ -33,6 +33,10 @@ not a claim that v1 is the newest SDK. The base browser does not need MCP.
   The result is `c3x-reply-probe-v1`, with requested/reported nodes and one
   engine search; the requested node count is not a hard cap.
 
+- `compare_moves(fen, candidate_a, candidate_b, history?, nodes=40000)`: two selected legal UCI candidates; same analysis core and equal requested node budgets, no all-root scout. CP difference requires comparable same-depth finite reports.
+- `study_game(pgn, side="both", max_lessons=3)`: one declared completed standard-start PGN, up to 200 plies, side white/black/both, 1–6 lessons. 10k node scout and forced candidate checks, 40k detailed comparison. Retain exact history, separate scout and detailed comparison status, and index observed study themes. Next tool arguments are proposals, not executed searches.
+- `study_plan(fen, candidate, history?)`: existing two-opponent-layer tree for one legal UCI candidate, top two opponent choices and one engine response per branch, at most four leaves/nine depth-8 searches. No hard node or time cap. Reports legal coverage at visited nodes and observed common-horizon effects.
+
 Results use `c3x-harness-evidence-v1` for analysis. Preserve engine provenance,
 root-mover score perspective, recommendation vs forced score, candidate lines,
 sampled/legal reply counts, material changes and geometric attack witnesses.
@@ -58,7 +62,7 @@ searches need not match.
 ## Opt-in research tools
 
 Add `--research` to the stdio server arguments to expose two additional tools.
-The default three-tool contract is unchanged.
+The default six-tool contract is available without the research flag.
 
 - `adaptive_reply(fen, candidate, reply, history?)`: 40k forced search,
   then 40k post-pair search only if the path is short and nonterminal. The
@@ -105,16 +109,15 @@ local end-to-end testing is necessary.
 ## Verification gates
 
 Domain tests use an explicit fixture engine. The optional SDK regression
-starts a real stdio subprocess, negotiates a session, lists tools and calls
-all three tools with success and invalid-input checks. The fixture regression alone does not validate real Stockfish.
-Native Stockfish16 NNUE over MCP is now verified on two exposed positions;
+starts a real stdio subprocess, negotiates a session, lists tools and tests analysis, comparison, probe and invalid-input contracts. The fixture regression alone does not validate real Stockfish.
+Native Stockfish16 NNUE over MCP is verified on exposed positions and completed-game study;
 see [native diagnostic and conditional-plan robustness results](C3X_NATIVE_MCP_PLAN_ROBUSTNESS_20261207.md).
 Host tool-use quality, Windows runtime, latency across environments, and
 explanation/learner outcomes are separate gates. Use for offline analysis, not active competitive games.
 
 ## Next research
 
-Automatic question-conditioned evidence selection; shared cross-call search
+Further automatic question-conditioned evidence selection; shared cross-call search
 budgets; persistent evidence lookup and claim grounding;
 compare PV-only, structured single-call, and recursive synthesis under matched
 engine and model budgets. Keep Maia optional and compare against engine-only
