@@ -1196,6 +1196,50 @@
       "Q": 0.95,
       "gate": "CROSS_INPUT_SURROGATE_ALIGNMENT_NEGATIVE",
       "evidence": "CI47775717956 706 archived readouts,14 fits,20 pair-targets across12 games; no exact nuisance matches; learned MAE worse than zero all6 strata, worse than random5/6; not DAS, semantic target or external validation."
+    },
+    {
+      "id": "B-C40-ACTION-ACQUISITION",
+      "scope": "Four previously exposed roots, exact same nominal dual-budget action queries",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.15,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "ADAPTIVE_WIDTH_DIAGNOSTIC_PASS_RESOLUTION_HOLD",
+      "evidence": "CI47777285973; 2040 actual searches, mean final widths .184619/.158944/.150178; equal720 action pairs per policy, all1/44 resolved; actual per-policy nodes not recorded."
+    },
+    {
+      "id": "B-C40-COUPLED-ACQUISITION",
+      "scope": "Last four exposed policy roots, equal total requested action pairs",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.12,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "EARLY_RESOLUTION_SINGLE_ROOT_DIAGNOSTIC_FINAL_WIDTH_NEGATIVE",
+      "evidence": "CI47778071755; 1852 searches; same3/44 final resolved, all one root; coupled3 at60 vs fixed3 at120 checkpoints, final width worse .089044 vs .085617; reported nodes differ230."
+    },
+    {
+      "id": "A-C40-RULE-SURROGATE",
+      "scope": "Train-only raw contrast regression on R82B, R82C external archive",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.15,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "HIGH_LEVEL_TARGET_VALIDITY_NEGATIVE",
+      "evidence": "CI47777712955; 61 internal/164 external contrasts; level all loses zero both, pair all worse than nuisance on both. External family-equal zero best. No causal absence claim."
+    },
+    {
+      "id": "A-C40-PIN-SOURCE",
+      "scope": "Known previous TWIC1673 event/game/FEN exclusions, outcome-blind natural same-origin pin contrasts",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "SOURCE_LOCK_PASS_CONFIRMATORY_SUPPORT_HOLD",
+      "evidence": "CI47778732840: 600 scanned,55 pairs in7 roots,6 exact count matches1 relaxed,6 event headers, target32 not met, no engine calls."
     }
   ],
   "tasks": [
@@ -2008,8 +2052,8 @@
       "F": 0.9,
       "B": 0.56,
       "Q": 0.95,
-      "gate": "COST_AWARE_PORTFOLIO_SELECTION_DIAGNOSTIC_PASS_EXTERNAL_HOLD",
-      "reason": "Goal-aware legal mask selection saved 25.9% nominal nodes on four exposed roots with same resolution; savings concentrated in one root, equal-cost and fresh strata needed."
+      "gate": "ACTION_ADAPTIVE_WIDTH_AND_COUPLED_EARLY_DIAGNOSTIC",
+      "reason": "Equal requested-cost action-level improvement in width, no increase in final resolution; coupled early resolution only one exposed root, worse final width. Fresh independent policy source and objective-specific evaluation needed."
     },
     {
       "id": "R36-T58",
@@ -2050,8 +2094,8 @@
       "F": 0.84,
       "B": 0.65,
       "Q": 0.95,
-      "gate": "SCALAR_EQUIVALENCE_PASS_SEMANTIC_ALIGNMENT_NEGATIVE",
-      "reason": "S1 structural nonidentifiability, exact full-history scalar control and S2 strict baseline strata; channel semantics must be tested upstream with independent high-level predictions, nuisance and leakage controls. Conditional coordinate baseline negative."
+      "gate": "HIGH_LEVEL_SURROGATE_NEGATIVE_PIN_SOURCE_SUPPORT_HOLD",
+      "reason": "Separate concept target validity from localization; attack count regressions fail natural contrast transport; 7 frozen pin pilots below target32, no outcomes yet."
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
@@ -2642,5 +2686,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Prioritize falsifiable concept hypotheses and independent source-matched cross-input interventions upstream, compare richer high-level null/alternative models and leakage; adaptive strategic evidence acquisition at equal realized costs; separate scalar sensitivity on prospective moderate roots only if useful. Coordinate audit correspondence, no automatic Claude execution."
+  "next": "Acquire additional predeclared concrete mechanism source issues; evaluate frozen pin pilot without tuning, compare high-level nuisance/target predictions before interchange. Fresh independent strategic acquisition cohorts and independent referee, separate early resolution and width objectives. No repeated scalar-flip or unsupported semantic claims."
 }
