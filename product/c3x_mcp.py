@@ -29,6 +29,14 @@ def build_server(harness: ChessStudyHarness, *, research=False):
         return harness.analyze_position(fen, history, manual, elo, nodes, question)
 
     @mcp.tool()
+    def study_plan(fen: str,candidate: str,history: list[str] | None=None) -> dict[str,Any]:
+        """Explore a specified legal candidate in a completed-game or offline
+        study position, with two opponent layers and one engine response per
+        sampled opponent move. At most four paths, nine depth-8 searches,
+        no hard node cap. Reports actual legal coverage and observed effects."""
+        return harness.study_plan(fen,candidate,history)
+
+    @mcp.tool()
     def study_game(pgn: str,side: str="both",max_lessons: int=3) -> dict[str,Any]:
         """Review one declared completed standard-start PGN, at most 200 plies.
         Choose white, black or both and 1–6 lessons. Scout selected plies,
