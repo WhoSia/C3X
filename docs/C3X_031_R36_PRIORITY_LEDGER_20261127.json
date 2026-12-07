@@ -1139,8 +1139,8 @@
       "G": 0.15,
       "X": 0,
       "Q": 0.97,
-      "gate": "SCALAR_SENSITIVITY_ONLY_CHANNEL_IDENTIFICATION_STRUCTURALLY_EXCLUDED",
-      "evidence": "CI47771743832:146 searches,5464395 nodes; original/disabled and sham parity; 26/30 reached once; top2 changed best5 including 3 ties, strict reversal2; full reversal1; matched reversal1. No-hit mechanism unresolved; exposed pairs.; Claude S1 and CI47775032332 signed scalar equivalence116/116 across all15 full histories. Norm-matched arms not mediator matched; channel specificity nonidentifiable."
+      "gate": "SCALAR_ONLY_MIXED_DEPTH_REVERSAL_COUNTS_SUPERSEDED",
+      "evidence": "CI47771743832:146 searches,5464395 nodes; original/disabled and sham parity; 26/30 reached once; top2 changed best5 including 3 ties, strict reversal2; full reversal1; matched reversal1. No-hit mechanism unresolved; exposed pairs.; Claude S1 and CI47775032332 signed scalar equivalence116/116 across all15 full histories. Norm-matched arms not mediator matched; channel specificity nonidentifiable.; corrected CI47787541755 all-three common non-sham support0; prior reversal counts superseded."
     },
     {
       "id": "B-C40-JOINT-PORTFOLIO",
@@ -1161,8 +1161,8 @@
       "G": 0.13,
       "X": 0,
       "Q": 0.97,
-      "gate": "SCALAR_SENSITIVITY_ONLY_CHANNEL_IDENTIFICATION_STRUCTURALLY_EXCLUDED",
-      "evidence": "CI47772962127; 292 new searches; common exact reached support joint7/full7/matched6; all-three strict reversals0/0/1; no independent cohort or semantic inference; Claude S1 and CI47775032332 signed scalar equivalence116/116 across all15 full histories. Norm-matched arms not mediator matched; channel specificity nonidentifiable."
+      "gate": "SCALAR_ONLY_MIXED_DEPTH_REVERSAL_COUNTS_SUPERSEDED",
+      "evidence": "CI47772962127; 292 new searches; common exact reached support joint7/full7/matched6; all-three strict reversals0/0/1; no independent cohort or semantic inference; Claude S1 and CI47775032332 signed scalar equivalence116/116 across all15 full histories. Norm-matched arms not mediator matched; channel specificity nonidentifiable.; corrected CI47787541755 all-three common non-sham support0; prior reversal counts superseded."
     },
     {
       "id": "B-C40-GOAL-COST-ACQUISITION",
@@ -1172,8 +1172,8 @@
       "G": 0.18,
       "X": 0,
       "Q": 0.96,
-      "gate": "NATIVE_COST_AWARE_DIAGNOSTIC_PASS_GENERALIZATION_HOLD",
-      "evidence": "CI47773167422;1978 actual calls,26.28M/26.16M/19.47M nominal requested nodes; widths .01828/.01804/.01761, same4/44 resolved;217/227 savings in one root; not equal realized costs"
+      "gate": "COMMON_FILTER_BENEFIT_RANKING_ADVANTAGE_NULL",
+      "evidence": "CI47773167422;1978 actual calls,26.28M/26.16M/19.47M nominal requested nodes; widths .01828/.01804/.01761, same4/44 resolved;217/227 savings in one root; not equal realized costs; CI47787541755 symmetric skip/stop all649 pairs, width .017612,4/44. Withdraw ranking saving."
     },
     {
       "id": "A-C40-SCALAR-IDENTIFICATION",
@@ -1184,7 +1184,7 @@
       "X": 0,
       "Q": 0.98,
       "gate": "SCALAR_EQUIVALENCE_PASS_CHANNEL_IDENTIFICATION_EXCLUDED",
-      "evidence": "Claude S1 52/52 reached arms on11 roots; CI47775032332 all15 full histories116/116 incl100 reached. 30/40/50k moderate baseline3 roots,24 dose cells12 no reversal12 censored; no independent cohort."
+      "evidence": "Claude S1 52/52 reached arms on11 roots; CI47775032332 all15 full histories116/116 incl100 reached. 30/40/50k moderate baseline3 roots,24 dose cells12 no reversal12 censored; no independent cohort.; same-depth rescore stable moderate2/4,16 dose cells7 no reversal9 censored; S1 equivalence unchanged."
     },
     {
       "id": "A-C40-CONDITIONAL-ALIGNMENT",
@@ -1240,6 +1240,50 @@
       "Q": 0.96,
       "gate": "SOURCE_LOCK_PASS_CONFIRMATORY_SUPPORT_HOLD",
       "evidence": "CI47778732840: 600 scanned,55 pairs in7 roots,6 exact count matches1 relaxed,6 event headers, target32 not met, no engine calls."
+    },
+    {
+      "id": "A-C40-PIN-PILOT",
+      "scope": "Seven frozen natural same-origin pin contrasts",
+      "E": 0.99,
+      "C": 0.95,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "NATIVE_PILOT_PASS_PIN_VALUE_HETEROGENEOUS",
+      "evidence": "CI47785325365 raw fc2 positive5/7, positional3/7,80k1 positive4 negative2 censored; no isolated pin effect."
+    },
+    {
+      "id": "A-C40-PIN-IDENTITY",
+      "scope": "Exact non-target legal reply sets on seven locked roots",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "COUNT_MATCH_NOT_SET_MATCH",
+      "evidence": "CI47785920034 count6/7, set2/7;31 target lost,7 other lost8 gained,36 releases198 retains."
+    },
+    {
+      "id": "B-C40-LINEAR-AFFORDABILITY",
+      "scope": "Exact implementation equivalence and runner-local kernel benchmark",
+      "E": 0.99,
+      "C": 0.98,
+      "G": 0.4,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "KERNEL_PARITY_PASS",
+      "evidence": "CI47785495250 4320 tables,2160 prefixes, final parity,11.3956x kernel only,1500 random fixtures."
+    },
+    {
+      "id": "A-C40-PIN-MOBILITY-SUPPORT",
+      "scope": "Outcome-blind same issue matched edge support; known prior exclusions",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "RELATIVE_MOBILE_PILOT_SUPPORT_OTHER_EDGES_HOLD",
+      "evidence": "CI47787457218 scanned330; relative edge10 roots8 events4 exact sets; all other edges0; no engine outcomes."
     }
   ],
   "tasks": [
@@ -2052,8 +2096,8 @@
       "F": 0.9,
       "B": 0.56,
       "Q": 0.95,
-      "gate": "ACTION_ADAPTIVE_WIDTH_AND_COUPLED_EARLY_DIAGNOSTIC",
-      "reason": "Equal requested-cost action-level improvement in width, no increase in final resolution; coupled early resolution only one exposed root, worse final width. Fresh independent policy source and objective-specific evaluation needed."
+      "gate": "COMMON_FILTER_RANKING_NULL_INDEPENDENT_DECISION_HOLD",
+      "reason": "Common relevance skip and stop remove all block ranking gains. Adaptive width diagnostic only; decision counts tied/single-root. Linear kernel parity pass."
     },
     {
       "id": "R36-T58",
@@ -2094,8 +2138,8 @@
       "F": 0.84,
       "B": 0.65,
       "Q": 0.95,
-      "gate": "HIGH_LEVEL_SURROGATE_NEGATIVE_PIN_SOURCE_SUPPORT_HOLD",
-      "reason": "Separate concept target validity from localization; attack count regressions fail natural contrast transport; 7 frozen pin pilots below target32, no outcomes yet."
+      "gate": "SCALAR_ONLY_DEPTH_CORRECTED_PIN_MOBILITY_SUPPORT_HOLD",
+      "reason": "Mixed-depth counts withdrawn; pin raw and search directions heterogeneous, count matching not set matching. Relative mobile support10, other3 edges0."
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
@@ -2686,5 +2730,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Acquire additional predeclared concrete mechanism source issues; evaluate frozen pin pilot without tuning, compare high-level nuisance/target predictions before interchange. Fresh independent strategic acquisition cohorts and independent referee, separate early resolution and width objectives. No repeated scalar-flip or unsupported semantic claims."
+  "next": "Use independent referee decision endpoint, relative pin pilot, cross-root blocked/mobile controls; preserve common-filter null, same-depth gate, all historical raw records. No semantic promotion."
 }
