@@ -55,8 +55,8 @@ def patch(root):
   };
 
 """+anchor)
-    anchor="    const auto positional = network[bucket]->propagate(transformedFeatures);"
-    s=replace(s,anchor,"""    static const C3XPatch patch;
+    anchor="\n    const auto positional = network[bucket]->propagate(transformedFeatures);"
+    s=replace(s,anchor,"""\n    static const C3XPatch patch;
     const bool hit = !patch.fen.empty() && pos.fen() == patch.fen;
     const auto positional = network[bucket]->propagate(transformedFeatures,
         hit ? patch.expected.data() : nullptr, hit ? patch.replacement.data() : nullptr);""")
