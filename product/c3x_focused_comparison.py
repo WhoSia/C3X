@@ -7,7 +7,7 @@ import json
 import chess
 from c3x_request_contracts import assistant_request
 from c3x_assistant import analyze_candidate,score_text
-from c3x_strategic_digest import compare_digest,immediate_text,recurrence_text,metric_text
+from c3x_strategic_digest import observed_comparison,comparison_text,concrete_plan_text,immediate_text,recurrence_text
 
 def comparison_request(raw):
     if not isinstance(raw,bytes) or len(raw)>4096:raise ValueError("COMPARE_REQUEST_SIZE")
@@ -29,7 +29,7 @@ def compare_moves(board,pair,engine,nodes):
         c,k,n=analyze_candidate(board,engine,u,["직접 비교"],nodes,8)
         candidates.append(c);calls+=k;reported+=n
     a,b=candidates
-    diff=compare_digest(a,b)
+    diff=observed_comparison(a,b)
     for c in candidates:
         for line in [c["main"]]+[r["line"] for r in c["replies"]]:line.pop("frames",None)
     scores=[c["score"] for c in candidates]
@@ -39,10 +39,10 @@ def compare_moves(board,pair,engine,nodes):
     for c in candidates:
         d=c["strategic_digest"]
         out.extend([f"{c['san']} (개별 강제 탐색 {score_text(c['score'])}): "+immediate_text(d),*recurrence_text(d)])
+        plan=concrete_plan_text(c)
+        if plan:out.append(plan)
         out.append("대표 수순: "+" ".join(c["main"]["san"])+".")
-    if diff["status"]=="OBSERVED":
-        out.append("같은 4반수 주 변형의 차이: "+(", ".join(f"{metric_text(x['metric'])} {x['a']}/{x['b']}" for x in diff["differences"][:5]) or "측정 지표의 끝값 동일")+".")
-    else:out.append("같은 4반수의 비교 자료가 부족합니다.")
+    out.append(comparison_text(diff))
     if not comparable:out.append("평가 깊이 또는 점수 형식이 달라 정확한 CP 차이를 제시하지 않습니다.")
     out.append("두 후보의 표본 수순 비교이며, 모든 합법수의 순위나 엔진 선호의 원인을 증명하지 않습니다.")
     return {"schema":"c3x-focused-comparison-v1","fen":board.fen(en_passant="fen"),"candidates":candidates,
