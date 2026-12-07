@@ -17,16 +17,28 @@ def interval(row):
     if type(x) is not int or b not in ("none","lower","upper"):raise ValueError("PORTFOLIO_SCORE")
     return (-math.inf if b=="upper" else x,math.inf if b=="lower" else x)
 
+def top_two(rows,index):
+    """Two maxima from distinct action IDs, including equal-valued ties."""
+    first=second=None
+    for u,pair in rows.items():
+        value=pair[index]
+        if first is None or value>first[1]:
+            second,first=first,(u,value)
+        elif second is None or value>second[1]:
+            second=(u,value)
+    return first,second
+
 def affordability(scores,margin):
     if not scores or type(margin) is not int or margin<0:raise ValueError("PORTFOLIO_MARGIN")
     rows={u:interval(r) for u,r in scores.items()}
+    if len(rows)==1:return set(rows),set(rows)
+    upper=top_two(rows,1);lower=top_two(rows,0)
     certain=set();possible=set()
     for u,(lo,hi) in rows.items():
-        rivals=[v for v in rows if v!=u]
-        if not rivals:
-            certain.add(u);possible.add(u);continue
-        if max(rows[v][1] for v in rivals)-lo<=margin:certain.add(u)
-        if max(rows[v][0] for v in rivals)-hi<=margin:possible.add(u)
+        rival_hi=(upper[1] if upper[0][0]==u else upper[0])[1]
+        rival_lo=(lower[1] if lower[0][0]==u else lower[0])[1]
+        if rival_hi-lo<=margin:certain.add(u)
+        if rival_lo-hi<=margin:possible.add(u)
     return certain,possible
 
 def portfolios(masks,score_tables=None,margin=20):
