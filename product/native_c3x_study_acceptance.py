@@ -49,11 +49,13 @@ async def run(args):
                     assert [x["uci"] for x in c["candidates"]]==[a["uci"],b["uci"]]
                     assert 2<=c["engine_calls"]<=6 and c["requested_ceiling"]==160000
                     assert c["evidence_id"].startswith("sha256:")
+                    d=c["comparison"]
+                    if d["status"]=="OBSERVED":assert all(len(x)==4 for x in d["witnesses"])
                     comparisons.append(c)
                 print("STUDY_CASE",p["best"],len(p["candidates"]),len(answers),flush=True)
     summary={"positions":len(rows),"candidates":sum(len(r["report"]["candidates"]) for r in rows),
         "questions_answered":sum(1+len(r["answers"]) for r in rows),
-        "focused_comparisons":len(comparisons),"engine_calls":sum(r["report"]["engine_calls"] for r in rows)+sum(c["engine_calls"] for c in comparisons),
+        "focused_comparisons":len(comparisons),"comparison_sources":[c["comparison"]["source"] for c in comparisons],"engine_calls":sum(r["report"]["engine_calls"] for r in rows)+sum(c["engine_calls"] for c in comparisons),
         "reported_nodes":sum(r["report"]["reported_nodes"] for r in rows)+sum(c["reported_nodes"] for c in comparisons),
         "scope":"actual default MCP, three exposed positions; question contract acceptance not semantic or learner quality"}
     Path(args.output).write_text(json.dumps({"summary":summary,"records":rows,"comparisons":comparisons},ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
