@@ -5,6 +5,7 @@ import chess
 from mcp import ClientSession,StdioServerParameters
 from mcp.client.stdio import stdio_client
 from c3x_strategic_digest import immediate
+from c3x_ray_fibers import candidate_delta
 from c3x_assistant_questions import answer_question
 
 POSITIONS=(
@@ -32,6 +33,7 @@ async def run(args):
                 for c in p["candidates"]:
                     d=c["strategic_digest"]
                     assert d["immediate"]==immediate(board,c["uci"])
+                    assert d["ray_fibers"]==candidate_delta(board,c["uci"])
                     assert d["sampled_replies"]==len(c["replies"])
                     assert d["complete_replies"]==sum(len(q["line"]["uci"])>=4 for q in c["replies"])
                     assert c["evidence_id"].startswith("sha256:")
@@ -82,7 +84,8 @@ async def run(args):
                 plans.append(plan)
             invalid=await s.call_tool("study_game",{"pgn":"1. e4 *"})
             assert invalid.isError
-    summary={"game_summary":game["summary"],"coaching_status":game["coaching"]["detail_status_counts"],"coaching_themes":len(game["coaching"]["themes"]),"game_calls":game["engine_calls"],"game_nodes":game["reported_nodes"],
+    summary={"game_summary":game["summary"],"coaching_status":game["coaching"]["detail_status_counts"],"coaching_themes":len(game["coaching"]["themes"]),
+        "new_ray_witnesses":sum(len(c["strategic_digest"]["ray_fibers"]["created"]) for r in rows for c in r["report"]["candidates"])+sum(len(c["strategic_digest"]["ray_fibers"]["created"]) for l in game["lessons"] for c in l["detail"]["candidates"]),"game_calls":game["engine_calls"],"game_nodes":game["reported_nodes"],
         "plan_count":len(plans),"plan_paths":sum(len(p["paths"]) for p in plans),
         "plan_calls":sum(p["engine_calls"] for p in plans),"plan_nodes":sum(p["reported_nodes"] for p in plans),
         "positions":len(rows),"candidates":sum(len(r["report"]["candidates"]) for r in rows),
