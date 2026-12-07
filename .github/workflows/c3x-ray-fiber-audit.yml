@@ -1,0 +1,40 @@
+name: C3X ray fiber audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-ray-fiber-audit.yml'
+      - 'product/c3x_ray_fibers.py'
+      - 'harness/c3x_c40_ray_fiber_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6
+      - name: Recover original native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/${{ github.repository }}/actions/artifacts/15845803430/zip > r82b-native.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/15849740039/zip > r83-readout.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/15852641024/zip > r82c-native.zip
+      - name: Audit contextual ray fibers against actual NNUE readouts
+        run: |
+          PYTHONPATH=product python harness/c3x_c40_ray_fiber_audit.py --native r82b-native.zip --readout r83-readout.zip --external r82c-native.zip --output ray-fiber-audit.json
+          sha256sum ray-fiber-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ray-fiber-audit
+          path: ray-fiber-audit.json
+          if-no-files-found: error
