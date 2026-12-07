@@ -1,0 +1,53 @@
+name: C3X scoped search ac1 intervention
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-scoped-search-ac1.yml'
+      - 'harness/c3x_c40_scoped_search_patch.py'
+      - 'tools/c3x_c40_patch_search_ac1.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6 scikit-learn==1.6.1
+      - name: Recover exact archived inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/${{ github.repository }}/actions/artifacts/15845803430/zip > r82b-native.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/15849740039/zip > r83-readout.zip
+      - name: Build original and scoped research engine
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          cp /tmp/sf16/src/stockfish /tmp/stockfish-original
+          python tools/c3x_c40_patch_search_ac1.py /tmp/sf16
+          git -C /tmp/sf16 diff > scoped-source.patch
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          echo '5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b  /tmp/sf16/src/nn-5af11540bbfe.nnue' | sha256sum -c -
+          sha256sum /tmp/sf16/src/stockfish /tmp/sf16/src/*.nnue
+      - name: Run equal-node restricted search controls
+        run: |
+          OPENBLAS_NUM_THREADS=1 PYTHONPATH=product python -u harness/c3x_c40_scoped_search_patch.py --native-zip r82b-native.zip --readout-zip r83-readout.zip --original /tmp/stockfish-original --patched /tmp/sf16/src/stockfish --output scoped-search.json
+          sha256sum scoped-search.json scoped-source.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-search
+          path: |
+            scoped-search.json
+            scoped-source.patch
+          if-no-files-found: error
