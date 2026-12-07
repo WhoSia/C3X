@@ -7,7 +7,7 @@ import json
 import chess
 from c3x_request_contracts import assistant_request
 from c3x_assistant import analyze_candidate,score_text
-from c3x_strategic_digest import observed_comparison,comparison_text,concrete_plan_text,microstructure_text,immediate_text,recurrence_text
+from c3x_strategic_digest import observed_comparison,comparison_text,concrete_plan_text,microstructure_text,concept_comparison,concept_comparison_text,immediate_text,recurrence_text
 
 def comparison_request(raw):
     if not isinstance(raw,bytes) or len(raw)>4096:raise ValueError("COMPARE_REQUEST_SIZE")
@@ -43,11 +43,12 @@ def compare_moves(board,pair,engine,nodes):
         plan=concrete_plan_text(c)
         if plan:out.append(plan)
         out.append("대표 수순: "+" ".join(c["main"]["san"])+".")
+    out.extend(concept_comparison_text(a,b))
     out.append(comparison_text(diff))
     if not comparable:out.append("평가 깊이 또는 점수 형식이 달라 정확한 CP 차이를 제시하지 않습니다.")
     out.append("두 후보의 표본 수순 비교이며, 모든 합법수의 순위나 엔진 선호의 원인을 증명하지 않습니다.")
     return {"schema":"c3x-focused-comparison-v1","fen":board.fen(en_passant="fen"),"candidates":candidates,
-            "comparison":diff,"gap_cp":scores[0]["cp"]-scores[1]["cp"] if comparable else None,
+            "comparison":diff,"concept_comparison":concept_comparison(a,b),"gap_cp":scores[0]["cp"]-scores[1]["cp"] if comparable else None,
             "engine_calls":calls,"reported_nodes":reported,"requested_ceiling":4*nodes,
             "explanation":"\n".join(out),"scope":{"score_pov":"root_side_to_move","equal_requested_nodes":True,
             "independent_forced_searches":True,"all_legal_candidates_ranked":False,"sampled_replies_only":True,
