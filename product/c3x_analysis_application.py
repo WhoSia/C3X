@@ -19,6 +19,7 @@ from c3x_metamorphic_gap_audit import case_analysis as analyze_mirror_gap
 from c3x_evidence_strategy_commentary import annotate as source_plan_commentary, markdown as strategy_markdown
 from c3x_rival_scout import select_distinct_rival
 from c3x_game_review import review_game, build_card
+from c3x_game_study import study_request,study_game
 from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
 from c3x_assistant_questions import answer_question
@@ -114,6 +115,7 @@ class AnalysisApplication:
             "/api/strategy":Route(self.strategy),
             "/api/mirror":Route(self.mirror),
             "/api/review":Route(self.review,MAX_PGN_REQUEST_BYTES),
+            "/api/study-game":Route(self.study_game,MAX_PGN_REQUEST_BYTES),
             "/api/review/card":Route(self.card),
             "/api/review/plan":Route(self.plan),
         }
@@ -164,6 +166,13 @@ class AnalysisApplication:
             report["fen"]=board.fen(en_passant="fen")
             report["engine_provenance"]=provenance
             return report
+
+    def study_game(self,raw):
+        game,side,limit=study_request(raw)
+        with self._sessions.session() as (engine,provenance):
+            report=study_game(game,side,limit,engine)
+        report["engine_provenance"]=provenance
+        return report
 
     def review(self,raw):
         req=review_request(raw)
