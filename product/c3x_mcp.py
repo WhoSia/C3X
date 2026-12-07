@@ -29,6 +29,16 @@ def build_server(harness: ChessStudyHarness, *, research=False):
         return harness.analyze_position(fen, history, manual, elo, nodes, question)
 
     @mcp.tool()
+    def compare_moves(fen: str,candidate_a: str,candidate_b: str,
+                      history: list[str] | None=None,nodes: int=40000) -> dict[str,Any]:
+        """Compare two explicit legal UCI moves for offline study/completed games.
+        Search only those candidates and up to three sampled replies each.
+        Equal requested nodes, not equal search depth or a hard node limit.
+        Provides immediate facts, conditional plans and equal-horizon differences.
+        Does not certify preference over untested candidates or causal reasons."""
+        return harness.compare_moves(fen,candidate_a,candidate_b,history,nodes)
+
+    @mcp.tool()
     def probe_reply(fen: str, candidate: str, reply: str,
                     history: list[str] | None = None, nodes: int = 40000) -> dict[str, Any]:
         """Investigate one specified legal candidate and opponent reply for offline
