@@ -1,0 +1,39 @@
+name: C3X pin reply identity
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-pin-reply-identity.yml'
+      - 'product/c3x_pin_reply_identity.py'
+      - 'harness/c3x_c40_pin_reply_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6
+      - name: Recover original native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/${{ github.repository }}/actions/artifacts/16041417255/zip > pin-lock.zip
+          unzip -o pin-lock.zip
+      - name: Audit exact legal reply identities
+        run: |
+          PYTHONPATH=product python harness/c3x_c40_pin_reply_audit.py pin-contrast-lock.json pin-reply-identity.json
+          sha256sum pin-reply-identity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pin-reply-identity
+          path: pin-reply-identity.json
+          if-no-files-found: error
