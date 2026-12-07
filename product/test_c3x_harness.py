@@ -108,7 +108,7 @@ class StdioTests(unittest.TestCase):
                     await session.initialize()
                     tools = await session.list_tools()
                     self.assertEqual({t.name for t in tools.tools},
-                                     {"legal_moves", "analyze_position", "probe_reply", "compare_moves"})
+                                     {"legal_moves", "analyze_position", "probe_reply", "compare_moves", "study_game"})
                     result = await session.call_tool("legal_moves", {"fen": chess.STARTING_FEN})
                     self.assertFalse(result.isError)
                     self.assertEqual(len(result.structuredContent["legal_moves"]), 20)
