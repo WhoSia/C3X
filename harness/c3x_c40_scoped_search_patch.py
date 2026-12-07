@@ -38,7 +38,8 @@ def validate_pv(board,pv,pair):
         require(m in b.legal_moves,"SEARCH_PV_ILLEGAL")
         b.push(m)
 
-def search(binary,board,history,pair,target=None,expected=None,replacement=None):
+def search(binary,board,history,pair,target=None,expected=None,replacement=None,*,nodes=NODES):
+    require(type(nodes) is int and nodes>0,"SEARCH_BUDGET")
     env=os.environ.copy()
     for k in ENV:env.pop(k,None)
     if target is not None:
@@ -66,7 +67,7 @@ def search(binary,board,history,pair,target=None,expected=None,replacement=None)
             send(f"setoption name {name} value {value}")
         send("ucinewgame");send("isready");until("readyok")
         send("position startpos moves "+" ".join(history))
-        send(f"go nodes {NODES} searchmoves "+" ".join(pair))
+        send(f"go nodes {nodes} searchmoves "+" ".join(pair))
         while True:
             line=receive()
             if line.startswith("C3X_HIT "):
@@ -101,6 +102,7 @@ def compare(base,arm,pair):
             "hit":bool(arm["hits"]),"exact_cp":exact}
 
 def run(args):
+    nodes=args.nodes
     n,r,src=inputs(args.native_zip,args.readout_zip);buckets,counts=eligible(n)
     results=[]
     for bucket,rows in sorted(buckets.items()):
@@ -112,8 +114,8 @@ def run(args):
             vectors=[a["ac1"],b["ac1"]]
             plan=design(*vectors,g["weights"],row["case"])
             require(plan is not None,"SEARCH_DESIGN")
-            original=search(args.original,board,history,pair)
-            disabled=search(args.patched,board,history,pair)
+            original=search(args.original,board,history,pair,nodes=nodes)
+            disabled=search(args.patched,board,history,pair,nodes=nodes)
             require(signature(original)==signature(disabled) and not disabled["hits"],"SEARCH_DISABLED_PARITY")
             out={"case":row["case"],"pair":pair,"original":original,"disabled":disabled,"directions":[]}
             for i in (0,1):
@@ -124,7 +126,7 @@ def run(args):
                     if name not in plan["deltas"]:continue
                     d=plan["deltas"][name];d=d if i==0 else negate(d)
                     v=patch(vectors[i],d)
-                    report=search(args.patched,board,history,pair,target,vectors[i],v)
+                    report=search(args.patched,board,history,pair,target,vectors[i],v,nodes=nodes)
                     y=sum(x*y for x,y in zip(g["weights"],vectors[i]))+g["bias"]
                     require(all(h==[y,y+dot(g["weights"],d)] for h in report["hits"]),"SEARCH_HIT_PARITY")
                     if name=="sham":require(signature(original)==signature(report),"SEARCH_SHAM_PARITY")
@@ -141,7 +143,7 @@ def run(args):
         summary[name]={"arms":len(ds),"hit":sum(x["hit"] for x in ds),"best_changed":sum(x["best_changed"] for x in ds),
                        "exact_cp":sum(x["exact_cp"] for x in ds),
                        "exact_hit_gap_changed":sum(x["hit"] and x["gap_delta_cp"] not in (None,0) for x in ds)}
-    result={"summary":summary,"records":results,"original_sha":sha(Path(args.original).read_bytes()),
+    result={"requested_nodes_per_search":nodes,"summary":summary,"records":results,"original_sha":sha(Path(args.original).read_bytes()),
             "patched_sha":sha(Path(args.patched).read_bytes()),
             "scope":"historical exposed pairs, restricted two-root-candidate MultiPV search, one exact FEN target per process; effects conditional on finite modified engine; no semantic or learner claim"}
     Path(args.output).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
@@ -150,4 +152,5 @@ def run(args):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for name in ("native-zip","readout-zip","original","patched","output"):p.add_argument("--"+name,required=True)
+    p.add_argument("--nodes",type=int,default=NODES,choices=(20000,40000,80000))
     run(p.parse_args())
