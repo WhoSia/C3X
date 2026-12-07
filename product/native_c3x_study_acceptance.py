@@ -13,12 +13,14 @@ POSITIONS=(
     (chess.STARTING_FEN,"d2d4"),
 )
 async def run(args):
-    rows=[]
+    rows=[];comparisons=[]
     server=StdioServerParameters(command=sys.executable,args=[str(Path(__file__).with_name("c3x_mcp.py")),
         "--stockfish",args.stockfish,"--evaluation-mode","nnue","--nnue-file",args.nnue])
     async with stdio_client(server) as (rd,wr):
         async with ClientSession(rd,wr) as s:
             await s.initialize()
+            tools=await s.list_tools()
+            assert "compare_moves" in {t.name for t in tools.tools}
             for fen,manual in POSITIONS:
                 r=await s.call_tool("analyze_position",{"fen":fen,"manual":manual,"question":"추천수의 계획은?"})
                 if r.isError:raise RuntimeError(str(r))
@@ -40,13 +42,21 @@ async def run(args):
                 answers=[{"question":q,**answer_question(p,q)} for q in questions]
                 assert all(x["status"]=="EVIDENCE_ANSWER" for x in answers)
                 rows.append({"report":p,"answers":answers})
+                if b:
+                    cr=await s.call_tool("compare_moves",{"fen":fen,"candidate_a":a["uci"],"candidate_b":b["uci"]})
+                    assert not cr.isError,cr
+                    c=cr.structuredContent
+                    assert [x["uci"] for x in c["candidates"]]==[a["uci"],b["uci"]]
+                    assert 2<=c["engine_calls"]<=6 and c["requested_ceiling"]==160000
+                    assert c["evidence_id"].startswith("sha256:")
+                    comparisons.append(c)
                 print("STUDY_CASE",p["best"],len(p["candidates"]),len(answers),flush=True)
     summary={"positions":len(rows),"candidates":sum(len(r["report"]["candidates"]) for r in rows),
         "questions_answered":sum(1+len(r["answers"]) for r in rows),
-        "engine_calls":sum(r["report"]["engine_calls"] for r in rows),
-        "reported_nodes":sum(r["report"]["reported_nodes"] for r in rows),
+        "focused_comparisons":len(comparisons),"engine_calls":sum(r["report"]["engine_calls"] for r in rows)+sum(c["engine_calls"] for c in comparisons),
+        "reported_nodes":sum(r["report"]["reported_nodes"] for r in rows)+sum(c["reported_nodes"] for c in comparisons),
         "scope":"actual default MCP, three exposed positions; question contract acceptance not semantic or learner quality"}
-    Path(args.output).write_text(json.dumps({"summary":summary,"records":rows},ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    Path(args.output).write_text(json.dumps({"summary":summary,"records":rows,"comparisons":comparisons},ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     print("STUDY_ACCEPTANCE",json.dumps(summary),flush=True)
 if __name__=="__main__":
     p=argparse.ArgumentParser()
