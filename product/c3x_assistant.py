@@ -7,7 +7,7 @@ from c3x_strategy_timeline import frames_from_uci,replay,change_text
 from c3x_conditional_plan_witness import trace
 from c3x_target_recurrence import recurring_targets
 from c3x_strategy_narrative import NAMES, balance, center
-from c3x_strategic_digest import digest_candidate,immediate_text,recurrence_text,compare_digest,metric_text
+from c3x_strategic_digest import digest_candidate,immediate_text,recurrence_text,compare_digest,metric_text,microstructure_text,concept_comparison_text
 
 def require(ok,msg):
     if not ok:raise ValueError(msg)
@@ -120,6 +120,7 @@ def summarize(p):
     if "strategic_digest" in best:
         out.append("착수 직후: "+immediate_text(best["strategic_digest"]))
         out.extend(recurrence_text(best["strategic_digest"]))
+        out.extend(microstructure_text(best["strategic_digest"]))
     repeated=best["repeated"]
     if best["shared_plans"]:
         plan=best["shared_plans"][0]
@@ -151,6 +152,8 @@ def summarize(p):
         if i is not None:text+=f" {i+1}반수째 주 변형의 기물값 변화 차이가 처음 나타납니다 ({a['material_delta'][i]:+d} / {z['material_delta'][i]:+d})."
         if "strategic_digest" in c and "strategic_digest" in best:
             text+=" 착수 직후: "+immediate_text(c["strategic_digest"])
+            parts=concept_comparison_text(best,c)
+            if parts:text+=" "+" ".join(parts)
             d=compare_digest(best,c)
             if d["differences"]:
                 text+=" 같은 4반수 주 변형의 차이(추천/대안): "+", ".join(f"{metric_text(x['metric'])} {x['a']}/{x['b']}" for x in d["differences"][:3])+"."
