@@ -7,7 +7,7 @@ import json
 import chess
 from c3x_request_contracts import assistant_request
 from c3x_assistant import analyze_candidate,score_text
-from c3x_strategic_digest import observed_comparison,comparison_text,concrete_plan_text,immediate_text,recurrence_text
+from c3x_strategic_digest import observed_comparison,comparison_text,concrete_plan_text,microstructure_text,immediate_text,recurrence_text
 
 def comparison_request(raw):
     if not isinstance(raw,bytes) or len(raw)>4096:raise ValueError("COMPARE_REQUEST_SIZE")
@@ -39,6 +39,7 @@ def compare_moves(board,pair,engine,nodes):
     for c in candidates:
         d=c["strategic_digest"]
         out.extend([f"{c['san']} (개별 강제 탐색 {score_text(c['score'])}): "+immediate_text(d),*recurrence_text(d)])
+        out.extend(microstructure_text(d))
         plan=concrete_plan_text(c)
         if plan:out.append(plan)
         out.append("대표 수순: "+" ".join(c["main"]["san"])+".")
