@@ -57,8 +57,8 @@ def summarize(cases,counts):
         out["methods"][m]={"action_pairs":sum(r["spent"] for r in rows),
             "requested_nodes":sum(r["spent"] for r in rows)*sum(BUDGETS),
             "checkpoint_mean_width":{str(k):sum(r["checkpoints"][str(k)]["width"] for r in rows)/len(rows) for k in CHECKPOINTS if all(str(k) in r["checkpoints"] for r in rows)},
-            "initial_width":sum(r["initial_joint_width"] for r in rows)/len(rows),
-            "final_width":sum(r["final_joint_width"] for r in rows)/len(rows),
+            "initial_width":sum(r["initial_width"] for r in rows)/len(rows),
+            "final_width":sum(r["final_width"] for r in rows)/len(rows),
             "resolved_joint_comparisons":resolved}
     return out
 
