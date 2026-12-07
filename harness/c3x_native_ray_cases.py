@@ -43,7 +43,7 @@ def extract(data):
                     duplicates += 1
                 else:
                     unique[key] = w
-    cases, unknown, continuity = [], [], []
+    cases, unknown, continuity, capture_cases = [], [], [], []
     for key, w in sorted(unique.items()):
         fen, history, move, squares, pieces = json.loads(key)
         a, f, r = squares
@@ -75,6 +75,21 @@ def extract(data):
         encode = lambda v: json.dumps(sorted(v), separators=(',', ':'))
         cases.append(dict(**meta, predictions=[encode(v) for v in guesses], actual=encode(actual),
                           pseudo=sorted(pseudo), legal=sorted(actual)))
+        if not absolute:
+            for row in rows:
+                if not row['front_move']:
+                    continue
+                u, status = row['reply'], row['status']
+                if status not in {'ATTACKER_REMOVED', 'REAR_MOVED_OR_REMOVED', 'TERMINAL',
+                                  'REAR_NOT_ATTACKED', 'REAR_CAPTURE_LEGAL',
+                                  'REAR_ATTACK_NOT_LEGAL_CAPTURE'}:
+                    raise ValueError('unexpected capture status')
+                actual_capture = (None if status in {'REAR_MOVED_OR_REMOVED', 'TERMINAL'}
+                                  else status == 'REAR_CAPTURE_LEGAL')
+                capture_cases.append(dict(case=ident, fen=fen, candidate=move, reply=u,
+                                          squares=squares, status=status,
+                                          geometric_open=u[2:4] not in ray,
+                                          legal_capture=actual_capture))
         if absolute:
             for row in rows:
                 if not row['front_move']:
@@ -90,6 +105,7 @@ def extract(data):
              for i, h in enumerate(HYPOTHESES)}
     return dict(hypotheses=list(HYPOTHESES), cases=cases, unknown=unknown,
                 duplicate_rows=duplicates, exact_move_set_matches=exact, continuity=continuity,
+                capture_cases=capture_cases,
                 scope='Archived native legal-response receipts, created rays only; no fresh search or learning effect.')
 
 
