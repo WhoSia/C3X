@@ -6,6 +6,7 @@ import chess
 from c3x_effect_trajectory import measure,trajectory,recurring_effects
 from c3x_strategy_narrative import NAMES,center
 from c3x_strategy_timeline import snapshot
+from c3x_ray_fibers import candidate_delta
 
 HORIZON=4
 METRICS={"material_balance":"기물값 균형","center_attacks":"중앙 공격 칸 수",
@@ -59,6 +60,7 @@ def digest_candidate(board,c):
             "complete_replies":recurring["complete"],"recurrent_effects":recurring["recurring"],
             "reply_plans":rows,"main_complete":main["complete"],
             "main_endpoint":main["checkpoints"][-1]["values"] if main["complete"] else None,
+            "ray_fibers":candidate_delta(board,u),
             "scope":"observed selected PVs only; geometric measures not legality or value; no causal or learner certification"}
 
 def immediate_text(d):
@@ -125,3 +127,18 @@ def concrete_plan_text(c):
         p=c["recurring_targets"][0]
         return f"여러 조사 변형에서 {p['square']}의 상대 {p['piece']}에 새 공격선이 관측됩니다. ("+", ".join(f"{r['reply']} 뒤 {r['san']}" for r in p["observed"])+")."
     return None
+
+def microstructure_text(d,limit=2):
+    labels={"absolute_pin":"절대 핀","relative_pin_geometry":"상대적 핀 형태",
+            "royal_skewer_geometry":"킹을 앞에 둔 스큐어 형태",
+            "relative_skewer_geometry":"상대적 스큐어 형태","equal_value_ray":"동일 기물값의 X-ray 관계"}
+    out=[]
+    for x in d.get("ray_fibers",{}).get("created",[])[:limit]:
+        g=x["geometry"];p=x["legal"];label=labels[g["labels"][-1]]
+        text=" → ".join(x["squares"])+"에 "+label+"가 새로 생깁니다."
+        if p is not None:
+            text+=f" 앞 기물의 의사합법 이동 {len(p['front_pseudo'])}개, 합법 이동 {len(p['front_legal'])}개."
+            n=p["counts"].get("REAR_CAPTURE_LEGAL",0)
+            if n:text+=f" 상대 합법 응수 {p['legal_replies']}개 중 {n}개 뒤에는 원래 뒤 기물을 합법적으로 포획할 수 있습니다."
+        out.append(text+" 실제 이득이나 엔진 선택의 원인은 별도 검증이 필요합니다.")
+    return out
