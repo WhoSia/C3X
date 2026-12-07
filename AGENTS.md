@@ -26,6 +26,18 @@ ledger and actual main before continuing in a new chat or agent session.
   acceptance before promoting new tool capabilities; use exposed cases for
   diagnostics and separate fresh cohorts for generalization.
 
+## Macro explainer priority (user direction, 2026-12-07)
+- Build the usable model-independent explainer in substantial vertical slices:
+  recommendation, explicit comparison, conditional follow-up, game review,
+  structured evidence, and optional language synthesis. Research feeds these
+  slices; unresolved semantic questions do not block factual study features.
+- Claude audits are independent checks, not the sole project backlog. Fix
+  actual correctness/authority bugs promptly; keep narrower research
+  confounds and independent-referee/generalization experiments explicitly
+  queued with HOLD claims, rather than requiring them before every release.
+- Preserve native acceptance and honest scope for each product capability.
+  Prefer composable application/MCP paths over duplicated research-only code.
+
 ## Development loop
 Discover -> Plan -> Execute -> Verify -> Iterate is the default, not an
 occasional report. Reassess multiple directions using 0..1 LIRA/JEV-style
