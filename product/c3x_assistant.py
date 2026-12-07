@@ -47,6 +47,47 @@ def policy_check(b,p):
     require(set(p)=={m.uci() for m in b.legal_moves} and all(math.isfinite(v) and 0<=v<=1 for v in p.values()) and abs(sum(p.values())-1)<1e-5,"ASSISTANT_POLICY")
     return sorted(p,key=lambda u:(-p[u],u))
 
+def analyze_candidate(b,engine,u,labels,nodes,horizon,policy=None,preferred_pv=None):
+    calls=reported=0
+    move=chess.Move.from_uci(u);rr,n=search(engine,b,nodes,forced=move);calls+=1;reported+=n
+    score=rr[0];child=b.copy(stack=True);child.push(move)
+    main=score["pv"]
+    # Include PV reply even when shallow reply ranking omits it.
+    if preferred_pv is not None:main=preferred_pv
+    replies=[];coverage=0 if child.is_game_over(claim_draw=False) else child.legal_moves.count()
+    if coverage:
+        ranked,n=search(engine,child,nodes//2,2);calls+=1;reported+=n
+        menu={r["uci"]:r for r in ranked}
+        if len(main)>1 and main[1] not in menu:
+            extra,n=search(engine,child,nodes//2,forced=chess.Move.from_uci(main[1]));calls+=1;reported+=n;menu[main[1]]=extra[0]
+        for v,r in menu.items():
+            replies.append({"reply":r["san"],"reply_uci":v,"line":line(b,[u]+r["pv"],horizon)})
+    repeated=None
+    thirds=[r["line"]["uci"][2] for r in replies if len(r["line"]["uci"])>=3]
+    if len(replies)>=2 and len(thirds)==len(replies) and len(set(thirds))==1:
+        common=set.intersection(*[{(t["square"],t["piece"]) for x in r["line"]["targets"] if x["ply"]==3 for t in x["targets"]} for r in replies])
+        repeated={"uci":thirds[0],"san":replies[0]["line"]["san"][2].rstrip("+#"),"targets":[{"square":sq,"piece":p} for sq,p in sorted(common)],"reply_count":len(replies)}
+    # Match concrete follow-up and target across different observed timings.
+    shared_plans=[]
+    if len(replies)>=2:
+        maps=[]
+        for r in replies:
+            d={}
+            for x in r["line"]["targets"]:
+                if x["actor"]!="own" or x["ply"]<3:continue
+                for t in x["targets"]:
+                    key=(x["uci"],t["square"],t["piece"])
+                    d.setdefault(key,{"ply":x["ply"],"san":x["san"],"target_moves_next":t["next_reply_moves_target"]})
+            maps.append(d)
+        for key in sorted(set.intersection(*(set(m) for m in maps))):
+            observed=[{"reply":r["reply"],**d[key]} for r,d in zip(replies,maps)]
+            shared_plans.append({"uci":key[0],"san":observed[0]["san"].rstrip("+#"),"square":key[1],"piece":key[2],"observed":observed})
+        shared_plans.sort(key=lambda q:(-sum(x["target_moves_next"] for x in q["observed"]),max(x["ply"] for x in q["observed"]),q["uci"],q["square"]))
+    candidate={"uci":u,"san":score["san"],"labels":labels,"score":{k:score[k] for k in ("cp","mate","bound","depth")},"human_probability":None if policy is None else policy[u],"main":line(b,main,horizon),"replies":replies,"legal_replies":coverage,"repeated":repeated,"shared_plans":shared_plans,"recurring_targets":recurring_targets(replies)}
+    candidate["strategic_digest"]=digest_candidate(b,candidate)
+    return candidate,calls,reported
+
+
 def analyze(b,engine,*,policy=None,manual=None,nodes=40000):
     require(b.is_valid() and not b.is_game_over(claim_draw=False),"ASSISTANT_BOARD")
     if manual is not None:require(chess.Move.from_uci(manual) in b.legal_moves,"ASSISTANT_MANUAL")
@@ -63,43 +104,9 @@ def analyze(b,engine,*,policy=None,manual=None,nodes=40000):
     if manual:add(manual,"직접 선택")
     candidates=[]
     for u,labels in tags.items():
-        move=chess.Move.from_uci(u);rr,n=search(engine,b,nodes,forced=move);calls+=1;reported+=n
-        score=rr[0];child=b.copy(stack=True);child.push(move)
-        horizon=8 if u==best["uci"] else 4
-        main=score["pv"]
-        # Include PV reply even when shallow reply ranking omits it.
-        if u==best["uci"]:main=best["pv"]
-        replies=[];coverage=0 if child.is_game_over(claim_draw=False) else child.legal_moves.count()
-        if coverage:
-            ranked,n=search(engine,child,nodes//2,2);calls+=1;reported+=n
-            menu={r["uci"]:r for r in ranked}
-            if len(main)>1 and main[1] not in menu:
-                extra,n=search(engine,child,nodes//2,forced=chess.Move.from_uci(main[1]));calls+=1;reported+=n;menu[main[1]]=extra[0]
-            for v,r in menu.items():
-                replies.append({"reply":r["san"],"reply_uci":v,"line":line(b,[u]+r["pv"],horizon)})
-        repeated=None
-        thirds=[r["line"]["uci"][2] for r in replies if len(r["line"]["uci"])>=3]
-        if len(replies)>=2 and len(thirds)==len(replies) and len(set(thirds))==1:
-            common=set.intersection(*[{(t["square"],t["piece"]) for x in r["line"]["targets"] if x["ply"]==3 for t in x["targets"]} for r in replies])
-            repeated={"uci":thirds[0],"san":replies[0]["line"]["san"][2].rstrip("+#"),"targets":[{"square":sq,"piece":p} for sq,p in sorted(common)],"reply_count":len(replies)}
-        # Match concrete follow-up and target across different observed timings.
-        shared_plans=[]
-        if len(replies)>=2:
-            maps=[]
-            for r in replies:
-                d={}
-                for x in r["line"]["targets"]:
-                    if x["actor"]!="own" or x["ply"]<3:continue
-                    for t in x["targets"]:
-                        key=(x["uci"],t["square"],t["piece"])
-                        d.setdefault(key,{"ply":x["ply"],"san":x["san"],"target_moves_next":t["next_reply_moves_target"]})
-                maps.append(d)
-            for key in sorted(set.intersection(*(set(m) for m in maps))):
-                observed=[{"reply":r["reply"],**d[key]} for r,d in zip(replies,maps)]
-                shared_plans.append({"uci":key[0],"san":observed[0]["san"].rstrip("+#"),"square":key[1],"piece":key[2],"observed":observed})
-            shared_plans.sort(key=lambda q:(-sum(x["target_moves_next"] for x in q["observed"]),max(x["ply"] for x in q["observed"]),q["uci"],q["square"]))
-        candidates.append({"uci":u,"san":score["san"],"labels":labels,"score":{k:score[k] for k in ("cp","mate","bound","depth")},"human_probability":None if policy is None else policy[u],"main":line(b,main,horizon),"replies":replies,"legal_replies":coverage,"repeated":repeated,"shared_plans":shared_plans,"recurring_targets":recurring_targets(replies)})
-    for c in candidates:c["strategic_digest"]=digest_candidate(b,c)
+        c,k,n=analyze_candidate(b,engine,u,labels,nodes,8 if u==best["uci"] else 4,
+                                policy,best["pv"] if u==best["uci"] else None)
+        calls+=k;reported+=n;candidates.append(c)
     return {"schema":"c3x-assistant-v1","fen":b.fen(en_passant="fen"),"history":[m.uci() for m in b.move_stack],"best":best["uci"],"recommendation_score":{k:best[k] for k in ("cp","mate","bound","depth")},"candidates":candidates,"policy_available":policy is not None,"engine_calls":calls,"reported_nodes":reported,"nodes_per_root":nodes}
 
 def score_text(s):
