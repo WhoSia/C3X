@@ -1295,6 +1295,17 @@
       "Q": 0.95,
       "gate": "NATIVE_STUDY_ACCEPTANCE_PASS_SEMANTIC_LEARNER_HOLD",
       "evidence": "CI47790715103: 3 positions9 candidates12 explicit answers3 focused comparisons41 calls1240752 reported nodes; default MCP comparison and existing diagnostic pass. CI47790995577 311 Python18 JS pass; later observed reply fallback requires re-test."
+    },
+    {
+      "id": "P-C40-GAME-COACHING",
+      "scope": "Completed-game study and conditional plans through default MCP, exposed game and pinned SF16 NNUE",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.23,
+      "X": 0,
+      "Q": 0.96,
+      "gate": "NATIVE_GAME_STUDY_AND_PLAN_PASS_LEARNER_HOLD",
+      "evidence": "CI47796274436: 33-ply game16 black plies10 alternatives2 comparable scout gaps3 lessons, all detail unresolved;9 observed themes,3 generated plan calls12 paths; 116 total searches incl earlier positions2031516 nodes. Regression315 Python18 JS pass."
     }
   ],
   "tasks": [
@@ -2741,5 +2752,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Complete focused comparison and observed-line explanation integration; then completed-game coaching, recursive evidence planning, structured claim checking and optional actual LLM integration. Parallel research: independent referee decision endpoint and relative pin pilot; do not promote causal/learner claims. Defer fine-grained audits unless they affect the active feature."
+  "next": "Macro: host-independent bounded evidence orchestration, structured claim grounding, actual optional LLM integration and independent completed-game coverage. Retain precise causal and independent-referee research as parallel HOLDs; no gate promotion from integration alone."
 }
