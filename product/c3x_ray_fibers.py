@@ -86,5 +86,31 @@ def candidate_delta(board,u):
     a={key(x):x for x in old.values()};b={key(x):x for x in new.values()}
     return {"created":[b[k] for k in sorted(b.keys()-a.keys())],
             "removed":[a[k] for k in sorted(a.keys()-b.keys())],
-            "persistent_context":[b[k] for k in sorted(a.keys()&b.keys()) if a[k]["geometry"]!=b[k]["geometry"]],
-            "scope":"candidate-local ray changes; persistent context includes turn change; not a causal score decomposition"}
+            "persistent_context":[b[k] for k in sorted(a.keys()&b.keys()) if {v:w for v,w in a[k]["geometry"].items() if v not in ("victim_to_move","check")}!={v:w for v,w in b[k]["geometry"].items() if v not in ("victim_to_move","check")}],
+            "scope":"candidate-local ray changes; persistent_context excludes turn/check-only changes; not a causal score decomposition"}
+
+def project_created(delta):
+    """Explicit fibers of each coarse label, with separate attacker roles."""
+    out={}
+    for x in delta["created"]:
+        role="mover_attacks" if x["geometry"]["victim_to_move"] else "opponent_attacks"
+        for label in x["geometry"]["labels"]:
+            out.setdefault((role,label),[]).append({
+                "squares":x["squares"],"shape_id":x["shape_id"],"context_id":x["context_id"],
+                "types":x["geometry"]["types"],"distances":x["geometry"]["distances"],
+                "axis":x["geometry"]["axis"]})
+    return out
+
+def contrast_projection(a,b):
+    """Multisets preserve multiple witnesses. No arbitrary same-label pairing."""
+    x,y=project_created(a),project_created(b);rows=[]
+    for key in sorted(x.keys()|y.keys()):
+        p,q=x.get(key,[]),y.get(key,[])
+        shape=lambda xs:Counter(v["shape_id"] for v in xs)
+        ctx=lambda xs:Counter(v["context_id"] for v in xs)
+        status=("A_ONLY" if not q else "B_ONLY" if not p else
+                "DIFFERENT_SHAPE_MULTISET" if shape(p)!=shape(q) else
+                "SAME_SHAPES_DIFFERENT_CONTEXT" if ctx(p)!=ctx(q) else
+                "SAME_DESCRIPTOR_MULTISET")
+        rows.append({"role":key[0],"label":key[1],"status":status,"a":p,"b":q})
+    return {"rows":rows,"scope":"new ray witnesses grouped by human labels; descriptors lossy; not a matching of identical objects or native mechanisms"}
