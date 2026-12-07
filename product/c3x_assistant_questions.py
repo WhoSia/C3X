@@ -7,7 +7,7 @@ import re
 from c3x_strategic_digest import immediate_text,recurrence_text,compare_digest,metric_text
 
 def find_candidate(report, token):
-    rows=[c for c in report['candidates'] if token in (c['uci'],c['san'])]
+    rows=[c for c in report['candidates'] if token in (c.get('uci'),c['san'])]
     return rows[0] if len(rows)==1 else None
 
 def candidate_answer(c):
@@ -40,7 +40,7 @@ def answer_question(report, question):
         if c is not None:return candidate_answer(c)
     if q in ("추천수의 계획은?","추천수의 계획은 무엇인가요?","왜 이 수인가요?"):
         return candidate_answer(best)
-    m=re.fullmatch(r"(\S+) (?:와|과|vs) (\S+?)(?:의 차이| 비교)?[?？.]?",q)
+    m=re.fullmatch(r"(\S+?)(?:와|과| vs) (\S+?)(?:의 차이| 비교)?[?？.]?",q)
     if m:
         a,b=(find_candidate(report,x) for x in m.groups())
         if a is not None and b is not None and a is not b and a.get("strategic_digest") and b.get("strategic_digest"):
