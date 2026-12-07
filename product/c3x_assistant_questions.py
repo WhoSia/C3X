@@ -4,7 +4,7 @@ Unsupported or ambiguous questions remain unanswered, rather than silently
 returning a generic report as if it answered the question.
 """
 import re
-from c3x_strategic_digest import immediate_text,recurrence_text,compare_digest,metric_text
+from c3x_strategic_digest import immediate_text,recurrence_text,observed_comparison,comparison_text,concrete_plan_text
 
 def find_candidate(report, token):
     rows=[c for c in report['candidates'] if token in (c.get('uci'),c['san'])]
@@ -14,6 +14,8 @@ def candidate_answer(c):
     d=c.get('strategic_digest')
     if d is None:return {'status':'EVIDENCE_UNAVAILABLE','text':'후보의 전략적 관측 자료가 없습니다.'}
     parts=[c['san']+' 직후: '+immediate_text(d),*recurrence_text(d)]
+    plan=concrete_plan_text(c)
+    if plan:parts.append(plan)
     parts.append('대표 수순: '+' '.join(c['main']['san'])+'.')
     parts.append(f"합법 응수 {d['legal_replies']}개 중 {d['sampled_replies']}개를 조사했습니다. 엔진이 이 수를 선택한 내부 원인이나 모든 응수에서의 강제 결과는 확정하지 않습니다.")
     return {'status':'EVIDENCE_ANSWER','text':'\n'.join(parts)}
@@ -44,11 +46,9 @@ def answer_question(report, question):
     if m:
         a,b=(find_candidate(report,x) for x in m.groups())
         if a is not None and b is not None and a is not b and a.get("strategic_digest") and b.get("strategic_digest"):
-            d=compare_digest(a,b)
+            d=observed_comparison(a,b)
             parts=[a["san"]+": "+immediate_text(a["strategic_digest"]),b["san"]+": "+immediate_text(b["strategic_digest"])]
-            if d["status"]=="SHORT_LINE":parts.append("공통 4반수 비교 자료가 부족합니다.")
-            else:
-                parts.append("같은 4반수의 주 변형: "+(", ".join(f"{metric_text(x['metric'])} {x['a']}/{x['b']}" for x in d["differences"][:5]) or "측정한 지표의 끝값이 같습니다.")+".")
+            parts.append(comparison_text(d))
             parts.append("관측한 차이는 수의 우열을 증명하지 않습니다.")
             return {"status":"EVIDENCE_ANSWER","text":"\n".join(parts)}
     m=re.fullmatch(r"(?:상대 )?(\S+?)(?:에는|에 어떻게 대응하나요)[?？.]?",q)
