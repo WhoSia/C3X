@@ -31,6 +31,7 @@ def compact_evidence(report):
             "legal_replies": c["legal_replies"], "sampled_replies": len(c["replies"]),
             "repeated": c["repeated"], "shared_plans": c["shared_plans"],
             "recurring_targets": c.get("recurring_targets", []),
+            "strategic_digest": c.get("strategic_digest"),
         })
     context = {"fen": report["fen"], "history": report["history"],
                "history_supplied": report.get("history_supplied", False),
