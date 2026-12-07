@@ -1137,10 +1137,10 @@
       "E": 0.99,
       "C": 0.95,
       "G": 0.15,
-      "X": 0.38,
+      "X": 0,
       "Q": 0.97,
-      "gate": "NATIVE_SCOPED_SEARCH_INTERVENTION_PASS_GENERAL_CAUSAL_SEMANTIC_HOLD",
-      "evidence": "CI47771743832:146 searches,5464395 nodes; original/disabled and sham parity; 26/30 reached once; top2 changed best5 including 3 ties, strict reversal2; full reversal1; matched reversal1. No-hit mechanism unresolved; exposed pairs."
+      "gate": "SCALAR_SENSITIVITY_ONLY_CHANNEL_IDENTIFICATION_STRUCTURALLY_EXCLUDED",
+      "evidence": "CI47771743832:146 searches,5464395 nodes; original/disabled and sham parity; 26/30 reached once; top2 changed best5 including 3 ties, strict reversal2; full reversal1; matched reversal1. No-hit mechanism unresolved; exposed pairs.; Claude S1 and CI47775032332 signed scalar equivalence116/116 across all15 full histories. Norm-matched arms not mediator matched; channel specificity nonidentifiable."
     },
     {
       "id": "B-C40-JOINT-PORTFOLIO",
@@ -1159,10 +1159,10 @@
       "E": 0.99,
       "C": 0.95,
       "G": 0.13,
-      "X": 0.3,
+      "X": 0,
       "Q": 0.97,
-      "gate": "MULTIBUDGET_NATIVE_DIAGNOSTIC_PASS_SELECTED_CHANNEL_SUPERIORITY_NEGATIVE",
-      "evidence": "CI47772962127; 292 new searches; common exact reached support joint7/full7/matched6; all-three strict reversals0/0/1; no independent cohort or semantic inference"
+      "gate": "SCALAR_SENSITIVITY_ONLY_CHANNEL_IDENTIFICATION_STRUCTURALLY_EXCLUDED",
+      "evidence": "CI47772962127; 292 new searches; common exact reached support joint7/full7/matched6; all-three strict reversals0/0/1; no independent cohort or semantic inference; Claude S1 and CI47775032332 signed scalar equivalence116/116 across all15 full histories. Norm-matched arms not mediator matched; channel specificity nonidentifiable."
     },
     {
       "id": "B-C40-GOAL-COST-ACQUISITION",
@@ -1174,6 +1174,28 @@
       "Q": 0.96,
       "gate": "NATIVE_COST_AWARE_DIAGNOSTIC_PASS_GENERALIZATION_HOLD",
       "evidence": "CI47773167422;1978 actual calls,26.28M/26.16M/19.47M nominal requested nodes; widths .01828/.01804/.01761, same4/44 resolved;217/227 savings in one root; not equal realized costs"
+    },
+    {
+      "id": "A-C40-SCALAR-IDENTIFICATION",
+      "scope": "Pinned SF16 scoped ordinary evaluation, identical signed positional delta sequence under fixed search state",
+      "E": 0.99,
+      "C": 0.99,
+      "G": 0.2,
+      "X": 0,
+      "Q": 0.98,
+      "gate": "SCALAR_EQUIVALENCE_PASS_CHANNEL_IDENTIFICATION_EXCLUDED",
+      "evidence": "Claude S1 52/52 reached arms on11 roots; CI47775032332 all15 full histories116/116 incl100 reached. 30/40/50k moderate baseline3 roots,24 dose cells12 no reversal12 censored; no independent cohort."
+    },
+    {
+      "id": "A-C40-CONDITIONAL-ALIGNMENT",
+      "scope": "Train-only conditional ac1 coordinate association and feature-only raw surrogate; exposed historical family-disjoint cross-game donors",
+      "E": 0.99,
+      "C": 0.92,
+      "G": 0.1,
+      "X": 0,
+      "Q": 0.95,
+      "gate": "CROSS_INPUT_SURROGATE_ALIGNMENT_NEGATIVE",
+      "evidence": "CI47775717956 706 archived readouts,14 fits,20 pair-targets across12 games; no exact nuisance matches; learned MAE worse than zero all6 strata, worse than random5/6; not DAS, semantic target or external validation."
     }
   ],
   "tasks": [
@@ -2023,17 +2045,17 @@
       "action": "Revisit XAI model-dependence, matched reciprocal NNUE activation intervention, output/search mediation and concept probe selectivity; integrate existing SARFA/SHAP/causal abstraction results",
       "V": 0.99,
       "N": 0.88,
-      "X": 0.82,
+      "X": 0.3,
       "U": 0.95,
       "F": 0.84,
       "B": 0.65,
       "Q": 0.95,
-      "gate": "MULTIBUDGET_SCOPED_NATIVE_PASS_SELECTED_CHANNEL_SUPERIORITY_NEGATIVE",
-      "reason": "One matched control strict reversal across three budgets; none among selected joint/full. Pîslar combined causal hypotheses study; no complete graph or independent intervention matrix."
+      "gate": "SCALAR_EQUIVALENCE_PASS_SEMANTIC_ALIGNMENT_NEGATIVE",
+      "reason": "S1 structural nonidentifiability, exact full-history scalar control and S2 strict baseline strata; channel semantics must be tested upstream with independent high-level predictions, nuisance and leakage controls. Conditional coordinate baseline negative."
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
-  "selection_reason": "Scoped ordinary evaluation causally changes finite search in selected exposed cases; matched effects and tied outcomes prohibit semantic superiority. Joint portfolios remain insufficiently identified; prioritize efficient evidence and independent confirmation.",
+  "selection_reason": "Claude S1 accepted. Separate search scalar sensitivity from semantic readout attribution; current feature-only surrogate alignment negative and sparse, no more exposed channel-flip comparisons. Retain active strategic evidence and transfer tracks.",
   "transitions": [
     {
       "iteration": 1,
@@ -2620,5 +2642,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Build genuinely observation-adaptive acquisition and equal-cost baselines; diagnose no-hit routing and unrestricted root decisions, freeze source-disjoint games; formalize competing high-level causal hypotheses with measured cross-input interventions and disjoint validation. Continue owned-source study and missing ledger custody."
+  "next": "Prioritize falsifiable concept hypotheses and independent source-matched cross-input interventions upstream, compare richer high-level null/alternative models and leakage; adaptive strategic evidence acquisition at equal realized costs; separate scalar sensitivity on prospective moderate roots only if useful. Coordinate audit correspondence, no automatic Claude execution."
 }
