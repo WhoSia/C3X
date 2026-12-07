@@ -1284,6 +1284,17 @@
       "Q": 0.97,
       "gate": "RELATIVE_MOBILE_PILOT_SUPPORT_OTHER_EDGES_HOLD",
       "evidence": "CI47787457218 scanned330; relative edge10 roots8 events4 exact sets; all other edges0; no engine outcomes."
+    },
+    {
+      "id": "P-C40-STRATEGIC-EXPLAINER",
+      "scope": "Default study assistant and MCP, three exposed positions, actual pinned SF16 NNUE",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.25,
+      "X": 0,
+      "Q": 0.95,
+      "gate": "NATIVE_STUDY_ACCEPTANCE_PASS_SEMANTIC_LEARNER_HOLD",
+      "evidence": "CI47790715103: 3 positions9 candidates12 explicit answers3 focused comparisons41 calls1240752 reported nodes; default MCP comparison and existing diagnostic pass. CI47790995577 311 Python18 JS pass; later observed reply fallback requires re-test."
     }
   ],
   "tasks": [
@@ -2143,7 +2154,7 @@
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
-  "selection_reason": "Claude S1 accepted. Separate search scalar sensitivity from semantic readout attribution; current feature-only surrogate alignment negative and sparse, no more exposed channel-flip comparisons. Retain active strategic evidence and transfer tracks.",
+  "selection_reason": "User macro explainer priority: build substantial usable vertical slices, integrate validated factual evidence; independent audits catch authority/correctness bugs, but unresolved research confounds remain explicit HOLD rather than block the product.",
   "transitions": [
     {
       "iteration": 1,
@@ -2730,5 +2741,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Use independent referee decision endpoint, relative pin pilot, cross-root blocked/mobile controls; preserve common-filter null, same-depth gate, all historical raw records. No semantic promotion."
+  "next": "Complete focused comparison and observed-line explanation integration; then completed-game coaching, recursive evidence planning, structured claim checking and optional actual LLM integration. Parallel research: independent referee decision endpoint and relative pin pilot; do not promote causal/learner claims. Defer fine-grained audits unless they affect the active feature."
 }
