@@ -4,7 +4,7 @@ Unsupported or ambiguous questions remain unanswered, rather than silently
 returning a generic report as if it answered the question.
 """
 import re
-from c3x_strategic_digest import immediate_text,recurrence_text,observed_comparison,comparison_text,concrete_plan_text,microstructure_text
+from c3x_strategic_digest import immediate_text,recurrence_text,observed_comparison,comparison_text,concrete_plan_text,microstructure_text,concept_comparison_text
 
 def find_candidate(report, token):
     rows=[c for c in report['candidates'] if token in (c.get('uci'),c['san'])]
@@ -49,6 +49,7 @@ def answer_question(report, question):
         if a is not None and b is not None and a is not b and a.get("strategic_digest") and b.get("strategic_digest"):
             d=observed_comparison(a,b)
             parts=[a["san"]+": "+immediate_text(a["strategic_digest"]),b["san"]+": "+immediate_text(b["strategic_digest"])]
+            parts.extend(concept_comparison_text(a,b))
             parts.append(comparison_text(d))
             parts.append("관측한 차이는 수의 우열을 증명하지 않습니다.")
             return {"status":"EVIDENCE_ANSWER","text":"\n".join(parts)}
