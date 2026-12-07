@@ -1306,6 +1306,28 @@
       "Q": 0.96,
       "gate": "NATIVE_GAME_STUDY_AND_PLAN_PASS_LEARNER_HOLD",
       "evidence": "CI47796274436: 33-ply game16 black plies10 alternatives2 comparable scout gaps3 lessons, all detail unresolved;9 observed themes,3 generated plan calls12 paths; 116 total searches incl earlier positions2031516 nodes. Regression315 Python18 JS pass."
+    },
+    {
+      "id": "P-C40-OPERATIONAL-FIBERS",
+      "scope": "Rule-exact ray descriptors and human concept projection, actual default MCP",
+      "E": 0.99,
+      "C": 0.97,
+      "G": 0.25,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "NATIVE_GEOMETRIC_PROJECTION_PASS_NEURAL_SEMANTIC_HOLD",
+      "evidence": "CI47806965469: 120 calls2151598 nodes incl earlier acceptance, authored pin contrast [2,1]/[1,1] same H different G. Regression319 Python18 JS. No learned mechanism claim."
+    },
+    {
+      "id": "A-C40-RAY-BIDIRECTIONAL",
+      "scope": "R82B/C archived actual NNUE and source-bound geometry, family-separated regression",
+      "E": 0.99,
+      "C": 0.96,
+      "G": 0.14,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "FINE_GEOMETRY_FORWARD_AND_NULLSPACE_REVERSE_NEGATIVE",
+      "evidence": "CI47805979743 /47806403861: 706/355 actual activations, internal61 external164 same-bucket evaluated pairs. Exact shape vocabulary zero support. Factorized H+G fc2 MAE1977.83/1947.95 worse than coarse H1719.82/1882.63; active G reverse nullspace MAE1.09860/1.09239 worse than rule+raw .98846/1.00753. Exposed diagnostics not absence proof."
     }
   ],
   "tasks": [
@@ -2752,5 +2774,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Macro: host-independent bounded evidence orchestration, structured claim grounding, actual optional LLM integration and independent completed-game coverage. Retain precise causal and independent-referee research as parallel HOLDs; no gate promotion from integration alone."
+  "next": "Recover founding theory into usable macro explainer: compositional geometry, temporal motif persistence/release, pawn microstructure and interference, interaction and opening-world comparison; bounded evidence planning and grounded synthesis. Build fresh XAI hypothesis support before confirmation, preserve forward/reverse negatives. No invented latent concepts, no release or learner promotion from legal geometry."
 }
