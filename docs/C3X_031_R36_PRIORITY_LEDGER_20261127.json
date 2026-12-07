@@ -1130,6 +1130,28 @@
       "Q": 0.97,
       "gate": "EXACT_ORACLE_AND_NONUNIQUENESS_DIAGNOSTIC_PASS",
       "evidence": "CI47712157528; k8 raw MAE20.74 vs magnitude295.50; 21 exact strictly compressed,10 exact multi-optimum cases; no predictor or semantic superiority"
+    },
+    {
+      "id": "A-C40-SCOPED-SEARCH-AC1",
+      "scope": "15 exposed candidate pairs, 30 reciprocal directions; two-candidate restricted finite search with exact FEN-scoped ac1 intervention",
+      "E": 0.99,
+      "C": 0.95,
+      "G": 0.15,
+      "X": 0.38,
+      "Q": 0.97,
+      "gate": "NATIVE_SCOPED_SEARCH_INTERVENTION_PASS_GENERAL_CAUSAL_SEMANTIC_HOLD",
+      "evidence": "CI47771743832:146 searches,5464395 nodes; original/disabled and sham parity; 26/30 reached once; top2 changed best5 including 3 ties, strict reversal2; full reversal1; matched reversal1. No-hit mechanism unresolved; exposed pairs."
+    },
+    {
+      "id": "B-C40-JOINT-PORTFOLIO",
+      "scope": "4 exposed roots,8 candidates, exact full legal shallow joint predicates and 10 selected replies' per-action dual-budget score reports",
+      "E": 0.99,
+      "C": 0.95,
+      "G": 0.12,
+      "X": 0,
+      "Q": 0.97,
+      "gate": "NATIVE_PORTFOLIO_DIAGNOSTIC_PASS_JOINT_COMPARISON_NEGATIVE",
+      "evidence": "CI47771990527:267 legal replies,9667 enumerated actions,692 searches,243 nonexact reports; 0/44 joint directions resolved for each policy, one Maia singleton capture resolved; no true value or human claim."
     }
   ],
   "tasks": [
@@ -1942,8 +1964,8 @@
       "F": 0.9,
       "B": 0.56,
       "Q": 0.95,
-      "gate": "EXACT_LEGAL_WITNESS_AND_RESTRICTED_VALUE_DIAGNOSTIC_PASS",
-      "reason": "Origin review and actual CI47707909364/47708135820; avoid repeating failed capture count and persistence proxies."
+      "gate": "CANDIDATE_SPECIFIC_DUAL_BUDGET_PORTFOLIO_NEGATIVE_JOINT_DIAGNOSTIC",
+      "reason": "CI47771990527: no joint comparisons resolve, need efficient goal-relevant uncertain-mass acquisition rather than uniform expansion."
     },
     {
       "id": "R36-T58",
@@ -1984,12 +2006,12 @@
       "F": 0.84,
       "B": 0.65,
       "Q": 0.95,
-      "gate": "NATIVE_RECIPROCAL_AC1_MIXED0_AND_SUBSET_ORACLE_PASS_SEARCH_MEDIATION_HOLD",
-      "reason": "Owned Zhang/Nanda source read; native reciprocal exact arithmetic and metric-only versus raw layer interaction separated; raw subset nonuniqueness. Preserve R82B/C prediction and R83A matched-control negative."
+      "gate": "SCOPED_NATIVE_AC1_SEARCH_DIAGNOSTIC_PASS_SEMANTIC_GENERALIZATION_HOLD",
+      "reason": "Actual position-scoped ordinary evaluation intervention, controls pass, strict CP rank reversals on exposed cases; no-hit diagnosis and independent budgets/cohort remain."
     }
   ],
   "selected": "0.39 ACTIVE: C3X 40 research-first, T60 XAI model/readout/physical intervention and T57 affordable portfolios, T58 prior-art reconstruction, T59 recursive acquisition in parallel. No automatic scientific or learner promotion.",
-  "selection_reason": "Native local activation exchange and output decomposition now verified, but physical intervention in ordinary evaluation/search and independent semantic transfer are still missing. Continue source-level and strategic portfolio research in parallel.",
+  "selection_reason": "Scoped ordinary evaluation causally changes finite search in selected exposed cases; matched effects and tied outcomes prohibit semantic superiority. Joint portfolios remain insufficiently identified; prioritize efficient evidence and independent confirmation.",
   "transitions": [
     {
       "iteration": 1,
@@ -2576,5 +2598,5 @@
       "limit": "two exposed positions; no actual LLM inference or broad semantic/learner validation"
     }
   ],
-  "next": "Freeze exact-position ordinary evaluation intervention with hit counts and original/disabled/noop/sham controls; recover affordable joint goal portfolios; budget-aware recursive scheduling and independent explanation reconstruction. Study owned source bytes first; 00 in-place verified."
+  "next": "Diagnose evaluation reach, compare independent budgets and unrestricted root searches with source-disjoint positions; implement goal-aware acquisition and bound resolution, preserve all semantic and learner HOLDs. Continue owned-source study; missing register unchanged on unsuccessful acquisition."
 }
