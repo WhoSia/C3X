@@ -51,6 +51,17 @@ Do not use GitHub Actions bots to write commits; CI is read-only verification.
 - Preserve all failed controls and nonidentifiable findings; no promotion
   based on repeat counts or previously exposed cohort tuning.
 
+## Comparison and acquisition audit (Claude Q1–Q3)
+- Reject mixed-depth MultiPV CP contrasts even without UCI bound markers;
+  preserve parsed info streams. Same reported depth is a necessary gate,
+  not proof of a completed iteration or true minimax.
+- Apply relevance filters and stopping rules to all competing acquisition
+  policies. Report width separately from independently adjudicated decision
+  quality, correct-resolution cost and independent-root support.
+- Count matching is not move-set matching. Keep pin geometry, legal and
+  pseudo-legal mobility, relative pin versus absolute pin, and queen exposure
+  versus forced loss distinct. Freeze support thresholds before outcomes.
+
 ## Literature and study discipline
 - Study owned primary-source bytes first. Verify Drive ID, version, hash,
   relevant pages, figures and tables before writing a formal shared Paper
