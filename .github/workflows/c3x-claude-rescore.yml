@@ -1,0 +1,41 @@
+name: C3X Claude corrected rescore
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-claude-rescore.yml'
+      - 'product/c3x_multipv_comparability.py'
+      - 'harness/c3x_c40_claude_rescore.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6
+      - name: Recover original native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/${{ github.repository }}/actions/artifacts/16038307344/zip > scope.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/16038568940/zip > budget.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/16039153593/zip > scalar.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/16040020135/zip > block.zip
+      - name: Re-score historical data with corrected comparability and filters
+        run: |
+          PYTHONPATH=product python harness/c3x_c40_claude_rescore.py --scope scope.zip --budget budget.zip --scalar scalar.zip --block block.zip --output claude-rescore.json
+          sha256sum claude-rescore.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-rescore
+          path: claude-rescore.json
+          if-no-files-found: error
