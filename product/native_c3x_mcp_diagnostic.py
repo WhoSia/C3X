@@ -33,7 +33,7 @@ async def run(args):
         async with ClientSession(reader, writer) as session:
             await session.initialize()
             tools = await session.list_tools()
-            assert {t.name for t in tools.tools} == {"legal_moves", "analyze_position", "probe_reply", "compare_moves"}
+            assert {t.name for t in tools.tools} == {"legal_moves", "analyze_position", "probe_reply", "compare_moves", "study_game"}
             async def call(name, data):
                 result = await session.call_tool(name, data)
                 assert not result.isError, result
