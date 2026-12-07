@@ -1,0 +1,53 @@
+"""Explicit two-move study comparison using the same candidate analyzer.
+
+No unrestricted recommendation, no claim about all other legal candidates.
+Separate forced searches at equal requested nodes; depths may differ.
+"""
+import json
+import chess
+from c3x_request_contracts import assistant_request
+from c3x_assistant import analyze_candidate,score_text
+from c3x_strategic_digest import compare_digest,immediate_text,recurrence_text,metric_text
+
+def comparison_request(raw):
+    if not isinstance(raw,bytes) or len(raw)>4096:raise ValueError("COMPARE_REQUEST_SIZE")
+    data=json.loads(raw.decode("utf-8"))
+    required={"fen","candidate_a","candidate_b"}
+    if not isinstance(data,dict) or not required<=set(data) or set(data)-(required|{"history","nodes"}):
+        raise ValueError("COMPARE_FIELDS")
+    req,b=assistant_request(json.dumps({k:v for k,v in data.items() if k in ("fen","history","nodes")}).encode())
+    pair=[data[k] for k in ("candidate_a","candidate_b")]
+    if any(not isinstance(u,str) or len(u) not in (4,5) or chess.Move.from_uci(u) not in b.legal_moves for u in pair) or pair[0]==pair[1]:
+        raise ValueError("COMPARE_CANDIDATES")
+    return req,b,pair
+
+def compare_moves(board,pair,engine,nodes):
+    if len(pair)!=2 or len(set(pair))!=2 or nodes not in (40000,120000) or any(chess.Move.from_uci(u) not in board.legal_moves for u in pair):
+        raise ValueError("COMPARE_INPUT")
+    candidates=[];calls=reported=0
+    for u in pair:
+        c,k,n=analyze_candidate(board,engine,u,["직접 비교"],nodes,8)
+        candidates.append(c);calls+=k;reported+=n
+    a,b=candidates
+    diff=compare_digest(a,b)
+    for c in candidates:
+        for line in [c["main"]]+[r["line"] for r in c["replies"]]:line.pop("frames",None)
+    scores=[c["score"] for c in candidates]
+    # Equal depth is a conservative gate for numerical CP contrast.
+    comparable=all(s["bound"]=="none" and s["mate"] is None and type(s["cp"]) is int and type(s["depth"]) is int for s in scores) and scores[0]["depth"]==scores[1]["depth"]
+    out=[]
+    for c in candidates:
+        d=c["strategic_digest"]
+        out.extend([f"{c['san']} (개별 강제 탐색 {score_text(c['score'])}): "+immediate_text(d),*recurrence_text(d)])
+        out.append("대표 수순: "+" ".join(c["main"]["san"])+".")
+    if diff["status"]=="OBSERVED":
+        out.append("같은 4반수 주 변형의 차이: "+(", ".join(f"{metric_text(x['metric'])} {x['a']}/{x['b']}" for x in diff["differences"][:5]) or "측정 지표의 끝값 동일")+".")
+    else:out.append("같은 4반수의 비교 자료가 부족합니다.")
+    if not comparable:out.append("평가 깊이 또는 점수 형식이 달라 정확한 CP 차이를 제시하지 않습니다.")
+    out.append("두 후보의 표본 수순 비교이며, 모든 합법수의 순위나 엔진 선호의 원인을 증명하지 않습니다.")
+    return {"schema":"c3x-focused-comparison-v1","fen":board.fen(en_passant="fen"),"candidates":candidates,
+            "comparison":diff,"gap_cp":scores[0]["cp"]-scores[1]["cp"] if comparable else None,
+            "engine_calls":calls,"reported_nodes":reported,"requested_ceiling":4*nodes,
+            "explanation":"\n".join(out),"scope":{"score_pov":"root_side_to_move","equal_requested_nodes":True,
+            "independent_forced_searches":True,"all_legal_candidates_ranked":False,"sampled_replies_only":True,
+            "causal_explanation_validated":False,"learner_transfer_validated":False}}
