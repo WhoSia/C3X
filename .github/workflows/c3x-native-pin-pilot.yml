@@ -1,0 +1,54 @@
+name: C3X native pin pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c3x-native-pin-pilot.yml'
+      - 'harness/c3x_c40_pin_pilot.py'
+      - 'product/c3x_pin_contrast.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install chess==1.11.2 numpy==2.2.6 scikit-learn==1.6.1
+      - name: Recover exact archived inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/${{ github.repository }}/actions/artifacts/16041417255/zip > pin-lock.zip
+          unzip -o pin-lock.zip
+          gh api /repos/${{ github.repository }}/actions/artifacts/15849740039/zip > r83-readout.zip
+      - name: Build inherited trace-only intervention engine
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch sf_16 https://github.com/official-stockfish/Stockfish.git /tmp/sf16
+          test "$(git -C /tmp/sf16 rev-parse HEAD)" = 68e1e9b3811e16cad014b590d7443b9063b3eb52
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          cp /tmp/sf16/src/stockfish /tmp/stockfish-original
+          python tools/c3x_037_r81_patch_activation.py /tmp/sf16
+          git -C /tmp/sf16 diff > pin-source.patch
+          make -s -C /tmp/sf16/src -j2 build ARCH=x86-64
+          echo '5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b  /tmp/sf16/src/nn-5af11540bbfe.nnue' | sha256sum -c -
+          sha256sum /tmp/sf16/src/stockfish /tmp/sf16/src/*.nnue
+      - name: Evaluate frozen natural pin contrasts
+        run: |
+          OPENBLAS_NUM_THREADS=1 PYTHONPATH=product python -u harness/c3x_c40_pin_pilot.py --lock pin-contrast-lock.json --readout r83-readout.zip --original /tmp/stockfish-original --patched /tmp/sf16/src/stockfish --nnue /tmp/sf16/src/nn-5af11540bbfe.nnue --output pin-pilot.json
+          sha256sum pin-pilot.json pin-source.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pin-pilot
+          path: |
+            pin-pilot.json
+            pin-source.patch
+          if-no-files-found: error
