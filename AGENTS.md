@@ -84,6 +84,23 @@ ledger and actual main before continuing in a new chat or agent session.
 - Freeze independent decision referee inputs without acquisition caches,
   retain undecided and disagreement labels, and score at the root level.
 
+## Parallel research coverage (user direction, 2026-12-10)
+- Keep individual neuron/channel and sparse-feature discovery, multichannel
+  interaction/circuit structure, source-level reverse engineering, conditional
+  chess behavior/search, and usable explanation/learning product as parallel
+  research tracks. One track does not replace the others. Rotate attention by
+  evidence and value, explicitly record each deferred track rather than imply
+  every track was executed in a session.
+- Search prior work during development; compare actual primary sources and
+  existing notes. Lawfully acquire and verify missing full texts when possible;
+  use the single 00_MISSING_LITERATURE.txt for truly unowned sources, preserve
+  its ID and unrelated entries. If in-place update fails, retain local draft and
+  report HOLD; no duplicate canonical register. Study owned papers and write or
+  deepen the shared Paper Study Note with precise scope and teach-back.
+- Separate coordinate correlations from abstract features, interaction
+  arithmetic from physical interventions, and static readout from search.
+  Report negative movement-control and transfer results alongside discoveries.
+
 ## Development loop
 Discover -> Plan -> Execute -> Verify -> Iterate is the default, not an
 occasional report. Reassess multiple directions using 0..1 LIRA/JEV-style
