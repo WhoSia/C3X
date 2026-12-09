@@ -15,6 +15,7 @@ Current focus: usable local analysis harness, source-grounded Stockfish reverse 
 | Contrastive decision evidence | [Rule facts, neural arithmetic, search](research/CONTRASTIVE_DECISION_EVIDENCE_20261209.md) |
 | Exact group attribution and evidence CLI | [Offline viewer and exact coalition results](research/EXACT_ATTRIBUTION_AND_EVIDENCE_CLI_20261209.md) |
 | Channel discovery and contextual interaction census | [Single-channel control and pair structures](research/CHANNEL_STRUCTURE_AND_LITERATURE_20261210.md) |
+| Whole-program review and corrected referee | [Continuity, residual controls and backlog](research/WHOLE_PROGRAM_REVIEW_AND_RESIDUAL_CONTROLS_20261210.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 
