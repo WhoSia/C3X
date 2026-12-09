@@ -1,0 +1,70 @@
+"""One local verification entrypoint. No installs, downloads, or Git mutation."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+def run(label, argv, *, capture=False):
+    print("CHECK:", label, flush=True)
+    p = subprocess.run(argv, cwd=ROOT, capture_output=capture, text=True, encoding="utf-8", errors="replace")
+    if p.returncode:
+        if capture:
+            print(p.stderr, file=sys.stderr)
+        raise RuntimeError(f"{label}: exit {p.returncode}")
+    print("PASS:", label, flush=True)
+    return p.stdout
+
+def verify(args):
+    py = sys.executable
+    cli = [py, "product/c3x_cli.py"]
+    run("repository placement", [py, "scripts/check_repository.py"])
+    run("CLI adapter fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_cli.py", "-v"])
+    result = json.loads(run("rule-only CLI process", cli + ["legal", "--fen", FEN], capture=True))
+    moves = result.get("legal_moves")
+    if not isinstance(moves, list) or len(moves) != 20 or "e2e4" not in {m["uci"] for m in moves}:
+        raise RuntimeError("starting-position legal move contract")
+    if args.mode == "smoke":
+        return
+    run("product Python regression", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_*.py", "-v"])
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("Node.js missing: JavaScript regression HOLD")
+    run("JavaScript syntax", [node, "--check", "product/c3x_assistant.js"])
+    run("JavaScript regression", [node, "--test", "product/test_c3x_study_store.cjs", "product/test_c3x_review_brief.cjs", "product/test_c3x_recall.cjs"])
+    if args.mode == "native":
+        binary = Path(args.stockfish).expanduser().resolve()
+        if not binary.is_file():
+            raise RuntimeError("native binary missing")
+        flags = ["--stockfish", str(binary), "--evaluation-mode", args.evaluation_mode]
+        if args.nnue_file:
+            flags += ["--nnue-file", str(Path(args.nnue_file).expanduser().resolve())]
+        result = json.loads(run("native CLI reply probe", cli + flags + ["probe", "--fen", FEN, "--candidate", "e2e4", "--reply", "e7e5"], capture=True))
+        if result.get("schema") != "c3x-reply-probe-v1" or result.get("line", {}).get("uci", [])[:2] != ["e2e4", "e7e5"] or not result.get("evidence_id", "").startswith("sha256:"):
+            raise RuntimeError("native reply evidence contract")
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mode", choices=("smoke", "full", "native"), default="smoke")
+    p.add_argument("--stockfish")
+    p.add_argument("--evaluation-mode", choices=("classical", "nnue"), default="classical")
+    p.add_argument("--nnue-file")
+    a = p.parse_args(argv)
+    if a.mode == "native" and not a.stockfish:
+        p.error("native mode needs --stockfish")
+    if a.mode == "native" and a.evaluation_mode == "nnue" and not a.nnue_file:
+        p.error("nnue mode needs --nnue-file")
+    try:
+        verify(a)
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+        print("VERIFY HOLD/FAIL:", exc, file=sys.stderr)
+        return 1
+    print("VERIFY PASS:", a.mode, "(selected checks only; optional tests may skip)")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
