@@ -5,7 +5,7 @@ modular rank is only HOLD. No native weight dump or new engine query.
 import argparse
 import json
 from pathlib import Path
-from inspector import audit, load, require, vector
+from inspector import audit, clip, load, require, square, trunc, vector
 
 P = 2**61 - 1  # prime, larger than the signed int32 parameter range
 N = 31        # intercept + 30 inputs
@@ -57,6 +57,21 @@ def parity(x,y,coef):
     return sum(predict(a,coef) == b for a,b in zip(x,y))
 
 
+def infer_tail(fc0, coef, head):
+    """Reconstruct the positional network tail, with FC0 as the boundary."""
+    vector(fc0, 16, -2**31, 2**31-1)
+    mixed = [square(v) for v in fc0[:15]] + [clip(v) for v in fc0[:15]]
+    fc1 = predict([1]+mixed, coef)
+    ac1 = [clip(v) for v in fc1]
+    fc2 = head['bias'] + sum(w*v for w,v in zip(head['weights'], ac1))
+    skip = trunc(fc0[15]*9600, 8128)
+    return dict(mixed0=mixed, fc1=fc1, ac1=ac1, scalar=[fc2,skip,fc2+skip])
+
+
+def tail_parity(rows, coef, head):
+    return sum(all(a[k] == v for k,v in infer_tail(a['fc0'],coef,head).items()) for a in rows)
+
+
 def collect(data, bucket, split):
     return [c['activation'] for r in data['records'] if r['split']==split
             for c in r['children'] if c['activation'] is not None and c['activation']['meta'][0]==bucket]
@@ -76,9 +91,12 @@ def run(native_b, native_c, readout):
     for bucket in range(8):
         x,y = matrices(collect(b,bucket,'train'))
         r = solve(x,y)
-        for label,data,split in [('internal',b,'test'),('external',c,'external_test')]:
-            xx,yy = matrices(collect(data,bucket,split))
-            r[label] = dict(rows=len(xx),exact=parity(xx,yy,r['coefficients']) if 'coefficients' in r else None)
+        for label,data,split in [('train',b,'train'),('internal',b,'test'),('external',c,'external_test')]:
+            rows = collect(data,bucket,split)
+            xx,yy = matrices(rows)
+            coef = r.get('coefficients')
+            r[label] = dict(rows=len(xx),exact=parity(xx,yy,coef) if coef is not None else None,
+                            tail_exact=tail_parity(rows,coef,h['groups'][str(bucket)]) if coef is not None else None)
         results[str(bucket)] = r
     return dict(schema='c3x-sf16-fc1-recovery-v1',prime=P,inputs_sha256={'b':bsha,'c':csha,'readout':hsha},buckets=results,scope='integer FC1 affine reconstruction in identified buckets from frozen B train traces; not a native weight dump, new engine run, full-network recovery, semantic or search validation')
 
