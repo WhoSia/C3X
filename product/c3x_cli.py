@@ -48,6 +48,13 @@ def parser():
             s.add_argument("--manual")
             s.add_argument("--elo", type=int, choices=(1200, 1800, 2400), default=1800)
             s.add_argument("--question", default="")
+    from c3x_evidence_archive import KINDS
+    evidence = subs.add_parser("evidence", help="Inspect pinned archived evidence without an engine")
+    evidence.add_argument("--archive", required=True)
+    evidence.add_argument("--case", help="Unique hexadecimal case prefix (8-64 characters)")
+    evidence.add_argument("--kind", choices=KINDS, default="all")
+    evidence.add_argument("--offset", type=int, default=0)
+    evidence.add_argument("--limit", type=int, default=20)
     return p
 
 def request(args):
@@ -92,13 +99,18 @@ def main(argv=None, *, factory=native_harness, stdout=None, stderr=None):
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
     try:
-        if args.operation != "legal" and not args.stockfish:
+        if args.operation not in ("legal", "evidence") and not args.stockfish:
             raise ValueError("CLI_STOCKFISH_REQUIRED")
         if args.output and Path(args.output).exists():
             raise ValueError("CLI_OUTPUT_EXISTS")
-        payload = request(args)
-        harness = factory(args)
-        result = getattr(harness, OPERATIONS[args.operation])(**payload)
+        if args.operation == "evidence":
+            from c3x_evidence_archive import load_archive, query
+            result = query(load_archive(args.archive), case=args.case, kind=args.kind,
+                           offset=args.offset, limit=args.limit)
+        else:
+            payload = request(args)
+            harness = factory(args)
+            result = getattr(harness, OPERATIONS[args.operation])(**payload)
         write_report(result, args.output, stdout)
         return 0
     except (ValueError, OSError, RuntimeError, TypeError, ImportError) as exc:
