@@ -1,0 +1,50 @@
+{
+  "schema": "c3x-layout-v1",
+  "baseline_commit": "b6a43cd1522d56d9ee3326ff466a669d8b3ad22e",
+  "legacy_prefixes": [
+    "harness/",
+    "tools/",
+    "analysis/",
+    "c3x_g10/",
+    "compiler/",
+    "matcher/",
+    "experiments/",
+    "cmd/",
+    "crates/",
+    "src/",
+    "paper/"
+  ],
+  "documentation_prefixes": [
+    "docs/architecture/",
+    "docs/user/",
+    "docs/research/",
+    "docs/reference/"
+  ],
+  "allowed_roots": [
+    ".github",
+    "product",
+    "c3x",
+    "c3x_explain",
+    "research",
+    "docs",
+    "scripts",
+    "tests",
+    "patches",
+    "upstream",
+    "receipts",
+    "evidence",
+    "frozen"
+  ],
+  "root_files": [
+    "README.md",
+    "AGENTS.md",
+    "GOVERNANCE.md",
+    ".gitignore",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "approved_new_paths": [
+    "docs/RESEARCH_INDEX.md",
+    "docs/README.md"
+  ]
+}
