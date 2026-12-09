@@ -41,18 +41,11 @@ STATIC_ASSETS = {
 
 def create_handler(engine_path, evaluation_mode="classical", nnue_file=None, analysis_profile="quick", *, maia_checkpoint=None, ollama_model=None, ollama_port=11434):
     """Composition root; local transport does not own chess use cases."""
-    depth_profile(analysis_profile)
-    profile=evaluation_profile(evaluation_mode,nnue_file)
-    sessions=NativeEngineSessions(engine_path,profile)
-    human_policy=language_model=None
-    if maia_checkpoint:
-        from c3x_assistant_maia import MaiaPolicy
-        human_policy=MaiaPolicy(maia_checkpoint)
-    if ollama_model:
-        from c3x_assistant_llm import LocalOllama
-        language_model=LocalOllama(ollama_model,ollama_port)
-    return create_http_handler(AnalysisApplication(sessions,analysis_profile,human_policy=human_policy,language_model=language_model),
-                               profile,analysis_profile)
+    from c3x_runtime import build_application
+    application, profile = build_application(engine_path, evaluation_mode, nnue_file,
+        analysis_profile, maia_checkpoint=maia_checkpoint, ollama_model=ollama_model,
+        ollama_port=ollama_port)
+    return create_http_handler(application, profile, analysis_profile)
 
 
 def create_http_handler(application,profile,analysis_profile="quick"):
