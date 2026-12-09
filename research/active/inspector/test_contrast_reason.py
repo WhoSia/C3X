@@ -37,5 +37,4 @@ class ReasonTests(unittest.TestCase):
         c[0]['judge']['pv_uci']=['f8f1']
         with self.assertRaisesRegex(ValueError,'PV_REPLAY'):search_evidence(b,moves,c)
 
-
 if __name__=='__main__':unittest.main()
