@@ -96,13 +96,9 @@ def main():
     p.add_argument("--maia-checkpoint")
     p.add_argument("--research", action="store_true", help="Enable experimental bounded study tools")
     args = p.parse_args()
-    profile = evaluation_profile(args.evaluation_mode, args.nnue_file)
-    policy = None
-    if args.maia_checkpoint:
-        from c3x_assistant_maia import MaiaPolicy
-        policy = MaiaPolicy(args.maia_checkpoint)
-    app = AnalysisApplication(NativeEngineSessions(args.stockfish, profile),
-                              human_policy=policy)
+    from c3x_runtime import build_application
+    app, _ = build_application(args.stockfish, args.evaluation_mode, args.nnue_file,
+                               maia_checkpoint=args.maia_checkpoint)
     build_server(ChessStudyHarness(app), research=args.research).run(transport="stdio")
 
 if __name__ == "__main__":
