@@ -1,0 +1,26 @@
+# SF16 Inspector and exact FC1 recovery — 2026-12-09
+
+Baseline bc809894ec64631b9c480edb27b44aa42ced428b. Engineering continuation of the product factory, no version or scientific gate promotion. Original [SF16 source](https://github.com/official-stockfish/Stockfish/tree/68e1e9b3811e16cad014b590d7443b9063b3eb52/src/nnue) inspected: nnue_architecture.h, evaluate_nnue.cpp, nnue_common.h, layers/affine_transform.h, clipped_relu.h, sqr_clipped_relu.h. Original network SHA 5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b. R82B/C source manifests match original and patched binary SHA, and R83 native basis artifact binds B activation member. Archived, exposed cohorts; no new native search.
+
+## Executable work
+- [Inspector](../../research/active/inspector/inspector.py): exact SHA and CRC admission; shape, range, child turn, identity, missing trace checks. Recompute mixed squared/clipped outputs from FC0, ac1 from FC1, fc2 from native basis, integer truncation-towards-zero skip and positional sum. B 706/706, C 355/355 exact; 91 unavailable check children excluded, 77 incomplete pairs. 479 same-bucket plus 20 cross-bucket complete pairs.
+- Same-bucket decomposition reduces to weight times activation delta. Cross-bucket symmetric identity: delta = mean(w) dot delta(x) + delta(w) dot mean(x) + delta(bias) + delta(skip). Store doubled integer terms. This averages the two algebraic substitution orders, not a physical intervention. Ignoring head+bias in this decomposition reverses positional raw sign for 2/15 B and 0/5 C cross-bucket cases. B case ac3e54179438 e3f3/g3h4 bucket 2/1: activation +1865, head -8156, bias +642, skip +2299 = -3350 (raw units, child side to move). PSQT is reported separately. No full evaluation, mate or search value claim.
+- [FC1 recovery](../../research/active/inspector/recover_fc1.py): solve 31-column augmented input against 32 output channels in exact arithmetic modulo prime 2^61-1, centered representatives, int8 weights/int32 biases, full integer residual gate. Full modular rank proves rational full rank; deficient modular rank is HOLD (bucket 0 only 12 rows, so rational full rank impossible). B train only identifies 7 stacks, 6,720 weights +224 biases. Training/test proxy groups disjoint, no overlapping B/C case IDs, external cohort not used for fit. All 551 identified train children, 140 internal test and 355 external children exact for all 32 FC1 outputs. 12 train and 3 test bucket-0 children HOLD, no external bucket-0 child.
+- Reconstruct entire positional tail starting from archived FC0 output, mixed0 -> recovered FC1 -> ac1 -> native-basis fc2 -> skip. 1,046/1,046 exact on same eligible children. No FC0 parameters or feature transformer recovery; native weight dump comparison not performed.
+- Nine unit tests passed locally, including 4,096 seeded exact two-path decomposition/antisymmetry trials, malformed trace and archive controls, full-rank synthetic recovery, inconsistent/rank/range controls. Final source blob 11389a65b381b63d1f00037e37c18dd339010047, inspector f1fc29bf42761a0afbedf948ae83be78cc711762, tests 58ba5c0fa845c46da7eca75aa0cb582d46749e1f and df5e0a328c830f10d6bd34de7ab37f917cd8b676. Readback source matches local blobs.
+
+## Reproduction
+From the repository root, use the three original ZIPs in the archive's inputs/:
+```sh
+python -m unittest discover -s research/active/inspector -p 'test_*.py' -v
+python research/active/inspector/inspector.py c3x-r82b-native.zip c3x-r82c-native.zip c3x-r83-readout.zip --output inspector.json
+python research/active/inspector/recover_fc1.py c3x-r82b-native.zip c3x-r82c-native.zip c3x-r83-readout.zip --output fc1.json
+```
+No NumPy, network or engine required. New output paths only. Result SHA256 inspector 1a1479f8cc41a9d1589b2b9d84630c76ede8e2d6a5290cb6e7827abb1c255260; FC1 8a1c36b6b71b85dde4e86a564ff4e0188e2bf40145a75ea656824db75786edd5.
+[Drive verified archive](https://drive.google.com/file/d/12swpnpiszOezB0y7Gim7ZXyiazPidCfG/view): 1,582,175 bytes, SHA256 8b3da0386066349655aa2dea98d24fbc4c27f8de31147b0c212f37f4ccaf7611; downloaded readback CRC and all ten member hashes exact. Includes original input ZIPs, implementation, tests, outputs, manifest. Source commit 1eec608bc8d7647b9c97fb3fb7ac5a748e2fa760.
+
+## Data room
+All remaining 108 loose original files moved by existing ID and parent change. Re-listed: root 0 loose files, 69 folders (65 original and 4 new shelves), November156, October5, undated6, December28 before new inspector archive (27 original +1 previous archive). Across the two passes 194 original loose files moved; no deletion. Nested historical folders and Git historical workflow retirement remain separate. No local Windows execution.
+
+## Next
+Acquire or read pinned NNUE binary parameters with version-specific serialization and license provenance; compare recovered FC1 directly to native weights, complete bucket0 with source-locked probes. Recover FC0 by parameter decoding rather than underdetermined regression, then reconstruct transformer and accumulator. Once computational parity is established, implement exact downstream concept/structure probes and a matched WhiteBox-like distilled baseline. No scientific novelty or learner transfer claim.
