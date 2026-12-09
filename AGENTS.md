@@ -38,6 +38,20 @@ ledger and actual main before continuing in a new chat or agent session.
 - Preserve native acceptance and honest scope for each product capability.
   Prefer composable application/MCP paths over duplicated research-only code.
 
+## Human concept atlas, not neural ontology (user direction, 2026-12-09)
+- Pins, passed pawns, key squares and other human concepts are useful explanatory
+  coordinates, not assumed partitions of NNUE. Discover recurrence from actual
+  representations and state transitions, then annotate and translate to humans.
+- Separate geometric facts, legal affordances, temporal transitions, learned
+  representation, finite-search value, and learner transfer. Keep label-free
+  discovery distinct from post-hoc naming, matched movement baselines, and
+  interventions. Similar activation does not identify an abstract mechanism.
+- Cite established chess rules as standard logic independently rederived, not
+  novelty. Require matched support, preserve exclusions and negative results.
+  For synthetic static edits, distinguish valid positions from game reachability.
+- Freeze independent decision referee inputs without acquisition caches,
+  retain undecided and disagreement labels, and score at the root level.
+
 ## Development loop
 Discover -> Plan -> Execute -> Verify -> Iterate is the default, not an
 occasional report. Reassess multiple directions using 0..1 LIRA/JEV-style
