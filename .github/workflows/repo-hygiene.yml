@@ -10,6 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check repository placement
+        run: python3 scripts/check_repository.py
 
       - name: Require governance files
         shell: bash
