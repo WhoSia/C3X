@@ -1,0 +1,17 @@
+# Research navigation
+
+Current focus: usable local analysis harness, source-grounded Stockfish reverse engineering, concept-independent transitions and conditional action structure. Keep distinct the actual program behavior, latent representation, strategic value and learner transfer.
+
+| Capability | Current evidence |
+| --- | --- |
+| Shared analysis application / optional MCP | [AI harness](C3X_AI_HARNESS.md) |
+| Local assistant | [0.39 quickstart](C3X_039_ASSISTANT_QUICKSTART_20261207.md) |
+| Conditional action sets and persistence | [2026-12-09 report](C3X_CONDITIONAL_ACTION_PERSISTENCE_20261209.md) |
+| NNUE recurrence and synthetic relocation | [Transition atlas](C3X_TRANSITION_ATLAS_AND_RELOCATION_LOCK_20261209.md) |
+| Independent referee / matching controls | [Controls and referee](C3X_ATLAS_CONTROLS_AND_REFEREE_20261209.md) |
+| Native affine readout and negative transport | [R83](C3X_037_R83_NATIVE_READOUT_RESULTS_20261204.md), [R82C/R84/R85](C3X_037_R82C_R84_R85_RESULTS_20261204.md) |
+| Reverse engineering | [Source and literature map](reference/REVERSE_ENGINEERING.md) |
+
+[Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
+
+[Notion research authority](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) · [Claude audit](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a) · [Drive](https://drive.google.com/drive/folders/1eWHPdlKM1Jlesec7Iu87LlHbuNER0b95).
