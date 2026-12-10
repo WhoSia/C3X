@@ -51,6 +51,8 @@ def parser():
     from c3x_evidence_archive import KINDS
     evidence = subs.add_parser("evidence", help="Inspect pinned archived evidence without an engine")
     evidence.add_argument("--archive", required=True)
+    evidence.add_argument("--exact-archive", help="Pinned exact Shapley receipt; requires --st-archive and --case")
+    evidence.add_argument("--st-archive", help="Pinned order-two Shapley-Taylor receipt")
     evidence.add_argument("--case", help="Unique hexadecimal case prefix (8-64 characters)")
     evidence.add_argument("--kind", choices=KINDS, default="all")
     evidence.add_argument("--offset", type=int, default=0)
@@ -105,8 +107,14 @@ def main(argv=None, *, factory=native_harness, stdout=None, stderr=None):
             raise ValueError("CLI_OUTPUT_EXISTS")
         if args.operation == "evidence":
             from c3x_evidence_archive import load_archive, query
-            result = query(load_archive(args.archive), case=args.case, kind=args.kind,
+            rows = load_archive(args.archive)
+            result = query(rows, case=args.case, kind=args.kind,
                            offset=args.offset, limit=args.limit)
+            if args.exact_archive or args.st_archive:
+                if not (args.exact_archive and args.st_archive and args.case):
+                    raise ValueError("ATTRIBUTION_CASE_AND_BOTH_RECEIPTS_REQUIRED")
+                from c3x_evidence_attribution import extend, load
+                result = extend(result, rows, load(args.exact_archive, "exact"), load(args.st_archive, "st"))
         else:
             payload = request(args)
             harness = factory(args)
