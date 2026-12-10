@@ -49,4 +49,10 @@ $Archive = 'C:\path\to\C3X-20261209-contrast-reason-82ed94c.zip'
 & .\.venv\Scripts\python.exe product\c3x_cli.py evidence --archive $Archive --case e6d4c079
 ```
 
-Use `--kind disagreement` for contradictory static-proxy/search directions, `--kind search-hold` for unavailable comparable search scores, or `--kind all` with `--offset` and `--limit`. A case prefix must uniquely identify one case. Output is structured JSON, optionally written with a global `--output` flag before the command. Archived scores are not new evaluations. Raw neural units are not centipawns; the viewer does not assert that a board fact caused an engine decision. Exact coalition analysis is a separate research capability and is not yet shown by this viewer.
+Use `--kind disagreement` for contradictory static-proxy/search directions, `--kind search-hold` for unavailable comparable search scores, or `--kind all` with `--offset` and `--limit`. A case prefix must uniquely identify one case. Output is structured JSON, optionally written with a global `--output` flag before the command. Archived scores are not new evaluations. Raw neural units are not centipawns; the viewer does not assert that a board fact caused an engine decision. Exact coalition results are available for 472 of the 576 archived cases by supplying both additional pinned receipts, [exact Shapley](https://drive.google.com/file/d/1FfyX7v5Dlh5H6QXMaxRPYtqtEo_8XzaY/view) and [order-two Shapley–Taylor](https://drive.google.com/file/d/1qryCMCQfHKidl-4Amr7GtSHiRVNFPTzd/view).
+
+```powershell
+& .\.venv\Scripts\python.exe product\c3x_cli.py evidence --archive $Archive --case e6d4c079 --exact-archive 'C:\path\to\exact.zip' --st-archive 'C:\path\to\wiring-st-stacks.zip'
+```
+
+The two optional flags must be supplied together with a unique case prefix. The viewer verifies all 472 joins and exact arithmetic identities, returns root-mover A-minus-B raw FC2 values as rational numbers, and preserves the separation of chess observations, neural arithmetic, and search evidence. Uncovered cases return HOLD_NO_FIXED_HEAD_RECEIPT. The extension requires no NumPy, engine, API, or research-code import. These are archived results, not new computation of attribution for arbitrary FENs.
