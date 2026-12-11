@@ -12,6 +12,7 @@ C3X makes engine decisions inspectable through legal replay, conditional analysi
 | Direct CLI | `python product/c3x_cli.py --help` |
 | Browser (optional, loopback only) | `python product/c3x_local_web.py --stockfish PATH` |
 | AI host (optional) | [MCP / harness contract](docs/C3X_AI_HARNESS.md) |
+| Resume research | [Current working state](docs/research/CURRENT_STATE.md) · [Research intent](docs/reference/RESEARCH_INTENT.md) |
 | Development and architecture | [Architecture](docs/architecture/ARCHITECTURE.md) · [AGENTS](AGENTS.md) |
 | Research and historical evidence | [Research index](docs/RESEARCH_INDEX.md) |
 
