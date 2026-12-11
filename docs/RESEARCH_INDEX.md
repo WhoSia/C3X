@@ -1,6 +1,6 @@
 # Research navigation
 
-Current focus: usable local analysis harness, source-grounded Stockfish reverse engineering, concept-independent transitions and conditional action structure. Keep distinct the actual program behavior, latent representation, strategic value and learner transfer.
+[Current working state](research/CURRENT_STATE.md) is the operational handoff. [Research intent and original user anchors](reference/RESEARCH_INTENT.md) preserves the purpose and durable commitments. The table below links evidence, not an alternative status ledger. Keep distinct actual program behavior, latent representation, strategic value and learner transfer.
 
 | Capability | Current evidence |
 | --- | --- |
@@ -19,6 +19,8 @@ Current focus: usable local analysis harness, source-grounded Stockfish reverse 
 | Wiring null, Shapley–Taylor, dense stack decoder | [Parameter controls and prior-art implementation](research/WIRING_SHAPLEY_TAYLOR_AND_STACKS_20261211.md) |
 | Exact evidence integration and sparse screening | [Product receipts and negative channel controls](research/EXACT_EVIDENCE_AND_SPARSE_SCREEN_20261211.md) |
 | HalfKA transformer and perspective locality | [Source input refresh and activation controls](research/HALFKA_TRANSFORMER_AND_LOCALITY_20261211.md) |
+| Antisymmetric locality probes | [Nonlinear probes and contrastive study](research/ANTISYMMETRIC_LOCALITY_PROBES_20261211.md) |
+| Train-matched kernel controls | [Independent audit response and diagnostic](research/MATCHED_KERNEL_CONTROLS_20261212.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 
