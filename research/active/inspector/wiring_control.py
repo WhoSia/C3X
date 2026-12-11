@@ -1,4 +1,4 @@
-"""Separate additive group effects and parameter-only pair wiring from contextual recurrence."""
+"""Measure residual recurrence not explained by additive effects and one wiring proxy."""
 import argparse
 import hashlib
 import json
