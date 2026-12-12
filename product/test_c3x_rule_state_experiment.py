@@ -112,7 +112,7 @@ class RuleStateExperimentTests(unittest.TestCase):
         pair = root["pairwise_forced_gaps"][0]
         self.assertEqual((pair["gap_A_cp"], pair["gap_B_cp"]), (20, -10))
         self.assertTrue(pair["strict_preference_reversal"])
-        self.assertTrue(root["unrestricted_best_moves_are_candidate_reversal"])
+        self.assertTrue(root["unrestricted_best_moves_follow_candidate_order"])
         self.assertEqual(result["state_contrast_inputs"][0]["status"], "READY")
         probe = result["continuation_probes"][0]
         self.assertEqual(probe["prefix_san"], LINE)
@@ -142,7 +142,7 @@ class RuleStateExperimentTests(unittest.TestCase):
         bad = dict(DATA, candidates=["e2e4", "e2e4"])
         with self.assertRaisesRegex(ValueError, "CANDIDATES"):
             _validate(bad)
-        bad = dict(DATA, continuation_probes=[{"id": "bad", "line": ["e2e5"],
+        bad = dict(DATA, continuation_probes=[{"id": "bad", "line": ["e2e"],
                                                "candidates": ["b2b4", "g1f3"]}])
         with self.assertRaisesRegex(ValueError, "PROBE_LINE"):
             _validate(bad)
