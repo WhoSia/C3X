@@ -29,6 +29,16 @@ class P6(unittest.TestCase):
                 self.assertFalse(claim["independent_engine_quality_claimed"])
                 self.assertTrue(claim["korean_explanation"].startswith("후보 "))
 
+    def test_engine_provenance_survives_conditional_annotation(self):
+        provenance={"engine_name":"Stockfish 20 dev","engine_binary_sha256":"b"*64,
+                    "evaluation_mode":"engine-default","source_commit_reference":None}
+        source=produce(chess.STARTING_FEN,"e2e4","d2d4",DeterministicSource(),
+                       engine_provenance=provenance)
+        result=annotate(source)
+        self.assertEqual(result["source_engine_provenance"],provenance)
+        self.assertEqual(result["source_family"],"Stockfish 20 dev")
+        self.assertEqual(result["source_engine_binary_sha256"],"b"*64)
+
     def test_korean_markdown_claims_and_limits(self):
         result=annotate(self.source)
         msg=markdown(result)
