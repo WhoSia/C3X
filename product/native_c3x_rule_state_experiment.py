@@ -1,0 +1,352 @@
+"""Matched Stockfish search matrix for castling-rights counterfactuals.
+
+Runs unrestricted root searches and isolated forced-candidate searches in two
+FEN worlds that differ only in castling rights. Each search gets a fresh UCI
+game token (ucinewgame/hash reset). No search runs at import time.
+"""
+import argparse
+import hashlib
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+from c3x_state_contrast import world_fens
+
+UCI = re.compile(r"[a-h][1-8][a-h][1-8][qrbn]?\\Z")
+MAX_INPUT = 1024 * 1024
+
+
+def require(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def _validate(data):
+    required = {"fen", "rights_a", "rights_b", "candidates"}
+    allowed = required | {"depth", "repeats", "continuation_probes"}
+    require(isinstance(data, dict) and required <= set(data) and not set(data) - allowed,
+            "RULE_STATE_FIELDS")
+    require(isinstance(data["fen"], str) and 0 < len(data["fen"]) <= 512, "RULE_STATE_FEN")
+    fens = world_fens(data["fen"], data["rights_a"], data["rights_b"])
+    candidates = data["candidates"]
+    require(isinstance(candidates, list) and len(candidates) == 2
+            and len(set(candidates)) == 2
+            and all(isinstance(x, str) and UCI.fullmatch(x) for x in candidates),
+            "RULE_STATE_CANDIDATES")
+    depth = data.get("depth", 75)
+    repeats = data.get("repeats", 1)
+    require(type(depth) is int and 1 <= depth <= 128, "RULE_STATE_DEPTH")
+    require(type(repeats) is int and 1 <= repeats <= 3, "RULE_STATE_REPEATS")
+    probes = data.get("continuation_probes", [])
+    require(isinstance(probes, list) and len(probes) <= 8, "RULE_STATE_PROBES")
+    ids = set()
+    normalized = []
+    for p in probes:
+        require(isinstance(p, dict) and set(p) <= {"id", "line", "candidates", "depth"}
+                and {"id", "line", "candidates"} <= set(p), "RULE_STATE_PROBE_FIELDS")
+        ident = p["id"]
+        require(isinstance(ident, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", ident)
+                and ident not in ids, "RULE_STATE_PROBE_ID")
+        ids.add(ident)
+        line = p["line"]
+        moves = p["candidates"]
+        pd = p.get("depth", min(depth, 40))
+        require(isinstance(line, list) and 1 <= len(line) <= 64
+                and all(isinstance(x, str) and UCI.fullmatch(x) for x in line),
+                "RULE_STATE_PROBE_LINE")
+        require(isinstance(moves, list) and 2 <= len(moves) <= 4
+                and len(set(moves)) == len(moves)
+                and all(isinstance(x, str) and UCI.fullmatch(x) for x in moves),
+                "RULE_STATE_PROBE_CANDIDATES")
+        require(type(pd) is int and 1 <= pd <= 128, "RULE_STATE_PROBE_DEPTH")
+        normalized.append({"id": ident, "line": list(line), "candidates": list(moves), "depth": pd})
+    return fens, list(candidates), depth, repeats, normalized
+
+
+def _board(factory, fen, expected_rights):
+    b = factory(fen)
+    require(b.is_valid(), "RULE_STATE_INVALID_BOARD")
+    require(b.castling_xfen() == expected_rights, "RULE_STATE_RIGHTS_NORMALIZED")
+    require(not b.is_game_over(claim_draw=False), "RULE_STATE_TERMINAL_ROOT")
+    return b
+
+
+def _score_record(board, info, *, world, repeat, kind, candidate, depth, scope):
+    if isinstance(info, list):
+        require(len(info) == 1, "RULE_STATE_UNEXPECTED_MULTIPV")
+        info = info[0]
+    require(isinstance(info, dict) and info.get("score") is not None, "RULE_STATE_MISSING_SCORE")
+    pv = info.get("pv")
+    require(isinstance(pv, list) and 1 <= len(pv) <= 256, "RULE_STATE_MISSING_PV")
+    require(candidate is None or pv[0].uci() == candidate, "RULE_STATE_FORCED_ROOT_MISMATCH")
+    pov = info["score"].pov(board.turn)
+    cp, mate = pov.score(), pov.mate()
+    require(cp is None or type(cp) is int, "RULE_STATE_BAD_CP")
+    require(mate is None or type(mate) is int, "RULE_STATE_BAD_MATE")
+    lower, upper = bool(info.get("lowerbound")), bool(info.get("upperbound"))
+    if info["score"].turn != board.turn:
+        lower, upper = upper, lower
+    bound = "both" if lower and upper else "lower" if lower else "upper" if upper else "none"
+    replay = board.copy(stack=True)
+    pv_uci, pv_san = [], []
+    for move in pv:
+        require(move in replay.legal_moves, "RULE_STATE_ILLEGAL_ENGINE_PV")
+        pv_uci.append(move.uci())
+        pv_san.append(replay.san(move))
+        replay.push(move)
+    actual_depth = info.get("depth")
+    require(actual_depth is None or type(actual_depth) is int, "RULE_STATE_BAD_DEPTH")
+    elapsed = info.get("time")
+    require(elapsed is None or (isinstance(elapsed, (int, float)) and math.isfinite(elapsed)),
+            "RULE_STATE_BAD_TIME")
+    return {
+        "scope": scope, "world": world, "repeat": repeat, "kind": kind,
+        "candidate": candidate, "fen": board.fen(en_passant="fen"),
+        "side_to_move": "white" if board.turn else "black",
+        "score_pov": "root_side_to_move", "depth_requested": depth,
+        "depth": actual_depth, "depth_complete": type(actual_depth) is int and actual_depth >= depth,
+        "seldepth": info.get("seldepth"), "cp": cp, "mate": mate, "bound": bound,
+        "nodes": info.get("nodes"), "nps": info.get("nps"), "time_seconds": elapsed,
+        "hashfull": info.get("hashfull"), "tbhits": info.get("tbhits"),
+        "best_move": pv_uci[0], "pv": pv_uci, "pv_san": pv_san,
+    }
+
+
+def _run_one(engine, board, limit_factory, info_all, *, world, repeat, kind,
+             candidate, depth, scope):
+    root = None if candidate is None else board.parse_uci(candidate)
+    info = engine.analyse(board.copy(stack=True), limit_factory(depth),
+                          root_moves=None if root is None else [root],
+                          game=object(), info=info_all)
+    return _score_record(board, info, world=world, repeat=repeat, kind=kind,
+                         candidate=candidate, depth=depth, scope=scope)
+
+
+def _exact(row):
+    return (row["depth_complete"] and row["bound"] == "none"
+            and row["mate"] is None and type(row["cp"]) is int)
+
+
+def _summary(records, candidates, repeats):
+    per_repeat = []
+    for repeat in range(1, repeats + 1):
+        worlds = {}
+        for world in ("A", "B"):
+            rows = [r for r in records if r["repeat"] == repeat and r["world"] == world]
+            unrestricted = next((r for r in rows if r["kind"] == "unrestricted"), None)
+            forced = {r["candidate"]: r for r in rows if r["kind"] == "forced"}
+            worlds[world] = {
+                "unrestricted_best": None if unrestricted is None else unrestricted["best_move"],
+                "forced_scores_cp": {c: (forced[c]["cp"] if c in forced and _exact(forced[c]) else None)
+                                     for c in candidates},
+            }
+        pairs = []
+        for i, a in enumerate(candidates):
+            for b in candidates[i + 1:]:
+                ga = worlds["A"]["forced_scores_cp"][a]
+                gb = worlds["A"]["forced_scores_cp"][b]
+                ha = worlds["B"]["forced_scores_cp"][a]
+                hb = worlds["B"]["forced_scores_cp"][b]
+                gap_a = None if ga is None or gb is None else ga - gb
+                gap_b = None if ha is None or hb is None else ha - hb
+                pairs.append({
+                    "candidate_a": a, "candidate_b": b,
+                    "gap_A_cp": gap_a, "gap_B_cp": gap_b,
+                    "strict_preference_reversal": None if gap_a is None or gap_b is None
+                        else gap_a * gap_b < 0,
+                    "difference_of_differences_cp": None if gap_a is None or gap_b is None
+                        else gap_a - gap_b,
+                })
+        best_a, best_b = worlds["A"]["unrestricted_best"], worlds["B"]["unrestricted_best"]
+        per_repeat.append({
+            "repeat": repeat, "worlds": worlds, "pairwise_forced_gaps": pairs,
+            "unrestricted_best_move_switch": None if best_a is None or best_b is None
+                else best_a != best_b,
+            "unrestricted_best_moves_are_candidate_reversal":
+                best_a == candidates[0] and best_b == candidates[1],
+        })
+    reversal_states = [p["strict_preference_reversal"]
+                       for r in per_repeat for p in r["pairwise_forced_gaps"]]
+    stable = (None if not reversal_states or any(x is None for x in reversal_states)
+              else True if all(reversal_states) else False if not any(reversal_states)
+              else "MIXED_ACROSS_PAIRS_OR_REPEATS")
+    return {
+        "per_repeat": per_repeat,
+        "all_pairwise_reversals_consistent": stable,
+        "interpretation": "Forced root searches compare the named candidates; unrestricted searches independently report the engine's best root move. A forced-search gap is not the same object as unrestricted root ranking.",
+        "scope": "finite-depth UCI observations; nominal depth is not exhaustive minimax depth or a statistical confidence interval",
+    }
+
+
+def _contrast_input(base_fen, rights_a, rights_b, candidates, records, repeat, engine_label):
+    worlds = []
+    for world, rights in (("A", rights_a), ("B", rights_b)):
+        rows = [r for r in records if r["scope"] == "root" and r["repeat"] == repeat
+                and r["world"] == world and r["kind"] == "forced"]
+        by_candidate = {r["candidate"]: r for r in rows}
+        forced = []
+        for candidate in candidates:
+            row = by_candidate.get(candidate)
+            if row is None or not _exact(row) or type(row["nodes"]) is not int or row["nodes"] < 1:
+                return {"status": "HOLD_NONFINITE_OR_INCOMPLETE", "input": None}
+            forced.append({k: row[k] for k in ("candidate", "cp", "depth", "nodes", "bound", "pv")})
+            forced[-1]["move"] = forced[-1].pop("candidate")
+        fen = next((r["fen"] for r in records if r["scope"] == "root" and r["world"] == world), None)
+        if fen is None:
+            return {"status": "HOLD_MISSING_WORLD", "input": None}
+        worlds.append({"fen": fen, "forced": forced})
+    return {
+        "status": "READY",
+        "input": {
+            "fen": base_fen, "rights_a": rights_a, "rights_b": rights_b,
+            "lines": [], "candidates": candidates,
+            "observed": {"engine": engine_label[:200], "worlds": worlds},
+        },
+    }
+
+
+def _probe_boards(factory, fens, rights_a, rights_b, line):
+    boards = [_board(factory, fens[0], rights_a), _board(factory, fens[1], rights_b)]
+    sans = []
+    for b in boards:
+        row = []
+        for token in line:
+            move = b.parse_uci(token)
+            row.append(b.san(move))
+            b.push(move)
+        sans.append(row)
+    fa, fb = [b.fen(en_passant="fen").split() for b in boards]
+    require(len(fa) == 6 and len(fb) == 6
+            and fa[0] == fb[0] and fa[1] == fb[1] and fa[3:] == fb[3:],
+            "RULE_STATE_PROBE_POSITION_MISMATCH")
+    return boards, sans, fa, fb
+
+
+def run_experiment(data, engine, provenance, *, board_factory=None,
+                   limit_factory=None, info_all=None):
+    if board_factory is None or limit_factory is None or info_all is None:
+        import chess
+        board_factory = board_factory or chess.Board
+        limit_factory = limit_factory or (lambda depth: chess.engine.Limit(depth=depth))
+        info_all = chess.engine.INFO_ALL if info_all is None else info_all
+    fens, candidates, depth, repeats, probes = _validate(data)
+    rights_a, rights_b = data["rights_a"], data["rights_b"]
+    boards = [_board(board_factory, fens[0], rights_a),
+              _board(board_factory, fens[1], rights_b)]
+    for b in boards:
+        for candidate in candidates:
+            b.parse_uci(candidate)
+    records = []
+    for repeat in range(1, repeats + 1):
+        jobs = ([(0, None), (1, None), (0, candidates[0]), (1, candidates[1]),
+                 (1, candidates[0]), (0, candidates[1])] if repeat % 2
+                else [(1, None), (0, None), (1, candidates[1]), (0, candidates[0]),
+                      (0, candidates[1]), (1, candidates[0])])
+        for wi, candidate in jobs:
+            records.append(_run_one(engine, boards[wi], limit_factory, info_all,
+                world=("A", "B")[wi], repeat=repeat,
+                kind="unrestricted" if candidate is None else "forced",
+                candidate=candidate, depth=depth, scope="root"))
+
+    root_summary = _summary(records, candidates, repeats)
+    engine_label = str(provenance.get("engine_name", "Stockfish")) + " / " + str(
+        provenance.get("engine_binary_sha256", "binary hash unavailable"))[:16]
+    state_inputs = [_contrast_input(data["fen"], rights_a, rights_b, candidates,
+                                    records, r, engine_label)
+                    for r in range(1, repeats + 1)]
+    probe_results = []
+    for probe in probes:
+        pboards, sans, fa, fb = _probe_boards(board_factory, fens, rights_a, rights_b, probe["line"])
+        for b in pboards:
+            for candidate in probe["candidates"]:
+                b.parse_uci(candidate)
+        probe_records = []
+        for repeat in range(1, repeats + 1):
+            world_order = (0, 1) if repeat % 2 else (1, 0)
+            for wi in world_order:
+                probe_records.append(_run_one(engine, pboards[wi], limit_factory, info_all,
+                    world=("A", "B")[wi], repeat=repeat, kind="unrestricted",
+                    candidate=None, depth=probe["depth"], scope=probe["id"]))
+            forced_jobs = ([(0, c) for c in probe["candidates"]]
+                           + [(1, c) for c in reversed(probe["candidates"])]
+                           if repeat % 2 else
+                           [(1, c) for c in reversed(probe["candidates"])]
+                           + [(0, c) for c in probe["candidates"]])
+            for wi, candidate in forced_jobs:
+                probe_records.append(_run_one(engine, pboards[wi], limit_factory, info_all,
+                    world=("A", "B")[wi], repeat=repeat, kind="forced",
+                    candidate=candidate, depth=probe["depth"], scope=probe["id"]))
+        probe_summary = _summary(probe_records, probe["candidates"], repeats)
+        probe_inputs = []
+        if fa[2] != fb[2]:
+            for repeat in range(1, repeats + 1):
+                probe_inputs.append(_contrast_input(
+                    " ".join(fa), fa[2], fb[2], probe["candidates"],
+                    probe_records, repeat, engine_label))
+        else:
+            probe_inputs = [{"status": "HOLD_RIGHTS_CONVERGED", "input": None}]
+        probe_results.append({
+            "id": probe["id"], "prefix_uci": probe["line"],
+            "prefix_san": sans[0], "depth": probe["depth"],
+            "fen_A_after_prefix": " ".join(fa), "fen_B_after_prefix": " ".join(fb),
+            "rights_after": {"A": fa[2], "B": fb[2]},
+            "rights_converged": fa[2] == fb[2],
+            "position_identity_except_rights": True,
+            "candidates": probe["candidates"], "summary": probe_summary,
+            "searches": probe_records, "state_contrast_inputs": probe_inputs,
+        })
+    return {
+        "schema": "c3x-rule-state-native-search-v1",
+        "input": {"fen": data["fen"], "rights_a": rights_a, "rights_b": rights_b,
+                  "candidates": candidates, "depth": depth, "repeats": repeats},
+        "engine_provenance": provenance,
+        "search_policy": {
+            "profile": provenance.get("evaluation_mode"),
+            "one_search_process": True, "threads": provenance.get("threads"),
+            "hash_mib": provenance.get("hash_mib"), "multipv": 1,
+            "fresh_uci_game_each_search": True, "hash_reset_between_searches": True,
+            "root_modes": ["unrestricted", "each_candidate_forced_separately"],
+            "history_scope": "FEN only; pre-FEN repetition history is unknown",
+        },
+        "summary": root_summary, "searches": records,
+        "state_contrast_inputs": state_inputs,
+        "continuation_probes": probe_results,
+        "scope": "Actual engine observations only when this script is run locally with the supplied binary. Forced candidate scores and unrestricted best moves are separate observables. Depth is nominal, not exhaustive minimax; equal depth does not imply equal nodes or equal effort.",
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stockfish", required=True, help="Local Stockfish executable")
+    parser.add_argument("--input-file", required=True, help="UTF-8 JSON rule-state experiment")
+    parser.add_argument("--output", help="New UTF-8 JSON output; never overwrites")
+    parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--hash-mib", type=int, default=256)
+    args = parser.parse_args(argv)
+    try:
+        raw = Path(args.input_file).read_bytes()
+        if len(raw) > MAX_INPUT:
+            raise ValueError("RULE_STATE_INPUT_TOO_LARGE")
+        data = json.loads(raw.decode("utf-8-sig"))
+        from c3x_analysis_application import NativeEngineSessions
+        from c3x_explain_two_moves import evaluation_profile
+        profile = evaluation_profile("engine-default", threads=args.threads, hash_mib=args.hash_mib)
+        sessions = NativeEngineSessions(args.stockfish, profile)
+        with sessions.session() as (engine, provenance):
+            result = run_experiment(data, engine, provenance)
+        encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\\n"
+        if args.output:
+            with Path(args.output).open("x", encoding="utf-8", newline="\\n") as f:
+                f.write(encoded)
+        else:
+            sys.stdout.write(encoded)
+        return 0
+    except (ValueError, OSError, RuntimeError, TypeError, ImportError, KeyError) as exc:
+        sys.stderr.write("C3X rule-state experiment: " + str(exc) + "\\n")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
