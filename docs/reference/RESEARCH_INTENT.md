@@ -16,6 +16,8 @@ Discover the engine's fine-grained computational distinctions even when they do 
 - Recent direction, this conversation: “하던 뉴런 찾는 연구도 하고, 구조 분석도 하고. 알지? 다 챙겨야 한다. 빼먹지 마.” User explicitly requires literature discovery, canonical 00 text maintenance, study notes, and frequent commits with readback. Preserve all these tracks, not just the most recent experiment.
 - Continuity direction, 2026-12-12, this conversation (voice transcript): “모든 채팅 들을 계속 드 라이브로 복 습 하고 복 습하고 하는 건 정말 시간 낭 비 잖아” and “현재 스테이 저스 연구 상태 에 대해서 지속 적으로 얘기를 하고 내 의도가 뭔지 에 대해서도 담아 놓는 게 필요해.” Also: “노 션어 지금 좀 대대적으로 재편이 되고 있으니까 혼선이 일어나지 않게 해줘”. Spacing retained as transcribed. The operating interpretation is a short, current, evidence-linked working state plus this intent charter, not repeated full-history scans or a competing Notion hierarchy.
 
+- Research execution direction, 2026-12-13, this conversation: “그리고 lab실 자체를 위한 것들도 강화하면서. 정말 원프롬프트로도 더 많은 것들을 이제 진행할 수 있게끔.” Strengthen C3X's reusable execution, experiment selection and handoff so routine continuation needs fewer detailed user prompts. Preserve meaningful parallel research, independent evidence and explicit permission boundaries; this is not a mandate for unsupervised background execution or global Research OS edits.
+
 Original chat exports remain in the [continuity archive](https://drive.google.com/drive/folders/1V8EckgCQcZz--MfBP_uscULHF17ryt11) (C3X 27 is in the project data room). The [whole-program review](../research/WHOLE_PROGRAM_REVIEW_AND_RESIDUAL_CONTROLS_20261210.md) maps the history and explicitly distinguishes targeted review from full reading. These pointers are for targeted recovery when the intent or evidence is actually ambiguous; the entire archive is not a routine startup dependency.
 
 ## Durable commitments
