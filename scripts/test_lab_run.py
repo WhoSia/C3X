@@ -12,7 +12,7 @@ class LabRunTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);bad=root/'bad.zip';bad.write_bytes(b'wrong')
             out=root/'out';r=lab_run.run(root,{'b':bad},out)
-            self.assertTrue(all(s['status']=='FAILED_INPUT' for s in r['stages']))
+            self.assertEqual({s['stage']:s['status'] for s in r['stages']}, {'arithmetic':'FAILED_INPUT','fc1':'FAILED_INPUT','group_cv':'FAILED_INPUT','reply_profiles':'HOLD_INPUT'})
             self.assertEqual(r['inputs']['b']['status'],'FAILED_SHA')
             self.assertEqual(r['inputs']['c']['status'],'HOLD_MISSING')
             with self.assertRaises(FileExistsError):lab_run.run(root,{},out)
