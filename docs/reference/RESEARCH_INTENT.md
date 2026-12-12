@@ -18,6 +18,8 @@ Discover the engine's fine-grained computational distinctions even when they do 
 
 - Research execution direction, 2026-12-13, this conversation: “그리고 lab실 자체를 위한 것들도 강화하면서. 정말 원프롬프트로도 더 많은 것들을 이제 진행할 수 있게끔.” Strengthen C3X's reusable execution, experiment selection and handoff so routine continuation needs fewer detailed user prompts. Preserve meaningful parallel research, independent evidence and explicit permission boundaries; this is not a mandate for unsupervised background execution or global Research OS edits.
 
+- 2026-12-13 user correction: “낡은 건 좀 구조 정리도 하고” and “너무 다른 랩들에서 막 엄밀성 정밀성 이런 ... 것만 퍼오지는 말라고” (shortened quotation). Improve actual productivity and useful methods across Labs, not audit machinery alone. C3X must explain conditional chess worlds, including the user's reported Stockfish20 dev depth75 opening preference changing e4 to d4 when KQkq is removed, and atypical b4 continuations. Treat this as a motivating reported observation, not verified engine fact. Develop state/plan/search contrasts in parallel with microscopic reverse engineering and feature discovery.
+
 Original chat exports remain in the [continuity archive](https://drive.google.com/drive/folders/1V8EckgCQcZz--MfBP_uscULHF17ryt11) (C3X 27 is in the project data room). The [whole-program review](../research/WHOLE_PROGRAM_REVIEW_AND_RESIDUAL_CONTROLS_20261210.md) maps the history and explicitly distinguishes targeted review from full reading. These pointers are for targeted recovery when the intent or evidence is actually ambiguous; the entire archive is not a routine startup dependency.
 
 ## Durable commitments
