@@ -5,7 +5,6 @@ FEN worlds that differ only in castling rights. Each search gets a fresh UCI
 game token (ucinewgame/hash reset). No search runs at import time.
 """
 import argparse
-import hashlib
 import json
 import math
 import re
@@ -14,7 +13,7 @@ from pathlib import Path
 
 from c3x_state_contrast import world_fens
 
-UCI = re.compile(r"[a-h][1-8][a-h][1-8][qrbn]?\\Z")
+UCI = re.compile(r"[a-h][1-8][a-h][1-8][qrbn]?\Z")
 MAX_INPUT = 1024 * 1024
 
 
@@ -32,9 +31,8 @@ def _validate(data):
     fens = world_fens(data["fen"], data["rights_a"], data["rights_b"])
     candidates = data["candidates"]
     require(isinstance(candidates, list) and len(candidates) == 2
-            and len(set(candidates)) == 2
-            and all(isinstance(x, str) and UCI.fullmatch(x) for x in candidates),
-            "RULE_STATE_CANDIDATES")
+            and all(isinstance(x, str) and UCI.fullmatch(x) for x in candidates)
+            and len(set(candidates)) == 2, "RULE_STATE_CANDIDATES")
     depth = data.get("depth", 75)
     repeats = data.get("repeats", 1)
     require(type(depth) is int and 1 <= depth <= 128, "RULE_STATE_DEPTH")
@@ -57,9 +55,8 @@ def _validate(data):
                 and all(isinstance(x, str) and UCI.fullmatch(x) for x in line),
                 "RULE_STATE_PROBE_LINE")
         require(isinstance(moves, list) and 2 <= len(moves) <= 4
-                and len(set(moves)) == len(moves)
-                and all(isinstance(x, str) and UCI.fullmatch(x) for x in moves),
-                "RULE_STATE_PROBE_CANDIDATES")
+                and all(isinstance(x, str) and UCI.fullmatch(x) for x in moves)
+                and len(set(moves)) == len(moves), "RULE_STATE_PROBE_CANDIDATES")
         require(type(pd) is int and 1 <= pd <= 128, "RULE_STATE_PROBE_DEPTH")
         normalized.append({"id": ident, "line": list(line), "candidates": list(moves), "depth": pd})
     return fens, list(candidates), depth, repeats, normalized
@@ -138,19 +135,28 @@ def _summary(records, candidates, repeats):
             unrestricted = next((r for r in rows if r["kind"] == "unrestricted"), None)
             forced = {r["candidate"]: r for r in rows if r["kind"] == "forced"}
             worlds[world] = {
-                "unrestricted_best": None if unrestricted is None else unrestricted["best_move"],
+                "unrestricted": None if unrestricted is None else {
+                    "best_move": unrestricted["best_move"], "depth": unrestricted["depth"],
+                    "depth_complete": unrestricted["depth_complete"], "bound": unrestricted["bound"]},
                 "forced_scores_cp": {c: (forced[c]["cp"] if c in forced and _exact(forced[c]) else None)
                                      for c in candidates},
             }
         pairs = []
         for i, a in enumerate(candidates):
             for b in candidates[i + 1:]:
+                rows_by_world = {}
+                for world in ("A", "B"):
+                    rows_by_world[world] = {r["candidate"]: r for r in records
+                        if r["repeat"] == repeat and r["world"] == world
+                        and r["kind"] == "forced" and r["candidate"] in (a, b)}
+                four = [rows_by_world[w].get(c) for w in ("A", "B") for c in (a, b)]
+                same_depth = all(x is not None and _exact(x) for x in four) and len({x["depth"] for x in four}) == 1
                 ga = worlds["A"]["forced_scores_cp"][a]
                 gb = worlds["A"]["forced_scores_cp"][b]
                 ha = worlds["B"]["forced_scores_cp"][a]
                 hb = worlds["B"]["forced_scores_cp"][b]
-                gap_a = None if ga is None or gb is None else ga - gb
-                gap_b = None if ha is None or hb is None else ha - hb
+                gap_a = None if not same_depth else ga - gb
+                gap_b = None if not same_depth else ha - hb
                 pairs.append({
                     "candidate_a": a, "candidate_b": b,
                     "gap_A_cp": gap_a, "gap_B_cp": gap_b,
@@ -159,13 +165,16 @@ def _summary(records, candidates, repeats):
                     "difference_of_differences_cp": None if gap_a is None or gap_b is None
                         else gap_a - gap_b,
                 })
-        best_a, best_b = worlds["A"]["unrestricted_best"], worlds["B"]["unrestricted_best"]
+        ua, ub = worlds["A"]["unrestricted"], worlds["B"]["unrestricted"]
+        complete = (ua is not None and ub is not None and ua["depth_complete"] and ub["depth_complete"]
+                    and ua["bound"] == "none" and ub["bound"] == "none")
+        best_a = None if ua is None else ua["best_move"]
+        best_b = None if ub is None else ub["best_move"]
         per_repeat.append({
             "repeat": repeat, "worlds": worlds, "pairwise_forced_gaps": pairs,
-            "unrestricted_best_move_switch": None if best_a is None or best_b is None
-                else best_a != best_b,
-            "unrestricted_best_moves_are_candidate_reversal":
-                best_a == candidates[0] and best_b == candidates[1],
+            "unrestricted_best_move_switch": None if not complete else best_a != best_b,
+            "unrestricted_best_moves_are_candidate_reversal": None if not complete
+                else best_a == candidates[0] and best_b == candidates[1],
         })
     reversal_states = [p["strict_preference_reversal"]
                        for r in per_repeat for p in r["pairwise_forced_gaps"]]
@@ -180,10 +189,11 @@ def _summary(records, candidates, repeats):
     }
 
 
-def _contrast_input(base_fen, rights_a, rights_b, candidates, records, repeat, engine_label):
+def _contrast_input(base_fen, rights_a, rights_b, candidates, records, repeat, engine_label, scope="root"):
     worlds = []
+    observed_depths = set()
     for world, rights in (("A", rights_a), ("B", rights_b)):
-        rows = [r for r in records if r["scope"] == "root" and r["repeat"] == repeat
+        rows = [r for r in records if r["scope"] == scope and r["repeat"] == repeat
                 and r["world"] == world and r["kind"] == "forced"]
         by_candidate = {r["candidate"]: r for r in rows}
         forced = []
@@ -193,10 +203,13 @@ def _contrast_input(base_fen, rights_a, rights_b, candidates, records, repeat, e
                 return {"status": "HOLD_NONFINITE_OR_INCOMPLETE", "input": None}
             forced.append({k: row[k] for k in ("candidate", "cp", "depth", "nodes", "bound", "pv")})
             forced[-1]["move"] = forced[-1].pop("candidate")
-        fen = next((r["fen"] for r in records if r["scope"] == "root" and r["world"] == world), None)
+            observed_depths.add(row["depth"])
+        fen = next((r["fen"] for r in records if r["scope"] == scope and r["world"] == world), None)
         if fen is None:
             return {"status": "HOLD_MISSING_WORLD", "input": None}
         worlds.append({"fen": fen, "forced": forced})
+    if len(observed_depths) != 1:
+        return {"status": "HOLD_INCOMPARABLE_DEPTHS", "input": None}
     return {
         "status": "READY",
         "input": {
@@ -253,7 +266,8 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
     root_summary = _summary(records, candidates, repeats)
     engine_label = str(provenance.get("engine_name", "Stockfish")) + " / " + str(
         provenance.get("engine_binary_sha256", "binary hash unavailable"))[:16]
-    state_inputs = [_contrast_input(data["fen"], rights_a, rights_b, candidates,
+    base_fen = boards[0].fen(en_passant="fen")
+    state_inputs = [_contrast_input(base_fen, rights_a, rights_b, candidates,
                                     records, r, engine_label)
                     for r in range(1, repeats + 1)]
     probe_results = []
@@ -284,7 +298,7 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
             for repeat in range(1, repeats + 1):
                 probe_inputs.append(_contrast_input(
                     " ".join(fa), fa[2], fb[2], probe["candidates"],
-                    probe_records, repeat, engine_label))
+                    probe_records, repeat, engine_label, scope=probe["id"]))
         else:
             probe_inputs = [{"status": "HOLD_RIGHTS_CONVERGED", "input": None}]
         probe_results.append({
