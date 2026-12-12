@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,7 @@ STAGES = (
     ('arithmetic', 'inspector.py', ('b','c','readout'), ('inspector.py',), 'c3x-sf16-inspector-v1'),
     ('fc1', 'recover_fc1.py', ('b','c','readout'), ('inspector.py','recover_fc1.py'), 'c3x-sf16-fc1-recovery-v1'),
     ('group_cv', 'group_cv_probes.py', ('b','c','contrast','indices'), ('inspector.py','kernel_controls.py','group_cv_probes.py'), 'c3x-group-cv-probes-v1'),
+    ('reply_profiles', 'reply_profiles.py', ('contrast',), ('reply_profiles.py',), 'c3x-reply-profiles-v1'),
 )
 
 
@@ -45,7 +47,42 @@ def preflight(inputs):
     return result
 
 
-def run(root, inputs, output, timeout=120):
+def read_prior(path, digest):
+    if not re.fullmatch(r'[0-9a-f]{64}', digest or ''):
+        raise ValueError('PRIOR_DIGEST_REQUIRED')
+    with path.open('rb') as f: raw=f.read(1024*1024+1)
+    if len(raw)>1024*1024 or hashlib.sha256(raw).hexdigest()!=digest:
+        raise ValueError('PRIOR_RECEIPT_SHA')
+    d=json.loads(raw)
+    if d.get('schema')!='c3x-lab-run-v1' or not isinstance(d.get('stages'),list):
+        raise ValueError('PRIOR_SCHEMA')
+    stages={r['stage']:r for r in d['stages']}
+    if len(stages)!=len(d['stages']):raise ValueError('PRIOR_DUPLICATE_STAGE')
+    return dict(root=path.resolve().parent,digest=digest,inputs=d['inputs'],stages=stages)
+
+
+def historical(prior, name, keys, sources, schema, checks):
+    if prior is None:return None,'NO_PRIOR'
+    row=prior['stages'].get(name,{})
+    if row.get('status') not in ('EXECUTED','REUSED_HISTORICAL'):return None,'NO_SUCCESSFUL_PRIOR'
+    if row.get('schema')!=schema or row.get('required_inputs')!=list(keys) or row.get('source_sha256')!=sources:
+        return None,'SOURCE_OR_CONTRACT_CHANGED'
+    if any(prior['inputs'].get(k)!=checks[k] for k in keys):return None,'INPUT_CHANGED'
+    # Fixed filenames only; never follow a receipt-supplied path or execute its code.
+    try:
+        p=prior['root']/(name+'.json'); log=prior['root']/(name+'.log')
+        with p.open('rb') as f: raw=f.read(32*1024*1024+1)
+        with log.open('rb') as f: logs=f.read(4*1024*1024+1)
+        if len(raw)>32*1024*1024 or len(logs)>4*1024*1024:return None,'PRIOR_SIZE'
+        if hashlib.sha256(raw).hexdigest()!=row.get('result_sha256') or hashlib.sha256(logs).hexdigest()!=row.get('log_sha256') or json.loads(raw).get('schema')!=schema:
+            return None,'PRIOR_RESULT_INVALID'
+    except (OSError,ValueError,AttributeError):return None,'PRIOR_RESULT_INVALID'
+    origin=row.get('origin_receipt_sha256',prior['digest'])
+    if not isinstance(origin,str) or not re.fullmatch(r'[0-9a-f]{64}',origin):return None,'PRIOR_ORIGIN_INVALID'
+    return (raw,logs,origin),'UNCHANGED_HISTORICAL_EVIDENCE'
+
+
+def run(root, inputs, output, timeout=120, *, prior=None):
     if not 1 <= timeout <= 300: raise ValueError('TIMEOUT_RANGE')
     root, output = root.resolve(), output.resolve()
     inputs = {k:p.resolve() for k,p in inputs.items() if p is not None}
@@ -62,6 +99,14 @@ def run(root, inputs, output, timeout=120):
         except OSError:
             r.update(status='HOLD_SOURCE'); continue
         dest, log = output/(name+'.json'), output/(name+'.log')
+        cached, reason = historical(prior,name,keys,r['source_sha256'],schema,checks)
+        r['selection_reason']=reason
+        if cached is not None:
+            raw,logs,origin=cached
+            with dest.open('xb') as f:f.write(raw)
+            with log.open('xb') as f:f.write(logs)
+            r.update(status='REUSED_HISTORICAL',result=dest.name,result_sha256=sha(dest),log_sha256=sha(log),schema=schema,prior_receipt_sha256=prior['digest'],origin_receipt_sha256=origin)
+            continue
         cmd = [sys.executable, str(root/BASE/script), *[str(inputs[k]) for k in keys], '--output', str(dest)]
         try:
             env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
@@ -76,7 +121,7 @@ def run(root, inputs, output, timeout=120):
         except (OSError, ValueError, AttributeError) as e: r.update(status='FAILED_RESULT', error=type(e).__name__)
         finally:
             if log.is_file(): r['log_sha256']=sha(log)
-    report=dict(schema='c3x-lab-run-v1', scope='offline replay and exposed-cohort diagnostics; execution is not scientific claim acceptance',python=sys.version.split()[0],inputs=checks,stages=stages,native_search='NOT_RUN')
+    report=dict(schema='c3x-lab-run-v1', scope='offline replay and exposed-cohort diagnostics; historical reuse is not reexecution or environment parity; execution is not scientific claim acceptance',python=sys.version.split()[0],inputs=checks,stages=stages,native_search='NOT_RUN')
     with (output/'receipt.json').open('x',encoding='utf-8') as f: json.dump(report,f,sort_keys=True,indent=2,allow_nan=False);f.write('\n')
     return report
 
@@ -84,8 +129,11 @@ def run(root, inputs, output, timeout=120):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in LOCKS: p.add_argument('--'+k,type=Path)
-    p.add_argument('--output-dir',type=Path,required=True);p.add_argument('--timeout',type=int,default=120);a=p.parse_args()
-    report=run(Path(__file__).resolve().parents[1],{k:getattr(a,k) for k in LOCKS},a.output_dir,a.timeout)
+    p.add_argument('--output-dir',type=Path,required=True);p.add_argument('--timeout',type=int,default=120)
+    p.add_argument('--prior-receipt',type=Path);p.add_argument('--prior-sha');a=p.parse_args()
+    if bool(a.prior_receipt)!=bool(a.prior_sha):p.error('prior receipt and SHA are required together')
+    prior=read_prior(a.prior_receipt,a.prior_sha) if a.prior_receipt else None
+    report=run(Path(__file__).resolve().parents[1],{k:getattr(a,k) for k in LOCKS},a.output_dir,a.timeout,prior=prior)
     print(json.dumps({r['stage']:r['status'] for r in report['stages']},sort_keys=True))
     return 1 if any(r['status'].startswith('FAILED') for r in report['stages']) else 2 if any(r['status'].startswith('HOLD') for r in report['stages']) else 0
 
