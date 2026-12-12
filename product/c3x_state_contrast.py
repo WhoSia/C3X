@@ -75,14 +75,20 @@ def analyze(fen, rights_a, rights_b, lines, candidates, observed=None, *, replay
     require(isinstance(candidates,list) and len(candidates)==2 and len(set(candidates))==2 and all(isinstance(u,str) and MOVE.fullmatch(u) for u in candidates),'STATE_CANDIDATES')
     roots=[replay(f,[])[0] for f in fens]
     require(all(c in r['legal'] for r in roots for c in candidates),'STATE_COMMON_CANDIDATES')
+    result=observed_matrix(observed,fens,candidates,replay)
+    # Compare imported principal variations across both worlds automatically.
+    scenarios=[(seq,dict(kind="user_line")) for seq in lines]
+    for wi,rows in enumerate(result.get("observations",[])):
+        for ci,row in enumerate(rows):
+            scenarios.append((row["pv"],dict(kind="imported_pv",source_world=wi,candidate_index=ci)))
     paths=[]
-    for seq in lines:
+    for seq,source in scenarios:
         a,b=[replay(f,seq) for f in fens]; frames=[]
         for i,(x,y) in enumerate(zip(a,b)):
             d=delta(x,y);d.update(ply=i,after=seq[:i],fen_a=x['fen'],fen_b=y['fen']);frames.append(d)
         first=next((d['ply'] for d in frames if d['a_only'] or d['b_only']),None)
-        paths.append(dict(line=seq,legal_prefix_plies=[len(a)-1,len(b)-1],first_legal_set_divergence_ply=first,frames=frames))
-    result=observed_matrix(observed,fens,candidates,replay)
+        paths.append(dict(line=seq,source=source,legal_prefix_plies=[len(a)-1,len(b)-1],first_legal_set_divergence_ply=first,frames=frames,
+                          first_blocked_move=[seq[len(z)-1] if len(z)-1<len(seq) else None for z in (a,b)]))
     # Narrative gives concrete witnesses without conflating them with engine causality.
     text=[f'기물 배치와 착수 차례는 동일하며 캐슬링 권리만 {rights_a} / {rights_b}로 변경했습니다.']
     root=delta(*roots)
