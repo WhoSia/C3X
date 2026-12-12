@@ -81,7 +81,7 @@ class ProductContracts(unittest.TestCase):
                 "UCI_LimitStrength":SimpleNamespace(default=False),
                 "Skill Level":SimpleNamespace(default=20),
                 "Ponder":SimpleNamespace(default=False),
-                "EvalFile":SimpleNamespace(default="nn-default.nnue"),
+                "EvalFile":SimpleNamespace(default=str(net)),
             }
             profile=evaluation_profile("engine-default",threads=1,hash_mib=256)
             proof=configure_engine(engine,binary,profile)
@@ -91,7 +91,10 @@ class ProductContracts(unittest.TestCase):
                 "UCI_LimitStrength":False,"Skill Level":20,"Ponder":False})
             self.assertEqual(proof["evaluation_mode"],"engine-default")
             self.assertEqual(proof["nnue_sha256"],hashlib.sha256(net.read_bytes()).hexdigest())
-            self.assertEqual(proof["nnue_identity_status"],"HASHED_DEFAULT_FILE")
+            self.assertEqual(proof["nnue_identity_status"],"HASHED_ABSOLUTE_OPTION_TARGET_CANDIDATE")
+            self.assertEqual(proof["nnue_file_option_default"],"nn-default.nnue")
+            self.assertEqual(proof["nnue_file_resolved"],"nn-default.nnue")
+            self.assertNotIn(td,proof["nnue_file_resolved"])
             self.assertIsNone(proof["use_nnue_option_default"])
             self.assertFalse(proof["source_build_verified_by_this_call"])
             with self.assertRaisesRegex(ValueError,"BAD_THREADS"):
