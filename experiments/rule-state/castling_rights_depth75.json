@@ -1,0 +1,16 @@
+{
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "rights_a": "KQkq",
+  "rights_b": "-",
+  "candidates": ["e2e4", "d2d4"],
+  "depth": 75,
+  "repeats": 1,
+  "continuation_probes": [
+    {
+      "id": "qgd_like_b4",
+      "line": ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"],
+      "candidates": ["b2b4", "g1f3", "e2e3"],
+      "depth": 32
+    }
+  ]
+}
