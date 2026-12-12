@@ -62,6 +62,55 @@ class ProductContracts(unittest.TestCase):
             engine.id={"name":"another engine"}
             with self.assertRaises(ValueError): configure_engine(engine,binary,evaluation_profile())
 
+    def test_modern_stockfish_default_profile_without_legacy_use_nnue(self):
+        from types import SimpleNamespace
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            binary=Path(td)/"stockfish"
+            binary.write_bytes(b"test modern engine")
+            net=Path(td)/"nn-default.nnue"
+            net.write_bytes(b"default network bytes")
+            engine=Mock()
+            engine.id={"name":"Stockfish 20 dev","author":"Stockfish developers"}
+            engine.options={
+                "Threads":SimpleNamespace(default=1),
+                "Hash":SimpleNamespace(default=16),
+                "MultiPV":SimpleNamespace(default=1),
+                "UCI_Chess960":SimpleNamespace(default=False),
+                "UCI_ShowWDL":SimpleNamespace(default=False),
+                "EvalFile":SimpleNamespace(default="nn-default.nnue"),
+            }
+            profile=evaluation_profile("engine-default",threads=1,hash_mib=256)
+            proof=configure_engine(engine,binary,profile)
+            engine.configure.assert_called_once_with({
+                "Threads":1,"Hash":256,"MultiPV":1,
+                "UCI_Chess960":False,"UCI_ShowWDL":True})
+            self.assertEqual(proof["evaluation_mode"],"engine-default")
+            self.assertEqual(proof["nnue_sha256"],hashlib.sha256(net.read_bytes()).hexdigest())
+            self.assertEqual(proof["nnue_identity_status"],"HASHED_DEFAULT_FILE")
+            self.assertIsNone(proof["use_nnue_option_default"])
+            self.assertFalse(proof["source_build_verified_by_this_call"])
+            with self.assertRaisesRegex(ValueError,"BAD_THREADS"):
+                evaluation_profile("engine-default",threads=0,hash_mib=256)
+            with self.assertRaisesRegex(ValueError,"BAD_HASH_MIB"):
+                evaluation_profile("engine-default",threads=1,hash_mib=8)
+
+    def test_modern_default_profile_marks_missing_network_unresolved(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            binary=Path(td)/"stockfish"
+            binary.write_bytes(b"test modern engine")
+            engine=Mock()
+            engine.id={"name":"Stockfish dev"}
+            engine.options={
+                "Threads":SimpleNamespace(default=1),
+                "Hash":SimpleNamespace(default=16),
+                "EvalFile":SimpleNamespace(default="not-present.nnue"),
+            }
+            proof=configure_engine(engine,binary,evaluation_profile("engine-default"))
+            self.assertEqual(proof["nnue_identity_status"],"DEFAULT_FILE_NOT_FOUND")
+            self.assertIsNone(proof["nnue_sha256"])
+
     def test_legal_pair(self):
         b,a,c=verify_board_and_pair(self.board.fen(),"e2e4","d2d4")
         self.assertEqual(a.uci(),"e2e4")
