@@ -138,6 +138,18 @@ class RuleStateExperimentTests(unittest.TestCase):
         self.assertIsNone(result["summary"]["per_repeat"][0]["pairwise_forced_gaps"][0]["gap_B_cp"])
         self.assertEqual(result["state_contrast_inputs"][0]["status"], "HOLD_NONFINITE_OR_INCOMPLETE")
 
+    def test_optional_strategy_tree_contract_is_bounded(self):
+        data=dict(DATA)
+        probe=dict(DATA["continuation_probes"][0])
+        probe["strategy_tree"]={"candidates":["b2b4","g1f3"],"k":2,"depth":8}
+        data["continuation_probes"]=[probe]
+        normalized=_validate(data)[4][0]
+        self.assertEqual(normalized["strategy_tree"],
+                         {"candidates":["b2b4","g1f3"],"k":2,"depth":8})
+        probe["strategy_tree"]={"candidates":["b2b4","g1f3"],"k":4,"depth":8}
+        with self.assertRaisesRegex(ValueError,"STRATEGY_TREE_K"):
+            _validate(data)
+
     def test_bad_candidate_and_bad_probe_rejected(self):
         bad = dict(DATA, candidates=["e2e4", "e2e4"])
         with self.assertRaisesRegex(ValueError, "CANDIDATES"):
