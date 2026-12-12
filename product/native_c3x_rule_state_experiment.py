@@ -173,7 +173,9 @@ def _summary(records, candidates, repeats):
         per_repeat.append({
             "repeat": repeat, "worlds": worlds, "pairwise_forced_gaps": pairs,
             "unrestricted_best_move_switch": None if not complete else best_a != best_b,
-            "unrestricted_best_moves_are_candidate_reversal": None if not complete
+            "unrestricted_best_moves_are_distinct_candidates": None if not complete
+                else best_a in candidates and best_b in candidates and best_a != best_b,
+            "unrestricted_best_moves_follow_candidate_order": None if not complete
                 else best_a == candidates[0] and best_b == candidates[1],
         })
     reversal_states = [p["strict_preference_reversal"]
