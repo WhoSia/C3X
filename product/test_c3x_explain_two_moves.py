@@ -78,13 +78,17 @@ class ProductContracts(unittest.TestCase):
                 "MultiPV":SimpleNamespace(default=1),
                 "UCI_Chess960":SimpleNamespace(default=False),
                 "UCI_ShowWDL":SimpleNamespace(default=False),
+                "UCI_LimitStrength":SimpleNamespace(default=False),
+                "Skill Level":SimpleNamespace(default=20),
+                "Ponder":SimpleNamespace(default=False),
                 "EvalFile":SimpleNamespace(default="nn-default.nnue"),
             }
             profile=evaluation_profile("engine-default",threads=1,hash_mib=256)
             proof=configure_engine(engine,binary,profile)
             engine.configure.assert_called_once_with({
                 "Threads":1,"Hash":256,"MultiPV":1,
-                "UCI_Chess960":False,"UCI_ShowWDL":True})
+                "UCI_Chess960":False,"UCI_ShowWDL":True,
+                "UCI_LimitStrength":False,"Skill Level":20,"Ponder":False})
             self.assertEqual(proof["evaluation_mode"],"engine-default")
             self.assertEqual(proof["nnue_sha256"],hashlib.sha256(net.read_bytes()).hexdigest())
             self.assertEqual(proof["nnue_identity_status"],"HASHED_DEFAULT_FILE")
