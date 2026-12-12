@@ -85,7 +85,8 @@ def configure_engine(engine, binary, profile):
         if not required.issubset(engine.options):
             raise ValueError("C3X_PRODUCT_HOLD_WRONG_ENGINE")
         opts={"Threads":profile["threads"],"Hash":profile["hash_mib"]}
-        for name,value in (("MultiPV",1),("UCI_Chess960",False),("UCI_ShowWDL",True)):
+        for name,value in (("MultiPV",1),("UCI_Chess960",False),("UCI_ShowWDL",True),
+                          ("UCI_LimitStrength",False),("Skill Level",20),("Ponder",False)):
             if name in engine.options:
                 opts[name]=value
         engine.configure(opts)
@@ -112,6 +113,9 @@ def configure_engine(engine, binary, profile):
                 "multipv":1 if "MultiPV" in engine.options else None,
                 "uci_chess960":False if "UCI_Chess960" in engine.options else None,
                 "uci_show_wdl":True if "UCI_ShowWDL" in engine.options else None,
+                "uci_limit_strength":False if "UCI_LimitStrength" in engine.options else None,
+                "skill_level":20 if "Skill Level" in engine.options else None,
+                "ponder":False if "Ponder" in engine.options else None,
                 "source_build_verified_by_this_call":False,
                 "scope":"engine default evaluation retained; binary hash and exposed default options recorded; NNUE identity is known only when the default EvalFile bytes are found and hashed"}
     required={"Use NNUE","Threads","Hash"}
