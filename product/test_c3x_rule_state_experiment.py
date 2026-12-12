@@ -81,7 +81,7 @@ class FakeEngine:
             cp = {"e2e4": 30 if rights == "KQkq" else 5,
                   "d2d4": 10 if rights == "KQkq" else 15}.get(candidate or best, 0)
         pv_move = candidate or best
-        depth = limit.depth - 1 if self.incomplete and len(self.calls) == 0 else limit.depth
+        depth = limit.depth - 1 if self.incomplete and len(self.calls) == 2 else limit.depth
         self.calls.append({"fen": board.fen(), "candidate": candidate, "depth": depth,
                            "probe": probe, "rights": rights})
         return {"depth": depth, "seldepth": depth + 3, "nodes": 12345,
