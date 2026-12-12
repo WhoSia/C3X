@@ -332,7 +332,7 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
                 annotated = annotate(source_tree)
                 concepts = concept_contrast(pboards[wi], tree_pair[0], tree_pair[1])
                 strategy_trees.append({
-                    "world": world, "rights": ("A", "B")[wi],
+                    "world": world, "rights": (fa[2], fb[2])[wi],
                     "root_fen": pboards[wi].fen(en_passant="fen"),
                     "source_tree": source_tree, "conditional_annotations": annotated,
                     "conditional_markdown": strategy_markdown(annotated),
