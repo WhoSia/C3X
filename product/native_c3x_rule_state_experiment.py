@@ -338,6 +338,7 @@ def main(argv=None):
     parser.add_argument("--stockfish", required=True, help="Local Stockfish executable")
     parser.add_argument("--input-file", required=True, help="UTF-8 JSON rule-state experiment")
     parser.add_argument("--output", help="New UTF-8 JSON output; never overwrites")
+    parser.add_argument("--contrast-output", help="Optional state-contrast input for repeat 1; never overwrites")
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--hash-mib", type=int, default=256)
     args = parser.parse_args(argv)
@@ -350,14 +351,29 @@ def main(argv=None):
         from c3x_explain_two_moves import evaluation_profile
         profile = evaluation_profile("engine-default", threads=args.threads, hash_mib=args.hash_mib)
         sessions = NativeEngineSessions(args.stockfish, profile)
+        if args.output and args.contrast_output and Path(args.output).resolve()==Path(args.contrast_output).resolve():
+            raise ValueError("RULE_STATE_OUTPUT_PATH_COLLISION")
+        if args.output and Path(args.output).exists():
+            raise ValueError("RULE_STATE_OUTPUT_EXISTS")
+        if args.contrast_output and Path(args.contrast_output).exists():
+            raise ValueError("RULE_STATE_CONTRAST_OUTPUT_EXISTS")
         with sessions.session() as (engine, provenance):
             result = run_experiment(data, engine, provenance)
         encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+        contrast_encoded = None
+        if args.contrast_output:
+            item=result["state_contrast_inputs"][0]
+            if item["status"]!="READY":
+                raise ValueError("RULE_STATE_CONTRAST_EXPORT_"+item["status"])
+            contrast_encoded=json.dumps(item["input"], ensure_ascii=False, allow_nan=False, indent=2) + "\n"
         if args.output:
             with Path(args.output).open("x", encoding="utf-8", newline="\n") as f:
                 f.write(encoded)
         else:
             sys.stdout.write(encoded)
+        if args.contrast_output:
+            with Path(args.contrast_output).open("x", encoding="utf-8", newline="\n") as f:
+                f.write(contrast_encoded)
         return 0
     except (ValueError, OSError, RuntimeError, TypeError, ImportError, KeyError) as exc:
         sys.stderr.write("C3X rule-state experiment: " + str(exc) + "\n")
