@@ -42,7 +42,7 @@ def _validate(data):
     ids = set()
     normalized = []
     for p in probes:
-        require(isinstance(p, dict) and set(p) <= {"id", "line", "candidates", "depth"}
+        require(isinstance(p, dict) and set(p) <= {"id", "line", "candidates", "depth", "strategy_tree"}
                 and {"id", "line", "candidates"} <= set(p), "RULE_STATE_PROBE_FIELDS")
         ident = p["id"]
         require(isinstance(ident, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", ident)
@@ -58,7 +58,22 @@ def _validate(data):
                 and all(isinstance(x, str) and UCI.fullmatch(x) for x in moves)
                 and len(set(moves)) == len(moves), "RULE_STATE_PROBE_CANDIDATES")
         require(type(pd) is int and 1 <= pd <= 128, "RULE_STATE_PROBE_DEPTH")
-        normalized.append({"id": ident, "line": list(line), "candidates": list(moves), "depth": pd})
+        tree = p.get("strategy_tree")
+        tree_normalized = None
+        if tree is not None:
+            require(isinstance(tree, dict) and set(tree) == {"candidates", "k", "depth"},
+                    "RULE_STATE_STRATEGY_TREE_FIELDS")
+            tc = tree["candidates"]
+            require(isinstance(tc, list) and len(tc) == 2
+                    and all(isinstance(x, str) and UCI.fullmatch(x) for x in tc)
+                    and len(set(tc)) == 2 and all(x in moves for x in tc),
+                    "RULE_STATE_STRATEGY_TREE_CANDIDATES")
+            tk, td = tree["k"], tree["depth"]
+            require(type(tk) is int and 1 <= tk <= 3, "RULE_STATE_STRATEGY_TREE_K")
+            require(type(td) is int and 4 <= td <= 12, "RULE_STATE_STRATEGY_TREE_DEPTH")
+            tree_normalized = {"candidates": list(tc), "k": tk, "depth": td}
+        normalized.append({"id": ident, "line": list(line), "candidates": list(moves),
+                           "depth": pd, "strategy_tree": tree_normalized})
     return fens, list(candidates), depth, repeats, normalized
 
 
@@ -303,6 +318,30 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
                     probe_records, repeat, engine_label, scope=probe["id"]))
         else:
             probe_inputs = [{"status": "HOLD_RIGHTS_CONVERGED", "input": None}]
+        strategy_trees = []
+        strategy_tree_queries = 0
+        if probe.get("strategy_tree") is not None:
+            from c3x_recursive_strategy import produce as produce_tree
+            from c3x_evidence_strategy_commentary import annotate, markdown as strategy_markdown
+            from c3x_concept_contrast import contrast as concept_contrast, markdown_append as concept_markdown
+            tree_spec = probe["strategy_tree"]
+            tree_pair = tree_spec["candidates"]
+            for wi, world in enumerate(("A", "B")):
+                source_tree = produce_tree(pboards[wi], tree_pair[0], tree_pair[1], engine,
+                    k=tree_spec["k"], depth=tree_spec["depth"], engine_provenance=provenance)
+                annotated = annotate(source_tree)
+                concepts = concept_contrast(pboards[wi], tree_pair[0], tree_pair[1])
+                strategy_trees.append({
+                    "world": world, "rights": ("A", "B")[wi],
+                    "root_fen": pboards[wi].fen(en_passant="fen"),
+                    "source_tree": source_tree, "conditional_annotations": annotated,
+                    "conditional_markdown": strategy_markdown(annotated),
+                    "concept_contrast": concepts, "concept_markdown": concept_markdown(concepts),
+                    "interpretation_limit": "Top-k source-engine branches plus rule-replayed annotations and explicit symbolic facts; not all replies, independent engine validation, or causal proof of the source evaluation.",
+                })
+                strategy_tree_queries += sum(
+                    x["source_work_estimate"]["opponent_queries"] + x["source_work_estimate"]["player_queries"]
+                    for x in source_tree["roots"])
         probe_results.append({
             "id": probe["id"], "prefix_uci": probe["line"],
             "prefix_san": sans[0], "depth": probe["depth"],
@@ -312,6 +351,8 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
             "position_identity_except_rights": True,
             "candidates": probe["candidates"], "summary": probe_summary,
             "searches": probe_records, "state_contrast_inputs": probe_inputs,
+            "strategy_tree_spec": probe["strategy_tree"], "strategy_trees": strategy_trees,
+            "strategy_tree_engine_query_count": strategy_tree_queries,
         })
     return {
         "schema": "c3x-rule-state-native-search-v1",
