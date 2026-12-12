@@ -95,11 +95,16 @@ def configure_engine(engine, binary, profile):
         resolved=None;network_hash=None;network_status="NO_EVALFILE_OPTION"
         if isinstance(eval_default,str) and eval_default.strip():
             candidate=Path(eval_default).expanduser()
-            if not candidate.is_absolute():
-                candidate=Path(binary).expanduser().resolve().parent/candidate
-            if candidate.is_file():
+            if candidate.is_absolute():
+                candidates=[(candidate,"HASHED_ABSOLUTE_OPTION_TARGET_CANDIDATE")]
+            else:
+                candidates=[(Path.cwd()/candidate,"HASHED_CWD_OPTION_TARGET_CANDIDATE"),
+                            (Path(binary).expanduser().resolve().parent/candidate,
+                             "HASHED_BINARY_DIR_CANDIDATE_NOT_ATTESTED")]
+            found=next(((p,status) for p,status in candidates if p.is_file()),None)
+            if found is not None:
+                candidate,network_status=found
                 candidate=candidate.resolve();resolved=str(candidate);network_hash=sha(candidate)
-                network_status="HASHED_DEFAULT_FILE"
             else:
                 network_status="DEFAULT_FILE_NOT_FOUND"
         elif "EvalFile" in engine.options:
@@ -117,7 +122,7 @@ def configure_engine(engine, binary, profile):
                 "skill_level":20 if "Skill Level" in engine.options else None,
                 "ponder":False if "Ponder" in engine.options else None,
                 "source_build_verified_by_this_call":False,
-                "scope":"engine default evaluation retained; binary hash and exposed default options recorded; NNUE identity is known only when the default EvalFile bytes are found and hashed"}
+                "scope":"engine default evaluation retained; binary hash and exposed default options recorded; default EvalFile target bytes are hashed as a candidate; this does not prove which file the engine loaded"}
     required={"Use NNUE","Threads","Hash"}
     if profile["mode"]=="nnue":
         required.add("EvalFile")
