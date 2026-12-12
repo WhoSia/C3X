@@ -43,6 +43,17 @@ class P4Tests(unittest.TestCase):
         self.assertTrue(x["same_engine_not_independent_judge"])
         self.assertFalse(x["complete_opponent_reply_universe"])
 
+    def test_modern_engine_provenance_is_not_mislabeled_as_sf16(self):
+        engine=DeterministicSource()
+        provenance={"engine_name":"Stockfish 20 dev","engine_binary_sha256":"a"*64,
+                    "evaluation_mode":"engine-default","source_commit_reference":None}
+        report=produce(self.board.fen(),"e2e4","d2d4",engine,engine_provenance=provenance)
+        self.assertEqual(report["source_family"],"Stockfish 20 dev")
+        self.assertIsNone(report["source_stockfish_commit"])
+        self.assertEqual(report["source_engine_provenance"],provenance)
+        self.assertEqual(report["source_engine_binary_sha256"],"a"*64)
+        self.assertEqual(report["source_evaluation_mode"],"engine-default")
+
     def test_reject_k_out_of_range(self):
         with self.assertRaisesRegex(ValueError,"K_BOUNDS"):
             tree_for_root(self.board,chess.Move.from_uci("e2e4"),DeterministicSource(),k=4)
