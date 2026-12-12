@@ -57,6 +57,12 @@ independent tracks rather than ending the session or fabricating acceptance.
   execution states and exclusive output directory are a model for other
   independent pipelines. Do not rerun identical experiments solely to add
   a receipt or artificially enlarge work counts.
+  Use explicitly hash-pinned prior receipts for historical reuse only when
+  the current inputs and declared source contracts match; changed stages
+  execute independently, missing inputs remain HOLD. Never count reused
+  historical bytes as a new experiment or a fresh environment acceptance.
+  Preserve the negative result that motivated a changed research target in
+  CURRENT_STATE, and record the next discriminating action before handoff.
 - Agent judgment remains responsible for hypothesis selection, experimental
   interpretation, new code and scientific claims. The runner does not
   install, download, choose scientific claims, run native search, or write
