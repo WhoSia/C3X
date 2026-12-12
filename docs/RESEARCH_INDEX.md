@@ -22,6 +22,7 @@
 | Antisymmetric locality probes | [Nonlinear probes and contrastive study](research/ANTISYMMETRIC_LOCALITY_PROBES_20261211.md) |
 | Train-matched kernel controls | [Independent audit response and diagnostic](research/MATCHED_KERNEL_CONTROLS_20261212.md) |
 | Group-CV and Lab execution | [Train-tuned negative result and reproducible runner](research/GROUP_CV_AND_LAB_EXECUTION_20261213.md) |
+| Adaptive reuse and reply profiles | [Historical provenance and actor-specific structure](research/ADAPTIVE_REUSE_AND_REPLY_PROFILES_20261213.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 
