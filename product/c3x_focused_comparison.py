@@ -7,6 +7,7 @@ import json
 import chess
 from c3x_request_contracts import assistant_request
 from c3x_assistant import analyze_candidate,score_text
+from c3x_reply_structure import from_board, narration
 from c3x_strategic_digest import observed_comparison,comparison_text,concrete_plan_text,microstructure_text,concept_comparison,concept_comparison_text,immediate_text,recurrence_text
 
 def comparison_request(raw):
@@ -30,6 +31,9 @@ def compare_moves(board,pair,engine,nodes):
         candidates.append(c);calls+=k;reported+=n
     a,b=candidates
     diff=observed_comparison(a,b)
+    first=[c['main']['uci'][1] if len(c['main']['uci'])>1 else None for c in candidates]
+    reply_structure=from_board(board,pair,first)
+    reply_display=narration(reply_structure)
     for c in candidates:
         for line in [c["main"]]+[r["line"] for r in c["replies"]]:line.pop("frames",None)
     scores=[c["score"] for c in candidates]
@@ -45,10 +49,11 @@ def compare_moves(board,pair,engine,nodes):
         out.append("대표 수순: "+" ".join(c["main"]["san"])+".")
     out.extend(concept_comparison_text(a,b))
     out.append(comparison_text(diff))
+    out.append("전체 합법 응수 구조 (탐색하지 않은 응수도 포함):\n" + reply_display['text'])
     if not comparable:out.append("평가 깊이 또는 점수 형식이 달라 정확한 CP 차이를 제시하지 않습니다.")
     out.append("두 후보의 표본 수순 비교이며, 모든 합법수의 순위나 엔진 선호의 원인을 증명하지 않습니다.")
     return {"schema":"c3x-focused-comparison-v1","fen":board.fen(en_passant="fen"),"candidates":candidates,
-            "comparison":diff,"concept_comparison":concept_comparison(a,b),"gap_cp":scores[0]["cp"]-scores[1]["cp"] if comparable else None,
+            "comparison":diff,"reply_structure":reply_structure,"reply_display":reply_display,"concept_comparison":concept_comparison(a,b),"gap_cp":scores[0]["cp"]-scores[1]["cp"] if comparable else None,
             "engine_calls":calls,"reported_nodes":reported,"requested_ceiling":4*nodes,
             "explanation":"\n".join(out),"scope":{"score_pov":"root_side_to_move","equal_requested_nodes":True,
             "independent_forced_searches":True,"all_legal_candidates_ranked":False,"sampled_replies_only":True,
