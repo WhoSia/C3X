@@ -142,8 +142,10 @@ def tree_for_root(board,move,engine,k=2,depth=8):
             "terminal_branches_are_explicit":True}
 
 
-def produce(fen,ua,ub,engine,k=2,depth=8):
+def produce(fen,ua,ub,engine,k=2,depth=8,engine_provenance=None):
     board,a,b=verify_board_and_pair(fen,ua,ub)
+    if engine_provenance is not None and not isinstance(engine_provenance,dict):
+        raise ValueError("P4_HOLD_ENGINE_PROVENANCE")
     roots=[tree_for_root(board,x,engine,k,depth) for x in (a,b)]
     if len(roots)!=2 or [x["root_uci"] for x in roots]!=[ua,ub]:
         raise ValueError("P4_HOLD_ROOT_PAIR")
@@ -153,8 +155,16 @@ def produce(fen,ua,ub,engine,k=2,depth=8):
             "history_uci":[m.uci() for m in board.move_stack],
             "history_ply_count":len(board.move_stack),
             "roots":roots,"total_leaf_paths":sum(r["leaf_count"] for r in roots),
-            "source_stockfish_commit":ENGINE_GIT_COMMIT,
-            "source_family":"Stockfish16 classical",
+            "source_stockfish_commit":(engine_provenance.get("source_commit_reference")
+                if engine_provenance is not None else ENGINE_GIT_COMMIT),
+            "source_family":(engine_provenance.get("engine_name")
+                if engine_provenance is not None else "Stockfish16 classical"),
+            "source_engine_provenance":engine_provenance,
+            "source_engine_binary_sha256":(engine_provenance.get("engine_binary_sha256")
+                if engine_provenance is not None else None),
+            "source_evaluation_mode":(engine_provenance.get("evaluation_mode")
+                if engine_provenance is not None else "classical"),
+            "source_build_verified_by_this_call":False,
             "prior_art_original_paper":CUI_DRIVE,
             "related_concept_primary_pdf":CCC_DRIVE,
             "method":"Cui et al 2026 §4.1 opponent top-k ranked; own single best; two opponent layers",
