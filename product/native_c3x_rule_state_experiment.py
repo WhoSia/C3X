@@ -350,15 +350,15 @@ def main(argv=None):
         sessions = NativeEngineSessions(args.stockfish, profile)
         with sessions.session() as (engine, provenance):
             result = run_experiment(data, engine, provenance)
-        encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\\n"
+        encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
         if args.output:
-            with Path(args.output).open("x", encoding="utf-8", newline="\\n") as f:
+            with Path(args.output).open("x", encoding="utf-8", newline="\n") as f:
                 f.write(encoded)
         else:
             sys.stdout.write(encoded)
         return 0
     except (ValueError, OSError, RuntimeError, TypeError, ImportError, KeyError) as exc:
-        sys.stderr.write("C3X rule-state experiment: " + str(exc) + "\\n")
+        sys.stderr.write("C3X rule-state experiment: " + str(exc) + "\n")
         return 1
 
 
