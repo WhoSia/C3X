@@ -173,6 +173,11 @@ def annotate(source):
         "source_fen":source["fen"],
         "source_history_uci":[m.uci() for m in root_board.move_stack],
         "source_history_ply_count":len(root_board.move_stack),
+        "source_stockfish_commit":source.get("source_stockfish_commit"),
+        "source_family":source.get("source_family"),
+        "source_engine_provenance":source.get("source_engine_provenance"),
+        "source_engine_binary_sha256":source.get("source_engine_binary_sha256"),
+        "source_evaluation_mode":source.get("source_evaluation_mode"),
         "method":"Cui two-layer actual source tree => chess-law replay-verified annotation",
         "original_papers_drive":{
             "Cui_strategy":CUI_DRIVE,
