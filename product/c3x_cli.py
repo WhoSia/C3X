@@ -53,10 +53,13 @@ def parser():
     evidence.add_argument("--archive", required=True)
     evidence.add_argument("--exact-archive", help="Pinned exact Shapley receipt; requires --st-archive and --case")
     evidence.add_argument("--st-archive", help="Pinned order-two Shapley-Taylor receipt")
+    evidence.add_argument("--lesson", action="store_true", help="Korean structured study card; requires --case")
     evidence.add_argument("--case", help="Unique hexadecimal case prefix (8-64 characters)")
     evidence.add_argument("--kind", choices=KINDS, default="all")
     evidence.add_argument("--offset", type=int, default=0)
     evidence.add_argument("--limit", type=int, default=20)
+    state = subs.add_parser("state-contrast", help="Compare castling rights and common continuations; optional imported search observations")
+    state.add_argument("--input-file", required=True)
     return p
 
 def request(args):
@@ -101,12 +104,14 @@ def main(argv=None, *, factory=native_harness, stdout=None, stderr=None):
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
     try:
-        if args.operation not in ("legal", "evidence") and not args.stockfish:
+        if args.operation not in ("legal", "evidence", "state-contrast") and not args.stockfish:
             raise ValueError("CLI_STOCKFISH_REQUIRED")
         if args.output and Path(args.output).exists():
             raise ValueError("CLI_OUTPUT_EXISTS")
         if args.operation == "evidence":
             from c3x_evidence_archive import load_archive, query
+            if args.lesson and not args.case:
+                raise ValueError("LESSON_CASE_REQUIRED")
             rows = load_archive(args.archive)
             result = query(rows, case=args.case, kind=args.kind,
                            offset=args.offset, limit=args.limit)
@@ -115,6 +120,16 @@ def main(argv=None, *, factory=native_harness, stdout=None, stderr=None):
                     raise ValueError("ATTRIBUTION_CASE_AND_BOTH_RECEIPTS_REQUIRED")
                 from c3x_evidence_attribution import extend, load
                 result = extend(result, rows, load(args.exact_archive, "exact"), load(args.st_archive, "st"))
+            if args.lesson:
+                from c3x_reply_structure import lesson
+                result = lesson(result)
+        elif args.operation == "state-contrast":
+            from c3x_state_contrast import analyze
+            data = json.loads(read_bytes(args.input_file).decode("utf-8-sig"))
+            required = {"fen", "rights_a", "rights_b", "lines", "candidates"}
+            if not isinstance(data, dict) or not required <= set(data) or set(data) - (required | {"observed"}):
+                raise ValueError("STATE_INPUT_FIELDS")
+            result = analyze(**data)
         else:
             payload = request(args)
             harness = factory(args)
