@@ -45,10 +45,21 @@ def sha(path):
 
 NNUE_SHA256="5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b"
 
-def evaluation_profile(mode="classical", nnue_file=None):
+def evaluation_profile(mode="classical", nnue_file=None, *, threads=1, hash_mib=16):
     """Explicit local profile. Never fall back to another evaluation mode."""
-    if mode not in ("classical","nnue"):
+    if mode not in ("classical","nnue","engine-default"):
         raise ValueError("C3X_BAD_EVALUATION_MODE")
+    if mode=="engine-default":
+        if nnue_file is not None:
+            raise ValueError("C3X_NNUE_FILE_WITH_ENGINE_DEFAULT")
+        if type(threads) is not int or not 1<=threads<=128:
+            raise ValueError("C3X_BAD_THREADS")
+        if type(hash_mib) is not int or not 16<=hash_mib<=8192:
+            raise ValueError("C3X_BAD_HASH_MIB")
+        return {"mode":mode,"nnue_path":None,"nnue_sha256":None,
+                "threads":threads,"hash_mib":hash_mib}
+    if threads!=1 or hash_mib!=16:
+        raise ValueError("C3X_LEGACY_PROFILE_FIXED_RESOURCES")
     if mode=="classical":
         if nnue_file is not None:
             raise ValueError("C3X_NNUE_FILE_WITH_CLASSICAL")
@@ -61,11 +72,52 @@ def evaluation_profile(mode="classical", nnue_file=None):
     return {"mode":mode,"nnue_path":str(net),"nnue_sha256":NNUE_SHA256}
 
 
+def _option_default(engine, name):
+    option=engine.options.get(name)
+    return None if option is None else getattr(option,"default",None)
+
+
 def configure_engine(engine, binary, profile):
+    if "stockfish" not in engine.id.get("name","").lower():
+        raise ValueError("C3X_PRODUCT_HOLD_WRONG_ENGINE")
+    if profile["mode"]=="engine-default":
+        required={"Threads","Hash"}
+        if not required.issubset(engine.options):
+            raise ValueError("C3X_PRODUCT_HOLD_WRONG_ENGINE")
+        opts={"Threads":profile["threads"],"Hash":profile["hash_mib"]}
+        for name,value in (("MultiPV",1),("UCI_Chess960",False),("UCI_ShowWDL",True)):
+            if name in engine.options:
+                opts[name]=value
+        engine.configure(opts)
+        eval_default=_option_default(engine,"EvalFile")
+        use_nnue_default=_option_default(engine,"Use NNUE")
+        resolved=None;network_hash=None;network_status="NO_EVALFILE_OPTION"
+        if isinstance(eval_default,str) and eval_default.strip():
+            candidate=Path(eval_default).expanduser()
+            if not candidate.is_absolute():
+                candidate=Path(binary).expanduser().resolve().parent/candidate
+            if candidate.is_file():
+                candidate=candidate.resolve();resolved=str(candidate);network_hash=sha(candidate)
+                network_status="HASHED_DEFAULT_FILE"
+            else:
+                network_status="DEFAULT_FILE_NOT_FOUND"
+        elif "EvalFile" in engine.options:
+            network_status="EMPTY_OR_NONPATH_DEFAULT"
+        return {"evaluation_mode":profile["mode"],"engine_name":engine.id.get("name"),
+                "engine_author":engine.id.get("author"),"engine_binary_sha256":sha(binary),
+                "nnue_sha256":network_hash,"nnue_file_option_default":eval_default,
+                "nnue_file_resolved":resolved,"nnue_identity_status":network_status,
+                "use_nnue_option_default":use_nnue_default,
+                "threads":profile["threads"],"hash_mib":profile["hash_mib"],
+                "multipv":1 if "MultiPV" in engine.options else None,
+                "uci_chess960":False if "UCI_Chess960" in engine.options else None,
+                "uci_show_wdl":True if "UCI_ShowWDL" in engine.options else None,
+                "source_build_verified_by_this_call":False,
+                "scope":"engine default evaluation retained; binary hash and exposed default options recorded; NNUE identity is known only when the default EvalFile bytes are found and hashed"}
     required={"Use NNUE","Threads","Hash"}
     if profile["mode"]=="nnue":
         required.add("EvalFile")
-    if "stockfish" not in engine.id.get("name","").lower() or not required.issubset(engine.options):
+    if not required.issubset(engine.options):
         raise ValueError("C3X_PRODUCT_HOLD_WRONG_ENGINE")
     opts={"Use NNUE":profile["mode"]=="nnue","Threads":1,"Hash":16}
     if opts["Use NNUE"]:
