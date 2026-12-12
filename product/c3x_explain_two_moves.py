@@ -90,11 +90,13 @@ def configure_engine(engine, binary, profile):
             if name in engine.options:
                 opts[name]=value
         engine.configure(opts)
-        eval_default=_option_default(engine,"EvalFile")
+        eval_default_raw=_option_default(engine,"EvalFile")
+        eval_default=(Path(eval_default_raw).name if isinstance(eval_default_raw,str)
+                      and Path(eval_default_raw).is_absolute() else eval_default_raw)
         use_nnue_default=_option_default(engine,"Use NNUE")
         resolved=None;network_hash=None;network_status="NO_EVALFILE_OPTION"
-        if isinstance(eval_default,str) and eval_default.strip():
-            candidate=Path(eval_default).expanduser()
+        if isinstance(eval_default_raw,str) and eval_default_raw.strip():
+            candidate=Path(eval_default_raw).expanduser()
             if candidate.is_absolute():
                 candidates=[(candidate,"HASHED_ABSOLUTE_OPTION_TARGET_CANDIDATE")]
             else:
@@ -104,7 +106,7 @@ def configure_engine(engine, binary, profile):
             found=next(((p,status) for p,status in candidates if p.is_file()),None)
             if found is not None:
                 candidate,network_status=found
-                candidate=candidate.resolve();resolved=str(candidate);network_hash=sha(candidate)
+                candidate=candidate.resolve();resolved=candidate.name;network_hash=sha(candidate)
             else:
                 network_status="DEFAULT_FILE_NOT_FOUND"
         elif "EvalFile" in engine.options:
