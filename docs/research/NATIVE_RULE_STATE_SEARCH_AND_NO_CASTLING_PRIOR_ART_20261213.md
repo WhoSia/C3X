@@ -43,3 +43,37 @@ python research/active/rule_state/native_c3x_rule_state_experiment.py --stockfis
 ```
 
 The report stores the engine name, binary hash, exposed network option/default and observed search settings. The `state-contrast` CLI can then consume the exported root contrast JSON. The bundled continuation probe and all imported PVs remain separately inspectable.
+
+
+## Executed sixteen-state lattice and archived neural contrasts
+
+Source evidence commit f993d0c18217f51762bda6d86db12979ea05a040. [castling_lattice.py](../../research/active/inspector/castling_lattice.py) enumerates full-rights legal histories through bounded horizon h and classifies each by the set T of initial castling rights actually exercised, including the shared prefix. For any subset S of rights, N(S)=sum_{T subset S} H(T); a history remains legal precisely when all castling rights it exercises are retained. This applies to orthodox move legality under synthetic initial-rights removal, not draw adjudication or an engine's policy. The inverse subset Möbius transform recovers H exactly. Four illustrative lines, horizon two,42 prefixes,600 supported world/prefix comparisons; all common placements, turn, EP and clocks agree, all legal-set checks agree, all source SF16 active-index lists agree. 48 direct perft comparisons (three pre-castling positions times16 worlds) agree with lattice counts. The four lines are examples, not best-engine PVs.
+
+| Common prefix | None | All | Additional required-right histories |
+|---|---:|---:|---|
+| Initial |400|400| none |
+| Italian after 3.Bc4 Nf6 |901|930| K:29 |
+| QGD-like after 3.Nc3 Nf6 |1029|1029| none |
+| QGD-like after 4.b4 |1047|1047| none |
+| 1.d4 d5 2.Nc3 Nc6 3.Bf4 Bf5 4.Qd2 Qd7 |1151|1219| Q:34, q:33, Qq:1 |
+| QGD black-short example before ...O-O, ply9 |1205|1244| k:39 |
+
+On the double-long example, Q alone gives1185, q alone1184, Qq gives1219. This exactly isolates one two-ply history that requires both rights, not a CP interaction. The Italian illustrative line reaches8 worlds after white castles,4 after black castles. Unavailable prefixes have zero supporting histories (not zero engine value). SF16 source HalfKA_v2_hm indices depend on pieces, squares and perspective king, not castling rights: for identical active inputs, fixed raw NNUE parameters and bucket, raw forward output must coincide. Actual original weight bytes still unavailable. Upstream [half_ka_v2_hm.cpp](https://github.com/official-stockfish/Stockfish/blob/68e1e9b3811e16cad014b590d7443b9063b3eb52/src/nnue/features/half_ka_v2_hm.cpp) blob19ebb15fca4c394e88df3138f584f3f5032acd0a; [position.cpp](https://github.com/official-stockfish/Stockfish/blob/68e1e9b3811e16cad014b590d7443b9063b3eb52/src/position.cpp) blob2a9d798ff7d0d85afa60c75f35646b7e4b399ef6 includes rights in Zobrist key. Thus raw NNUE input invariance does not imply same search state or outer evaluation; no extrapolation to SF20 internals.
+
+[castling_traces.py](../../research/active/inspector/castling_traces.py) scans the576 locked archived B/C cases and joins the11 with actual castling candidates to source input churn, recorded activation differences and exact Shapley receipt (10/11 available). Median input symmetric difference opponent/mover6/56, median per-coordinate mean absolute activation difference0.893229/3.623698. The 11 include two long-vs-short castle comparisons. Top absolute groups vary, no named castle neuron established. None have comparable equal-depth finite search gaps; no new search. Trace data concern actual candidate child positions, not a pure rights-only intervention.
+
+[product factorial module](../../product/c3x_rights_factorial.py) decomposes a full16-cell integer candidate gap table into baseline,15 anchored interaction coefficients and four mean marginal effects (denominator8), with HOLD for missing/bounded/mixed-depth forced values; keeps unrestricted observations separate. Dispatch test uses an injected fake callback (96 calls over two repeats), not Stockfish. Four local tests passed including48 direct perft checks. The native driver now exposes --all-rights using the existing engine session and one unrestricted + two isolated forced searches per world. Root-only input required, no continuation probes/contrast export. A depth16 diagnostic fixture is supplied; use depth75 only intentionally. Native CLI itself not executed here. Following actual CI49065922454 failure due to two earlier disallowed paths, driver and previous depth75 fixture were relocated atomically to research/active/rule_state, existing test import and documented commands updated, without weakening layout policy (commit360c5d09deac407e955bf2920af71826011d8dec). Post-relocation native test not executed.
+
+```powershell
+python research/active/rule_state/native_c3x_rule_state_experiment.py --stockfish "C:\path\to\stockfish.exe" --input-file research/active/rule_state/castling_rights_factorial_depth16.json --all-rights --output castling_factorial.json
+```
+
+Local research replay from root with PYTHONPATH=.;research/active/inspector on Windows (colon on POSIX):
+
+```sh
+python research/active/inspector/castling_lattice.py --output lattice.json
+python research/active/inspector/castling_traces.py B.zip C.zip EXACT.zip --output traces.json
+python -m unittest discover -s research/active/inspector -p test_castling_lattice.py -v
+```
+
+[Verified result archive](https://drive.google.com/file/d/1UMZdPA9ORCVDTS7DYUa_NQn3E9W01djq/view)13641 bytes SHA256 5d6c571c06d787bf919e478c55e0f93cb83653341cd0f62e23d519c0cf37d8e8; downloaded bytes, CRC and all6 member hashes match. Lattice SHA bb15530fae7b5d13d4c428548850ac53feed0ceed756eee0f8c4173745558d12, trace SHA2c16bc7b6f0ccf28e0b969a9c02538f2108548540b853c91ecb2dae66aa45dc5. Four executed source/test blobs read back exact. Missing ledger metadata unchanged (9 entries,8842 bytes, SHA281526a42ddcb0235a775539e3b950e4412af5252763bee4c51bdeb90a2452db). No new full literature acquisition, formal note, Notion edit, original network or engine execution. Next real task: acquire/run explicit modern engine, test root preference and matched-prefix CP transmission separately from legal-history counts; follow actual PVs and explain strategic plan differences.
