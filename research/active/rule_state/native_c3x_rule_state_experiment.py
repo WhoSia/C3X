@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+# Direct script invocation uses the shared product modules.
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "product"))
 from c3x_state_contrast import world_fens
 
 UCI = re.compile(r"[a-h][1-8][a-h][1-8][qrbn]?\Z")

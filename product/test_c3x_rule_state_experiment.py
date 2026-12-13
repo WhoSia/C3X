@@ -1,5 +1,5 @@
 import unittest
-from native_c3x_rule_state_experiment import run_experiment, _validate
+from research.active.rule_state.native_c3x_rule_state_experiment import run_experiment, _validate
 
 START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 LINE = ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"]
