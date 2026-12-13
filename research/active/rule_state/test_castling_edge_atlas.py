@@ -11,7 +11,8 @@ def world(mask):
     return "".join(c for i, c in enumerate(rights) if mask & (1 << i)) or "-"
 
 
-def make_result(gap_fn, move_fn, *, repeats=1, incomplete_root=None, root_cp_fn=None):
+def make_result(gap_fn, move_fn, *, repeats=1, incomplete_root=None, root_cp_fn=None,
+                root_multipv=1, top3_fn=None):
     summaries = []
     for repeat in range(repeats):
         cells = []
@@ -32,6 +33,14 @@ def make_result(gap_fn, move_fn, *, repeats=1, incomplete_root=None, root_cp_fn=
                 "cp": root_cp_fn(mask, repeat) if root_cp_fn else 0,
                 "mate": None,
             }
+            if root_multipv > 1:
+                moves = top3_fn(mask, repeat) if top3_fn else [root["best_move"], "d2d4", "b2b4"][:root_multipv]
+                root["multipv_requested"] = root_multipv
+                root["multipv_complete"] = len(moves) == root_multipv
+                root["multipv_lines"] = [
+                    {"rank": rank, "best_move": move, "depth": 16, "depth_complete": True,
+                     "cp": 100 - rank, "mate": None, "bound": "none", "pv": [move], "pv_san": [move]}
+                    for rank, move in enumerate(moves, 1)]
             if incomplete_root == (repeat, mask):
                 root["depth_complete"] = False
             forced = [
@@ -45,6 +54,7 @@ def make_result(gap_fn, move_fn, *, repeats=1, incomplete_root=None, root_cp_fn=
             "schema": "c3x-rights-factorial-v1",
             "candidates": ["e2e4", "d2d4"],
             "depth_requested": 16,
+            "root_multipv": root_multipv,
             "cells": cells,
             "status": "COMPLETE_FINITE_GAPS" if all(c["gap_cp"] is not None for c in cells) else "HOLD_INCOMPLETE",
         })
@@ -71,21 +81,85 @@ class CastlingEdgeAtlasTests(unittest.TestCase):
             mask = sum(1 << "KQkq".index(c) for c in kw["world"] if c in "KQkq")
             gap = -10 if mask & 1 else 10
             cp = gap if kw["candidate"] == "e2e4" else 0
-            return {
+            best_move = "d2d4" if mask & 1 else "e2e4"
+            row = {
                 "world": kw["world"], "repeat": kw["repeat"], "kind": kw["kind"],
                 "candidate": kw["candidate"], "score_pov": "root_side_to_move",
                 "depth_requested": kw["depth"], "depth": kw["depth"],
                 "depth_complete": True, "bound": "none", "mate": None, "cp": cp,
-                "best_move": "d2d4" if mask & 1 else "e2e4", "fen": board.fen(),
-                "scope": kw["scope"],
+                "best_move": best_move, "fen": board.fen(), "scope": kw["scope"],
             }
+            if kw["kind"] == "unrestricted" and kw.get("multipv") == 3:
+                moves = [best_move, "e2e4" if best_move == "d2d4" else "d2d4", "b2b4"]
+                row.update({"multipv_requested": 3, "multipv_complete": True,
+                    "multipv_lines": [{"rank": rank, "best_move": move, "depth": kw["depth"],
+                        "depth_complete": True, "cp": 30 - rank, "mate": None,
+                        "bound": "none", "pv": [move], "pv_san": [move]}
+                        for rank, move in enumerate(moves, 1)]})
+            return row
 
         result = collect(FEN, ["e2e4", "d2d4"], 16, 1,
-                         lambda fen, rights: FakeBoard(fen), observe)
+                         lambda fen, rights: FakeBoard(fen), observe, root_multipv=3)
         atlas = build_followup_plan(result)
         self.assertEqual(atlas["hypercube_edge_count"], 32)
         self.assertEqual(atlas["status"], "READY")
+        self.assertEqual(atlas["root_multipv"], 3)
         self.assertTrue(any(p["right_toggled"] == "K" for p in atlas["followup_plan"]["selected_pairs"]))
+
+    def test_factorial_collector_rejects_missing_requested_multipv_rows(self):
+        class FakeBoard:
+            def __init__(self, fen): self._fen = fen
+            def parse_uci(self, move): return move
+            def fen(self): return self._fen
+
+        def observe(board, **kw):
+            return {"world": kw["world"], "repeat": kw["repeat"], "kind": kw["kind"],
+                    "candidate": kw["candidate"], "score_pov": "root_side_to_move",
+                    "depth_requested": kw["depth"], "depth": kw["depth"],
+                    "depth_complete": True, "bound": "none", "mate": None, "cp": 0,
+                    "best_move": "e2e4", "fen": board.fen(), "scope": kw["scope"]}
+
+        with self.assertRaisesRegex(ValueError, "FACTORIAL_MULTIPV_MISMATCH"):
+            collect(FEN, ["e2e4", "d2d4"], 16, 1,
+                    lambda fen, rights: FakeBoard(fen), observe, root_multipv=3)
+
+    def test_top3_membership_and_order_changes_are_detected_independently(self):
+        def top3(mask, repeat):
+            if mask == 0: return ["e2e4", "d2d4", "b2b4"]
+            if mask == 1: return ["e2e4", "b2b4", "g1f3"]
+            if mask == 2: return ["e2e4", "b2b4", "d2d4"]
+            return ["e2e4", "d2d4", "b2b4"]
+
+        result = make_result(lambda mask, repeat: 10, lambda mask, repeat: "e2e4",
+                             root_multipv=3, top3_fn=top3)
+        atlas = build_followup_plan(result)
+        edge_k = next(e for e in atlas["edges"] if e["right"] == "K" and e["rights_without"] == "-")
+        edge_q = next(e for e in atlas["edges"] if e["right"] == "Q" and e["rights_without"] == "-")
+        self.assertEqual(edge_k["classification"], "NEITHER")
+        self.assertEqual(edge_k["top3_membership_stability"], "STABLE_TRUE")
+        self.assertEqual(edge_k["top3_order_stability"], "STABLE_TRUE")
+        self.assertEqual(edge_k["top3_classification"], "TOP3_MEMBERSHIP_AND_ORDER")
+        self.assertEqual(edge_q["top3_membership_stability"], "STABLE_FALSE")
+        self.assertEqual(edge_q["top3_order_stability"], "STABLE_TRUE")
+        self.assertEqual(edge_q["top3_classification"], "TOP3_ORDER_ONLY")
+        self.assertTrue(any(p["right_toggled"] == "K" for p in atlas["followup_plan"]["selected_pairs"]))
+
+    def test_incomplete_top3_is_partial_not_a_false_no_change(self):
+        result = make_result(lambda mask, repeat: 10, lambda mask, repeat: "e2e4",
+                             root_multipv=3)
+        result["summaries"][0]["cells"][1]["unrestricted"]["multipv_complete"] = False
+        atlas = build_followup_plan(result)
+        edge = next(e for e in atlas["edges"] if e["right"] == "K" and e["rights_without"] == "-")
+        self.assertEqual(edge["top3_membership_stability"], "PARTIAL")
+        self.assertEqual(edge["top3_classification"], "TOP3_PARTIAL")
+        self.assertEqual(atlas["status"], "PARTIAL_ROOT")
+
+    def test_mixed_root_multipv_is_rejected(self):
+        result = make_result(lambda mask, repeat: 10, lambda mask, repeat: "e2e4",
+                             root_multipv=3)
+        result["summaries"][0]["cells"][0]["unrestricted"]["multipv_requested"] = 1
+        with self.assertRaisesRegex(ValueError, "EDGE_ATLAS_MIXED_MULTIPV"):
+            build_followup_plan(result)
 
     def test_builds_32_hypercube_edges_and_eight_per_right(self):
         result = make_result(lambda mask, repeat: 10, lambda mask, repeat: "e2e4")

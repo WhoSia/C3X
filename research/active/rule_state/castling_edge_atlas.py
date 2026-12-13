@@ -42,6 +42,9 @@ def _normalise(summary, candidates=None, depth=None):
         raise ValueError("EDGE_ATLAS_MIXED_CANDIDATES")
     if depth is not None and requested != depth:
         raise ValueError("EDGE_ATLAS_MIXED_DEPTH")
+    root_multipv = summary.get("root_multipv", 1)
+    if type(root_multipv) is not int or not 1 <= root_multipv <= 5:
+        raise ValueError("EDGE_ATLAS_BAD_MULTIPV")
     cells = summary.get("cells")
     if not isinstance(cells, list) or len(cells) != 16:
         raise ValueError("EDGE_ATLAS_NEEDS_16_CELLS")
@@ -83,6 +86,10 @@ def _normalise(summary, candidates=None, depth=None):
             raise ValueError("EDGE_ATLAS_BAD_FORCED_ROWS")
         if unrestricted is not None and not isinstance(unrestricted, dict):
             raise ValueError("EDGE_ATLAS_BAD_UNRESTRICTED_ROW")
+        if unrestricted is not None:
+            observed_multipv = unrestricted.get("multipv_requested", 1)
+            if type(observed_multipv) is not int or observed_multipv != root_multipv:
+                raise ValueError("EDGE_ATLAS_MIXED_MULTIPV")
         for index, row in enumerate(forced):
             if row is not None:
                 if not isinstance(row, dict):
@@ -112,9 +119,33 @@ def _normalise(summary, candidates=None, depth=None):
         if base_fen is None:
             raise ValueError("EDGE_ATLAS_MISSING_BASE_FEN")
     return {"candidates": list(pair), "depth": requested, "cells": by_mask,
-            "status": status, "base_fen": base_fen,
+            "status": status, "base_fen": base_fen, "root_multipv": root_multipv,
             "gaps_complete": status == "COMPLETE_FINITE_GAPS",
             "actual_depth": next(iter(forced_depths)) if len(forced_depths) == 1 else None}
+
+
+def _top3(row, depth):
+    if not isinstance(row, dict) or type(row.get("multipv_requested", 1)) is not int:
+        return None
+    requested = row.get("multipv_requested", 1)
+    lines = row.get("multipv_lines")
+    if requested < 3 or row.get("multipv_complete") is not True or not isinstance(lines, list) or len(lines) != requested:
+        return None
+    root_depth = row.get("depth")
+    moves = []
+    for rank, line in enumerate(lines, 1):
+        if not isinstance(line, dict) or line.get("rank") != rank:
+            return None
+        move, actual = line.get("best_move"), line.get("depth")
+        if (not isinstance(move, str) or not move or line.get("depth_complete") is not True or
+                line.get("bound") != "none" or line.get("mate") is not None or
+                type(line.get("cp")) is not int or type(actual) is not int or
+                actual < depth or actual != root_depth):
+            return None
+        moves.append(move)
+    if len(set(moves)) != len(moves) or moves[0] != row.get("best_move"):
+        return None
+    return moves[:3]
 
 
 def _root(row, depth):
@@ -128,7 +159,9 @@ def _root(row, depth):
             not isinstance(move, str) or not move or type(actual) is not int or actual < depth or
             not ((type(cp) is int and mate is None) or (type(mate) is int and cp is None))):
         return None
-    return {"best_move": move, "depth": actual, "cp": cp, "mate": mate}
+    return {"best_move": move, "depth": actual, "cp": cp, "mate": mate,
+            "multipv_requested": row.get("multipv_requested", 1),
+            "top3_moves": _top3(row, depth)}
 
 
 def _stable_bool(values, total):
@@ -158,6 +191,20 @@ def _one_edge(item, mask, bit, right, repeat):
     ra, rb = _root(a.get("unrestricted"), item["depth"]), _root(b.get("unrestricted"), item["depth"])
     comparable = ra is not None and rb is not None and ra["depth"] == rb["depth"]
     root_delta = rb["cp"] - ra["cp"] if comparable and type(ra["cp"]) is int and type(rb["cp"]) is int else None
+    top_a = ra["top3_moves"] if ra else None
+    top_b = rb["top3_moves"] if rb else None
+    top3_comparable = top_a is not None and top_b is not None and comparable
+    membership_changed = set(top_a) != set(top_b) if top3_comparable else None
+    order_changed = top_a != top_b if top3_comparable else None
+    entered = [move for move in top_b if move not in top_a] if top3_comparable else None
+    exited = [move for move in top_a if move not in top_b] if top3_comparable else None
+    rank_changes = None
+    if top3_comparable:
+        rank_a = {move: rank for rank, move in enumerate(top_a, 1)}
+        rank_b = {move: rank for rank, move in enumerate(top_b, 1)}
+        rank_changes = [{"move": move, "rank_without": rank_a[move],
+                         "rank_with": rank_b[move], "rank_delta": rank_b[move] - rank_a[move]}
+                        for move in top_a if move in rank_b]
     return {
         "repeat": repeat, "right": right, "context_rights": _world(mask),
         "rights_without": _world(mask), "rights_with": _world(mask | bit),
@@ -167,10 +214,14 @@ def _one_edge(item, mask, bit, right, repeat):
         "root_score_without_cp": ra["cp"] if ra else None,
         "root_score_with_cp": rb["cp"] if rb else None,
         "root_score_delta_cp": root_delta,
+        "top3_moves_without": top_a, "top3_moves_with": top_b,
+        "top3_membership_changed": membership_changed,
+        "top3_order_changed": order_changed,
+        "top3_entered": entered, "top3_exited": exited,
+        "top3_rank_changes": rank_changes,
         "gap_without_cp": ga, "gap_with_cp": gb, "gap_delta_cp": delta,
         "gap_reversal": reversal,
     }
-
 
 def _consensus(values, total):
     return values[0] if len(values) == total and len(set(values)) == 1 else None
@@ -181,6 +232,21 @@ def _aggregate_edge(rows, total):
     reversals = [r["gap_reversal"] for r in rows if isinstance(r["gap_reversal"], bool)]
     deltas = [r["gap_delta_cp"] for r in rows if type(r["gap_delta_cp"]) is int]
     root_score_deltas = [r["root_score_delta_cp"] for r in rows if type(r["root_score_delta_cp"]) is int]
+    top3_memberships = [r["top3_membership_changed"] for r in rows if isinstance(r["top3_membership_changed"], bool)]
+    top3_orders = [r["top3_order_changed"] for r in rows if isinstance(r["top3_order_changed"], bool)]
+    tms, tos = _stable_bool(top3_memberships, total), _stable_bool(top3_orders, total)
+    if tms == "PARTIAL" or tos == "PARTIAL":
+        top3_label = "TOP3_PARTIAL"
+    elif tms == "MIXED" or tos == "MIXED":
+        top3_label = "TOP3_MIXED"
+    elif tms == tos == "STABLE_TRUE":
+        top3_label = "TOP3_MEMBERSHIP_AND_ORDER"
+    elif tms == "STABLE_TRUE":
+        top3_label = "TOP3_MEMBERSHIP_ONLY"
+    elif tos == "STABLE_TRUE":
+        top3_label = "TOP3_ORDER_ONLY"
+    else:
+        top3_label = "TOP3_NEITHER"
     rs, gs, ds = _stable_bool(roots, total), _stable_bool(reversals, total), _stable_sign(deltas, total)
     if rs == gs == "STABLE_TRUE":
         label = "BOTH"
@@ -217,6 +283,15 @@ def _aggregate_edge(rows, total):
         "gap_delta_mean_cp": round(mean_delta, 6) if mean_delta is not None else None,
         "gap_delta_range_cp": [min(deltas), max(deltas)] if deltas else None,
         "gap_delta_comparable_repeats": len(deltas), "gap_delta_sign_stability": ds,
+        "top3_membership_stability": tms, "top3_order_stability": tos,
+        "top3_membership_change_count": sum(top3_memberships),
+        "top3_order_change_count": sum(top3_orders),
+        "top3_comparable_repeats": len(top3_memberships),
+        "top3_classification": top3_label,
+        "top3_entered_consensus": (list(_consensus([tuple(r["top3_entered"]) for r in rows if isinstance(r["top3_entered"], list)], total))
+                                   if _consensus([tuple(r["top3_entered"]) for r in rows if isinstance(r["top3_entered"], list)], total) is not None else None),
+        "top3_exited_consensus": (list(_consensus([tuple(r["top3_exited"]) for r in rows if isinstance(r["top3_exited"], list)], total))
+                                  if _consensus([tuple(r["top3_exited"]) for r in rows if isinstance(r["top3_exited"], list)], total) is not None else None),
         "classification": label, "repeat_evidence": rows,
     }
 
@@ -264,7 +339,10 @@ def _priority(edge):
              "SENSITIVITY_WITH_PARTIAL_EVIDENCE": 1, "PARTIAL": 0, "NEITHER": -1}
     deltas = [edge.get("gap_delta_mean_cp"), edge.get("root_score_delta_mean_cp")]
     magnitude = max((abs(x) for x in deltas if type(x) in (int, float)), default=-1)
-    return ranks[edge["classification"]], magnitude
+    top3_ranks = {"TOP3_MEMBERSHIP_AND_ORDER": 5, "TOP3_MEMBERSHIP_ONLY": 4,
+                  "TOP3_ORDER_ONLY": 3, "TOP3_MIXED": 2, "TOP3_PARTIAL": 0,
+                  "TOP3_NEITHER": -1}
+    return max(ranks[edge["classification"]], top3_ranks[edge["top3_classification"]]), magnitude
 
 
 def _reason(label):
@@ -280,6 +358,13 @@ def _reason(label):
     }.get(label, "Partial evidence; do not infer a stable effect.")
 
 
+def _edge_reason(edge):
+    if edge["classification"] in ("NEITHER", "PARTIAL", "SENSITIVITY_ONLY") and edge["top3_classification"] in (
+            "TOP3_MEMBERSHIP_AND_ORDER", "TOP3_MEMBERSHIP_ONLY", "TOP3_ORDER_ONLY", "TOP3_MIXED"):
+        return "The root top-three membership or order changes even though the existing best-move/forced-gap channels do not fully describe it; inspect the complete PVs."
+    return _reason(edge["classification"])
+
+
 def build_followup_plan(result, *, max_followups=4):
     """Build a bounded paired-probe plan from one to three factorial repeats."""
     if type(max_followups) is not int or not 1 <= max_followups <= 8:
@@ -290,9 +375,13 @@ def build_followup_plan(result, *, max_followups=4):
     if not isinstance(summaries, list) or not 1 <= len(summaries) <= 3:
         raise ValueError("EDGE_ATLAS_BAD_REPEAT_COUNT")
 
-    items, candidates, depth, base_fen = [], None, None, None
+    items, candidates, depth, base_fen, root_multipv = [], None, None, None, None
     for summary in summaries:
         item = _normalise(summary, candidates, depth)
+        if root_multipv is None:
+            root_multipv = item["root_multipv"]
+        elif item["root_multipv"] != root_multipv:
+            raise ValueError("EDGE_ATLAS_MIXED_MULTIPV")
         candidates = item["candidates"] if candidates is None else candidates
         depth = item["depth"] if depth is None else depth
         if item["base_fen"] is not None:
@@ -325,6 +414,9 @@ def build_followup_plan(result, *, max_followups=4):
             "root_comparable_edge_count": sum(e["root_comparable_repeats"] == len(items) for e in subset),
             "gap_reversal_edge_count": sum(e["gap_reversal_stability"] == "STABLE_TRUE" for e in subset),
             "gap_comparable_edge_count": sum(e["gap_comparable_repeats"] == len(items) for e in subset),
+            "top3_membership_change_edge_count": sum(e["top3_membership_stability"] == "STABLE_TRUE" for e in subset),
+            "top3_order_change_edge_count": sum(e["top3_order_stability"] == "STABLE_TRUE" for e in subset),
+            "top3_comparable_edge_count": sum(e["top3_comparable_repeats"] == len(items) for e in subset),
             "gap_delta_comparable_observations": len(deltas),
             "mean_gap_delta_cp": round(fmean(deltas), 6) if deltas else None,
             "gap_delta_range_cp": [min(deltas), max(deltas)] if deltas else None,
@@ -338,7 +430,9 @@ def build_followup_plan(result, *, max_followups=4):
         }
 
     endpoint = _endpoint(items)
-    informative = [e for e in edges if e["classification"] not in ("NEITHER", "PARTIAL")]
+    informative = [e for e in edges if e["classification"] not in ("NEITHER", "PARTIAL") or
+                   e["top3_classification"] in ("TOP3_MEMBERSHIP_AND_ORDER", "TOP3_MEMBERSHIP_ONLY",
+                                                "TOP3_ORDER_ONLY", "TOP3_MIXED")]
     selected = []
     for right in RIGHTS:
         options = [e for e in informative if e["right"] == right]
@@ -361,7 +455,12 @@ def build_followup_plan(result, *, max_followups=4):
               "root_score_delta_mean_cp": e["root_score_delta_mean_cp"],
               "root_switch_stability": e["root_switch_stability"],
               "gap_reversal_stability": e["gap_reversal_stability"],
-              "priority_reason": _reason(e["classification"])}
+              "top3_classification": e["top3_classification"],
+              "top3_membership_stability": e["top3_membership_stability"],
+              "top3_order_stability": e["top3_order_stability"],
+              "top3_entered": e["top3_entered_consensus"],
+              "top3_exited": e["top3_exited_consensus"],
+              "priority_reason": _edge_reason(e)}
              for i, e in enumerate(selected, 1)]
 
     gaps_complete = all(item["gaps_complete"] for item in items)
@@ -373,13 +472,14 @@ def build_followup_plan(result, *, max_followups=4):
     for item in items:
         roots = [_root(cell.get("unrestricted"), item["depth"]) for cell in item["cells"].values()]
         if (any(row is None for row in roots) or len({row["depth"] for row in roots}) != 1 or
-                (item["actual_depth"] is not None and {row["depth"] for row in roots if row is not None} != {item["actual_depth"]})):
+                (item["actual_depth"] is not None and {row["depth"] for row in roots if row is not None} != {item["actual_depth"]}) or
+                (item["root_multipv"] >= 3 and any(row["top3_moves"] is None for row in roots if row is not None))):
             roots_complete = False
             break
     return {
         "schema": SCHEMA,
         "status": "READY" if gaps_complete and roots_complete else "PARTIAL_ROOT" if gaps_complete else "PARTIAL",
-        "candidate_pair": candidates,
+        "candidate_pair": candidates, "root_multipv": root_multipv,
         "candidate_gap_definition": f"{candidates[0]} minus {candidates[1]}, root side-to-move centipawns",
         "depth_requested": depth, "actual_search_depth": actual_depth, "repeat_count": len(items),
         "base_fen_no_castling_rights": base_fen,
@@ -398,17 +498,20 @@ def build_followup_plan(result, *, max_followups=4):
             "NEITHER": "no change observed on this edge",
         },
         "followup_plan": {
-            "selection_policy": "endpoint contrast plus one informative edge per right, then highest-priority remaining contexts",
+            "selection_policy": "endpoint contrast plus one informative edge per right, including available top-three ranking changes, then highest-priority remaining contexts",
             "max_single_right_pairs": max_followups,
             "endpoint_pair_for_deeper_strategy": {"rights_a": "-", "rights_b": "KQkq"},
             "selected_pairs": pairs,
-            "next_use": "Run each selected rights_a/rights_b pair through the existing two-world driver with the same FEN and continuation probes; collect a MultiPV=3 root baseline before making a final candidate-ranking claim.",
+            "next_use": "Run each selected rights_a/rights_b pair through the existing two-world driver with the same FEN and continuation probes; preserve root MultiPV width across worlds and inspect the complete top-three PVs. The top three are an engine-ranked shortlist, not the full legal-move set.",
         },
         "interpretation_limits": [
             "Finite-depth search-observation selection, not causal attribution.",
             "Unrestricted best-move switches, unrestricted root-score changes, and forced candidate-gap reversals are separate outcomes.",
             "The unrestricted root score is a searched position score, not a static evaluation.",
-            "The current all-rights dispatcher uses MultiPV=1; best-move edges do not establish full top-three ranking shifts.",
+            "Root top-three ranking comparisons require root_multipv >= 3 and complete PVs at the same depth; MultiPV=1 remains the default.",
+            "MultiPV width changes search allocation; compare searched root scores only within the same width and configuration.",
+            "MultiPV top-three is an engine-ranked shortlist, not the full legal-move set or a complete strategy tree.",
+            "Forced candidate gaps use separate single-PV searches and remain distinct from unrestricted MultiPV root ranking.",
             "A forced candidate gap does not establish unrestricted root ranking; a third move may dominate.",
             "Equal requested depth does not imply equal nodes, time, or search effort.",
             "The sixteen rights combinations are synthetic FEN worlds; validity is not proof of game reachability.",

@@ -67,7 +67,7 @@ class FakeEngine:
         self.calls = []
         self.incomplete = incomplete
         self.bounded = bounded
-    def analyse(self, board, limit, *, root_moves, game, info):
+    def analyse(self, board, limit, *, root_moves, game, info, multipv=1):
         self.games.append(game)
         candidate = None if root_moves is None else root_moves[0].uci()
         rights = board.castling_xfen()
@@ -83,7 +83,17 @@ class FakeEngine:
         pv_move = candidate or best
         depth = limit.depth - 1 if self.incomplete and len(self.calls) == 2 else limit.depth
         self.calls.append({"fen": board.fen(), "candidate": candidate, "depth": depth,
-                           "probe": probe, "rights": rights})
+                           "probe": probe, "rights": rights, "multipv": multipv})
+        if multipv > 1:
+            moves = ((["g1f3", "b2b4", "e2e3"] if rights == "KQkq" else ["b2b4", "g1f3", "e2e3"])
+                     if probe else
+                     (["e2e4", "d2d4", "b2b4"] if rights == "KQkq" else ["d2d4", "e2e4", "g1f3"]))
+            return [{"multipv": rank, "depth": depth, "seldepth": depth + 3,
+                     "nodes": 12345 // rank, "nps": 100000, "time": 0.2,
+                     "hashfull": 1, "tbhits": 0, "lowerbound": self.bounded,
+                     "upperbound": False, "pv": [FakeMove(move)],
+                     "score": FakeScore(cp if rank == 1 else cp - 5 * (rank - 1), board.turn)}
+                    for rank, move in enumerate(moves[:multipv], 1)]
         return {"depth": depth, "seldepth": depth + 3, "nodes": 12345,
                 "nps": 100000, "time": 0.2, "hashfull": 1, "tbhits": 0,
                 "lowerbound": self.bounded, "upperbound": False,
@@ -125,6 +135,21 @@ class RuleStateExperimentTests(unittest.TestCase):
         self.assertEqual(probe["state_contrast_inputs"][0]["status"], "READY")
         self.assertEqual(len(engine.calls), 14)
         self.assertEqual(len({id(x) for x in engine.games}), len(engine.games))
+
+    def test_root_multipv_three_is_preserved_and_forced_searches_stay_single(self):
+        engine = FakeEngine()
+        result = run_experiment(DATA, engine, {"engine_name": "Stockfish 20 dev"},
+            board_factory=FakeBoard, limit_factory=FakeLimit, info_all=31, root_multipv=3)
+        root = result["summary"]["per_repeat"][0]
+        self.assertEqual(root["worlds"]["A"]["unrestricted"]["multipv_requested"], 3)
+        self.assertTrue(root["worlds"]["A"]["unrestricted"]["multipv_complete"])
+        self.assertEqual([x["best_move"] for x in root["worlds"]["A"]["unrestricted"]["multipv_lines"]],
+                         ["e2e4", "d2d4", "b2b4"])
+        self.assertEqual([x["best_move"] for x in root["worlds"]["B"]["unrestricted"]["multipv_lines"]],
+                         ["d2d4", "e2e4", "g1f3"])
+        self.assertEqual(result["search_policy"]["root_multipv"], 3)
+        self.assertTrue(all(x["multipv"] == 3 for x in engine.calls if x["candidate"] is None))
+        self.assertTrue(all(x["multipv"] == 1 for x in engine.calls if x["candidate"] is not None))
 
     def test_incomplete_depth_withholds_numeric_conclusion(self):
         result = run_experiment(DATA, FakeEngine(incomplete=True), {},

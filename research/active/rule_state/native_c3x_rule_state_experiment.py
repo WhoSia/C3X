@@ -87,10 +87,7 @@ def _board(factory, fen, expected_rights):
     return b
 
 
-def _score_record(board, info, *, world, repeat, kind, candidate, depth, scope):
-    if isinstance(info, list):
-        require(len(info) == 1, "RULE_STATE_UNEXPECTED_MULTIPV")
-        info = info[0]
+def _score_line(board, info, *, world, repeat, kind, candidate, depth, scope):
     require(isinstance(info, dict) and info.get("score") is not None, "RULE_STATE_MISSING_SCORE")
     pv = info.get("pv")
     require(isinstance(pv, list) and 1 <= len(pv) <= 256, "RULE_STATE_MISSING_PV")
@@ -128,14 +125,48 @@ def _score_record(board, info, *, world, repeat, kind, candidate, depth, scope):
     }
 
 
+def _score_record(board, info, *, world, repeat, kind, candidate, depth, scope, multipv=1):
+    require(type(multipv) is int and 1 <= multipv <= 5, "RULE_STATE_MULTIPV")
+    require(candidate is None or multipv == 1, "RULE_STATE_FORCED_MULTIPV")
+    infos = info if isinstance(info, list) else [info]
+    require(1 <= len(infos) <= multipv, "RULE_STATE_UNEXPECTED_MULTIPV")
+    lines = []
+    for rank, item in enumerate(infos, 1):
+        if isinstance(item, dict) and item.get("multipv") is not None:
+            require(type(item["multipv"]) is int and item["multipv"] == rank,
+                    "RULE_STATE_MULTIPV_ORDER")
+        lines.append(_score_line(board, item, world=world, repeat=repeat, kind=kind,
+                                 candidate=candidate, depth=depth, scope=scope))
+    record = lines[0]
+    if multipv > 1:
+        record["multipv_requested"] = multipv
+        record["multipv_lines"] = [
+            {"rank": rank, **{key: line[key] for key in (
+                "best_move", "depth", "depth_complete", "cp", "mate", "bound",
+                "nodes", "pv", "pv_san")}}
+            for rank, line in enumerate(lines, 1)
+        ]
+        actual_depths = {line["depth"] for line in lines if type(line["depth"]) is int}
+        record["multipv_complete"] = (
+            len(lines) == multipv and len(actual_depths) == 1 and
+            all(line["depth_complete"] and line["bound"] == "none"
+                and line["mate"] is None and type(line["cp"]) is int for line in lines) and
+            len({line["best_move"] for line in lines}) == len(lines)
+        )
+    return record
+
 def _run_one(engine, board, limit_factory, info_all, *, world, repeat, kind,
-             candidate, depth, scope):
+             candidate, depth, scope, multipv=1):
+    require(type(multipv) is int and 1 <= multipv <= 5, "RULE_STATE_MULTIPV")
+    require(candidate is None or multipv == 1, "RULE_STATE_FORCED_MULTIPV")
     root = None if candidate is None else board.parse_uci(candidate)
-    info = engine.analyse(board.copy(stack=True), limit_factory(depth),
-                          root_moves=None if root is None else [root],
-                          game=object(), info=info_all)
+    kwargs = {"root_moves": None if root is None else [root],
+              "game": object(), "info": info_all}
+    if multipv > 1:
+        kwargs["multipv"] = multipv
+    info = engine.analyse(board.copy(stack=True), limit_factory(depth), **kwargs)
     return _score_record(board, info, world=world, repeat=repeat, kind=kind,
-                         candidate=candidate, depth=depth, scope=scope)
+                         candidate=candidate, depth=depth, scope=scope, multipv=multipv)
 
 
 def _exact(row):
@@ -154,7 +185,10 @@ def _summary(records, candidates, repeats):
             worlds[world] = {
                 "unrestricted": None if unrestricted is None else {
                     "best_move": unrestricted["best_move"], "depth": unrestricted["depth"],
-                    "depth_complete": unrestricted["depth_complete"], "bound": unrestricted["bound"]},
+                    "depth_complete": unrestricted["depth_complete"], "bound": unrestricted["bound"],
+                    "multipv_requested": unrestricted.get("multipv_requested", 1),
+                    "multipv_complete": unrestricted.get("multipv_complete", False),
+                    "multipv_lines": unrestricted.get("multipv_lines", [])},
                 "forced_scores_cp": {c: (forced[c]["cp"] if c in forced and _exact(forced[c]) else None)
                                      for c in candidates},
             }
@@ -257,12 +291,13 @@ def _probe_boards(factory, fens, rights_a, rights_b, line):
 
 
 def run_experiment(data, engine, provenance, *, board_factory=None,
-                   limit_factory=None, info_all=None):
+                   limit_factory=None, info_all=None, root_multipv=1):
     if board_factory is None or limit_factory is None or info_all is None:
         import chess
         board_factory = board_factory or chess.Board
         limit_factory = limit_factory or (lambda depth: chess.engine.Limit(depth=depth))
         info_all = chess.engine.INFO_ALL if info_all is None else info_all
+    require(type(root_multipv) is int and 1 <= root_multipv <= 5, "RULE_STATE_MULTIPV")
     fens, candidates, depth, repeats, probes = _validate(data)
     rights_a, rights_b = data["rights_a"], data["rights_b"]
     boards = [_board(board_factory, fens[0], rights_a),
@@ -280,7 +315,8 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
             records.append(_run_one(engine, boards[wi], limit_factory, info_all,
                 world=("A", "B")[wi], repeat=repeat,
                 kind="unrestricted" if candidate is None else "forced",
-                candidate=candidate, depth=depth, scope="root"))
+                candidate=candidate, depth=depth, scope="root",
+                multipv=root_multipv if candidate is None else 1))
 
     root_summary = _summary(records, candidates, repeats)
     engine_label = str(provenance.get("engine_name", "Stockfish")) + " / " + str(
@@ -301,7 +337,8 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
             for wi in world_order:
                 probe_records.append(_run_one(engine, pboards[wi], limit_factory, info_all,
                     world=("A", "B")[wi], repeat=repeat, kind="unrestricted",
-                    candidate=None, depth=probe["depth"], scope=probe["id"]))
+                    candidate=None, depth=probe["depth"], scope=probe["id"],
+                    multipv=root_multipv))
             forced_jobs = ([(0, c) for c in probe["candidates"]]
                            + [(1, c) for c in reversed(probe["candidates"])]
                            if repeat % 2 else
@@ -364,11 +401,15 @@ def run_experiment(data, engine, provenance, *, board_factory=None,
         "search_policy": {
             "profile": provenance.get("evaluation_mode"),
             "one_search_process": True, "threads": provenance.get("threads"),
-            "hash_mib": provenance.get("hash_mib"), "multipv": 1,
+            "hash_mib": provenance.get("hash_mib"), "multipv": root_multipv,
+            "root_multipv": root_multipv, "forced_candidate_multipv": 1,
+            "multipv_width_changes_search_allocation": True,
+            "cross_width_cp_comparison": "NOT_COMPARABLE",
             "fresh_uci_game_each_search": True, "hash_reset_between_searches": True,
             "root_modes": ["unrestricted", "each_candidate_forced_separately"],
             "history_scope": "FEN only; pre-FEN repetition history is unknown",
         },
+        "root_multipv": root_multipv,
         "summary": root_summary, "searches": records,
         "state_contrast_inputs": state_inputs,
         "continuation_probes": probe_results,
@@ -383,6 +424,7 @@ def main(argv=None):
     parser.add_argument("--output", help="New UTF-8 JSON output; never overwrites")
     parser.add_argument("--contrast-output", help="Optional state-contrast input for repeat 1; never overwrites")
     parser.add_argument("--all-rights", action="store_true", help="Run all 16 root rights worlds (root-only input, no continuation probes or contrast export)")
+    parser.add_argument("--root-multipv", type=int, default=1, help="Root MultiPV width (1-5); forced candidate searches remain single-PV")
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--hash-mib", type=int, default=256)
     args = parser.parse_args(argv)
@@ -391,6 +433,7 @@ def main(argv=None):
         if len(raw) > MAX_INPUT:
             raise ValueError("RULE_STATE_INPUT_TOO_LARGE")
         data = json.loads(raw.decode("utf-8-sig"))
+        require(1 <= args.root_multipv <= 5, "RULE_STATE_MULTIPV")
         from c3x_analysis_application import NativeEngineSessions
         from c3x_explain_two_moves import evaluation_profile
         profile = evaluation_profile("engine-default", threads=args.threads, hash_mib=args.hash_mib)
@@ -411,16 +454,20 @@ def main(argv=None):
                 from c3x_rights_factorial import collect
                 result = collect(data["fen"], candidates, depth, repeats,
                     lambda fen, rights: _board(chess.Board, fen, rights),
-                    lambda board, **kw: _run_one(engine, board, lambda d: chess.engine.Limit(depth=d), chess.engine.INFO_ALL, **kw))
+                    lambda board, **kw: _run_one(engine, board, lambda d: chess.engine.Limit(depth=d), chess.engine.INFO_ALL, **kw),
+                    root_multipv=args.root_multipv)
                 result["engine_provenance"] = provenance
-                result["search_policy"] = {"fresh_uci_game_each_search": True, "multipv": 1, "history_scope": "synthetic FEN only"}
+                result["search_policy"] = {"fresh_uci_game_each_search": True,
+                    "multipv": args.root_multipv, "root_multipv": args.root_multipv,
+                    "forced_candidate_multipv": 1, "multipv_width_changes_search_allocation": True,
+                    "cross_width_cp_comparison": "NOT_COMPARABLE", "history_scope": "synthetic FEN only"}
                 if __package__:
                     from .castling_edge_atlas import build_followup_plan
                 else:
                     from castling_edge_atlas import build_followup_plan
                 result["followup_plan"] = build_followup_plan(result)
             else:
-                result = run_experiment(data, engine, provenance)
+                result = run_experiment(data, engine, provenance, root_multipv=args.root_multipv)
         encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
         contrast_encoded = None
         if args.contrast_output:

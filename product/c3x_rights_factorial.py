@@ -29,6 +29,12 @@ def summarize(records, candidates, depth):
     """One repeat, root-mover scores. Retain each cell even on incomplete support."""
     if len(candidates)!=2 or len(set(candidates))!=2 or type(depth) is not int or depth<1:
         raise ValueError('FACTORIAL_INPUT')
+    root_multipv_values={r.get('multipv_requested',1) for r in records if r.get('kind')=='unrestricted'}
+    if len(root_multipv_values)!=1:
+        raise ValueError('FACTORIAL_MULTIPV')
+    root_multipv=next(iter(root_multipv_values))
+    if type(root_multipv) is not int or not 1<=root_multipv<=5:
+        raise ValueError('FACTORIAL_MULTIPV')
     cells=[]; gaps=[]; depths=set(); seen=set(); by={}
     for r in records:
         k=(r['world'],r['candidate'])
@@ -59,15 +65,18 @@ def summarize(records, candidates, depth):
     else:
         e=None;narrative='16개 조건 모두에서 동일 깊이의 유한 강제 탐색 점수가 확보되지 않아 권리별 효과 분해를 보류합니다.'
     return dict(schema='c3x-rights-factorial-v1',candidates=list(candidates),depth_requested=depth,
+                root_multipv=root_multipv,
                 cells=cells,status='COMPLETE_FINITE_GAPS' if complete else 'HOLD_INCOMPLETE',effects=e,
                 strict_full_none_reversal=gaps[0]*gaps[15]<0 if complete else None,explanation=narrative,
                 scope='finite root-mover forced CP, unrestricted observations separate; no causal search claim')
 
 
-def collect(fen, candidates, depth, repeats, make_board, observe):
+def collect(fen, candidates, depth, repeats, make_board, observe, *, root_multipv=1):
     """Use injected existing engine session; validate all worlds before dispatch."""
     fields=fen.split()
-    if len(fields)!=6 or len(candidates)!=2 or len(set(candidates))!=2 or type(repeats) is not int or not 1<=repeats<=3:
+    if (len(fields)!=6 or len(candidates)!=2 or len(set(candidates))!=2 or
+            type(repeats) is not int or not 1<=repeats<=3 or
+            type(root_multipv) is not int or not 1<=root_multipv<=5):
         raise ValueError('FACTORIAL_SETUP')
     boards={}
     for m in range(16):
@@ -82,7 +91,16 @@ def collect(fen, candidates, depth, repeats, make_board, observe):
         for w in order:
             jobs=[None,*candidates] if repeat%2 else [None,*reversed(candidates)]
             for c in jobs:
-                rows.append(observe(boards[w],world=w,repeat=repeat,kind='unrestricted' if c is None else 'forced',candidate=c,depth=depth,scope='root'))
-        searches.extend(rows);summaries.append(summarize(rows,candidates,depth))
+                kwargs=dict(world=w,repeat=repeat,kind='unrestricted' if c is None else 'forced',
+                            candidate=c,depth=depth,scope='root')
+                if c is None and root_multipv>1:
+                    kwargs['multipv']=root_multipv
+                rows.append(observe(boards[w],**kwargs))
+        searches.extend(rows)
+        summary=summarize(rows,candidates,depth)
+        if summary['root_multipv'] != root_multipv:
+            raise ValueError('FACTORIAL_MULTIPV_MISMATCH')
+        summaries.append(summary)
     return dict(schema='c3x-rights-factorial-search-v1',summaries=summaries,searches=searches,
-                scope='sixteen synthetic FEN worlds, one unrestricted and two forced searches per world per repeat')
+                root_multipv=root_multipv,forced_multipv=1,
+                scope='sixteen synthetic FEN worlds, one unrestricted root search and two single-PV forced searches per world per repeat')
