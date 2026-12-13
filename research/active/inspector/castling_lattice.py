@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from harness.c3x_rule_oracle import Board, START, legal, push, parse_move, uci
 from nnue_transformer import indices
+from product.c3x_rights_factorial import rights, mobius
 
 FLAGS = 'KQkq'
 LINES = {
@@ -16,10 +17,6 @@ LINES = {
     'double_long': 'd2d4 d7d5 b1c3 b8c6 c1f4 c8f5 d1d2 d8d7 e1c1 e8c8',
     'qgd_black_short': 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 g1f3 f8e7 c1g5 e8g8 e2e3',
 }
-
-
-def rights(mask):
-    return ''.join(c for i,c in enumerate(FLAGS) if mask & (1 << i))
 
 
 def required(board, move):
@@ -50,18 +47,6 @@ def zeta(hist):
         for m in range(16):
             if m & (1 << i):
                 v[m] += v[m ^ (1 << i)]
-    return v
-
-
-def mobius(values):
-    """Exact factorial contrasts of any complete sixteen-cell numeric table."""
-    if len(values) != 16 or any(type(v) is not int for v in values):
-        raise ValueError('COMPLETE_INTEGER_TABLE')
-    v = list(values)
-    for i in range(4):
-        for m in range(16):
-            if m & (1 << i):
-                v[m] -= v[m ^ (1 << i)]
     return v
 
 
