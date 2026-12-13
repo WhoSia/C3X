@@ -414,7 +414,10 @@ def main(argv=None):
                     lambda board, **kw: _run_one(engine, board, lambda d: chess.engine.Limit(depth=d), chess.engine.INFO_ALL, **kw))
                 result["engine_provenance"] = provenance
                 result["search_policy"] = {"fresh_uci_game_each_search": True, "multipv": 1, "history_scope": "synthetic FEN only"}
-                from castling_edge_atlas import build_followup_plan
+                if __package__:
+                    from .castling_edge_atlas import build_followup_plan
+                else:
+                    from castling_edge_atlas import build_followup_plan
                 result["followup_plan"] = build_followup_plan(result)
             else:
                 result = run_experiment(data, engine, provenance)
