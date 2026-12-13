@@ -380,6 +380,7 @@ def main(argv=None):
     parser.add_argument("--input-file", required=True, help="UTF-8 JSON rule-state experiment")
     parser.add_argument("--output", help="New UTF-8 JSON output; never overwrites")
     parser.add_argument("--contrast-output", help="Optional state-contrast input for repeat 1; never overwrites")
+    parser.add_argument("--all-rights", action="store_true", help="Run all 16 root rights worlds (root-only input, no continuation probes or contrast export)")
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--hash-mib", type=int, default=256)
     args = parser.parse_args(argv)
@@ -398,8 +399,21 @@ def main(argv=None):
             raise ValueError("RULE_STATE_OUTPUT_EXISTS")
         if args.contrast_output and Path(args.contrast_output).exists():
             raise ValueError("RULE_STATE_CONTRAST_OUTPUT_EXISTS")
+        if args.all_rights:
+            _, candidates, depth, repeats, probes = _validate(data)
+            require(not probes and not args.contrast_output, "FACTORIAL_ROOT_ONLY")
         with sessions.session() as (engine, provenance):
-            result = run_experiment(data, engine, provenance)
+            if args.all_rights:
+                import chess
+                import chess.engine
+                from c3x_rights_factorial import collect
+                result = collect(data["fen"], candidates, depth, repeats,
+                    lambda fen, rights: _board(chess.Board, fen, rights),
+                    lambda board, **kw: _run_one(engine, board, lambda d: chess.engine.Limit(depth=d), chess.engine.INFO_ALL, **kw))
+                result["engine_provenance"] = provenance
+                result["search_policy"] = {"fresh_uci_game_each_search": True, "multipv": 1, "history_scope": "synthetic FEN only"}
+            else:
+                result = run_experiment(data, engine, provenance)
         encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
         contrast_encoded = None
         if args.contrast_output:
