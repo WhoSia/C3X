@@ -1,0 +1,417 @@
+"""Adaptive follow-up selection for the 16-world castling-rights search.
+
+Consumes c3x_rights_factorial.collect output. It does not run an engine or
+infer causes; it identifies one-right hypercube edges worth deeper probing.
+"""
+from statistics import fmean
+
+RIGHTS = "KQkq"
+SEARCH_SCHEMA = "c3x-rights-factorial-search-v1"
+SUMMARY_SCHEMA = "c3x-rights-factorial-v1"
+SCHEMA = "c3x-rights-edge-atlas-v1"
+
+
+def _world(mask):
+    return "".join(c for i, c in enumerate(RIGHTS) if mask & (1 << i)) or "-"
+
+
+def _mask(world):
+    if world == "-":
+        return 0
+    if not isinstance(world, str) or not world:
+        raise ValueError("EDGE_ATLAS_BAD_WORLD")
+    mask = 0
+    for c in world:
+        if c not in RIGHTS or mask & (1 << RIGHTS.index(c)):
+            raise ValueError("EDGE_ATLAS_BAD_WORLD")
+        mask |= 1 << RIGHTS.index(c)
+    if _world(mask) != world:
+        raise ValueError("EDGE_ATLAS_NONCANONICAL_WORLD")
+    return mask
+
+
+def _normalise(summary, candidates=None, depth=None):
+    if not isinstance(summary, dict) or summary.get("schema") != SUMMARY_SCHEMA:
+        raise ValueError("EDGE_ATLAS_BAD_SUMMARY_SCHEMA")
+    pair, requested = summary.get("candidates"), summary.get("depth_requested")
+    if (not isinstance(pair, list) or len(pair) != 2 or
+            any(not isinstance(x, str) or not x for x in pair) or pair[0] == pair[1] or
+            type(requested) is not int or requested < 1):
+        raise ValueError("EDGE_ATLAS_BAD_SUMMARY_HEADER")
+    if candidates is not None and pair != candidates:
+        raise ValueError("EDGE_ATLAS_MIXED_CANDIDATES")
+    if depth is not None and requested != depth:
+        raise ValueError("EDGE_ATLAS_MIXED_DEPTH")
+    cells = summary.get("cells")
+    if not isinstance(cells, list) or len(cells) != 16:
+        raise ValueError("EDGE_ATLAS_NEEDS_16_CELLS")
+
+    by_mask, base_key, base_fen, forced_depths = {}, None, None, set()
+    forced_complete_count = 0
+
+    def check_fen(row, rights):
+        nonlocal base_key, base_fen
+        if row is None:
+            return
+        if not isinstance(row, dict):
+            raise ValueError("EDGE_ATLAS_BAD_SEARCH_ROW")
+        fen = row.get("fen")
+        if fen is None:
+            return
+        if not isinstance(fen, str):
+            raise ValueError("EDGE_ATLAS_BAD_FEN")
+        fields = fen.split()
+        if len(fields) != 6 or fields[2] != rights:
+            raise ValueError("EDGE_ATLAS_FEN_WORLD_MISMATCH")
+        key = tuple(fields[:2] + fields[3:])
+        if base_key is None:
+            base_key = key
+            base_fen = " ".join(fields[:2] + ["-"] + fields[3:])
+        elif key != base_key:
+            raise ValueError("EDGE_ATLAS_MIXED_BASE_POSITION")
+
+    for cell in cells:
+        if not isinstance(cell, dict):
+            raise ValueError("EDGE_ATLAS_BAD_CELL")
+        mask = _mask(cell.get("rights"))
+        if mask in by_mask:
+            raise ValueError("EDGE_ATLAS_DUPLICATE_WORLD")
+        gap, forced, unrestricted = cell.get("gap_cp"), cell.get("forced"), cell.get("unrestricted")
+        if gap is not None and type(gap) is not int:
+            raise ValueError("EDGE_ATLAS_BAD_GAP")
+        if not isinstance(forced, list) or len(forced) != 2:
+            raise ValueError("EDGE_ATLAS_BAD_FORCED_ROWS")
+        if unrestricted is not None and not isinstance(unrestricted, dict):
+            raise ValueError("EDGE_ATLAS_BAD_UNRESTRICTED_ROW")
+        for index, row in enumerate(forced):
+            if row is not None:
+                if not isinstance(row, dict):
+                    raise ValueError("EDGE_ATLAS_BAD_SEARCH_ROW")
+                if row.get("kind") != "forced" or row.get("candidate") != pair[index] or row.get("score_pov") != "root_side_to_move":
+                    raise ValueError("EDGE_ATLAS_BAD_FORCED_ORDER")
+                if (row.get("depth_complete") is True and row.get("bound") == "none" and
+                        row.get("mate") is None and type(row.get("cp")) is int and
+                        type(row.get("depth")) is int and row["depth"] >= requested):
+                    forced_depths.add(row["depth"])
+                    forced_complete_count += 1
+            check_fen(row, cell.get("rights"))
+        check_fen(unrestricted, cell.get("rights"))
+        by_mask[mask] = cell
+    if set(by_mask) != set(range(16)):
+        raise ValueError("EDGE_ATLAS_MISSING_WORLD")
+    status = summary.get("status")
+    if status == "COMPLETE_FINITE_GAPS":
+        if len(forced_depths) != 1:
+            raise ValueError("EDGE_ATLAS_BAD_FORCED_DEPTH")
+        if forced_complete_count != 32 or any(cell.get("gap_cp") is None for cell in by_mask.values()):
+            raise ValueError("EDGE_ATLAS_STATUS_GAP_MISMATCH")
+        for cell in by_mask.values():
+            first, second = cell["forced"]
+            if first["depth"] != second["depth"] or cell["gap_cp"] != first["cp"] - second["cp"]:
+                raise ValueError("EDGE_ATLAS_GAP_MISMATCH")
+        if base_fen is None:
+            raise ValueError("EDGE_ATLAS_MISSING_BASE_FEN")
+    return {"candidates": list(pair), "depth": requested, "cells": by_mask,
+            "status": status, "base_fen": base_fen,
+            "gaps_complete": status == "COMPLETE_FINITE_GAPS",
+            "actual_depth": next(iter(forced_depths)) if len(forced_depths) == 1 else None}
+
+
+def _root(row, depth):
+    if not isinstance(row, dict):
+        return None
+    move, actual = row.get("best_move"), row.get("depth")
+    cp, mate = row.get("cp"), row.get("mate")
+    if (row.get("kind") != "unrestricted" or row.get("candidate") is not None or
+            row.get("scope") != "root" or row.get("score_pov") != "root_side_to_move" or
+            row.get("depth_complete") is not True or row.get("bound") != "none" or
+            not isinstance(move, str) or not move or type(actual) is not int or actual < depth or
+            not ((type(cp) is int and mate is None) or (type(mate) is int and cp is None))):
+        return None
+    return {"best_move": move, "depth": actual, "cp": cp, "mate": mate}
+
+
+def _stable_bool(values, total):
+    if len(values) < total:
+        return "PARTIAL"
+    if all(values):
+        return "STABLE_TRUE"
+    if not any(values):
+        return "STABLE_FALSE"
+    return "MIXED"
+
+
+def _stable_sign(values, total):
+    if len(values) < total:
+        return "PARTIAL"
+    signs = {1 if x > 0 else -1 if x < 0 else 0 for x in values}
+    if len(signs) != 1:
+        return "MIXED"
+    return {1: "STABLE_POSITIVE", -1: "STABLE_NEGATIVE", 0: "STABLE_ZERO"}[next(iter(signs))]
+
+
+def _one_edge(item, mask, bit, right, repeat):
+    a, b = item["cells"][mask], item["cells"][mask | bit]
+    ga, gb = a.get("gap_cp"), b.get("gap_cp")
+    delta = gb - ga if item["gaps_complete"] and type(ga) is int and type(gb) is int else None
+    reversal = ga * gb < 0 if delta is not None else None
+    ra, rb = _root(a.get("unrestricted"), item["depth"]), _root(b.get("unrestricted"), item["depth"])
+    comparable = ra is not None and rb is not None and ra["depth"] == rb["depth"]
+    root_delta = rb["cp"] - ra["cp"] if comparable and type(ra["cp"]) is int and type(rb["cp"]) is int else None
+    return {
+        "repeat": repeat, "right": right, "context_rights": _world(mask),
+        "rights_without": _world(mask), "rights_with": _world(mask | bit),
+        "root_move_without": ra["best_move"] if ra else None,
+        "root_move_with": rb["best_move"] if rb else None,
+        "root_switch": ra["best_move"] != rb["best_move"] if comparable else None,
+        "root_score_without_cp": ra["cp"] if ra else None,
+        "root_score_with_cp": rb["cp"] if rb else None,
+        "root_score_delta_cp": root_delta,
+        "gap_without_cp": ga, "gap_with_cp": gb, "gap_delta_cp": delta,
+        "gap_reversal": reversal,
+    }
+
+
+def _consensus(values, total):
+    return values[0] if len(values) == total and len(set(values)) == 1 else None
+
+
+def _aggregate_edge(rows, total):
+    roots = [r["root_switch"] for r in rows if isinstance(r["root_switch"], bool)]
+    reversals = [r["gap_reversal"] for r in rows if isinstance(r["gap_reversal"], bool)]
+    deltas = [r["gap_delta_cp"] for r in rows if type(r["gap_delta_cp"]) is int]
+    root_score_deltas = [r["root_score_delta_cp"] for r in rows if type(r["root_score_delta_cp"]) is int]
+    rs, gs, ds = _stable_bool(roots, total), _stable_bool(reversals, total), _stable_sign(deltas, total)
+    if rs == gs == "STABLE_TRUE":
+        label = "BOTH"
+    elif rs == "STABLE_TRUE" and gs == "STABLE_FALSE":
+        label = "ROOT_ONLY"
+    elif rs == "STABLE_FALSE" and gs == "STABLE_TRUE":
+        label = "GAP_ONLY"
+    elif rs == gs == "STABLE_FALSE":
+        label = "SENSITIVITY_ONLY" if any(x != 0 for x in deltas + root_score_deltas) else "NEITHER"
+    elif rs == "MIXED" or gs == "MIXED" or ds == "MIXED":
+        label = "MIXED"
+    elif gs == "STABLE_TRUE":
+        label = "GAP_REVERSAL_ROOT_HOLD"
+    elif rs == "STABLE_TRUE":
+        label = "ROOT_SWITCH_GAP_HOLD"
+    elif any(x != 0 for x in deltas + root_score_deltas):
+        label = "SENSITIVITY_WITH_PARTIAL_EVIDENCE"
+    else:
+        label = "PARTIAL"
+    mean_delta = fmean(deltas) if deltas else None
+    mean_root_delta = fmean(root_score_deltas) if root_score_deltas else None
+    return {
+        "right": rows[0]["right"], "context_rights": rows[0]["context_rights"],
+        "rights_without": rows[0]["rights_without"], "rights_with": rows[0]["rights_with"],
+        "root_move_without": _consensus([r["root_move_without"] for r in rows if r["root_move_without"]], total),
+        "root_move_with": _consensus([r["root_move_with"] for r in rows if r["root_move_with"]], total),
+        "root_switch_stability": rs, "root_switch_count": sum(roots),
+        "root_comparable_repeats": len(roots),
+        "root_score_delta_mean_cp": round(mean_root_delta, 6) if mean_root_delta is not None else None,
+        "root_score_delta_range_cp": [min(root_score_deltas), max(root_score_deltas)] if root_score_deltas else None,
+        "root_score_comparable_repeats": len(root_score_deltas),
+        "gap_reversal_stability": gs, "gap_reversal_count": sum(reversals),
+        "gap_comparable_repeats": len(reversals),
+        "gap_delta_mean_cp": round(mean_delta, 6) if mean_delta is not None else None,
+        "gap_delta_range_cp": [min(deltas), max(deltas)] if deltas else None,
+        "gap_delta_comparable_repeats": len(deltas), "gap_delta_sign_stability": ds,
+        "classification": label, "repeat_evidence": rows,
+    }
+
+
+def _endpoint(items):
+    ga, gb, deltas, reversals, roots, moves_a, moves_b, root_deltas, evidence = [], [], [], [], [], [], [], [], []
+    for item in items:
+        a, b = item["cells"][0], item["cells"][15]
+        x, y = a.get("gap_cp"), b.get("gap_cp")
+        if item["gaps_complete"] and type(x) is int and type(y) is int:
+            ga.append(x); gb.append(y); deltas.append(y - x); reversals.append(x * y < 0)
+        ra, rb = _root(a.get("unrestricted"), item["depth"]), _root(b.get("unrestricted"), item["depth"])
+        switch = ra["best_move"] != rb["best_move"] if ra and rb and ra["depth"] == rb["depth"] else None
+        root_delta = rb["cp"] - ra["cp"] if ra and rb and ra["depth"] == rb["depth"] and type(ra["cp"]) is int and type(rb["cp"]) is int else None
+        if switch is not None:
+            roots.append(switch); moves_a.append(ra["best_move"]); moves_b.append(rb["best_move"])
+        if root_delta is not None:
+            root_deltas.append(root_delta)
+        evidence.append({"gap_without_cp": x, "gap_all_cp": y,
+                         "root_move_without": ra["best_move"] if ra else None,
+                         "root_move_all": rb["best_move"] if rb else None,
+                         "root_score_without_cp": ra["cp"] if ra else None,
+                         "root_score_all_cp": rb["cp"] if rb else None,
+                         "root_score_delta_cp": root_delta, "root_switch": switch})
+    n = len(items)
+    return {
+        "rights_a": "-", "rights_b": "KQkq",
+        "root_move_without": _consensus(moves_a, n), "root_move_all": _consensus(moves_b, n),
+        "root_switch_stability": _stable_bool(roots, n), "root_comparable_repeats": len(roots),
+        "root_score_delta_mean_cp": round(fmean(root_deltas), 6) if root_deltas else None,
+        "root_score_delta_range_cp": [min(root_deltas), max(root_deltas)] if root_deltas else None,
+        "root_score_comparable_repeats": len(root_deltas),
+        "gap_reversal_stability": _stable_bool(reversals, n), "gap_reversal_comparable_repeats": len(reversals),
+        "gap_without_mean_cp": round(fmean(ga), 6) if ga else None,
+        "gap_all_mean_cp": round(fmean(gb), 6) if gb else None,
+        "gap_delta_mean_cp": round(fmean(deltas), 6) if deltas else None,
+        "gap_delta_comparable_repeats": len(deltas), "repeat_evidence": evidence,
+    }
+
+
+def _priority(edge):
+    ranks = {"BOTH": 6, "ROOT_ONLY": 5, "GAP_ONLY": 4,
+             "GAP_REVERSAL_ROOT_HOLD": 3, "ROOT_SWITCH_GAP_HOLD": 3,
+             "MIXED": 2, "SENSITIVITY_ONLY": 1,
+             "SENSITIVITY_WITH_PARTIAL_EVIDENCE": 1, "PARTIAL": 0, "NEITHER": -1}
+    deltas = [edge.get("gap_delta_mean_cp"), edge.get("root_score_delta_mean_cp")]
+    magnitude = max((abs(x) for x in deltas if type(x) in (int, float)), default=-1)
+    return ranks[edge["classification"]], magnitude
+
+
+def _reason(label):
+    return {
+        "BOTH": "Adding this right stably changes the unrestricted best move and reverses the forced candidate gap.",
+        "ROOT_ONLY": "The unrestricted best move changes, but the forced candidate gap does not reverse; inspect third-move competition and search paths.",
+        "GAP_ONLY": "The forced candidate gap reverses while the unrestricted best move stays fixed; inspect whether another move remains dominant.",
+        "GAP_REVERSAL_ROOT_HOLD": "The forced candidate gap reverses, but unrestricted root-choice evidence is incomplete.",
+        "ROOT_SWITCH_GAP_HOLD": "The unrestricted best move changes, but forced-gap evidence is incomplete.",
+        "MIXED": "Repeats disagree; investigate search stability before drawing a strategic conclusion.",
+        "SENSITIVITY_ONLY": "A searched root score or forced candidate gap changes without a move switch or sign reversal.",
+        "SENSITIVITY_WITH_PARTIAL_EVIDENCE": "A score changes, but one or more comparison channels are incomplete.",
+    }.get(label, "Partial evidence; do not infer a stable effect.")
+
+
+def build_followup_plan(result, *, max_followups=4):
+    """Build a bounded paired-probe plan from one to three factorial repeats."""
+    if type(max_followups) is not int or not 1 <= max_followups <= 8:
+        raise ValueError("EDGE_ATLAS_BAD_FOLLOWUP_LIMIT")
+    if not isinstance(result, dict) or result.get("schema") != SEARCH_SCHEMA:
+        raise ValueError("EDGE_ATLAS_BAD_SEARCH_SCHEMA")
+    summaries = result.get("summaries")
+    if not isinstance(summaries, list) or not 1 <= len(summaries) <= 3:
+        raise ValueError("EDGE_ATLAS_BAD_REPEAT_COUNT")
+
+    items, candidates, depth, base_fen = [], None, None, None
+    for summary in summaries:
+        item = _normalise(summary, candidates, depth)
+        candidates = item["candidates"] if candidates is None else candidates
+        depth = item["depth"] if depth is None else depth
+        if item["base_fen"] is not None:
+            if base_fen is not None and base_fen != item["base_fen"]:
+                raise ValueError("EDGE_ATLAS_MIXED_REPEAT_POSITION")
+            base_fen = item["base_fen"]
+        items.append(item)
+
+    groups = {}
+    for bit, right in enumerate(RIGHTS):
+        for mask in range(16):
+            if not mask & (1 << bit):
+                groups[(right, mask)] = [_one_edge(item, mask, 1 << bit, right, i)
+                                         for i, item in enumerate(items, 1)]
+    edges = [_aggregate_edge(rows, len(items)) for rows in groups.values()]
+    edges.sort(key=lambda e: (RIGHTS.index(e["right"]), _mask(e["rights_without"])))
+
+    per_right = {}
+    for right in RIGHTS:
+        subset = [e for e in edges if e["right"] == right]
+        deltas = [r["gap_delta_cp"] for e in subset for r in e["repeat_evidence"]
+                  if type(r["gap_delta_cp"]) is int]
+        root_deltas = [r["root_score_delta_cp"] for e in subset for r in e["repeat_evidence"]
+                       if type(r["root_score_delta_cp"]) is int]
+        signs = {1 if x > 0 else -1 if x < 0 else 0 for x in deltas}
+        root_signs = {1 if x > 0 else -1 if x < 0 else 0 for x in root_deltas}
+        per_right[right] = {
+            "edge_count": 8,
+            "root_switch_edge_count": sum(e["root_switch_stability"] == "STABLE_TRUE" for e in subset),
+            "root_comparable_edge_count": sum(e["root_comparable_repeats"] == len(items) for e in subset),
+            "gap_reversal_edge_count": sum(e["gap_reversal_stability"] == "STABLE_TRUE" for e in subset),
+            "gap_comparable_edge_count": sum(e["gap_comparable_repeats"] == len(items) for e in subset),
+            "gap_delta_comparable_observations": len(deltas),
+            "mean_gap_delta_cp": round(fmean(deltas), 6) if deltas else None,
+            "gap_delta_range_cp": [min(deltas), max(deltas)] if deltas else None,
+            "mean_root_score_delta_cp": round(fmean(root_deltas), 6) if root_deltas else None,
+            "root_score_delta_range_cp": [min(root_deltas), max(root_deltas)] if root_deltas else None,
+            "root_score_comparable_observations": len(root_deltas),
+            "root_score_delta_sign_pattern": ("MIXED" if len(root_signs) > 1 else "POSITIVE" if root_signs == {1}
+                                               else "NEGATIVE" if root_signs == {-1} else "ZERO" if root_signs == {0} else "NO_DATA"),
+            "gap_delta_sign_pattern": ("MIXED" if len(signs) > 1 else "POSITIVE" if signs == {1}
+                                        else "NEGATIVE" if signs == {-1} else "ZERO" if signs == {0} else "NO_DATA"),
+        }
+
+    endpoint = _endpoint(items)
+    informative = [e for e in edges if e["classification"] not in ("NEITHER", "PARTIAL")]
+    selected = []
+    for right in RIGHTS:
+        options = [e for e in informative if e["right"] == right]
+        if options:
+            selected.append(max(options, key=_priority))
+    selected.sort(key=_priority, reverse=True)
+    if len(selected) > max_followups:
+        selected = selected[:max_followups]
+    if len(selected) < max_followups:
+        used = {(e["right"], e["rights_without"]) for e in selected}
+        rest = [e for e in informative if (e["right"], e["rights_without"]) not in used]
+        rest.sort(key=_priority, reverse=True)
+        selected.extend(rest[:max_followups - len(selected)])
+
+    pairs = [{"pair_id": f"R{i}-{e['right']}-{e['rights_without']}-to-{e['rights_with']}",
+              "kind": "SINGLE_RIGHT_EDGE", "right_toggled": e["right"],
+              "rights_a": e["rights_without"], "rights_b": e["rights_with"],
+              "context_rights": e["context_rights"], "classification": e["classification"],
+              "gap_delta_mean_cp": e["gap_delta_mean_cp"],
+              "root_score_delta_mean_cp": e["root_score_delta_mean_cp"],
+              "root_switch_stability": e["root_switch_stability"],
+              "gap_reversal_stability": e["gap_reversal_stability"],
+              "priority_reason": _reason(e["classification"])}
+             for i, e in enumerate(selected, 1)]
+
+    gaps_complete = all(item["gaps_complete"] for item in items)
+    actual_depths = {item["actual_depth"] for item in items if item["actual_depth"] is not None}
+    if len(actual_depths) > 1:
+        raise ValueError("EDGE_ATLAS_MIXED_ACTUAL_DEPTH")
+    actual_depth = next(iter(actual_depths)) if len(actual_depths) == 1 else None
+    roots_complete = True
+    for item in items:
+        roots = [_root(cell.get("unrestricted"), item["depth"]) for cell in item["cells"].values()]
+        if (any(row is None for row in roots) or len({row["depth"] for row in roots}) != 1 or
+                (item["actual_depth"] is not None and {row["depth"] for row in roots if row is not None} != {item["actual_depth"]})):
+            roots_complete = False
+            break
+    return {
+        "schema": SCHEMA,
+        "status": "READY" if gaps_complete and roots_complete else "PARTIAL_ROOT" if gaps_complete else "PARTIAL",
+        "candidate_pair": candidates,
+        "candidate_gap_definition": f"{candidates[0]} minus {candidates[1]}, root side-to-move centipawns",
+        "depth_requested": depth, "actual_search_depth": actual_depth, "repeat_count": len(items),
+        "base_fen_no_castling_rights": base_fen,
+        "endpoint_pair": endpoint, "per_right": per_right,
+        "hypercube_edge_count": len(edges), "edges": edges,
+        "classification_legend": {
+            "BOTH": "unrestricted best-move switch + forced-gap sign reversal",
+            "ROOT_ONLY": "unrestricted best-move switch without forced-gap sign reversal",
+            "GAP_ONLY": "forced-gap sign reversal without unrestricted best-move switch",
+            "GAP_REVERSAL_ROOT_HOLD": "forced-gap reversal with incomplete root-choice evidence",
+            "ROOT_SWITCH_GAP_HOLD": "root-choice switch with incomplete forced-gap evidence",
+            "SENSITIVITY_ONLY": "root score or forced gap changes without either switch",
+            "SENSITIVITY_WITH_PARTIAL_EVIDENCE": "score sensitivity with incomplete comparison channels",
+            "MIXED": "repeat-level evidence disagrees",
+            "PARTIAL": "insufficient comparable evidence",
+            "NEITHER": "no change observed on this edge",
+        },
+        "followup_plan": {
+            "selection_policy": "endpoint contrast plus one informative edge per right, then highest-priority remaining contexts",
+            "max_single_right_pairs": max_followups,
+            "endpoint_pair_for_deeper_strategy": {"rights_a": "-", "rights_b": "KQkq"},
+            "selected_pairs": pairs,
+            "next_use": "Run each selected rights_a/rights_b pair through the existing two-world driver with the same FEN and continuation probes; collect a MultiPV=3 root baseline before making a final candidate-ranking claim.",
+        },
+        "interpretation_limits": [
+            "Finite-depth search-observation selection, not causal attribution.",
+            "Unrestricted best-move switches, unrestricted root-score changes, and forced candidate-gap reversals are separate outcomes.",
+            "The unrestricted root score is a searched position score, not a static evaluation.",
+            "The current all-rights dispatcher uses MultiPV=1; best-move edges do not establish full top-three ranking shifts.",
+            "A forced candidate gap does not establish unrestricted root ranking; a third move may dominate.",
+            "Equal requested depth does not imply equal nodes, time, or search effort.",
+            "The sixteen rights combinations are synthetic FEN worlds; validity is not proof of game reachability.",
+            "Selected pairs are follow-up suggestions only; this function performs no engine search.",
+        ],
+    }
