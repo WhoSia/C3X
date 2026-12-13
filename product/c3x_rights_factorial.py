@@ -62,3 +62,27 @@ def summarize(records, candidates, depth):
                 cells=cells,status='COMPLETE_FINITE_GAPS' if complete else 'HOLD_INCOMPLETE',effects=e,
                 strict_full_none_reversal=gaps[0]*gaps[15]<0 if complete else None,explanation=narrative,
                 scope='finite root-mover forced CP, unrestricted observations separate; no causal search claim')
+
+
+def collect(fen, candidates, depth, repeats, make_board, observe):
+    """Use injected existing engine session; validate all worlds before dispatch."""
+    fields=fen.split()
+    if len(fields)!=6 or len(candidates)!=2 or len(set(candidates))!=2 or type(repeats) is not int or not 1<=repeats<=3:
+        raise ValueError('FACTORIAL_SETUP')
+    boards={}
+    for m in range(16):
+        w=rights(m) or '-'; f=' '.join(fields[:2]+[w]+fields[3:])
+        b=make_board(f,w)
+        for c in candidates:
+            b.parse_uci(c)
+        boards[w]=b
+    summaries=[];searches=[]
+    for repeat in range(1,repeats+1):
+        rows=[];order=list(boards) if repeat%2 else list(reversed(boards))
+        for w in order:
+            jobs=[None,*candidates] if repeat%2 else [None,*reversed(candidates)]
+            for c in jobs:
+                rows.append(observe(boards[w],world=w,repeat=repeat,kind='unrestricted' if c is None else 'forced',candidate=c,depth=depth,scope='root'))
+        searches.extend(rows);summaries.append(summarize(rows,candidates,depth))
+    return dict(schema='c3x-rights-factorial-search-v1',summaries=summaries,searches=searches,
+                scope='sixteen synthetic FEN worlds, one unrestricted and two forced searches per world per repeat')
