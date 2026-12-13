@@ -77,3 +77,20 @@ python -m unittest discover -s research/active/inspector -p test_castling_lattic
 ```
 
 [Verified result archive](https://drive.google.com/file/d/1UMZdPA9ORCVDTS7DYUa_NQn3E9W01djq/view)13641 bytes SHA256 5d6c571c06d787bf919e478c55e0f93cb83653341cd0f62e23d519c0cf37d8e8; downloaded bytes, CRC and all6 member hashes match. Lattice SHA bb15530fae7b5d13d4c428548850ac53feed0ceed756eee0f8c4173745558d12, trace SHA2c16bc7b6f0ccf28e0b969a9c02538f2108548540b853c91ecb2dae66aa45dc5. Four executed source/test blobs read back exact. Missing ledger metadata unchanged (9 entries,8842 bytes, SHA281526a42ddcb0235a775539e3b950e4412af5252763bee4c51bdeb90a2452db). No new full literature acquisition, formal note, Notion edit, original network or engine execution. Next real task: acquire/run explicit modern engine, test root preference and matched-prefix CP transmission separately from legal-history counts; follow actual PVs and explain strategic plan differences.
+
+
+## Adaptive hypercube edge atlas — C3X 42
+
+The sixteen-state root-only collector now feeds [castling_edge_atlas.py](../../research/active/rule_state/castling_edge_atlas.py). Four independent rights bits form a 4-dimensional Boolean hypercube: 16 worlds and 32 one-right edges (eight contexts per right). The atlas compares each edge without collapsing three different observations:
+
+1. **Unrestricted best-move change** — whether the engine's root best move changes when one right is added.
+2. **Unrestricted root-score change** — the searched root-side-to-move CP delta. This is a search result, not a static evaluation.
+3. **Forced candidate-gap change** — the change in (candidate A CP − candidate B CP), including strict sign reversal.
+
+The output distinguishes BOTH, ROOT_ONLY, GAP_ONLY, SENSITIVITY_ONLY, MIXED and PARTIAL evidence. Missing, bounded, mismatched-depth, mismatched-FEN or internally inconsistent forced rows are never silently converted to zero. Repeat disagreement is preserved rather than averaged into a false stable result. The input validator also checks candidate order, the 16 unique rights masks, common base position, actual forced-search depth and the stored CP-gap arithmetic.
+
+The follow-up policy retains the no-rights versus all-rights endpoint as the deeper-strategy baseline, selects at most one informative single-right edge per dimension, then fills remaining slots with the strongest additional contexts (default cap: four single-right pairs). Each selected pair is directly reusable as rights_a/rights_b in the existing two-world driver, with the same base FEN and continuation probes. The all-rights CLI result now includes this plan automatically.
+
+**Local verification:** 16/16 edge-atlas tests PASS. They include integration against the actual factorial collector using a fake observer, 32-edge cardinality, separate root/gap switch cases, root-score-only sensitivity, repeat instability, incomplete evidence, candidate/gap consistency, and mixed FEN/depth rejection. `verify_local.py` now runs edge-atlas tests in smoke/full and the fake-engine native-dispatcher contract tests in smoke. The full `verify_local.py` suite and native Stockfish run have not been executed in this environment.
+
+**Remaining limit:** the sixteen-world dispatcher still uses MultiPV=1. Its best-move edges do not establish complete top-three ranking changes. Before making a final candidate-ranking claim, collect a MultiPV=3 root baseline and inspect the actual PV continuations. The explicit Stockfish 20 development binary/network and the user's exact b4 PGN/FEN are still unavailable here; no native score or strategic explanation has been inferred from the synthetic tests.
