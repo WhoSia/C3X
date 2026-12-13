@@ -14,8 +14,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch layout baseline history
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+
       - name: Check repository placement
         run: python3 scripts/check_repository.py
+
+      - name: Install pinned chess rules dependency
+        run: python3 -m pip install --disable-pip-version-check chess==1.11.2
+
+      - name: Run C3X smoke verification
+        run: python3 scripts/verify_local.py --mode smoke
 
       - name: Require governance files
         shell: bash
