@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 from harness.c3x_rule_oracle import Board, START, legal, push, parse_move, perft
 from castling_lattice import LINES, analyze_line, histogram, zeta, rights
-from product.c3x_rights_factorial import effects, mobius, summarize
+from product.c3x_rights_factorial import effects, mobius, summarize, collect
 
 
 class LatticeTests(unittest.TestCase):
@@ -37,5 +37,17 @@ class LatticeTests(unittest.TestCase):
         self.assertIsNone(summarize(records[:-1],['e2e4','d2d4'],10)['effects'])
         records[0]['bound']='lower';self.assertIsNone(summarize(records,['e2e4','d2d4'],10)['effects'])
         with self.assertRaises(ValueError):summarize(records+[records[0]],['e2e4','d2d4'],10)
+
+    def test_dispatch(self):
+        class B:
+            def __init__(self,f,w):self.f=f;self.w=w
+            def parse_uci(self,c):self.c=c
+        calls=[]
+        def observe(b,**kw):
+            calls.append(kw);c=kw['candidate'];return dict(kw,fen=b.f,score_pov='root_side_to_move',depth_requested=kw['depth'],depth_complete=True,depth=kw['depth'],bound='none',mate=None,cp=1 if c=='e2e4' else 0)
+        r=collect(START,['e2e4','d2d4'],10,2,B,observe)
+        self.assertEqual(len(calls),96);self.assertEqual(calls[0]['world'],'-');self.assertEqual(calls[48]['world'],'KQkq')
+        self.assertEqual(len(r['summaries']),2);self.assertTrue(all(x['status']=='COMPLETE_FINITE_GAPS' for x in r['summaries']))
+        self.assertTrue(all(x['effects']['full_minus_none']==0 for x in r['summaries']))
 
 if __name__=='__main__':unittest.main()
