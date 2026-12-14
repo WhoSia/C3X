@@ -1,6 +1,6 @@
 import unittest
 
-from castling_edge_atlas import build_followup_plan
+from castling_edge_atlas import build_followup_plan, _shared_order, _shared_order_summary
 from product.c3x_rights_factorial import collect
 
 FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1"
@@ -142,7 +142,27 @@ class CastlingEdgeAtlasTests(unittest.TestCase):
         self.assertEqual(edge_q["top3_membership_stability"], "STABLE_FALSE")
         self.assertEqual(edge_q["top3_order_stability"], "STABLE_TRUE")
         self.assertEqual(edge_q["top3_classification"], "TOP3_ORDER_ONLY")
+        self.assertEqual(edge_k["top3_shared_order_stability"], "STABLE_FALSE")
+        self.assertEqual(edge_q["top3_shared_order_stability"], "STABLE_TRUE")
+        self.assertTrue(any(p["stability"] == "STABLE_TRUE" for p in edge_q["top3_shared_pair_evidence"]))
         self.assertTrue(any(p["right_toggled"] == "K" for p in atlas["followup_plan"]["selected_pairs"]))
+
+    def test_shared_order_censors_unobserved_pairs_and_repeat_identity(self):
+        from itertools import combinations, permutations
+        rankings = list(permutations("abcdef", 3))
+        for a in rankings:
+            for b in rankings:
+                evidence = _shared_order(a, b)
+                shared = sorted(set(a) & set(b))
+                expected = any((a.index(x) - a.index(y)) * (b.index(x) - b.index(y)) < 0
+                               for x, y in combinations(shared, 2))
+                self.assertEqual(evidence["any_reversal"], expected if len(shared) >= 2 else None)
+                self.assertEqual(evidence, _shared_order(b, a))
+        self.assertIsNone(_shared_order(None, ["a", "b", "c"]))
+        rows = [{"top3_shared_order": _shared_order(["a", "b", "c"], ["b", "a", "d"])},
+                {"top3_shared_order": _shared_order(["a", "c", "d"], ["c", "a", "e"])}]
+        self.assertTrue(all(p["stability"] == "PARTIAL" for p in _shared_order_summary(rows, 2)))
+        self.assertEqual(_shared_order_summary([rows[0], rows[0]], 2)[0]["stability"], "STABLE_TRUE")
 
     def test_incomplete_top3_is_partial_not_a_false_no_change(self):
         result = make_result(lambda mask, repeat: 10, lambda mask, repeat: "e2e4",

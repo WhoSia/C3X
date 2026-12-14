@@ -183,6 +183,31 @@ def _stable_sign(values, total):
     return {1: "STABLE_POSITIVE", -1: "STABLE_NEGATIVE", 0: "STABLE_ZERO"}[next(iter(signs))]
 
 
+def _shared_order(a, b):
+    """Pair order on the intersection only; absent moves have no inferred rank."""
+    if a is None or b is None:
+        return None
+    ia = {move: rank for rank, move in enumerate(a)}
+    ib = {move: rank for rank, move in enumerate(b)}
+    shared = sorted(ia.keys() & ib.keys())
+    pairs = [{"pair": [x, y], "reversed": (ia[x] < ia[y]) != (ib[x] < ib[y])}
+             for i, x in enumerate(shared) for y in shared[i + 1:]]
+    return {"shared_count": len(shared), "pairs": pairs,
+            "any_reversal": any(p["reversed"] for p in pairs) if pairs else None}
+
+
+def _shared_order_summary(rows, total):
+    """Require full repeated support before calling the same pair stable."""
+    values = [r["top3_shared_order"] for r in rows if r["top3_shared_order"] is not None]
+    by_pair = {}
+    for value in values:
+        for pair in value["pairs"]:
+            by_pair.setdefault(tuple(pair["pair"]), []).append(pair["reversed"])
+    return [{"pair": list(pair), "observed_repeats": len(flags),
+             "reversal_count": sum(flags), "stability": _stable_bool(flags, total)}
+            for pair, flags in sorted(by_pair.items())]
+
+
 def _one_edge(item, mask, bit, right, repeat):
     a, b = item["cells"][mask], item["cells"][mask | bit]
     ga, gb = a.get("gap_cp"), b.get("gap_cp")
@@ -219,6 +244,7 @@ def _one_edge(item, mask, bit, right, repeat):
         "top3_order_changed": order_changed,
         "top3_entered": entered, "top3_exited": exited,
         "top3_rank_changes": rank_changes,
+        "top3_shared_order": _shared_order(top_a, top_b) if top3_comparable else None,
         "gap_without_cp": ga, "gap_with_cp": gb, "gap_delta_cp": delta,
         "gap_reversal": reversal,
     }
@@ -235,6 +261,9 @@ def _aggregate_edge(rows, total):
     top3_memberships = [r["top3_membership_changed"] for r in rows if isinstance(r["top3_membership_changed"], bool)]
     top3_orders = [r["top3_order_changed"] for r in rows if isinstance(r["top3_order_changed"], bool)]
     tms, tos = _stable_bool(top3_memberships, total), _stable_bool(top3_orders, total)
+    shared_reversals = [r["top3_shared_order"]["any_reversal"] for r in rows
+                        if r["top3_shared_order"] is not None and
+                        isinstance(r["top3_shared_order"]["any_reversal"], bool)]
     if tms == "PARTIAL" or tos == "PARTIAL":
         top3_label = "TOP3_PARTIAL"
     elif tms == "MIXED" or tos == "MIXED":
@@ -288,6 +317,9 @@ def _aggregate_edge(rows, total):
         "top3_order_change_count": sum(top3_orders),
         "top3_comparable_repeats": len(top3_memberships),
         "top3_classification": top3_label,
+        "top3_shared_order_stability": _stable_bool(shared_reversals, total),
+        "top3_shared_order_comparable_repeats": len(shared_reversals),
+        "top3_shared_pair_evidence": _shared_order_summary(rows, total),
         "top3_entered_consensus": (list(_consensus([tuple(r["top3_entered"]) for r in rows if isinstance(r["top3_entered"], list)], total))
                                    if _consensus([tuple(r["top3_entered"]) for r in rows if isinstance(r["top3_entered"], list)], total) is not None else None),
         "top3_exited_consensus": (list(_consensus([tuple(r["top3_exited"]) for r in rows if isinstance(r["top3_exited"], list)], total))
@@ -458,6 +490,8 @@ def build_followup_plan(result, *, max_followups=4):
               "top3_classification": e["top3_classification"],
               "top3_membership_stability": e["top3_membership_stability"],
               "top3_order_stability": e["top3_order_stability"],
+              "top3_shared_order_stability": e["top3_shared_order_stability"],
+              "top3_shared_pair_evidence": e["top3_shared_pair_evidence"],
               "top3_entered": e["top3_entered_consensus"],
               "top3_exited": e["top3_exited_consensus"],
               "priority_reason": _edge_reason(e)}
@@ -509,6 +543,7 @@ def build_followup_plan(result, *, max_followups=4):
             "Unrestricted best-move switches, unrestricted root-score changes, and forced candidate-gap reversals are separate outcomes.",
             "The unrestricted root score is a searched position score, not a static evaluation.",
             "Root top-three ranking comparisons require root_multipv >= 3 and complete PVs at the same depth; MultiPV=1 remains the default.",
+            "Top-three order change means list inequality, not necessarily a relative preference reversal. Shared-order evidence compares only jointly observed candidate pairs; absence implies no rank or legality.",
             "MultiPV width changes search allocation; compare searched root scores only within the same width and configuration.",
             "MultiPV top-three is an engine-ranked shortlist, not the full legal-move set or a complete strategy tree.",
             "Forced candidate gaps use separate single-PV searches and remain distinct from unrestricted MultiPV root ranking.",
