@@ -27,6 +27,12 @@ def handoff_bounds(root, rate, *, max_depth=8, max_nodes=4096):
     leaves = []
     count = 0
 
+    def policy(p):
+        validate_policy(p)
+        # Correct only the numerical mass drift already accepted by validation.
+        total = fsum(p.values())
+        return {u: v/total for u, v in p.items()}
+
     def visit(node, depth, senior_mass, mixed_mass):
         nonlocal count
         count += 1
@@ -38,15 +44,13 @@ def handoff_bounds(root, rate, *, max_depth=8, max_nodes=4096):
             leaves.append((senior_mass, mixed_mass, node.event))
             return
         if isinstance(node, Handoff):
-            p = node.junior
-            validate_policy(p)
+            p = policy(node.junior)
             if node.senior not in p:
                 raise ValueError("HANDOFF_SENIOR_SCOPE")
             a = {u: float(u == node.senior) for u in p}
             b = {u: (1-rate)*a[u] + rate*p[u] for u in p}
         elif isinstance(node, Branch):
-            a = b = node.probabilities
-            validate_policy(a)
+            a = b = policy(node.probabilities)
         else:
             raise ValueError("HANDOFF_NODE")
         if not set(node.children) <= set(a):
@@ -62,7 +66,7 @@ def handoff_bounds(root, rate, *, max_depth=8, max_nodes=4096):
     def marginal(i):
         hit = fsum(r[i] for r in leaves if r[2] is True)
         unknown = fsum(r[i] for r in leaves if r[2] is None)
-        return {"lower": hit, "upper": min(1., hit+unknown), "unknown_mass": unknown}
+        return {"lower": min(1., hit), "upper": min(1., hit+unknown), "unknown_mass": min(1., unknown)}
 
     fixed = fsum(b-a for a,b,e in leaves if e is True)
     unknown = [b-a for a,b,e in leaves if e is None]

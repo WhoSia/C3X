@@ -33,6 +33,12 @@ class HandoffTests(unittest.TestCase):
             self.assertAlmostEqual(r['mixed']['lower'], rate*(1-rate))
             self.assertEqual(r['mixed']['lower'], r['mixed']['upper'])
 
+    def test_rounding_drift_is_not_inverted_interval(self):
+        t = Handoff('a', {'a': .5, 'b': .5000005}, {'a': Leaf(True), 'b': Leaf(True)})
+        r = handoff_bounds(t, 1)
+        self.assertAlmostEqual(r['mixed']['lower'], 1.)
+        self.assertLessEqual(r['mixed']['lower'], r['mixed']['upper'])
+        self.assertAlmostEqual(r['mixed_minus_senior']['lower'], 0.)
     def test_scope_and_limits(self):
         for t in (Handoff('x', {'a': 1.}, {}), Handoff('a', {'a': .8}, {}),
                   Branch({'a': 1.}, {'b': Leaf(True)}), Leaf(1)):
