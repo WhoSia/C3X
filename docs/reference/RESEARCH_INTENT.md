@@ -22,6 +22,8 @@ Discover the engine's fine-grained computational distinctions even when they do 
 
 Original chat exports remain in the [continuity archive](https://drive.google.com/drive/folders/1V8EckgCQcZz--MfBP_uscULHF17ryt11) (C3X 27 is in the project data room). The [whole-program review](../research/WHOLE_PROGRAM_REVIEW_AND_RESIDUAL_CONTROLS_20261210.md) maps the history and explicitly distinguishes targeted review from full reading. These pointers are for targeted recovery when the intent or evidence is actually ambiguous; the entire archive is not a routine startup dependency.
 
+- 2026-12-15 clarification: the user's request to review prior work refers in particular to prior scientific literature (Maia and related studies), not repeated internal chat rereading. Revisit load-bearing original papers and methods, recover generative ideas, compare them to C3X's existing implementation and negative results, then implement or test a meaningful extension. Keep microscopic, structural, search and learning research parallel.
+
 ## Durable commitments
 
 - Parallel tracks: individual neurons and distributed/sparse features; multichannel structure and circuits; exact Stockfish reverse engineering; chess relations, temporal plans and search; usable explanation, study and evaluation product; literature/learning and interdisciplinary transfer. Rotate based on evidence and utility, never silently abandon a track because another is fashionable. A single turn need not execute every track.

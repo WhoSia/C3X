@@ -39,6 +39,7 @@ class HandoffTests(unittest.TestCase):
         self.assertAlmostEqual(r['mixed']['lower'], 1.)
         self.assertLessEqual(r['mixed']['lower'], r['mixed']['upper'])
         self.assertAlmostEqual(r['mixed_minus_senior']['lower'], 0.)
+
     def test_scope_and_limits(self):
         for t in (Handoff('x', {'a': 1.}, {}), Handoff('a', {'a': .8}, {}),
                   Branch({'a': 1.}, {'b': Leaf(True)}), Leaf(1)):
