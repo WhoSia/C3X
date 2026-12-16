@@ -24,6 +24,8 @@ Original chat exports remain in the [continuity archive](https://drive.google.co
 
 - 2026-12-15 clarification: the user's request to review prior work refers in particular to prior scientific literature (Maia and related studies), not repeated internal chat rereading. Revisit load-bearing original papers and methods, recover generative ideas, compare them to C3X's existing implementation and negative results, then implement or test a meaningful extension. Keep microscopic, structural, search and learning research parallel.
 
+- 2026-12-16 user direction: “체스 개념의 동역학” is a distinct research opportunity, but “NNUE가 모두 역공학을 해서 explainable해야” is the primary scientific aim; combine the recovered Stockfish computation with a high-quality output explainer. Develop temporal human concept descriptions, actual representation/interaction and exact raw-to-search computation jointly. Do not let a symbolic concept atlas replace reverse engineering, nor require complete causal coverage before shipping accurate scoped explanation. Maintain a model-independent deterministic evidence layer, with optional LLM translation bounded by actual claims.
+
 ## Durable commitments
 
 - Parallel tracks: individual neurons and distributed/sparse features; multichannel structure and circuits; exact Stockfish reverse engineering; chess relations, temporal plans and search; usable explanation, study and evaluation product; literature/learning and interdisciplinary transfer. Rotate based on evidence and utility, never silently abandon a track because another is fashionable. A single turn need not execute every track.
