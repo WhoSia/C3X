@@ -10,6 +10,7 @@ import zipfile
 import numpy as np
 from inspector import NETWORK, load, require, trunc
 from nnue_stacks import DIM, parse, forward
+from nnue_accumulator import AccumulatorModel, audit_edge
 from harness.c3x_rule_oracle import Board, legal, parse_move, push, checks
 
 
@@ -92,20 +93,29 @@ def audit(bpath,cpath,net=None):
     if net is not None:
         with Path(net).open('rb') as f:raw=f.read(128*1024*1024+1)
         require(len(raw)<=128*1024*1024 and hashlib.sha256(raw).hexdigest()==NETWORK,'NETWORK_SHA');params=parameters(raw)
+    model=AccumulatorModel(params[1],params[2],params[3]) if params is not None else None
     rows=[]
     for path,kind in ((bpath,'b'),(cpath,'c')):
         for r,root,children in cohort(path,kind):
             sets=[[set(indices(b,p)) for p in (1,-1)] for b in [root]+children]
             row=dict(case=r['case'],split=r['split'],pair=r['pair'],root_fen=root.fen(),root_to_child=[[[len(sets[0][i]-s[i]),len(s[i]-sets[0][i])] for i in range(2)] for s in sets[1:]],between_children=[len(sets[1][i]^sets[2][i]) for i in range(2)],native_exact=0,trace_available=0)
+            row['accumulator_delta_parity']=[]
             for b,c in zip(children,r['children']):
                 a=c['activation'];require((a is None)==bool(checks(b,b.turn)),'CHECK_SCOPE')
-                if a is None:continue
+                if a is None:
+                    row['accumulator_delta_parity'].append(None)
+                    continue
                 row['trace_available']+=1;require(a['meta'][0]==(len(indices(b,1))-1)//4 and a['meta'][2]==int(b.turn==-1),'META')
                 if params is not None:
                     _,bias,w,p,stacks=params;t=transform(b,bias,w,p);out=forward(stacks[t['bucket']],t['transform'])
+                    incremental,trace=audit_edge(model,root,b,indices)
+                    require(incremental==t,'ACCUMULATOR_READOUT_PARITY '+r['case'])
+                    row['accumulator_delta_parity'].append(trace)
                     require(t['transform']==a['transform'] and t['psqt']==a['meta'][1] and all(a[k]==v for k,v in out.items()),'NATIVE_PARITY '+r['case']);row['native_exact']+=1
+                else:
+                    row['accumulator_delta_parity'].append(None)
             rows.append(row)
-    return dict(schema='c3x-sf16-transformer-v1',network_verified=params is not None,scope='source feature indices and full refresh; native arithmetic only when pinned net supplied; no outer eval or search',rows=rows)
+    return dict(schema='c3x-sf16-transformer-v1',network_verified=params is not None,scope='source feature indices, full refresh and feature delta parity; native arithmetic only when pinned net supplied; no native cache scheduling, outer eval or search',rows=rows)
 
 
 def main():
