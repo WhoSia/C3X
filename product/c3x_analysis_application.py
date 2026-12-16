@@ -14,6 +14,7 @@ from c3x_explain_two_moves import (board_from_history, generate, make_markdown,
     verify_board_and_pair, configure_engine)
 from c3x_depth_stability import depth_profile
 from c3x_concept_contrast import contrast, markdown_append
+from c3x_dynamics_report import from_board as concept_dynamics, markdown as dynamics_markdown
 from c3x_recursive_strategy import produce as produce_two_layer_strategy
 from c3x_metamorphic_gap_audit import case_analysis as analyze_mirror_gap
 from c3x_evidence_strategy_commentary import annotate as source_plan_commentary, markdown as strategy_markdown
@@ -44,14 +45,17 @@ def analyze_payload(payload, engine, provenance=None, analysis_profile="quick"):
         or [r["move_uci"] for r in original_report["root_candidates"]]
            != concept_report["root_moves_uci"]):
         raise RuntimeError("P3_HOLD_P1_P2_RESULT_IDENTITY_MISMATCH")
+    dynamics = concept_dynamics(original, original_report)
     return {
         "schema": SCHEMA,
         "fen": original_report["input_fen"],
         "analysis_profile": selected_profile,
         "engine_report": original_report,
         "concept_report": concept_report,
+        "concept_dynamics": dynamics,
         "learner_markdown": make_markdown(original_report) +
-                            "\n\n" + markdown_append(concept_report),
+                            "\n\n" + markdown_append(concept_report) +
+                            "\n\n" + dynamics_markdown(dynamics),
         "evidence": {
             "native_stockfish": True,
             "rule_exact_chess_features": True,
