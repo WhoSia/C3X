@@ -1,6 +1,7 @@
 import unittest
 from dataclasses import asdict
 from collections import Counter
+from itertools import combinations
 from bishop_geometry import bishop_profile, profiles, square_color
 
 
@@ -51,6 +52,23 @@ class BishopGeometryTests(unittest.TestCase):
                 counts[a.pawn_removal_gain] += 1
         self.assertEqual(sum(counts.values()), 1488)
         print('GEOMETRY_COUNTS', dict(sorted(counts.items())))
+
+    def test_two_pawn_occlusion_interaction(self):
+        counts = Counter()
+        for s in range(64):
+            empty = bishop_profile(board((s, 'B')), s).empty_targets
+            squares = [p for p in range(8, 56) if p != s and square_color(p) == square_color(s)]
+            gains = {p: empty-bishop_profile(board((s, 'B'), (p, 'P')), s).empty_targets
+                     for p in squares}
+            for p, q in combinations(squares, 2):
+                loss = empty-bishop_profile(board((s, 'B'), (p, 'P'), (q, 'P')), s).empty_targets
+                interaction = loss-gains[p]-gains[q]
+                self.assertLessEqual(interaction, 0)
+                counts[interaction] += 1
+        self.assertEqual(sum(counts.values()), 16560)
+        self.assertEqual(counts[0], 16000)
+        self.assertEqual(min(counts), -6)
+        print('OCCLUSION_COUNTS', dict(sorted(counts.items())))
 
     def test_invalid_and_no_bishops(self):
         self.assertEqual(profiles('.'*64), [])

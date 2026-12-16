@@ -174,6 +174,9 @@ independent tracks rather than ending the session or fabricating acceptance.
   arithmetic from physical interventions, and static readout from search.
   Report negative movement-control and transfer results alongside discoveries.
 
+## Goal-driven research program (2026-12-16)
+- Read [program targets](docs/research/PROGRAM_TARGETS.md) with CURRENT_STATE. Treat target acceptance criteria as long-range goals, not claimed achievements. Select substantial research and product work against this portfolio; use the within-session loop, switch tracks when locally blocked, and preserve the original intent and evidence boundaries. Prioritize literature-derived algorithms and actual experiments over governance growth.
+
 ## Development loop
 Discover -> Plan -> Execute -> Verify -> Iterate is the default, not an
 occasional report. Reassess multiple directions using 0..1 LIRA/JEV-style
