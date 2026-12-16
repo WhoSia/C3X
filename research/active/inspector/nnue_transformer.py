@@ -99,11 +99,11 @@ def audit(bpath,cpath,net=None):
         for r,root,children in cohort(path,kind):
             sets=[[set(indices(b,p)) for p in (1,-1)] for b in [root]+children]
             row=dict(case=r['case'],split=r['split'],pair=r['pair'],root_fen=root.fen(),root_to_child=[[[len(sets[0][i]-s[i]),len(s[i]-sets[0][i])] for i in range(2)] for s in sets[1:]],between_children=[len(sets[1][i]^sets[2][i]) for i in range(2)],native_exact=0,trace_available=0)
-            row['accumulator_delta_parity']=[]
+            if model is not None: row['accumulator_delta_parity']=[]
             for b,c in zip(children,r['children']):
                 a=c['activation'];require((a is None)==bool(checks(b,b.turn)),'CHECK_SCOPE')
                 if a is None:
-                    row['accumulator_delta_parity'].append(None)
+                    if model is not None: row['accumulator_delta_parity'].append(None)
                     continue
                 row['trace_available']+=1;require(a['meta'][0]==(len(indices(b,1))-1)//4 and a['meta'][2]==int(b.turn==-1),'META')
                 if params is not None:
@@ -112,10 +112,8 @@ def audit(bpath,cpath,net=None):
                     require(incremental==t,'ACCUMULATOR_READOUT_PARITY '+r['case'])
                     row['accumulator_delta_parity'].append(trace)
                     require(t['transform']==a['transform'] and t['psqt']==a['meta'][1] and all(a[k]==v for k,v in out.items()),'NATIVE_PARITY '+r['case']);row['native_exact']+=1
-                else:
-                    row['accumulator_delta_parity'].append(None)
             rows.append(row)
-    return dict(schema='c3x-sf16-transformer-v1',network_verified=params is not None,scope='source feature indices, full refresh and feature delta parity; native arithmetic only when pinned net supplied; no native cache scheduling, outer eval or search',rows=rows)
+    return dict(schema='c3x-sf16-transformer-v2' if model is not None else 'c3x-sf16-transformer-v1',network_verified=params is not None,scope=('source feature indices, full refresh and feature delta parity; native arithmetic only when pinned net supplied; no native cache scheduling, outer eval or search' if model is not None else 'source feature indices and full refresh; native arithmetic only when pinned net supplied; no outer eval or search'),rows=rows)
 
 
 def main():
