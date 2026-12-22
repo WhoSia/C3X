@@ -218,7 +218,7 @@ def go(exe, fen, arm=None, depth=DEPTH, move=None, log=None):
         if line.startswith('bestmove'):
             break
     p.stdin.write('quit\n'); p.stdin.flush(); p.wait()
-    rows = [json.loads(x) for x in Path(log).read_text().splitlines()] if arm else []
+    rows = [json.loads(x) for x in Path(log).read_text().splitlines()] if arm and Path(log).exists() else []
     return {'best': lines[-1].split()[1], 'depths': parse(lines), 'table': [r for r in rows if 'depth' in r],
             'counts': next((r for r in rows if 'reads' in r), None)}
 
