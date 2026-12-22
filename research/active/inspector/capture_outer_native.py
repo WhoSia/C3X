@@ -33,6 +33,17 @@ E4 cause (descriptive, all plies). Split TT evals that differ from evaluate()
 E5 receipts. Per root, pair the final best move with the sibling of lowest
    child value at root depth 1; report explain() status counts.
 
+E6 width (added and preregistered 2026-12-23 after E1-E5 at MultiPV 1, before
+   any MultiPV 3 run). The 2026-12-17 Claude audit showed that evaluate(),
+   recomputed per PV line, gives siblings different values within one depth.
+   That is not what the search reads. With --multipv 3, c = share of root
+   children seen on >=2 PV lines at root depth 14 whose first consumed static
+   eval per line is identical. Median over roots >=.95: SUPPORTED ("consumed
+   sibling evals do not depend on the PV line"); <=.50 REFUTED; else
+   INCONCLUSIVE. The same share for the recomputed value is the contrast and
+   must be lower, else the check does not discriminate -> HOLD. E2-E5 are
+   descriptive only at this width.
+
 Scope: what static value the search read, not why a move was chosen.
 """
 import argparse
@@ -179,10 +190,11 @@ def positions(src):
     return [s for s in re.findall(r'^\s*"([^"]+)"', text, re.M) if not s.startswith('setoption')]
 
 
-def search(exe, position, log):
+def search(exe, position, log, multipv=1):
     fen, _, moves = position.partition(' moves ')
     p = subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, 'C3X_OUT': str(log)})
-    p.stdin.write('setoption name Hash value 16\nsetoption name Threads value 1\nucinewgame\n'
+    p.stdin.write('setoption name Hash value 16\nsetoption name Threads value 1\n'
+                  f'setoption name MultiPV value {multipv}\nucinewgame\n'
                   f'position fen {fen}' + (f' moves {moves}' if moves else '') + f'\ngo depth {DEPTH}\n')
     p.stdin.flush()
     for line in p.stdout:
@@ -232,6 +244,26 @@ def verdict(values, high, low, high_label, low_label):
         return {'status': 'HOLD', 'roots': 0}
     m = statistics.median(values)
     return {'median': m, 'roots': len(values), 'status': high_label if m >= high else low_label if m <= low else 'INCONCLUSIVE'}
+
+
+def width(runs):
+    """E6: per root, share of children with one value across PV lines."""
+    used, now = [], []
+    for _, _, rows, _ in runs:
+        lines = {}
+        for r in rows:
+            if r['depth'] == DEPTH:
+                lines.setdefault(r['move'], {}).setdefault(r['pv_idx'], (r['used'], r['now']))
+        seen = [list(v.values()) for v in lines.values() if len(v) >= 2]
+        if seen:
+            for i, dest in enumerate((used, now)):
+                dest.append(sum(len({x[i] for x in v}) == 1 for v in seen) / len(seen))
+    out = verdict(used, .95, .5, 'SUPPORTED', 'REFUTED')
+    if used:
+        out['recomputed_median'] = statistics.median(now)
+        if out['recomputed_median'] >= out['median']:
+            out['status'] = 'HOLD'
+    return out
 
 
 def analyze(runs, params, sha):
@@ -287,6 +319,7 @@ def analyze(runs, params, sha):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('source', type=Path); p.add_argument('net', type=Path); p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--multipv', type=int, choices=(1, 3), default=1)
     a = p.parse_args()
     params = T.parameters(a.net.read_bytes())
     with tempfile.TemporaryDirectory() as tmp:
@@ -295,13 +328,14 @@ def main():
         sha = hashlib.sha256(exe.read_bytes()).hexdigest()
         runs = []
         for i, pos in enumerate(positions(a.source)):
-            best, rows, totals = search(exe, pos, work / f'{i}.jsonl')
+            best, rows, totals = search(exe, pos, work / f'{i}.jsonl', a.multipv)
             if best != '(none)':
                 runs.append((pos, best, rows, totals))
         result = analyze(runs, params, sha)
+        result.update(multipv=a.multipv, E6=width(runs) if a.multipv > 1 else None)
     with a.output.open('x', encoding='utf-8') as f:
         json.dump(result, f, indent=1, sort_keys=True); f.write('\n')
-    print(json.dumps({k: result[k] for k in ('roots', 'E1', 'E2', 'E3', 'E4', 'E5')}, indent=1))
+    print(json.dumps({k: result[k] for k in ('roots', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6')}, indent=1))
 
 
 if __name__ == '__main__':
