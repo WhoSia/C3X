@@ -5,6 +5,9 @@ Claude, base main c63d0b90. Follows
 SF16 reads each root child's static eval from iteration 1 at every later
 iteration. Question: does that stale value matter?
 
+**Update, same day.** The quality loss below did not replicate on 2400 fresh
+roots with a neutral referee: [fresh-root test](FROZEN_EVAL_FRESH_ROOTS_20261223.md).
+
 **Answer.** Replacing it changes the best move in 26% of roots, but adding
 one internal unit to every sibling already does so in 20%. Giving the
 refreshed doses to the wrong siblings has the same effect on that rate as
