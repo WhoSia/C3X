@@ -1,6 +1,7 @@
 """One local verification entrypoint. No installs, downloads, or Git mutation."""
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,9 +10,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
-def run(label, argv, *, capture=False):
+def run(label, argv, *, capture=False, env=None):
     print("CHECK:", label, flush=True)
-    p = subprocess.run(argv, cwd=ROOT, capture_output=capture, text=True, encoding="utf-8", errors="replace")
+    p = subprocess.run(argv, cwd=ROOT, capture_output=capture, text=True, encoding="utf-8", errors="replace", env=env)
     if p.returncode:
         if capture:
             print(p.stderr, file=sys.stderr)
@@ -35,6 +36,10 @@ def verify(args):
         run("native rule-state dispatcher contract tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_rule_state_experiment.py", "-v"])
         return
     run("product Python regression", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_*.py", "-v"])
+    # Inspector reconstruction suite. The SF16 make_index differential test
+    # runs only with C3X_SF16_SRC pointing at pinned source; otherwise skip = HOLD.
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT), str(ROOT / "product"), os.environ.get("PYTHONPATH", "")]))
+    run("NNUE/inspector reconstruction regression", [py, "-m", "unittest", "discover", "-s", "research/active/inspector", "-p", "test_*.py", "-v"], env=env)
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Node.js missing: JavaScript regression HOLD")

@@ -30,10 +30,11 @@ def summarize(records, candidates, depth):
     if len(candidates)!=2 or len(set(candidates))!=2 or type(depth) is not int or depth<1:
         raise ValueError('FACTORIAL_INPUT')
     root_multipv_values={r.get('multipv_requested',1) for r in records if r.get('kind')=='unrestricted'}
-    if len(root_multipv_values)!=1:
+    # Forced-only record sets carry no root width; report None, never a default.
+    if len(root_multipv_values)>1:
         raise ValueError('FACTORIAL_MULTIPV')
-    root_multipv=next(iter(root_multipv_values))
-    if type(root_multipv) is not int or not 1<=root_multipv<=5:
+    root_multipv=next(iter(root_multipv_values)) if root_multipv_values else None
+    if root_multipv is not None and (type(root_multipv) is not int or not 1<=root_multipv<=5):
         raise ValueError('FACTORIAL_MULTIPV')
     cells=[]; gaps=[]; depths=set(); seen=set(); by={}
     for r in records:
