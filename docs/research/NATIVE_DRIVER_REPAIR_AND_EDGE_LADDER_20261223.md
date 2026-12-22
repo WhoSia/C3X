@@ -7,9 +7,13 @@ Claude, base main 53ea8ff2. Closes three defects reported in the 12-13 and
 
 `configure_engine` passed MultiPV, UCI_Chess960 and Ponder to python-chess,
 which manages them itself and raises `EngineError`. Every engine-default
-session failed before its first search: `--all-rights`, the depth-75 fixture
-and the product runtime with a modern Stockfish. The options are no longer
+session failed before its first search. Its only caller is the rule-state
+driver (`--all-rights` and the depth-75 fixture). The options are no longer
 passed; python-chess sets them per search to the values the receipt reports.
+
+Correction: the commit message of f1600b95 also names the product runtime.
+That is wrong. CLI, web and MCP offer only the classical and nnue profiles,
+which never passed these options.
 
 ## 2. Long searches were always HOLD (f1600b95)
 
