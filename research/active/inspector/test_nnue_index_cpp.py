@@ -43,7 +43,7 @@ SF_PIECE = {p: i + 1 for i, p in enumerate('PNBRQK')} | {p: i + 9 for i, p in en
 
 DRIVER = r'''
 #include <iostream>
-#include "nnue/features/half_ka_v2_hm.h"
+#include "exposed_half_ka_v2_hm.h"
 using namespace Stockfish;
 using namespace Stockfish::Eval::NNUE::Features;
 namespace Stockfish::Eval::NNUE::Features {
@@ -125,10 +125,22 @@ class MakeIndexDifferential(unittest.TestCase):
             raise AssertionError('make_index definition not found verbatim')
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name)
+        # make_index is a private static member. Copy the pinned header with
+        # exactly two edits: absolute includes and a leading `public:`.
+        feat = src / 'nnue' / 'features'
+        header = (feat / 'half_ka_v2_hm.h').read_text()
+        for rel in ('../nnue_common.h', '../../evaluate.h', '../../misc.h'):
+            header = header.replace(f'#include "{rel}"', f'#include "{(feat / rel).resolve()}"', 1)
+        if header.count('class HalfKAv2_hm {') != 1:
+            raise AssertionError('class declaration not found verbatim')
+        header = header.replace('class HalfKAv2_hm {', 'class HalfKAv2_hm { public:', 1)
+        (d / 'exposed_half_ka_v2_hm.h').write_text(header)
         (d / 'driver.cpp').write_text(DRIVER.replace('MAKE_INDEX_SOURCE', m.group(0)))
         cxx = shutil.which('g++') or shutil.which('clang++')
-        subprocess.run([cxx, '-std=c++17', '-O1', '-I', str(src), str(d / 'driver.cpp'), '-o', str(d / 'drv')],
-                       check=True, capture_output=True, text=True)
+        built = subprocess.run([cxx, '-std=c++17', '-O1', '-I', str(d), '-I', str(src), str(d / 'driver.cpp'), '-o', str(d / 'drv')],
+                               capture_output=True, text=True)
+        if built.returncode:
+            raise AssertionError('driver build failed:\n' + built.stderr[-4000:])
         cls.rows = list(cases())
         feed = '\n'.join(f'{0 if p == 1 else 1} {s} {SF_PIECE[pc]} {k}' for p, k, _, pc, s in cls.rows)
         out = subprocess.run([str(d / 'drv')], input=feed, capture_output=True, text=True, check=True).stdout.split()
