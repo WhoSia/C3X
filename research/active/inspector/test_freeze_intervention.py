@@ -2,6 +2,7 @@ import os
 import unittest
 from pathlib import Path
 import freeze_intervention as F
+import freeze_referee as Q
 
 
 def run(best='e2e4', cp=20, nodes=1000, same=100, reads=100):
@@ -56,6 +57,26 @@ class FreezeInterventionTests(unittest.TestCase):
                      'info depth 3 seldepth 4 multipv 1 score cp 90 lowerbound nodes 60 pv d2d4'])
         self.assertEqual(d, {3: ['e2e4', ['cp', '12'], 50]})
         self.assertEqual([F.cp(['mate', '-3']), F.cp(['cp', '5000'])], [-1000, 1000])
+
+    def test_referee_separates_specific_from_generic_cost(self):
+        def decide(generic, stored=('cp', '0'), sham='-300', swapped='-40'):
+            roots, scores = [], {}
+            for i in range(200):
+                r = {'family': i // 2, 'BASE': 'a', 'SHAM': 'z', 'stored': [['cp', '-40'], list(stored)],
+                     **{a: 'b' if a == 'REFRESH' or generic else 'a' for a in Q.TESTED}}
+                roots.append(r)
+                for ref in 'AB':
+                    scores.update({(ref, i, 'a'): ['cp', '0'], (ref, i, 'z'): ['cp', sham],
+                                   (ref, i, 'b'): ['cp', '-40' if ref == 'A' else swapped]})
+            return {k: v['status'] for k, v in Q.decide(roots, scores)['verdicts'].items()}
+        self.assertEqual(decide(False), {'R1': 'SUPPORTED', 'R2': 'SUPPORTED', 'R3': 'SURVIVES', 'R4': 'EQUIVALENT'})
+        self.assertEqual(decide(True, swapped='40'), {'R1': 'EQUIVALENT', 'R2': 'EQUIVALENT', 'R3': 'REVERSED', 'R4': 'SUPPORTED'})
+        self.assertEqual(set(decide(True, sham='0').values()), {'HOLD'})
+        self.assertEqual(set(decide(True, stored=('cp', '1')).values()), {'HOLD'})
+
+    def test_sham_is_another_legal_move(self):
+        fen = '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1'
+        self.assertRegex(Q.sham(fen, 'e2e4', 0), '^(?!e2e4)[a-h][1-8][a-h][1-8]$')
 
     @unittest.skipUnless(os.environ.get('C3X_SF16_SRC'), 'C3X_SF16_SRC unset: HOLD')
     def test_edit_anchors_are_unique_in_pinned_source(self):
