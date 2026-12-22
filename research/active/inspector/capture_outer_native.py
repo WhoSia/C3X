@@ -154,7 +154,7 @@ EDITS = {
 }
 
 
-def build(src, net, work):
+def build(src, net, work, all_edits=None, body=None):
     """Instrument a copy of the pinned source; exact single-match edits only."""
     head = subprocess.run(['git', '-C', str(src), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(['git', '-C', str(src), 'status', '--porcelain', '-uno'], capture_output=True, text=True).stdout
@@ -167,13 +167,13 @@ def build(src, net, work):
         shutil.copy2(Path(src) / n, work / n)
     d = work / 'src'
     (d / 'nn-5af11540bbfe.nnue').write_bytes(raw)
-    for name, edits in EDITS.items():
+    for name, edits in (EDITS if all_edits is None else all_edits).items():
         text = (d / name).read_text()
         for old, new in edits:
             require(text.count(old) == 1, f'EDIT_ANCHOR {name}: {old.strip()[:50]}')
             text = text.replace(old, new)
         if name == 'evaluate.cpp':
-            text += BODY
+            text += BODY if body is None else body
         (d / name).write_text(text)
     r = subprocess.run(['make', '-j2', 'build', 'ARCH=x86-64-avx2', 'COMP=gcc'], cwd=d, capture_output=True, text=True)
     require(r.returncode == 0, 'BUILD ' + r.stderr[-1500:])
