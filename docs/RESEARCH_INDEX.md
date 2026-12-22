@@ -25,6 +25,7 @@
 | Adaptive reuse and reply profiles | [Historical provenance and actor-specific structure](research/ADAPTIVE_REUSE_AND_REPLY_PROFILES_20261213.md) |
 | Rule-state explanation and Lab re-entry | [Castling rights, study cards and productive cross-Lab routes](research/RULE_STATE_CONTRAST_AND_LAB_REENTRY_20261213.md) |
 | Native rule-state search and no-castling prior art | [Matched native Stockfish matrix, opt-in MultiPV=3 rights atlas, QGD-like b4 probe and AlphaZero transfer limits](research/NATIVE_RULE_STATE_SEARCH_AND_NO_CASTLING_PRIOR_ART_20261213.md) |
+| Native NNUE parity and frozen sibling evals | [1061/1061 archive parity, point-of-use eval capture, iteration-1 freeze and its limits](research/NATIVE_NNUE_PARITY_AND_FROZEN_SIBLING_EVALS_20261223.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 

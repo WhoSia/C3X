@@ -11,6 +11,9 @@ Fail-closed gates, in order: v1 receipts HOLD (untagged source); any
 non-FRESH endpoint HOLD; differing pv_idx/root_depth HOLD (different search
 schedule); differing optimism HOLD (a scheduling signal, not a move property,
 so it is never allocated as a contribution).
+
+capture_outer_native.py emits v2 receipts. Root children are normally FRESH
+only at root depth 1; later iterations read that value back from the TT.
 """
 import argparse
 import json
