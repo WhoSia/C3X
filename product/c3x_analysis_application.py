@@ -10,6 +10,7 @@ from threading import Lock
 from typing import Callable, ContextManager, Protocol
 import chess
 import chess.engine
+from c3x_engine_lines import LastLineBounds
 from c3x_explain_two_moves import (board_from_history, generate, make_markdown,
     verify_board_and_pair, configure_engine)
 from c3x_depth_stability import depth_profile
@@ -91,7 +92,7 @@ class NativeEngineSessions:
                     provenance=self._configure(engine,self._path,self._profile)
                 except ValueError as exc:
                     raise RuntimeError("P3_HOLD_WRONG_ENGINE_OR_PROFILE") from exc
-                yield engine,provenance
+                yield LastLineBounds(engine),provenance
 
 
 @dataclass(frozen=True)

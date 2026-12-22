@@ -86,9 +86,8 @@ class ProductContracts(unittest.TestCase):
             profile=evaluation_profile("engine-default",threads=1,hash_mib=256)
             proof=configure_engine(engine,binary,profile)
             engine.configure.assert_called_once_with({
-                "Threads":1,"Hash":256,"MultiPV":1,
-                "UCI_Chess960":False,"UCI_ShowWDL":True,
-                "UCI_LimitStrength":False,"Skill Level":20,"Ponder":False})
+                "Threads":1,"Hash":256,"UCI_ShowWDL":True,
+                "UCI_LimitStrength":False,"Skill Level":20})
             self.assertEqual(proof["evaluation_mode"],"engine-default")
             self.assertEqual(proof["nnue_sha256"],hashlib.sha256(net.read_bytes()).hexdigest())
             self.assertEqual(proof["nnue_identity_status"],"HASHED_ABSOLUTE_OPTION_TARGET_CANDIDATE")

@@ -25,6 +25,7 @@ from pathlib import Path
 import chess
 import chess.engine
 
+from c3x_engine_lines import LastLineBounds
 from c3x_explain_two_moves import verify_board_and_pair,ENGINE_GIT_COMMIT
 
 SCHEMA="c3x030-p5-mirror-metamorphic-contrastive-gap-native-v1"
@@ -186,7 +187,7 @@ def main():
             or not {"Threads","Hash","Use NNUE"}.issubset(engine.options)):
             raise ValueError("P5_HOLD_NOT_ORIGINAL_STOCKFISH")
         engine.configure({"Threads":1,"Hash":16,"Use NNUE":False})
-        data=run(engine)
+        data=run(LastLineBounds(engine))
     data["source_binary_sha256"]=sha(a.engine)
     file=Path(a.out)
     file.parent.mkdir(parents=True,exist_ok=True)

@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 import chess
 import chess.engine
+from c3x_engine_lines import LastLineBounds
 from c3x_explain_two_moves import generate,make_markdown
 
 DATA_COMMIT="3f594cc736f85bb3c812b2203a684fb7f0eb9dce"
@@ -48,7 +49,7 @@ def audit(data,engine_file,net,out):
                 start=time.monotonic()
                 with chess.engine.SimpleEngine.popen_uci(str(engine_file.resolve()),timeout=120) as e:
                     e.configure({"Use NNUE":nnue,"Threads":1,"Hash":16,"EvalFile":str(net.resolve())})
-                    report=generate(board,a,b,e)
+                    report=generate(board,a,b,LastLineBounds(e))
                 elapsed=time.monotonic()-start
                 report["evaluation_mode"]=label
                 report["engine_sha256"]=sha(engine_file)

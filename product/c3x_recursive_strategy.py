@@ -22,6 +22,7 @@ from pathlib import Path
 import chess
 import chess.engine
 
+from c3x_engine_lines import LastLineBounds
 from c3x_explain_two_moves import ENGINE_GIT_COMMIT, verify_board_and_pair
 from c3x_concept_contrast import CCC_DRIVE
 
@@ -187,7 +188,7 @@ def main():
             or not {"Use NNUE","Threads","Hash"}.issubset(engine.options)):
             raise ValueError("P4_HOLD_NOT_STOCKFISH")
         engine.configure({"Use NNUE":False,"Threads":1,"Hash":16})
-        out=produce(args.fen,args.move_a,args.move_b,engine,args.k,args.depth)
+        out=produce(args.fen,args.move_a,args.move_b,LastLineBounds(engine),args.k,args.depth)
     out["native_stockfish_binary_sha256"]=digest(args.stockfish)
     dest=Path(args.out)
     dest.parent.mkdir(parents=True,exist_ok=True)

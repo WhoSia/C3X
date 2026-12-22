@@ -15,6 +15,7 @@ from pathlib import Path
 import chess
 import chess.engine
 
+from c3x_engine_lines import LastLineBounds
 from c3x_recursive_strategy import SCHEMA as SOURCE_SCHEMA
 
 SCHEMA="c3x030-p4b-frozen-source-cui-independent-berserk-leaf-judge-v1"
@@ -144,7 +145,7 @@ def main():
         if "berserk" not in eng.id.get("name","").lower() or not {"Threads","Hash"}.issubset(eng.options):
             raise ValueError("P4B_HOLD_NOT_BERSERK")
         eng.configure({"Threads":1,"Hash":16})
-        data=judge(leaves,eng)
+        data=judge(leaves,LastLineBounds(eng))
     if data["independent_search_count"]!=16:
         raise ValueError("P4B_HOLD_EXPECTED_SIXTEEN_SEARCHES")
     data["source_tree_sha256"]=a.source_sha

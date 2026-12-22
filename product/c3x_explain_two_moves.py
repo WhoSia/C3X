@@ -27,6 +27,7 @@ from pathlib import Path
 
 import chess
 import chess.engine
+from c3x_engine_lines import LastLineBounds
 from c3x_depth_stability import assess, depth_profile
 
 ENGINE_GIT_COMMIT="68e1e9b3811e16cad014b590d7443b9063b3eb52"
@@ -85,8 +86,9 @@ def configure_engine(engine, binary, profile):
         if not required.issubset(engine.options):
             raise ValueError("C3X_PRODUCT_HOLD_WRONG_ENGINE")
         opts={"Threads":profile["threads"],"Hash":profile["hash_mib"]}
-        for name,value in (("MultiPV",1),("UCI_Chess960",False),("UCI_ShowWDL",True),
-                          ("UCI_LimitStrength",False),("Skill Level",20),("Ponder",False)):
+        # python-chess sets MultiPV, UCI_Chess960 and Ponder for each search
+        # (defaults 1/False/False) and refuses them in configure().
+        for name,value in (("UCI_ShowWDL",True),("UCI_LimitStrength",False),("Skill Level",20)):
             if name in engine.options:
                 opts[name]=value
         engine.configure(opts)
@@ -499,7 +501,7 @@ def main():
     board,m1,m2=verify_board_and_pair(board_from_history(a.fen,supplied_history),a.move_a,a.move_b)
     with chess.engine.SimpleEngine.popen_uci(a.engine,timeout=120) as e:
         provenance=configure_engine(e,a.engine,profile)
-        data=generate(board,m1.uci(),m2.uci(),e,analysis_profile=a.analysis_profile)
+        data=generate(board,m1.uci(),m2.uci(),LastLineBounds(e),analysis_profile=a.analysis_profile)
     data["engine_provenance"]=provenance
     data["actual_engine_binary_sha256"]=provenance["engine_binary_sha256"]
     dest=Path(a.out_json)
