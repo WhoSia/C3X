@@ -113,7 +113,7 @@ def audit(bpath,cpath,net=None):
                     row['accumulator_delta_parity'].append(trace)
                     require(t['transform']==a['transform'] and t['psqt']==a['meta'][1] and all(a[k]==v for k,v in out.items()),'NATIVE_PARITY '+r['case']);row['native_exact']+=1
             rows.append(row)
-    return dict(schema='c3x-sf16-transformer-v2' if model is not None else 'c3x-sf16-transformer-v1',network_verified=params is not None,scope=('source feature indices, full refresh and feature delta parity; native arithmetic only when pinned net supplied; no native cache scheduling, outer eval or search' if model is not None else 'source feature indices and full refresh; native arithmetic only when pinned net supplied; no outer eval or search'),rows=rows)
+    return dict(schema='c3x-sf16-transformer-v2' if model is not None else 'c3x-sf16-transformer-v1',network_verified=params is not None,accumulator_parity_scope=('INTERNAL_CONSISTENCY_NON_DISCRIMINATING: delta and refresh share indices(); index correctness is tested separately by test_nnue_index_cpp.py against pinned SF16 make_index' if model is not None else None),scope=('source feature indices, full refresh and feature delta parity; native arithmetic only when pinned net supplied; no native cache scheduling, outer eval or search' if model is not None else 'source feature indices and full refresh; native arithmetic only when pinned net supplied; no outer eval or search'),rows=rows)
 
 
 def main():

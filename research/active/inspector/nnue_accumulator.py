@@ -81,6 +81,12 @@ def audit_edge(model, root, child, indices):
 
     Compare both accumulators and all eight PSQT lanes with full refresh;
     caller supplies board objects and exact index provider. No cache timing.
+
+    Evidence scope: INTERNAL CONSISTENCY ONLY. Delta and refresh read the same
+    index provider and wrap mod 2**16, so they agree for any index function,
+    including wrong ones (Claude audit 2026-12-16: four index mutants passed
+    2536/2536 edges). Index correctness evidence lives in
+    test_nnue_index_cpp.py; native correctness only in NATIVE_PARITY.
     """
     states, evidence = {}, {}
     for perspective, king in ((1,'K'),(-1,'k')):

@@ -1,6 +1,16 @@
 """Validate supplied SF16 evaluation receipts and produce a scoped explanation.
 
 This checks arithmetic, not receipt authenticity or native search execution.
+
+Receipt v2 (2026-12-22) adds per-candidate capture provenance, because about
+a fifth of the static evals SF16 search consumes are not that node's
+evaluate() (TT reuse, null-move negation; Claude audit 2026-12-17):
+  capture = {eval_source: FRESH|TT|NULL_NEGATION|EXCLUDED_REUSE,
+             pv_idx: int>=0, root_depth: int>=1, rule50: int == inputs.rule50}
+Fail-closed gates, in order: v1 receipts HOLD (untagged source); any
+non-FRESH endpoint HOLD; differing pv_idx/root_depth HOLD (different search
+schedule); differing optimism HOLD (a scheduling signal, not a move property,
+so it is never allocated as a contribution).
 """
 import argparse
 import json
@@ -20,8 +30,20 @@ def require(ok, label):
         raise ValueError(label)
 
 
+SOURCES = ('FRESH','TT','NULL_NEGATION','EXCLUDED_REUSE')
+
+
+def capture_ok(row):
+    c=row.get('capture')
+    return (isinstance(c,dict) and c.get('eval_source') in SOURCES and
+            type(c.get('pv_idx')) is int and c['pv_idx']>=0 and
+            type(c.get('root_depth')) is int and c['root_depth']>=1 and
+            type(c.get('rule50')) is int and c['rule50']==row['inputs'].get('rule50'))
+
+
 def explain(receipt):
-    require(receipt.get('schema')=='c3x-sf16-outer-pair-v1', 'OUTER_RECEIPT_SCHEMA')
+    schema=receipt.get('schema')
+    require(schema in ('c3x-sf16-outer-pair-v1','c3x-sf16-outer-pair-v2'), 'OUTER_RECEIPT_SCHEMA')
     require(receipt.get('source_commit')==SOURCE and receipt.get('network_sha256')==NETWORK,
             'OUTER_RECEIPT_SOURCE')
     binary=receipt.get('engine_sha256')
@@ -35,6 +57,17 @@ def explain(receipt):
     require(pov in ('white','black') and all(r.get('side_to_move')==pov for r in rows), 'OUTER_RECEIPT_POV')
     require(all(type(r.get('observed_final_internal_value')) is int and isinstance(r.get('inputs'),dict)
                 for r in rows), 'OUTER_RECEIPT_ENDPOINT')
+    if schema=='c3x-sf16-outer-pair-v1':
+        return {'status':'HOLD','reason':'OUTER_RECEIPT_V1_UNTAGGED_SOURCE','moves':names}
+    require(all(capture_ok(r) for r in rows), 'OUTER_RECEIPT_CAPTURE')
+    caps=[r['capture'] for r in rows]
+    if any(c['eval_source']!='FRESH' for c in caps):
+        return {'status':'HOLD','reason':'EVAL_SOURCE_NOT_FRESH','moves':names,
+                'eval_source':[c['eval_source'] for c in caps]}
+    if any(caps[0][k]!=caps[1][k] for k in ('pv_idx','root_depth')):
+        return {'status':'HOLD','reason':'CAPTURE_SCHEDULE_MISMATCH','moves':names}
+    if rows[0]['inputs'].get('optimism')!=rows[1]['inputs'].get('optimism'):
+        return {'status':'HOLD','reason':'OPTIMISM_SCHEDULE_MISMATCH','moves':names}
     result=contrast(rows[0]['inputs'],rows[1]['inputs'],perspective=pov)
     if result['status'] != 'RECONSTRUCTED_ARITHMETIC':
         return {'status':'HOLD','reason':result['reason'],'moves':names}
@@ -43,7 +76,7 @@ def explain(receipt):
         return {'status':'HOLD','reason':'OUTER_RECEIPT_VALUE_MISMATCH','moves':names}
     return {'schema':'c3x-outer-explanation-v1','status':'SUPPLIED_RECEIPT_ARITHMETIC_MATCH',
             'moves':names,'engine_sha256':binary,'network_sha256':NETWORK,
-            'contrast':result,'native_trace_authentication':'UNVERIFIED',
+            'contrast':result,'capture':caps,'native_trace_authentication':'UNVERIFIED',
             'move_selection_causality':'UNVERIFIED'}
 
 
