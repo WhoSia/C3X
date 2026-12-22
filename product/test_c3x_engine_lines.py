@@ -94,9 +94,10 @@ class EngineLineTests(unittest.TestCase):
             source, out = Path(d) / "in.json", Path(d) / "out.json"
             source.write_text(json.dumps(DATA), encoding="utf-8")
             self.assertEqual(main(["--stockfish", os.environ["C3X_STOCKFISH"], "--input-file", str(source), "--hash-mib", "16",
-                                   "--all-rights", "--root-multipv", "3", "--output", str(out)]), 0)
+                                   "--all-rights", "--root-multipv", "3", "--depth-ladder", "1", "--output", str(out)]), 0)
             result = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual(len(result["searches"]), 48)
+            self.assertEqual((len(result["searches"]), len(result["depth_ladder_searches"])), (48, 96))
+            self.assertEqual(result["depth_ladder"]["depths"], [7, 8, 9])
             self.assertEqual({r["bound"] for r in result["searches"]}, {"none"})
 
 

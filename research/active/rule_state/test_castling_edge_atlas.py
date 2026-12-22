@@ -1,6 +1,6 @@
 import unittest
 
-from castling_edge_atlas import build_followup_plan, _shared_order, _shared_order_summary
+from castling_edge_atlas import build_followup_plan, gate_depth_ladder, _shared_order, _shared_order_summary
 from product.c3x_rights_factorial import collect
 
 FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1"
@@ -63,6 +63,59 @@ def make_result(gap_fn, move_fn, *, repeats=1, incomplete_root=None, root_cp_fn=
         "summaries": summaries,
         "searches": [],
     }
+
+
+def ladder(gap_fn, *, noise=5, depths=(15, 16, 17), best="e2e4"):
+    """Results per depth; the root score of e2e4 is its forced score + noise."""
+    out = []
+    for depth in depths:
+        result = make_result(lambda mask, repeat: gap_fn(mask, depth), lambda mask, repeat: best,
+                             root_cp_fn=lambda mask, repeat: gap_fn(mask, depth) + noise)
+        summary = result["summaries"][0]
+        summary["depth_requested"] = depth
+        for cell in summary["cells"]:
+            for row in (*cell["forced"], cell["unrestricted"]):
+                row["depth"] = depth
+        out.append(result)
+    return out
+
+
+class DepthLadderGateTests(unittest.TestCase):
+    def test_reversal_and_shift_beyond_the_band_are_selected(self):
+        gate = gate_depth_ladder(ladder(lambda mask, depth: (-20 if mask & 1 else 20) + (8 if mask & 2 else 0)))
+        self.assertEqual((gate["status"], [n["band_cp"] for n in gate["noise"]]), ("READY", [5, 5, 5]))
+        self.assertEqual({(e["right"], e["evidence"]) for e in gate["selected_edges"]},
+                         {("K", "RESOLVED_REVERSAL"), ("Q", "RESOLVED_SHIFT")})
+        self.assertEqual(gate["selected_edges"][0]["right"], "K")
+
+    def test_sign_flip_inside_the_band_is_rejected_although_the_atlas_selects_it(self):
+        results = ladder(lambda mask, depth: -2 if mask & 1 else 2)
+        self.assertEqual(build_followup_plan(results[1])["followup_plan"]["selected_pairs"][0]["classification"], "GAP_ONLY")
+        gate = gate_depth_ladder(results)
+        self.assertEqual((gate["status"], gate["selected_edges"]), ("NO_RESOLVED_EDGE", []))
+
+    def test_effect_that_changes_sign_with_depth_is_rejected(self):
+        gate = gate_depth_ladder(ladder(lambda mask, depth: (30 if depth == 16 else -30) * (1 if mask & 1 else -1)))
+        self.assertEqual(gate["status"], "NO_RESOLVED_EDGE")
+
+    def test_unmeasured_noise_or_missing_gap_holds(self):
+        strong = lambda mask, depth: -20 if mask & 1 else 20
+        self.assertEqual(gate_depth_ladder(ladder(strong, best="g1f3"))["status"], "HOLD_BAND_UNMEASURED")
+        results = ladder(strong)
+        results[0]["summaries"][0]["cells"][3]["gap_cp"] = None
+        results[0]["summaries"][0]["status"] = "HOLD_INCOMPLETE"
+        gate = gate_depth_ladder(results)
+        self.assertEqual((gate["status"], {e["evidence"] for e in gate["edges"]}), ("HOLD_INCOMPLETE", {"HOLD"}))
+
+    def test_bad_ladders_are_rejected(self):
+        flat = lambda mask, depth: 10
+        for depths, error in (((15, 16), "NEEDS_3"), ((14, 16, 18), "NOT_CONSECUTIVE")):
+            with self.assertRaisesRegex(ValueError, error):
+                gate_depth_ladder(ladder(flat, depths=depths))
+        mixed = ladder(flat)
+        mixed[2]["summaries"][0]["candidates"] = ["d2d4", "e2e4"]
+        with self.assertRaises(ValueError):
+            gate_depth_ladder(mixed)
 
 
 class CastlingEdgeAtlasTests(unittest.TestCase):

@@ -534,6 +534,7 @@ def build_followup_plan(result, *, max_followups=4):
         "followup_plan": {
             "selection_policy": "endpoint contrast plus one informative edge per right, including available top-three ranking changes, then highest-priority remaining contexts",
             "max_single_right_pairs": max_followups,
+            "selection_authority": "SINGLE_DEPTH_UNGATED; spend deep searches only on gate_depth_ladder edges",
             "endpoint_pair_for_deeper_strategy": {"rights_a": "-", "rights_b": "KQkq"},
             "selected_pairs": pairs,
             "next_use": "Run each selected rights_a/rights_b pair through the existing two-world driver with the same FEN and continuation probes; preserve root MultiPV width across worlds and inspect the complete top-three PVs. The top three are an engine-ranked shortlist, not the full legal-move set.",
@@ -553,3 +554,77 @@ def build_followup_plan(result, *, max_followups=4):
             "Selected pairs are follow-up suggestions only; this function performs no engine search.",
         ],
     }
+
+
+LADDER_SCHEMA = "c3x-rights-edge-ladder-v1"
+
+
+def _band(cells, depth, candidates):
+    """Largest |unrestricted - forced| CP for one move in one world: search noise.
+
+    Nothing about the position differs between the two searches, so a gap no
+    larger than this cannot be told from search-path variation.
+    """
+    noise = []
+    for cell in cells.values():
+        root = _root(cell.get("unrestricted"), depth)
+        for candidate, row in zip(candidates, cell["forced"]):
+            if (root and row and root["best_move"] == candidate and row["depth"] == root["depth"]
+                    and type(root["cp"]) is int and type(row["cp"]) is int and row["bound"] == "none"):
+                noise.append(abs(root["cp"] - row["cp"]))
+    return {"band_cp": max(noise) if len(noise) >= 8 else None, "worlds_measured": len(noise)}
+
+
+def gate_depth_ladder(results):
+    """Keep only edges whose forced-gap evidence survives depth and noise.
+
+    results: factorial searches of the same root, pair and width at three or
+    more consecutive depths. Repeats at one depth only confirm determinism with
+    one thread; stability here means agreement across depths. An edge is a
+    RESOLVED_REVERSAL when both forced gaps exceed the band with opposite signs,
+    or a RESOLVED_SHIFT when the change of gap does, with the same sign at every
+    depth. Root best-move switches never qualify alone: MultiPV width moves them.
+    """
+    if not isinstance(results, list) or len(results) < 3:
+        raise ValueError("EDGE_LADDER_NEEDS_3_DEPTHS")
+    items = []
+    for result in results:
+        if not isinstance(result, dict) or result.get("schema") != SEARCH_SCHEMA or not result.get("summaries"):
+            raise ValueError("EDGE_ATLAS_BAD_SEARCH_SCHEMA")
+        items.append(_normalise(result["summaries"][0]))
+    items.sort(key=lambda item: item["depth"])
+    depths = [item["depth"] for item in items]
+    if depths != list(range(depths[0], depths[0] + len(depths))):
+        raise ValueError("EDGE_LADDER_DEPTHS_NOT_CONSECUTIVE")
+    if any(item[key] != items[0][key] for item in items for key in ("candidates", "root_multipv")) or \
+            len({item["base_fen"] for item in items if item["base_fen"]}) != 1:
+        raise ValueError("EDGE_LADDER_MIXED_INPUT")
+    bands = [_band(item["cells"], item["depth"], item["candidates"]) for item in items]
+    complete = all(item["gaps_complete"] and item["actual_depth"] == item["depth"] for item in items)
+    measured = all(band["band_cp"] is not None for band in bands)
+    edges = []
+    for bit, right in enumerate(RIGHTS):
+        for mask in range(16):
+            if mask & (1 << bit):
+                continue
+            pairs = [(item["cells"][mask].get("gap_cp"), item["cells"][mask | 1 << bit].get("gap_cp")) for item in items]
+            label = "HOLD"
+            if complete and measured:
+                beyond = lambda values: (all(abs(v) > band["band_cp"] for v, band in zip(values, bands))
+                                         and len({v > 0 for v in values}) == 1)
+                without, with_right = zip(*pairs)
+                if beyond(without) and beyond(with_right) and without[0] * with_right[0] < 0:
+                    label = "RESOLVED_REVERSAL"
+                elif beyond([b - a for a, b in pairs]):
+                    label = "RESOLVED_SHIFT"
+                else:
+                    label = "UNRESOLVED"
+            edges.append({"right": right, "rights_without": _world(mask), "rights_with": _world(mask | 1 << bit),
+                          "gaps_cp": [list(pair) for pair in pairs], "evidence": label})
+    kept = sorted((e for e in edges if e["evidence"].startswith("RESOLVED")),
+                  key=lambda e: (e["evidence"] != "RESOLVED_REVERSAL", -min(abs(b - a) for a, b in e["gaps_cp"])))
+    return {"schema": LADDER_SCHEMA, "candidate_pair": items[0]["candidates"], "root_multipv": items[0]["root_multipv"],
+            "depths": depths, "noise": bands, "edges": edges, "selected_edges": kept,
+            "status": "HOLD_INCOMPLETE" if not complete else "HOLD_BAND_UNMEASURED" if not measured
+            else "READY" if kept else "NO_RESOLVED_EDGE",
+            "scope": "Selection gate for deeper probes at these depths; not a causal claim and not an estimate of population noise."}

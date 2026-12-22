@@ -425,6 +425,8 @@ def main(argv=None):
     parser.add_argument("--contrast-output", help="Optional state-contrast input for repeat 1; never overwrites")
     parser.add_argument("--all-rights", action="store_true", help="Run all 16 root rights worlds (root-only input, no continuation probes or contrast export)")
     parser.add_argument("--root-multipv", type=int, default=1, help="Root MultiPV width (1-5); forced candidate searches remain single-PV")
+    parser.add_argument("--depth-ladder", type=int, default=0, metavar="N",
+                        help="With --all-rights: also run depths -N..+N and gate edges on noise and depth stability")
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--hash-mib", type=int, default=256)
     args = parser.parse_args(argv)
@@ -447,25 +449,32 @@ def main(argv=None):
         if args.all_rights:
             _, candidates, depth, repeats, probes = _validate(data)
             require(not probes and not args.contrast_output, "FACTORIAL_ROOT_ONLY")
+        require(args.depth_ladder == 0 or (args.all_rights and 1 <= args.depth_ladder <= 4 and depth > args.depth_ladder),
+                "RULE_STATE_DEPTH_LADDER")
         with sessions.session() as (engine, provenance):
             if args.all_rights:
                 import chess
                 import chess.engine
                 from c3x_rights_factorial import collect
-                result = collect(data["fen"], candidates, depth, repeats,
+                run = lambda at: collect(data["fen"], candidates, at, repeats,
                     lambda fen, rights: _board(chess.Board, fen, rights),
                     lambda board, **kw: _run_one(engine, board, lambda d: chess.engine.Limit(depth=d), chess.engine.INFO_ALL, **kw),
                     root_multipv=args.root_multipv)
+                result = run(depth)
                 result["engine_provenance"] = provenance
                 result["search_policy"] = {"fresh_uci_game_each_search": True,
                     "multipv": args.root_multipv, "root_multipv": args.root_multipv,
                     "forced_candidate_multipv": 1, "multipv_width_changes_search_allocation": True,
                     "cross_width_cp_comparison": "NOT_COMPARABLE", "history_scope": "synthetic FEN only"}
                 if __package__:
-                    from .castling_edge_atlas import build_followup_plan
+                    from .castling_edge_atlas import build_followup_plan, gate_depth_ladder
                 else:
-                    from castling_edge_atlas import build_followup_plan
+                    from castling_edge_atlas import build_followup_plan, gate_depth_ladder
                 result["followup_plan"] = build_followup_plan(result)
+                if args.depth_ladder:
+                    others = [run(at) for at in range(depth - args.depth_ladder, depth + args.depth_ladder + 1) if at != depth]
+                    result["depth_ladder"] = gate_depth_ladder([result, *others])
+                    result["depth_ladder_searches"] = [row for other in others for row in other["searches"]]
             else:
                 result = run_experiment(data, engine, provenance, root_multipv=args.root_multipv)
         encoded = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
