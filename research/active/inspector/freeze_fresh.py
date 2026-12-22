@@ -108,7 +108,7 @@ def build17(src, nets, work):
     head = subprocess.run(['git', '-C', str(src), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(['git', '-C', str(src), 'status', '--porcelain', '-uno'], capture_output=True, text=True).stdout
     require(head == SF17 and not dirty, 'SF17_SOURCE')
-    shutil.copytree(Path(src) / 'src', work / 'src')
+    shutil.copytree(src, work, ignore=shutil.ignore_patterns('.git'), dirs_exist_ok=True)
     for name, digest in NETS17.items():
         raw = (Path(nets) / name).read_bytes()
         require(sha(raw) == digest, 'NETWORK17_SHA')
