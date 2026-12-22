@@ -1,0 +1,4 @@
+#!/bin/sh
+# Reject AI attribution trailers (C3X user rule). Enable once per clone:
+#   git config core.hooksPath scripts/git-hooks
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check_commit_identity.py" --message "$1"

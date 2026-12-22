@@ -33,7 +33,8 @@
     "upstream",
     "receipts",
     "evidence",
-    "frozen"
+    "frozen",
+    ".claude"
   ],
   "root_files": [
     "README.md",
@@ -41,7 +42,8 @@
     "GOVERNANCE.md",
     ".gitignore",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "CLAUDE.md"
   ],
   "approved_new_paths": [
     "docs/RESEARCH_INDEX.md",

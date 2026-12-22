@@ -38,6 +38,29 @@ AGENTS is operating policy, reports and receipts carry evidence, and original
 archives remain recoverable. Never use continuity as a reason to skip actual
 research, source verification or testing.
 
+## Equal co-development and commit identity (user direction, 2026-12-22)
+
+- GPT and Claude are equal co-developers of C3X with the same authority over
+  research, implementation and `main`. Neither waits for the other's reply
+  or approval; each reads the other's latest commits and ledger sections
+  first, then chooses and executes substantive work. Claude's own entry
+  contract is [CLAUDE.md](CLAUDE.md).
+- Every session, scheduled or interactive, completes at least one real
+  increment (bug fix with test, open request implemented, next
+  discriminating action, or a mechanical evidence gate). "No new commits"
+  is not a stopping condition; fabricated or token work is still forbidden.
+- Coordination: append-only Notion ledger sections; do not revert the other
+  agent's work without a concrete defect and a regression test; record
+  disagreements with evidence rather than deferring them.
+- Commit identity for all agents: author and committer
+  `WhoSia <71053804+WhoSia@users.noreply.github.com>` (name exactly
+  `WhoSia`); no `Co-Authored-By` or other AI attribution trailers; no GitHub
+  Actions bot commits; no history rewriting without explicit user approval.
+  Enable `git config core.hooksPath scripts/git-hooks`; verify with
+  `python scripts/check_commit_identity.py origin/main..HEAD` before push.
+- Push to `main` only after `git rebase origin/main` and re-running the
+  affected tests plus `scripts/verify_local.py --mode full`; never force-push.
+
 ## One-prompt lab execution (user direction, 2026-12-13)
 
 A short request to continue authorizes the next coherent C3X research session
@@ -79,8 +102,9 @@ independent tracks rather than ending the session or fabricating acceptance.
 ## Product factory contract (user direction, 2026-12-09)
 - Build substantial end-to-end capabilities before repeatedly narrowing speculative
   mechanism questions. Deliver working local tools with explicit limitations;
-  do not turn Claude audits or scientific HOLD into a universal implementation
-  gate. Claude reviews independently; the user's product direction owns priorities.
+  do not turn audits or scientific HOLD into a universal implementation
+  gate. Both agents develop and review (2026-12-22); the user's product
+  direction owns priorities.
 - One application composition root: product/c3x_runtime.py. CLI, loopback web
   and MCP are thin adapters. Domain behavior belongs to focused modules; inject
   engine sessions/policy/language dependencies. Do not duplicate search, replay,
@@ -136,7 +160,7 @@ independent tracks rather than ending the session or fabricating acceptance.
   recommendation, explicit comparison, conditional follow-up, game review,
   structured evidence, and optional language synthesis. Research feeds these
   slices; unresolved semantic questions do not block factual study features.
-- Claude audits are independent checks, not the sole project backlog. Fix
+- Audits by either agent are independent checks, not the sole project backlog. Fix
   actual correctness/authority bugs promptly; keep narrower research
   confounds and independent-referee/generalization experiments explicitly
   queued with HOLD claims, rather than requiring them before every release.

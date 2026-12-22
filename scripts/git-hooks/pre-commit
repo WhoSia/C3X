@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse to commit under any identity other than WhoSia.
+want='WhoSia <71053804+WhoSia@users.noreply.github.com>'
+for v in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  got=$(git var $v | sed 's/ [0-9]* [+-][0-9]*$//')
+  if [ "$got" != "$want" ]; then
+    echo "IDENTITY_VIOLATION: $v is '$got'; expected '$want'" >&2
+    exit 1
+  fi
+done
