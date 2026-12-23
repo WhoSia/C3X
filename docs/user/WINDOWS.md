@@ -38,6 +38,12 @@ $Fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 Global flags (including --stockfish and --output) precede subcommands. Output files are new only; existing files are never overwritten. Use --history-file for known standard-start UCI history. Optional local browser and MCP are documented in the [assistant quickstart](../C3X_039_ASSISTANT_QUICKSTART_20261207.md) and [MCP contract](../C3X_AI_HARNESS.md). Offline study only.
 
+Does a comparison of two moves depend on a castling right? This needs a Stockfish 16 built with `research/active/rule_state/build_castling_engine.py`; a stock engine is refused. About a minute per position. Neither candidate may be a castling move.
+
+```powershell
+& .\.venv\Scripts\python.exe product\c3x_cli.py --stockfish $CastlingEngine castling --fen $Fen --candidate-a e2e4 --candidate-b d2d4
+```
+
 ## Archived contrast evidence (no engine required)
 
 The optional evidence command reads the exact pinned [contrast receipt ZIP](https://drive.google.com/file/d/1MN1OxZMDhs32y2Fcf8RuVwYvqBIFjr0F/view). Save it locally and pass its path explicitly; C3X neither downloads it nor executes its contents. The ZIP SHA-256 and embedded result SHA-256 must match the source catalog. No cloud API, Stockfish, or chess package is needed for this command.
