@@ -13,8 +13,8 @@ search can refuse:
             R stands, and if forbidding P makes R unnecessary: with both
             forbidden most of the gap is back.
 On 252 fresh comparisons with a named move they held in 31%, 29% and 15%, equal
-bans on random moves in 4%, 4% and 1% (WHY_STRONG_20261224). `why` says the
-first two. STOPS lacks a check against solved endings and stays out. The
+bans on random moves in 4%, 4% and 1% (WHY_STRONG_20261224). Stockfish 17.1
+confirmed 43 of 52 and 33 of 40 of the first two, and `why` says those. STOPS lacks a check against solved endings and stays out. The
 second-best move after the pass closes the gap about half as often as T, so T
 is told as an example of what follows, not as the reason.
 

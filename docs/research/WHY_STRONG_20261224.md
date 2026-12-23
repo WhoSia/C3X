@@ -64,6 +64,25 @@ On 12 of the 252 pairs the product gave the same answers as the experiment, in
   that R merely left standing.
 - 99 of 252 have none of the three, 119 none of the two that are told.
 
+## Asked again in Stockfish 17.1
+
+[why_strong_171.py](../../research/active/rule_state/why_strong_171.py), rules
+pushed in 8a1fbae2 before any search of these pairs with 17.1. A kind that 17.1
+did not confirm would have left `why` again. 17.1 judges SF16's own statement
+with the same moves. Of the 133 pairs it prefers the same move in 90, the
+opposite one in none, and sees no clear difference in 43; R explains the gap in
+78 of the 90. `bench` 2,030,154 for the patched and the unpatched engine, 2 of
+270 clock placebos named, five pairs repeated identically.
+
+| Statement | Holds in 17.1 | Its random control | Difference, 97.5% | Verdict |
+|---|---|---|---|---|
+| WINS | 43 of 52, 83% [69, 94] | 1 | +81 points [67, 92] | TRANSFERS |
+| THREATENS | 33 of 40, 82% [68, 95] | 1 | +80 [65, 92] | TRANSFERS |
+
+Both stay. About one statement in six is SF16's alone, even where both engines
+agree on the move and its reason. Result file SHA-256
+a8d1366ca7b5a646a8304aea39bf0661c233f294f3b27fb14d2aa12cce0ae5ad.
+
 ## Limits
 
 - The other 47% still end at the name of a move.
@@ -71,7 +90,7 @@ On 12 of the 252 pairs the product gave the same answers as the experiment, in
   can be compensated.
 - The threat is found by letting the opponent pass, so a check or an answer to a
   check has none.
-- SF16, depths 12 to 15, no game history; not asked again in a second engine.
+- Depths 12 to 15, no game history, two versions of one program family.
 - Eight exposed pairs were used for timing before the rules were committed; they
   are in no count.
 
