@@ -31,6 +31,7 @@
 | Native driver repair and edge ladder | [Engine-default startup, stale bounds, noise and depth gate for castling-rights edges](research/NATIVE_DRIVER_REPAIR_AND_EDGE_LADDER_20261223.md) |
 | Channel interventions against a noise floor | [315 roots, unit, negated and borrowed doses: 12-07 counts not distinguishable, excess follows dose size](research/CHANNEL_FLIP_FLOOR_20261223.md) |
 | Castling-decision ladder | [40 real castling positions with a clock placebo: 47/832 edges pass, 0/416 placebo](research/CASTLING_DECISION_LADDER_20261223.md) |
+| Castling mechanism | [Right kept but castling move blocked: 6.5% of the shift remains; hash-key rerouting excluded as main cause](research/CASTLING_MECHANISM_20261223.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 
