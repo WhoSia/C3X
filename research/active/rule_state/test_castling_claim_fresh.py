@@ -1,4 +1,7 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import castling_claim_fresh as F
 import c3x_castling_claim as K
@@ -48,6 +51,15 @@ class FreshTests(unittest.TestCase):
     def test_group_counts(self):
         g = F.analyze(rows(), OK)["groups"]["FIRST_NOW"]
         self.assertEqual((g["rights"], g["resolved"], g["supported"]), (60, 30, 30))
+
+    def test_checkpoint_skips_a_torn_line_and_refuses_another_engine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "c.jsonl"
+            self.assertEqual(F.resume(path, "e"), {})
+            path.write_text(json.dumps({"engine": "e", "case": "a", "repeat": 1, "row": {"x": 1}}) + '\n{"engine": "e", "ca')
+            self.assertEqual(F.resume(path, "e"), {("a", 1): {"x": 1}})
+            with self.assertRaisesRegex(ValueError, "CHECKPOINT_ENGINE"):
+                F.resume(path, "other")
 
     def test_wrong_right(self):
         self.assertEqual([F.wrong_right("KQkq", r) for r in "KQkq"], list("QKqk"))

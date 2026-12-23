@@ -55,6 +55,7 @@ import io
 import json
 import random
 import sys
+import threading
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -181,12 +182,27 @@ def analyze(rows, gates):
                            "resolved": count(g, lambda e: resolved(e.get("evidence", ""))), "supported": count(g, lambda e: e["status"] == "SUPPORTED")} for g in GROUPS}}
 
 
+def resume(path, digest):
+    """Finished rows by (case, repeat); a torn last line is run again."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else ():
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if item["engine"] != digest:
+            raise ValueError("CHECKPOINT_ENGINE")
+        out[item["case"], item["repeat"]] = item["row"]
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("twic", "engine"):
         p.add_argument(name, type=Path)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--jobs", type=int, default=2)
+    p.add_argument("--checkpoint", type=Path, help="JSON lines; private, holds positions")
     a = p.parse_args()
     import re
     import subprocess
@@ -204,15 +220,26 @@ def main():
         raise ValueError("ENGINE_GATE")
     make = K.sessions(a.engine, evaluation_profile("engine-default", threads=1, hash_mib=64))
 
-    def one(root):
-        r = run(make, root)
+    # Finished positions survive an interrupted run; a file belongs to one engine.
+    digest = hashlib.sha256(a.engine.read_bytes()).hexdigest()
+    saved = resume(a.checkpoint, digest) if a.checkpoint else {}
+    lock = threading.Lock()
+
+    def one(job):
+        root, repeat = job
+        if (root["case"], repeat) in saved:
+            return saved[root["case"], repeat]
+        r = json.loads(json.dumps(run(make, root)))
+        if a.checkpoint:
+            with lock, a.checkpoint.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"engine": digest, "case": root["case"], "repeat": repeat, "row": r}) + "\n")
         print("DONE", root["case"][:8], root["group"], r["status"], flush=True)
         return r
     with ThreadPoolExecutor(a.jobs) as pool:
-        rows = list(pool.map(one, roots))
-        again = list(pool.map(one, roots[:5]))
+        rows = list(pool.map(one, [(r, 0) for r in roots]))
+        again = list(pool.map(one, [(r, 1) for r in roots[:5]]))
     gates["G3"] = {"mismatched": sum(x != y for x, y in zip(rows, again)), "pass": rows[:5] == again}
-    result = {"schema": "c3x-castling-claim-fresh-v1", "engine_sha256": hashlib.sha256(a.engine.read_bytes()).hexdigest(), **analyze(rows, gates)}
+    result = {"schema": "c3x-castling-claim-fresh-v1", "engine_sha256": digest, **analyze(rows, gates)}
     with a.output.open("x", encoding="utf-8") as f:
         json.dump({**result, "rows": rows}, f, indent=1, sort_keys=True); f.write("\n")
     print(json.dumps(result, indent=1))
