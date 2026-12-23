@@ -47,8 +47,8 @@ position bootstrap.
 - Steps that change nothing but colour (5099 steps, no mobility, defence or
   distance change), no regression: bishop − knight -3.6 [-4.1, -3.0].
 - By pieces on the board, bishop − knight: 29–32 -5.2, 25–28 -5.2, 21–24 -5.5,
-  17–20 -3.5, at most 16 -0.4 [-3.7, 3.2]. Textbooks expect the largest cost in
-  endgames. Tested next on new positions, with search.
+  17–20 -3.5, at most 16 -0.4 [-3.7, 3.2]. Withdrawn as a null: a larger cohort
+  gives -3.1 [-3.9, -2.3] ([search test](BISHOP_COLOUR_SEARCH_20261223.md)).
 - Whether the pawn is blocked after the step makes no visible difference.
 
 ## Consequences
