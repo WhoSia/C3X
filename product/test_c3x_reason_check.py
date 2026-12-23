@@ -1,0 +1,130 @@
+import contextlib
+import os
+import unittest
+
+import chess
+
+import c3x_bishop_colour as B
+import c3x_reason_check as R
+
+BANDS = [10] * 4
+flat = lambda v: [v] * 4
+
+
+class JudgeTests(unittest.TestCase):
+    def status(self, full, blocked, bands=BANDS):
+        return R.judge(full, blocked, bands)["status"]
+
+    def test_labels(self):
+        self.assertEqual(self.status(flat(100), flat(40)), "EXPLAINS")
+        self.assertEqual(self.status(flat(100), flat(-30)), "EXPLAINS")
+        self.assertEqual(self.status(flat(100), flat(70)), "CONTRIBUTES")
+        self.assertEqual(self.status(flat(100), flat(95)), "NO_RESOLVED_EFFECT")
+
+    def test_a_block_that_widens_the_gap_is_no_reason(self):
+        self.assertEqual(self.status(flat(100), flat(200)), "NO_RESOLVED_EFFECT")
+
+    def test_one_depth_within_noise_is_enough_to_withhold(self):
+        self.assertEqual(self.status([100, 100, 10, 100], flat(0)), "NOT_SEPARATED")
+        self.assertEqual(self.status(flat(100), [0, 0, 95, 0]), "NO_RESOLVED_EFFECT")
+
+    def test_missing_scores_hold(self):
+        for args in ((flat(100), [None, 0, 0, 0]), ([None] + [100] * 3, flat(0)), (flat(100), flat(0), [None] + [10] * 3)):
+            self.assertEqual(self.status(*args), "HOLD_INCOMPLETE")
+
+
+class ProposalTests(unittest.TestCase):
+    def test_codes(self):
+        b = chess.Board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+        self.assertEqual([R.code(b, chess.Move.from_uci(m)) for m in ("e1g1", "e1c1", "a1a8")], ["wKe1h1", "wKe1a1", "wRa1a8"])
+        b.turn = chess.BLACK
+        self.assertEqual(R.code(b, chess.Move.from_uci("e8g8")), "bKe8h8")
+        self.assertEqual(R.pushes(chess.BLACK, chess.C5), ["bPc6c5", "bPc7c5"])
+        self.assertEqual(R.pushes(chess.WHITE, chess.D5), ["wPd4d5"])
+
+    def test_families_from_two_lines(self):
+        b = chess.Board("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3")
+        out = R.proposals(b, ["g8f6", "e1g1", "f8c5"], ["f7f6", "d2d4", "e5d4"])
+        self.assertEqual({k: v["san"] for k, v in out.items()}, {"CASTLING": "O-O", "FOLLOW_UP": "Bc5", "REPLY": "d4", "BREAK": "d4"})
+        self.assertEqual(out["REPLY"]["moves"], ["wPd3d4", "wPd2d4"])
+        # A push that touches no enemy pawn is not a break; captures are not either.
+        self.assertNotIn("BREAK", R.proposals(b, ["g8f6"], ["f7f6", "a2a3", "a7a6"]))
+        with self.assertRaisesRegex(ValueError, "ILLEGAL"):
+            R.proposals(b, ["e2e4"], ["f7f6"])
+
+
+class CheckTests(unittest.TestCase):
+    """Fake engine: f6 is worse by 100, all of it through White's d4."""
+    FEN = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+
+    def run_check(self, pair, worse=-100):
+        calls = []
+
+        @contextlib.contextmanager
+        def make(moves=()):
+            calls.append(tuple(moves))
+            yield tuple(moves), {"fake": True}
+
+        def observe(engine, fen, moves, depth):
+            score = {"g8f6": 0, "f7f6": 0 if "wPd2d4" in engine else worse}
+            best = max((m.uci() for m in moves), key=score.get)
+            line = {"g8f6": ["g8f6", "e1g1", "f8c5"], "f7f6": ["f7f6", "d2d4", "e5d4"]}[best]
+            return {"cp": score[best], "best": best, "exact": True, "pv": line}
+        old, R.observe = R.observe, observe
+        try:
+            return R.check(make, self.FEN, pair), calls
+        finally:
+            R.observe = old
+
+    def test_only_the_responsible_move_is_named_in_either_order(self):
+        for pair in (["g8f6", "f7f6"], ["f7f6", "g8f6"]):
+            report, calls = self.run_check(pair)
+            self.assertEqual((report["better"], report["status"]), ("g8f6", "SEPARATED"))
+            self.assertEqual({k: v["status"] for k, v in report["reasons"].items()},
+                             {"REPLY": "EXPLAINS", "BREAK": "EXPLAINS", "FOLLOW_UP": "NO_RESOLVED_EFFECT", "CASTLING": "NO_RESOLVED_EFFECT"})
+            self.assertEqual(len(calls), 4)  # unblocked once, then each distinct option once
+        text = R.markdown(report)
+        self.assertEqual(text.count("d4"), 1)
+        self.assertIn("+100cp에서 +0cp", text)
+
+    def test_equal_moves_get_no_invented_reason(self):
+        report, calls = self.run_check(["g8f6", "f7f6"], worse=0)
+        self.assertEqual((report["status"], report["reasons"], len(calls)), ("NOT_SEPARATED", {}, 1))
+        self.assertIn("만들어 내지 않습니다", R.markdown(report))
+
+
+class BishopTests(unittest.TestCase):
+    FEN = "4k3/pp3ppp/8/8/8/3P4/PB3PPP/4K3 w - - 0 1"
+
+    def rows(self, pair, gain):
+        # Boards come as bishop, knight, rook for the first and second move.
+        return B.check(None, self.FEN, pair, values=lambda exe, boards: [0, -gain, 0, 0, 0, 0])
+
+    def test_sign_threshold_and_direction(self):
+        # g2g3 puts a pawn on the dark bishop's colour, h2h3 takes one off it.
+        self.assertEqual([r["same_colour_pawns"] for r in self.rows(["h2h3", "g2g3"], 9)], [[1, 3]])
+        self.assertEqual((self.rows(["h2h3", "g2g3"], 9)[0]["status"], self.rows(["h2h3", "g2g3"], 9)[0]["favours"]), ("CONFIRMED", "h2h3"))
+        self.assertEqual(self.rows(["h2h3", "g2g3"], 4)[0]["status"], "WITHHELD_NOT_CONFIRMED")
+        self.assertEqual(self.rows(["h2h3", "g2g3"], -9)[0]["status"], "WITHHELD_NOT_CONFIRMED")
+
+    def test_blocked_diagonal_and_equal_colour_are_not_colour_claims(self):
+        self.assertEqual(self.rows(["d3d4", "h2h3"], 99)[0]["status"], "WITHHELD_GEOMETRY_DIFFERS")
+        self.assertEqual(self.rows(["e1d1", "f2f4"], 99), [])
+        self.assertEqual(self.rows(["b2c3", "h2h3"], 99), [])
+
+
+class NativeTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("C3X_STOCKFISH"), "C3X_STOCKFISH unset: HOLD")
+    def test_stock_engine_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "CANNOT_BLOCK"):
+            R.run(os.environ["C3X_STOCKFISH"], CheckTests.FEN, ["g8f6", "f7f6"])
+
+    @unittest.skipUnless(os.environ.get("C3X_CASTLING_ENGINE"), "C3X_CASTLING_ENGINE unset: HOLD")
+    def test_built_engine_end_to_end(self):
+        report = R.run(os.environ["C3X_CASTLING_ENGINE"], CheckTests.FEN, ["f7f6", "g8f6"], (8, 9, 10))
+        self.assertTrue(report["capability"]["pass"])
+        self.assertEqual(report["better"], "g8f6")
+
+
+if __name__ == "__main__":
+    unittest.main()
