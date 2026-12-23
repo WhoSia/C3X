@@ -26,7 +26,7 @@ def verify(args):
     run("repository placement", [py, "scripts/check_repository.py"])
     run("CLI adapter fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_cli.py", "-v"])
     run("Archived evidence fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_evidence*.py", "-v"])
-    run("Castling-rights edge-atlas tests", [py, "-m", "unittest", "discover", "-s", "research/active/rule_state", "-p", "test_castling_edge_atlas.py", "-v"])
+    run("Castling-rights edge-atlas tests", [py, "-m", "unittest", "discover", "-s", "research/active/rule_state", "-p", "test_castling_*.py", "-v"])
     result = json.loads(run("rule-only CLI process", cli + ["legal", "--fen", FEN], capture=True))
     moves = result.get("legal_moves")
     if not isinstance(moves, list) or len(moves) != 20 or "e2e4" not in {m["uci"] for m in moves}:

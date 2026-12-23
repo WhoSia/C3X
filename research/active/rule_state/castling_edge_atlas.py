@@ -575,6 +575,16 @@ def _band(cells, depth, candidates):
     return {"band_cp": max(noise) if len(noise) >= 8 else None, "worlds_measured": len(noise)}
 
 
+def edge_evidence(pairs, bands):
+    """Label (gap without, gap with) per depth against the band per depth."""
+    beyond = lambda values: (all(abs(v) > band["band_cp"] for v, band in zip(values, bands))
+                             and len({v > 0 for v in values}) == 1)
+    without, with_right = zip(*pairs)
+    if beyond(without) and beyond(with_right) and without[0] * with_right[0] < 0:
+        return "RESOLVED_REVERSAL"
+    return "RESOLVED_SHIFT" if beyond([b - a for a, b in pairs]) else "UNRESOLVED"
+
+
 def gate_depth_ladder(results):
     """Keep only edges whose forced-gap evidence survives depth and noise.
 
@@ -608,17 +618,7 @@ def gate_depth_ladder(results):
             if mask & (1 << bit):
                 continue
             pairs = [(item["cells"][mask].get("gap_cp"), item["cells"][mask | 1 << bit].get("gap_cp")) for item in items]
-            label = "HOLD"
-            if complete and measured:
-                beyond = lambda values: (all(abs(v) > band["band_cp"] for v, band in zip(values, bands))
-                                         and len({v > 0 for v in values}) == 1)
-                without, with_right = zip(*pairs)
-                if beyond(without) and beyond(with_right) and without[0] * with_right[0] < 0:
-                    label = "RESOLVED_REVERSAL"
-                elif beyond([b - a for a, b in pairs]):
-                    label = "RESOLVED_SHIFT"
-                else:
-                    label = "UNRESOLVED"
+            label = edge_evidence(pairs, bands) if complete and measured else "HOLD"
             edges.append({"right": right, "rights_without": _world(mask), "rights_with": _world(mask | 1 << bit),
                           "gaps_cp": [list(pair) for pair in pairs], "evidence": label})
     kept = sorted((e for e in edges if e["evidence"].startswith("RESOLVED")),
