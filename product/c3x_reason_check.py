@@ -92,7 +92,11 @@ LATER = (("LATER_REPLY", "worse", (3, 5)), ("LATER_FOLLOW", "better", (4, 6)))
 
 
 def later(board, better, worse):
-    """{(family, ply): option}: the same side's next moves deeper in each line."""
+    """{(family, ply): option}: the same side's next moves deeper in each line.
+
+    Not used by check(): the gain in middlegames is not shown yet
+    (LATER_MOVES_20261223).
+    """
     import chess
     out = {}
     for family, name, plies in LATER:
