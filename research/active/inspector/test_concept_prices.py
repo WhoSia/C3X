@@ -71,6 +71,15 @@ class ScreenTests(unittest.TestCase):
                 r["facts"]["SEVENTH"] = 0
         self.assertEqual(C.analyze(data, self.GATES, 50)["concepts"]["R:SEVENTH"]["status"], "HOLD")
 
+    def test_fake_concept_gate_of_the_second_pair(self):
+        good = {"C": cohort({}, 5, 200), "D": cohort({}, 6, 200)}
+        self.assertTrue(C.analyze(good, self.GATES, 100, 2)["gates"]["G3"]["pass"])
+        for r in good["D"]:
+            r["value"] += 15 * r["fake"]
+        out = C.analyze(good, self.GATES, 100, 2)
+        self.assertFalse(out["gates"]["G3"]["pass"])
+        self.assertEqual({v["status"] for v in out["concepts"].values()}, {"HOLD"})
+
     def test_there_are_24_hypotheses(self):
         self.assertEqual(sum(map(len, C.SIGNS.values())), 24)
 

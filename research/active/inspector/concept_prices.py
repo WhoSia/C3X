@@ -53,6 +53,16 @@ Program target: at least five PRICED concepts from at least three families
 would justify naming priced concepts in commentary. Descriptive: the part of
 each effect that comes from the linear piece-square output.
 
+Second pair of cohorts (added 2026-12-23 after the first run, before any
+evaluation of these positions). The first run is HOLD: G3 asked for a 99.8%
+interval inside (-3, 3), which the sample size cannot give (intervals of +-7
+around estimates near 0). That was a design error; its numbers were seen. With
+--pair 2, G3 is: the 99.8% interval of FAKE contains 0 in all ten fits. The
+cohorts are C: Capablanca, Alekhine, Fischer, Tal, Keres, Lasker, and D:
+Spassky, Bronstein, Rubinstein, Nimzowitsch, Marshall, Tarrasch, Tartakower,
+Spielmann, Stein, without any game of A and B, 8000 positions each. Labels, signs, margin,
+intervals and support are unchanged. Verdicts come from C and D alone.
+
 Scope: static network, correlation within square across real positions; a
 concept can stand for something that goes with it. Not search, not advice, not
 a neuron. An average price is no reason in one position (CLAUDE.md).
@@ -74,6 +84,8 @@ from nnue_stacks import forward
 
 SEED, POSITIONS, DRAWS, LEAST = "C3X-concept-prices-20261223", 4000, 2000, 100
 COHORTS = {"A": ("Botvinnik", "Smyslov", "Euwe", "Geller", "Schlechter"), "B": ("Najdorf", "Petrosian", "Korchnoi", "Larsen", "Bogoljubow", "Bernstein")}
+PAIR2 = {"C": ("Capablanca", "Alekhine", "Fischer", "Tal", "Keres", "Lasker"),
+         "D": ("Spassky", "Bronstein", "Rubinstein", "Nimzowitsch", "Marshall", "Tarrasch", "Tartakower", "Spielmann", "Stein")}
 SIGNS = {"N": {"OUTPOST": 1, "MOBILITY": 1, "KING_NEAR": 1, "PAWN_ATTACKED": -1, "LOOSE": -1},
          "B": {"SAME_COLOUR": -1, "MOBILITY": 1, "PAIR": 1, "LOOSE": -1},
          "R": {"OPEN_FILE": 1, "HALF_OPEN": 1, "SEVENTH": 1, "CONNECTED": 1, "MOBILITY": 1, "LOOSE": -1},
@@ -215,21 +227,22 @@ def label(sign, a, b):
     return "PRICED" if x == y == sign else "AGAINST" if x == y == -sign else "NOT_SHOWN"
 
 
-def analyze(data, gates, draws=DRAWS):
+def analyze(data, gates, draws=DRAWS, pair=1):
+    first, second = data
     level = 1 - .05 / 24
     fits = {c: {t: fit([r for r in rows if r["kind"] == t], "value", draws, level) for t in SIGNS} for c, rows in data.items()}
-    linear = {t: fit([r for r in data["A"] if r["kind"] == t], "psqt", 0, level) for t in SIGNS}
+    linear = {t: fit([r for r in data[first] if r["kind"] == t], "psqt", 0, level) for t in SIGNS}
     fakes = {f"{c}{t}": fits[c][t]["FAKE"] for c in data for t in SIGNS}
-    gates = {**gates, "G3": {"fake": fakes, "pass": all(-3 < e["low"] and e["high"] < 3 for e in fakes.values())}}
+    gates = {**gates, "G3": {"fake": fakes, "pass": all(-3 < e["low"] and e["high"] < 3 if pair == 1 else e["low"] < 0 < e["high"] for e in fakes.values())}}
     table = {}
     for t, signs in SIGNS.items():
         for name, sign in signs.items():
             has = [min(sum(r["facts"][name] == v for r in data[c] if r["kind"] == t) for v in (0, 1)) for c in data] if name not in COUNTS else [LEAST]
             a, b = (fits[c][t][name] for c in data)
-            table[f"{t}:{name}"] = {"A": a, "B": b, "linear_part_A": linear[t][name]["cp"], "least_support": min(has), "textbook": sign,
+            table[f"{t}:{name}"] = {first: a, second: b, "linear_part": linear[t][name]["cp"], "least_support": min(has), "textbook": sign,
                                     "status": "HOLD" if min(has) < LEAST or not all(g["pass"] for g in gates.values()) else label(sign, a, b)}
     return {"gates": gates, "concepts": table, "rows": {c: len(r) for c, r in data.items()},
-            "mean_value": {t: float(np.mean([r["value"] for r in data["A"] if r["kind"] == t])) for t in SIGNS}}
+            "mean_value": {t: float(np.mean([r["value"] for r in data[first] if r["kind"] == t])) for t in SIGNS}}
 
 
 def main():
@@ -237,14 +250,15 @@ def main():
     p.add_argument("source", type=Path)
     p.add_argument("net", type=Path)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--pair", type=int, choices=(1, 2), default=1)
     a = p.parse_args()
     import chess
     import chess.pgn
     raw = a.net.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == NETWORK, "NETWORK_SHA")
     net, data, seen, checked, wrong = Network(raw), {}, set(), 0, 0
-    for cohort, files in COHORTS.items():
-        found = {}
+    for cohort, files in {**COHORTS, **(PAIR2 if a.pair == 2 else {})}.items():
+        found, skip = {}, a.pair == 2 and cohort in COHORTS
         for name in files:
             with (a.source / "PgnMentor" / f"{name}.pgn").open(encoding="latin-1") as f:
                 while (g := chess.pgn.read_game(f)) is not None:
@@ -252,7 +266,9 @@ def main():
                     if not g.errors and "FEN" not in g.headers and len(moves) >= 40 and " ".join(moves) not in seen:
                         found[" ".join(moves)] = moves
         seen |= set(found)
-        rows, used = [], 0
+        if skip:
+            continue
+        rows, used, wanted = [], 0, POSITIONS * a.pair
         for key, moves in sorted((hashlib.sha256(f"{SEED}|{t}".encode()).hexdigest(), m) for t, m in found.items()):
             board = chess.Board()
             for m in moves[:16 + int(key, 16) % (len(moves) - 16)]:
@@ -269,17 +285,17 @@ def main():
                 checked += 1; wrong += abs(want - value) > 1e-9
             rows += new
             used += 1
-            if used == POSITIONS:
+            if used == wanted:
                 break
-        require(used == POSITIONS, "COHORT")
+        require(used == wanted, "COHORT")
         data[cohort] = rows
     gates = {"G1": {"pass": True}, "G2": {"boards": checked, "wrong": wrong, "pass": checked == 200 and wrong == 0}}
-    result = {"schema": "c3x-concept-prices-v1", "network_sha256": NETWORK, **analyze(data, gates)}
+    result = {"schema": "c3x-concept-prices-v1", "network_sha256": NETWORK, "pair": a.pair, **analyze(data, gates, DRAWS, a.pair)}
     with a.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=1); f.write("\n")
     print(json.dumps({k: v for k, v in result.items() if k != "gates"}, indent=0)[:200])
     for k, v in result["concepts"].items():
-        print(f"{k:18s} {v['status']:10s}", *(f"{v[c]['cp']:+7.1f} [{v[c]['low']:+.1f},{v[c]['high']:+.1f}]" for c in "AB"), f"linear {v['linear_part_A']:+.1f} n>={v['least_support']}")
+        print(f"{k:18s} {v['status']:10s}", *(f"{v[c]['cp']:+7.1f} [{v[c]['low']:+.1f},{v[c]['high']:+.1f}]" for c in data), f"linear {v['linear_part']:+.1f} n>={v['least_support']}")
     print(result["gates"], result["mean_value"], result["rows"])
 
 
