@@ -42,7 +42,7 @@ import hashlib
 import json
 import re
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import chess
@@ -156,7 +156,8 @@ def main():
         again = list(pool.map(lambda x: engine_side(make, x), jobs[:10]))
     gates["repeat"] = {"pass": rows[:10] == again}
     print("searched", flush=True)
-    rows = [truth_side(r) for r in rows]
+    with ProcessPoolExecutor(2) as pool:
+        rows = list(pool.map(truth_side, rows))
     result = {"schema": "c3x-kpk-reasons-v1", **analyze(rows, gates)}
     with a.output.open("x", encoding="utf-8") as f:
         json.dump({**result, "rows": rows}, f, indent=1)
