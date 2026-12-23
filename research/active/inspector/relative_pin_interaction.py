@@ -41,6 +41,8 @@ def cases(root,key):
         if p.piece_type not in (chess.PAWN,chess.KNIGHT,chess.BISHOP,chess.ROOK):
             continue
         for queen in root.pieces(chess.QUEEN,p.color):
+            if chess.between(victim,queen) & root.occupied:
+                continue  # another blocker would make the alleged pin false
             for origin,a in root.piece_map().items():
                 if a.color!=p.color and a.piece_type in (chess.ROOK,chess.BISHOP,chess.QUEEN):
                     tasks.append((victim,queen,origin))
