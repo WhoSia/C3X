@@ -71,8 +71,9 @@ class FreshTests(unittest.TestCase):
         a, b = F.select(games, set(), 1), F.select(games[::-1], set(), 1)
         self.assertEqual(a, b)
         self.assertEqual([r["group"] for r in a], list(F.GROUPS))
-        first = next(g for g in games if F.position(g, "FIRST_NOW") == a[0]["fen"])
-        self.assertNotIn(a[0]["fen"], [r["fen"] for r in F.select(games, {" ".join(first)}, 1)])
+        # Games that differ only after the position share it, so all are excluded.
+        used = {" ".join(g) for g in games if F.position(g, "FIRST_NOW") == a[0]["fen"]}
+        self.assertNotIn(a[0]["fen"], [r["fen"] for r in F.select(games, used, 1)])
 
 
 if __name__ == "__main__":
