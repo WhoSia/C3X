@@ -22,6 +22,13 @@ class BreadthTests(unittest.TestCase):
             found = problems(text, TARGETS)
             self.assertTrue(any(message in f for f in found), (message, found))
 
+    def test_rejects_a_table_cut_by_a_blank_line(self):
+        cut = state().replace("| 2026-12-23 | u3", "\n| 2026-12-23 | u3")
+        self.assertEqual(problems(cut, TARGETS), ["blank line inside the table of: Unit log"])
+
+    def test_two_tables_in_one_section_are_fine(self):
+        self.assertEqual(problems(state(pad="\n| A |\n|---|\n| 1 |\n\n| B |\n|---|\n| 2 |\n"), TARGETS), [])
+
     def test_old_units_leave_the_window(self):
         self.assertEqual(problems(state(topics=("a", "a", "a", "b", "c", "d", "e", "f")), TARGETS), [])
 

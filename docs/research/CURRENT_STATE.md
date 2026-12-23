@@ -62,11 +62,9 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Prevented reply](PREVENTED_REPLY_20261223.md) | Chess concepts | prevention | "after Nf6 the same d4 costs White 70 cp", or "cannot be played" |
 | 2026-12-23 | [Exact endings](KPK_TRUTH_20261223.md) | Chess concepts | endgames | in king and pawn endings a named reason ("this only draws because of that reply") was right 137 times of 138 |
 | 2026-12-23 | [Later moves](LATER_MOVES_20261223.md) | Product | reasons | none yet; right in pawn endings, inconclusive in middlegames |
-
 | 2026-12-23 | [Absolute pin microstructure](PIN_MICROSTRUCTURE_20261223.md) | Mechanistic features | pin | pinned pieces may be immobile or retain moves along the ray; static and search contrasts are exploratory |
 | 2026-12-23 | [Relative pin and channel swaps](RELATIVE_PIN_INTERACTION_20261223.md) | Circuits | pin | no verified pin-specific channels; a queen behind a piece is not an absolute king pin |
 | 2026-12-23 | [Doubled pawn interaction](PAWN_PAIR_INTERACTION_20261223.md) | Mechanistic features | pawn structure | no isolated new doubling price; a non-doubling control is positive |
-
 
 ## Closed or parked
 

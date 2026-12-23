@@ -3,6 +3,7 @@
 Reads docs/research/CURRENT_STATE.md and PROGRAM_TARGETS.md. Fails when
   - the state exceeds MAX_BYTES (it is a handoff, not a chronicle);
   - a program target has no row in the breadth map, or no date;
+  - a blank line splits a table (the rows after it no longer render);
   - one topic fills more than PER_TOPIC of the last WINDOW units;
   - a unit does not say what a learner can read because of it ("none" is
     allowed, silence is not).
@@ -25,8 +26,14 @@ def table(text, heading):
     return [[c.strip() for c in x.strip().strip("|").split("|")] for x in lines[2:]]
 
 
+def split_table(text):
+    """Headings of sections whose table rows are interrupted by blank lines."""
+    parts = re.split(r"^## (.*)$", text, flags=re.M)[1:]
+    return [h for h, body in zip(parts[::2], parts[1::2]) if re.search(r"^\|.*\n(?:[ \t]*\n)+\|(?!.*\n\|[ :|-]+\n)", body, flags=re.M)]
+
+
 def problems(state, targets):
-    out = []
+    out = [f"blank line inside the table of: {h}" for h in split_table(state)]
     if len(state.encode("utf-8")) > MAX_BYTES:
         out.append(f"CURRENT_STATE is {len(state.encode('utf-8'))} bytes, limit {MAX_BYTES}: move detail to reports")
     rows = {r[0]: r for r in table(state, "Breadth map")}
