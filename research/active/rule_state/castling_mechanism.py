@@ -55,7 +55,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "product"), str(ROOT / "research/active/inspector")]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT), str(ROOT / "product"), str(ROOT / "research/active/inspector")]
 from castling_edge_atlas import edge_evidence
 
 DEPTHS, UPTO, FAR = (14, 15, 16, 17, 18), (2, 4, 6, 8), 999
