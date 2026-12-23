@@ -109,6 +109,8 @@ class StdioTests(unittest.TestCase):
                     tools = await session.list_tools()
                     self.assertEqual({t.name for t in tools.tools},
                                      {"legal_moves","tell_game","why_better", "analyze_position", "probe_reply", "compare_moves", "study_game", "study_plan"})
+                    from c3x_mcp import DEFAULT_TOOLS
+                    self.assertEqual({t.name for t in tools.tools}, DEFAULT_TOOLS)
                     result = await session.call_tool("legal_moves", {"fen": chess.STARTING_FEN})
                     self.assertFalse(result.isError)
                     self.assertEqual(len(result.structuredContent["legal_moves"]), 20)

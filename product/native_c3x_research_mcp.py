@@ -8,6 +8,7 @@ import chess
 from mcp import ClientSession,StdioServerParameters
 from mcp.client.stdio import stdio_client
 from native_c3x_mcp_diagnostic import B5,QC3,replay
+from c3x_mcp import DEFAULT_TOOLS,RESEARCH_TOOLS
 from c3x_policy_effect_bounds import effect_bounds,difference,coverage
 from c3x_effect_trajectory import trajectory
 
@@ -18,11 +19,11 @@ async def run(args):
     async with stdio_client(StdioServerParameters(command=sys.executable,args=base)) as (r,w):
         async with ClientSession(r,w) as s:
             await s.initialize()
-            assert {t.name for t in (await s.list_tools()).tools}=={"legal_moves","analyze_position","probe_reply"}
+            assert {t.name for t in (await s.list_tools()).tools}==DEFAULT_TOOLS
     async with stdio_client(StdioServerParameters(command=sys.executable,args=base+["--research"])) as (r,w):
         async with ClientSession(r,w) as s:
             await s.initialize()
-            assert {t.name for t in (await s.list_tools()).tools}=={"legal_moves","analyze_position","probe_reply","adaptive_reply","compare_policies"}
+            assert {t.name for t in (await s.list_tools()).tools}==RESEARCH_TOOLS
             async def call(name,payload):
                 x=await s.call_tool(name,payload)
                 assert not x.isError,x
@@ -79,7 +80,7 @@ async def run(args):
                         u=effect_bounds(y["policies"][name],y["observations"],event)
                         assert e["a"]==v and e["b"]==u and e["difference"]==difference(v,u)
                 reports.append(q)
-            receipt={"schema":"c3x-research-mcp-acceptance-v1","default_tools":3,"research_tools":5,
+            receipt={"schema":"c3x-research-mcp-acceptance-v1","default_tools":len(DEFAULT_TOOLS),"research_tools":len(RESEARCH_TOOLS),
                      "invalid_requests_rejected":2,"maia_configured":bool(args.maia_checkpoint),
                      "probes":probes,"contrasts":reports,
                      "engine_calls":sum(r["engine_calls"] for r in probes+reports),

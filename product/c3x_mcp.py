@@ -6,6 +6,11 @@ from c3x_analysis_application import AnalysisApplication, NativeEngineSessions
 from c3x_explain_two_moves import evaluation_profile
 from c3x_harness import ChessStudyHarness
 
+# The published tool names; acceptance scripts read them here instead of copying.
+DEFAULT_TOOLS = frozenset({"legal_moves", "analyze_position", "study_plan", "study_game", "tell_game", "why_better", "compare_moves", "probe_reply"})
+RESEARCH_TOOLS = DEFAULT_TOOLS | {"adaptive_reply", "compare_policies"}
+
+
 def build_server(harness: ChessStudyHarness, *, research=False):
     mcp = FastMCP("C3X chess study")
 

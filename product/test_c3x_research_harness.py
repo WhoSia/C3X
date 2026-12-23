@@ -66,6 +66,8 @@ class ResearchStdioTests(unittest.TestCase):
                     await s.initialize()
                     names={t.name for t in (await s.list_tools()).tools}
                     self.assertEqual(names,{"legal_moves","tell_game","why_better","analyze_position","probe_reply","compare_moves","study_game","study_plan","adaptive_reply","compare_policies"})
+                    from c3x_mcp import RESEARCH_TOOLS
+                    self.assertEqual(names,RESEARCH_TOOLS)
                     r=await s.call_tool("adaptive_reply",{"fen":chess.STARTING_FEN,"candidate":"e2e4","reply":"e7e5"})
                     self.assertFalse(r.isError)
                     r=await s.call_tool("compare_policies",{"fen":chess.STARTING_FEN,"candidate_a":"e2e4","candidate_b":"d2d4"})
