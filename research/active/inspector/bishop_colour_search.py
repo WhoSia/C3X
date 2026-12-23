@@ -41,6 +41,19 @@ For each group and outcome, on the SAME coefficient of y(B,N):
      end < 0 GROWS; else INCONCLUSIVE.
 Descriptive: depth 6; MOB_B in every cell; ratio SEARCH / STATIC.
 
+Second cohort (added 2026-12-23 after the first run, before any search on it).
+The first run ended in HOLD: only 506 MANY and 131 FEW positions passed, below
+the 800 required. Its numbers were seen: STATIC SAME was -4.2 [-5.3, -3.3] in
+MANY and -5.5 [-9.3, -2.0] in FEW, which speaks against the exploratory split
+that motivated B and T. With --cohort 2 the rules above are unchanged except:
+all games with >= 40 plies; per game and group every eligible ply at least 8
+after the previous one; bishop index from h = SHA-256(SEED | moves | ply);
+positions in order of h, first 4000 per group, positions of the first run
+excluded (first 4 FEN fields and bishop square). Several positions share a
+game, so the game is the cluster and the unit of weight; 800 games per group
+are required. Depth 12 only. Games behind bishop_colour_swap are included;
+STATIC is also reported without them.
+
 Scope: one engine, short searches, edited real positions. Not game results.
 """
 import argparse
@@ -63,6 +76,7 @@ from inspector import NETWORK, require
 from nnue_stacks import forward
 
 SEED, PER_GROUP, LEAST, DEPTHS = "C3X-bishop-search-20261223", 1500, 800, (6, 12)
+PER_GROUP2, SPACING, DEPTHS2 = 4000, 8, (12,)
 GROUPS = ("MANY", "FEW")
 
 
@@ -85,6 +99,27 @@ def position(moves):
         board.push_uci(m)
     bishops = sorted(chess.SquareSet(board.bishops))
     return key, group, board, bishops[h // 1000 % len(bishops)]
+
+
+def positions2(moves):
+    """Every spaced eligible ply of one game: (h, (game key, group, board, bishop))."""
+    import chess
+    text, board, last = " ".join(moves), chess.Board(), dict.fromkeys(GROUPS, -SPACING)
+    game = hashlib.sha256(f"{SEED}|{text}".encode()).hexdigest()
+    if len(moves) < 40:
+        return
+    for ply, m in enumerate(moves):
+        group = "FEW" if chess.popcount(board.occupied) <= 16 else "MANY"
+        if ply >= 20 and board.bishops and ply - last[group] >= SPACING:
+            last[group] = ply
+            h = hashlib.sha256(f"{SEED}|{text}|{ply}".encode()).hexdigest()
+            bishops = sorted(chess.SquareSet(board.bishops))
+            yield h, (game, group, board.copy(stack=False), bishops[int(h, 16) % len(bishops)])
+        board.push_uci(m)
+
+
+def identity(found):
+    return " ".join(found[2].fen().split()[:4]), found[3]
 
 
 def boards(board, b):
@@ -162,6 +197,7 @@ def main():
         p.add_argument(name, type=Path)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--jobs", type=int, default=2)
+    p.add_argument("--cohort", type=int, choices=(1, 2), default=1)
     a = p.parse_args()
     import chess.engine
     raw, net = a.twic.read_bytes(), a.net.read_bytes()
@@ -192,6 +228,17 @@ def main():
         found = position(m)
         if found and len(roots[found[1]]) < PER_GROUP and (pair := boards(found[2], found[3])) and all(abs(static(x)) <= 300 for x in pair[0].values()):
             roots[found[1]].append(found)
+    depths = DEPTHS
+    if a.cohort == 2:
+        depths, seen = DEPTHS2, {identity(f) for part in roots.values() for f in part}
+        roots = {g: [] for g in GROUPS}
+        pool2 = {h: f for m in {" ".join(m): m for m in everything}.values() for h, f in positions2(m)}
+        for h in sorted(pool2):
+            found = pool2[h]
+            if len(roots[found[1]]) < PER_GROUP2 and identity(found) not in seen and (pair := boards(found[2], found[3])) and all(abs(static(x)) <= 300 for x in pair[0].values()):
+                seen.add(identity(found))
+                roots[found[1]].append(found)
+    exposed = {hashlib.sha256(f"{SEED}|{m}".encode()).hexdigest() for m in old}
     print({g: len(r) for g, r in roots.items()}, flush=True)
 
     def work(part):
@@ -201,7 +248,7 @@ def main():
 
             def score(x):
                 got = {"STATIC": static(x)}
-                for d in DEPTHS:
+                for d in depths:
                     info = engine.analyse(x, chess.engine.Limit(depth=d), game=object())
                     got[f"DEPTH_{d}"] = int(np.clip(info["score"].pov(x.turn).score(mate_score=100000), -1000, 1000))
                 return got
@@ -217,7 +264,13 @@ def main():
     first = [parts[i % a.jobs][i // a.jobs] for i in range(20)]
     rows = [r for part in parts for chunk in part for r in chunk]
     gates = {"G1": {"bench": nodes, "pass": True}, "G2": {"pass": first == again}}
-    result = {"schema": "c3x-bishop-colour-search-v1", "network_sha256": NETWORK, "engine_sha256": hashlib.sha256(a.stockfish.read_bytes()).hexdigest(), **analyze(rows, gates)}
+    result = {"schema": "c3x-bishop-colour-search-v1", "network_sha256": NETWORK, "engine_sha256": hashlib.sha256(a.stockfish.read_bytes()).hexdigest(), "cohort": a.cohort, **analyze(rows, gates)}
+    if a.cohort == 2:
+        result["static_unexposed_games"] = {}
+        for g in GROUPS:
+            part = [r for r in rows if r["group"] == g and r["position"] not in exposed]
+            fit = S.fit(part, np.array([r["y"]["STATIC"] for r in part]))
+            result["static_unexposed_games"][g] = {"games": len({r["position"] for r in part}), "steps": len(part), "SAME": fit["SAME"]}
     with a.output.open("x", encoding="utf-8") as f:
         json.dump({**result, "rows": rows}, f, sort_keys=True); f.write("\n")
     print(json.dumps(result, indent=1))

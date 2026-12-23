@@ -68,6 +68,12 @@ class BishopSearchTests(unittest.TestCase):
                 seen.add(group)
                 self.assertEqual(chess.popcount(b.occupied) <= 16, group == "FEW")
                 self.assertEqual(b.piece_type_at(square), chess.BISHOP)
+            last = {}
+            for h, (game, group, b, square) in D.positions2(moves):
+                self.assertEqual(chess.popcount(b.occupied) <= 16, group == "FEW")
+                self.assertEqual(b.piece_type_at(square), chess.BISHOP)
+                self.assertGreaterEqual(b.ply() - last.get(group, -8), D.SPACING)
+                last[group] = b.ply()
         self.assertEqual(seen, set(D.GROUPS))
 
 
