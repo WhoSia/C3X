@@ -88,6 +88,25 @@ def proposals(board, better, worse):
     return out
 
 
+LATER = (("LATER_REPLY", "worse", (3, 5)), ("LATER_FOLLOW", "better", (4, 6)))
+
+
+def later(board, better, worse):
+    """{(family, ply): option}: the same side's next moves deeper in each line."""
+    import chess
+    out = {}
+    for family, name, plies in LATER:
+        b = board.copy(stack=False)
+        for ply, uci in enumerate((better if name == "better" else worse)[:max(plies) + 1]):
+            move = chess.Move.from_uci(uci)
+            if move not in b.legal_moves:
+                raise ValueError("REASON_ILLEGAL_LINE")
+            if ply in plies:
+                out[family, ply] = {"line": name, "ply": ply, "uci": uci, "san": b.san(move), "side": "white" if b.turn else "black", "moves": option_moves(b, move), "fen": b.fen()}
+            b.push(move)
+    return out
+
+
 def measured(*rows):
     """Every row has numbers only, and at least one."""
     return all(row and all(type(x) in (int, float) and isfinite(x) for x in row) for row in rows)
