@@ -13,8 +13,11 @@ For a good move that looks bad at first, POINT is the own follow-up without
 which it would not work. THREAT, OVERSIGHT, TRAP and POINT are named only when
 forbidding that one move changes the result (engine of build_castling_engine).
 
-"The player saw this and missed that" is the natural reading, but it stays a
-hypothesis: the text says "may have". That errors tend to look good at low
+"The player saw this and missed that" is written, as a possibility, only for
+PULL or THREAT together with OVERSIGHT: that combination fits played mistakes
+better than equally bad unplayed moves (docs/research/HUMAN_IDEAS_20261223.md,
+two studies). A threat or a trap alone does not; both are stated as facts about
+the move, not as what the player wanted. That errors tend to look good at low
 depth is prior work (Biswas & Regan 2015, depth of satisficing). When neither
 pull nor threat is found, the text says so instead of inventing a motive.
 Scores are for the mover, clipped to +-1000; finite searches, no history.
@@ -243,7 +246,7 @@ def comment(r):
     t, s = r.get("threat"), r.get("trap")
     aims = []
     if t:
-        aims.append(f"노림은 {t['san']}" + ("(외통)입니다." if t["mate"] else "입니다."))
+        aims.append(f"{josa(t['san'], '을', '를')} 위협합니다" + ("(외통)." if t["mate"] else "."))
     if s:
         aims.append(f"상대가 솔깃한 {josa(s['bait_san'], '으로', '로')} 받으면 {josa('**' + s['san'], '**으로', '**로')} 벌합니다(약 {s['cost_cp']}cp).")
     if r["kind"] == "MISTAKE":
@@ -253,13 +256,13 @@ def comment(r):
             text.append(f"깊이 {pull}까지는 가장 좋은 수로 보입니다. 그때 보이던 수순: {' '.join(sans(r['fen'], r['shallow_line'][:4]))}.")
         if o:
             text.append(f"상대의 {josa('**' + o['san'], '**이', '**가')} 이 수를 무너뜨립니다(깊이 {r['seen_from']}부터 드러남). 그 수만 없었다면 손해는 {max(0, o['loss_without_cp'])}cp입니다.")
-        if (aims or pull) and o:
-            seen = josa(t["san"], "을", "를") if t else f"{s['bait_san']}에 대한 덫을" if s else "위 수순을"
+        # Only this combination fitted played mistakes better than equally bad
+        # unplayed moves in both studies; a threat or a trap alone did not.
+        if (t or pull) and o:
+            seen = josa(t["san"], "을", "를") if t else "위 수순을"
             text.append(f"→ {seen} 보고 두었고 {josa(o['san'], '을', '를')} 놓쳤을 수 있습니다.")
-        elif s and not o:
-            text.append(f"→ 상대가 {josa(s['best_reply_san'], '을', '를')} 찾지 못하기를 기대했을 수 있습니다.")
         elif not aims and not pull:
-            text.append("얕게 보아도 좋아 보이지 않고 뚜렷한 노림도 없어서, 무엇을 보고 두었는지는 말할 수 없습니다.")
+            text.append("얕게 보아도 좋아 보이지 않고 뚜렷한 위협도 없어서, 무엇을 보고 두었는지는 말할 수 없습니다.")
         elif not o:
             text.append("무엇을 놓쳤는지는 한 수로 특정되지 않습니다.")
         return " ".join(text)

@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-23 KST through the human-ideas test (e6ad575e). This is a handoff,
+Updated 2026-12-23 KST through the human-ideas replication (16112a78). This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -18,7 +18,8 @@ beyond search noise. When they do, C3X can name one checked move as the reason
 in 70% [60, 80] of cases ([survey](REASON_COVERAGE_20261223.md)). It cannot yet
 say why that move is strong and cannot explain plans. For human mistakes it can
 name an aim and an overlooked reply; the story fits 26 of 106 played mistakes
-and 4 of 106 equally bad unplayed moves ([test](HUMAN_IDEAS_20261223.md)). No
+and 4 of 106 equally bad unplayed moves, 27 and 7 of 100 on other masters
+([test](HUMAN_IDEAS_20261223.md), [examples](../user/CLASSICAL_GAMES_IDEAS.md)). No
 learner is being recruited (user, 2026-12-23): human games are the human side.
 
 ## Breadth map
@@ -30,7 +31,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Circuits | 2026-12-23 | Channel interventions flip moves by dose size, not channel | Parked until a feature is promoted |
 | Chess concepts | 2026-12-23 | Bishop: pawn colour and blocked diagonal are separate small prices, static and at depth 12 | Survey other concepts (passed pawn, outpost, pin, king shelter) before any more bishop work |
 | Search and planning | 2026-12-23 | Reply or follow-up explains 70% of separated pairs; plans and substitutable threats are missed | Forbid an aim (all captures of a unit, all moves of a piece) instead of one move |
-| Human transfer | 2026-12-23 | `ideas` comments classical games: aim, depth of attraction, overlooked reply. Full story for 26% of mistakes, silent on 58% | Read traps and sacrifices; then plans |
+| Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
 | Product | 2026-12-23 | CLI `why`, `ideas`, `castling`; web and MCP still use the older sampled comparison | Put `why` behind the shared application so web, MCP and game review use it |
 
 ## Unit log
@@ -45,6 +46,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Castling sentence](CASTLING_CLAIM_20261223.md) | Product | castling | "this comparison depends on castling kingside", when checked |
 | 2026-12-23 | [Reason survey](REASON_COVERAGE_20261223.md) | Product | reasons | "A is better because of this move; without it the gap falls to x" |
 | 2026-12-23 | [Human ideas](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "it aims at Qh2 mate and looks best to depth 7, but overlooks Rf6+" |
+| 2026-12-23 | [Traps and replication](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "if the opponent takes the bait ...b5, Nxb5 punishes it" |
 
 ## Closed or parked
 

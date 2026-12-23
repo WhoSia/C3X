@@ -99,6 +99,13 @@ class ExplainTests(unittest.TestCase):
         self.assertIsNone(r["oversight"])
         self.assertNotIn("놓쳤을", M.comment(r))
 
+    def test_a_trap_alone_is_no_statement_about_the_player(self):
+        r, _ = self.explain(self.table(True))
+        r.update(threat=None, pull_until=None, trap={"bait_san": "Bxb5", "san": "cxb5", "cost_cp": 300, "best_reply_san": "Nxb5"})
+        text = M.comment(r)
+        self.assertIn("솔깃한 Bxb5로 받으면", text)
+        self.assertNotIn("수 있습니다", text)
+
     def test_no_motive_is_invented(self):
         r, _ = self.explain(lambda board, uci, d, blocked: -160 if uci == "b7b5" else 0)
         self.assertEqual((r["pull_until"], r["threat"]), (None, None))
