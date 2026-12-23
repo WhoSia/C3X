@@ -7,7 +7,8 @@ network hash and bench are verified; the product modules probe the result.
 Two switches, both silent when unset:
   C3X_BLOCK        castling rights whose move is never generated (KQkq)
   C3X_BLOCK_MOVES  moves that are illegal below the root, e.g. bPc7c5,wKe1h1:
-                   colour, piece, from, to; castling as king takes rook. A
+                   colour, piece, from, to; castling as king takes rook. The
+                   piece letter x stands for any piece, captures only. A
                    side in check may still play them, so a block cannot
                    create a mate. C3X_BLOCK_FROM=0 includes the root (tests).
 """
@@ -33,6 +34,7 @@ bool c3x_blocked_move(const Position& pos, Move m) {
   if (!active || pos.game_ply() - c3x_move_root < first || pos.checkers()) return false;
   Color us = pos.side_to_move();
   char c = table[us][from_sq(m)][to_sq(m)];
+  if (c == 'x') return pos.capture(m);
   return c && pos.piece_on(from_sq(m)) != NO_PIECE && " PNBRQK"[type_of(pos.piece_on(from_sq(m)))] == c;
 }
 
