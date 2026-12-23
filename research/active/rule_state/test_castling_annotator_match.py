@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dynamics"))
 import annotator_match as A
+import annotator_match_2 as B
 
 G = [str(i) for i in range(12)]
 LENGTH = {g: 80 for g in G}
@@ -41,6 +42,14 @@ class MatchTests(unittest.TestCase):
     def test_plain_list_takes_the_largest_losses(self):
         rows = [{"index": i, "value_cp": 0, "loss_cp": x} for i, x in enumerate((5, 90, -3, 40))] + [{"index": 9, "loss_cp": 999}]
         self.assertEqual(A.plain_list(rows, 2), {1, 3})
+
+    def test_second_comparison(self):
+        hit, miss = {g: set(MARKED[g]) for g in G}, {g: {1, 2, 3} for g in G}
+        run = lambda new, old: B.compare(MARKED, new, old, miss, new, LENGTH, 400)
+        self.assertEqual([run(hit, miss)["N"]["status"], run(miss, hit)["N"]["status"], run(hit, hit)["N"]["status"]], ["IMPROVED", "WORSE", "NO_CHANGE_SHOWN"])
+        self.assertEqual(run(hit, miss)["precision"]["new_errors"], [36, 36])
+        few = {g: MARKED[g] for g in G[:5]}
+        self.assertEqual(B.compare(few, hit, miss, miss, hit, LENGTH, 100)["N"]["status"], "HOLD")
 
 
 if __name__ == "__main__":

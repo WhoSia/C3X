@@ -79,6 +79,8 @@ class CheckTests(unittest.TestCase):
             yield tuple(moves), {"fake": True}
 
         def observe(engine, fen, moves, depth):
+            if fen.split()[1] == "w":  # after the better move d4 costs White 70
+                return {"cp": -70 if len(moves) == 1 else 0, "exact": True}
             score = {"g8f6": 0, "f7f6": 0 if "wPd2d4" in engine else worse}
             best = max((m.uci() for m in moves), key=score.get)
             line = {"g8f6": ["g8f6", "e1g1", "f8c5"], "f7f6": ["f7f6", "d2d4", "e5d4"]}[best]
@@ -95,10 +97,17 @@ class CheckTests(unittest.TestCase):
             self.assertEqual((report["better"], report["status"]), ("g8f6", "SEPARATED"))
             self.assertEqual({k: v["status"] for k, v in report["reasons"].items()},
                              {"REPLY": "EXPLAINS", "BREAK": "EXPLAINS", "FOLLOW_UP": "NO_RESOLVED_EFFECT", "CASTLING": "NO_RESOLVED_EFFECT"})
-            self.assertEqual(len(calls), 4)  # unblocked once, then each distinct option once
+            # Unblocked once, each distinct option once, then the reply after the better move.
+            self.assertEqual((len(calls), report["reasons"]["REPLY"]["after_better"]["fate"]), (5, "ANSWERED"))
         text = R.markdown(report)
         self.assertEqual(text.count("d4"), 1)
         self.assertIn("+100cp에서 +0cp", text)
+        self.assertIn("Nf6 뒤에 이 수를 두면 상대가 약 70cp 손해를 봅니다", text)
+        reply = report["reasons"]["REPLY"]
+        for fate, words in (("GONE", "둘 수 없습니다"), ("STILL_GOOD", "상대의 좋은 수입니다"), ("UNCLEAR", ""), ("HOLD_INCOMPLETE", "")):
+            said = R.sentence("REPLY", {**reply, "after_better": {"fate": fate, "cost_cp": [None]}}, report)
+            self.assertIn(words, said)
+            self.assertEqual(said.endswith("+0cp가 됩니다."), not words)
 
     def test_equal_moves_get_no_invented_reason(self):
         report, calls = self.run_check(["g8f6", "f7f6"], worse=0)

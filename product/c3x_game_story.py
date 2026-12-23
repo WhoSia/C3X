@@ -20,6 +20,7 @@ import c3x_move_idea as M
 import c3x_scene_facts as F
 
 WINNING, LOST_BY, SCENES, PLAN_STEPS, DISAGREE = 200, 80, 7, 3, 100
+ERRORS, GOOD = ("MISTAKE", "INACCURACY"), 2
 
 
 def side(colour):
@@ -227,7 +228,7 @@ def scene(make, board, r, following, answer=None):
         s["outcome"], s["other_outcome"] = (F.outcome(board, x, me) for x in (s["line"], s["other_line"]))
         s["end_cp"], s["other_end_cp"] = end_value(engine, board, s["line"], s["outcome"]), end_value(engine, board, s["other_line"], s["other_outcome"])
     near = all(not o["mate_by"] and abs(o["material"]) <= 2 for o in (s["outcome"], s["other_outcome"])) and abs(s["outcome"]["material"] - s["other_outcome"]["material"]) <= 1
-    s["shape"] = F.shape_words(play(board, s["line"]), play(board, s["other_line"]), me) if near and r["kind"] == "MISTAKE" else []
+    s["shape"] = F.shape_words(play(board, s["line"]), play(board, s["other_line"]), me) if near and r["kind"] in ERRORS else []
     s["gift"] = gift(board, move, s["line"], s["other_line"])
     s["frames"], s["other_frames"] = frames(board, s["line"]), frames(board, s["other_line"])
     s["line_san"], s["other_san"] = san_line(board, s["line"], 99), san_line(board, s["other_line"], 99)
@@ -237,7 +238,7 @@ def scene(make, board, r, following, answer=None):
             b = play(board, line[:k["ply"]])
             m = chess.Move.from_uci(k["uci"])
             s[name] = {"san": k["san"], "ply": k["ply"], "tactic": F.tell(b, m, F.motifs(b, m)), "before": san_line(board, line[:k["ply"]], 99)}
-    s["key"] = key_tactic(board, s["line"], (cut or 0) + 1 if cut else 1, r["kind"] == "MISTAKE")
+    s["key"] = key_tactic(board, s["line"], (cut or 0) + 1 if cut else 1, r["kind"] in ERRORS)
     s.update({k: r.get(k) for k in ("pull_until", "seen_from", "hidden_until", "loss_cp", "best_other_san", "threat", "trap")})
     s["shallow_san"] = san_line(board, r["shallow_line"], 5)
     s["found"] = punished(s["line"], following, cut or 1)
@@ -256,7 +257,7 @@ def disagree(start, end):
 
 def contradicts_itself(s):
     """Is the end of a line that the scene shows at odds with the move's score?"""
-    return disagree(s["value_cp"], s["end_cp"]) or s["kind"] == "MISTAKE" and disagree(s["best_cp"], s["other_end_cp"])
+    return disagree(s["value_cp"], s["end_cp"]) or s["kind"] in ERRORS and disagree(s["best_cp"], s["other_end_cp"])
 
 
 def standing_of(cp):
@@ -388,35 +389,49 @@ def tell_scene(s, said=None):
     said = set() if said is None else said
     fresh = [x + "." for x in s["standing"] if x not in said]
     said.update(s["standing"])
-    title = ("승부를 바꾼 실수" if changes({**s, "best_other_cp": s["best_cp"]}) else "실수") if s["kind"] == "MISTAKE" else "희생" if s["gift"] else "깊은 수" if s["hidden_until"] else "좋은 수"
-    body = tell_mistake(s, fresh) if s["kind"] == "MISTAKE" else tell_good(s, fresh)
+    title = ("승부를 바꾼 실수" if changes({**s, "best_other_cp": s["best_cp"]}) else "실수") if s["kind"] == "MISTAKE" else "아쉬운 수" if s["kind"] == "INACCURACY" else "희생" if s["gift"] else "깊은 수" if s["hidden_until"] else "좋은 수"
+    body = tell_mistake(s, fresh) if s["kind"] in ERRORS else tell_good(s, fresh)
     return f"### {s['number']}{s['san']} — {title}\n\n" + " ".join(body)
 
 
 def weight(r, board):
-    """How much a move deserves a scene."""
-    if r["kind"] == "MISTAKE":
-        return min(r["loss_cp"], 500) + 400 * changes(r) + 150 * bool(r.get("oversight")) + 100 * bool(r["pull_until"])
+    """How much a move deserves a scene, among errors or among good moves.
+
+    A good move needs a price (a sacrifice) or a point (one later move that
+    makes it work). That it looked bad at a low depth is not enough: such moves
+    once filled 54 of 69 scenes and pushed real errors out
+    (ANNOTATOR_MATCH_20261223).
+    """
+    if r["kind"] in ERRORS:
+        return min(r["loss_cp"], 500) + 400 * changes(r)
     if r["kind"] != "SOUND":
         return 0
     g = gift(board, chess.Move.from_uci(r["move"]), r["deep_line"], r["other_line"])
-    return (250 + 60 * g["points"] if g else 0) + (40 * r["hidden_until"] + 100 * bool(r.get("point")) if r.get("hidden_until") else 0)
+    return (250 + 60 * g["points"] if g else 0) + (40 * r["hidden_until"] + 100 if r.get("hidden_until") and r.get("point") else 0)
+
+
+def ranking(rows, boards, scenes):
+    """The moves to tell: at most GOOD good ones, the rest errors, no filling."""
+    rated = sorted(((weight(r, boards[r["index"]]), r) for r in rows if "value_cp" in r), key=lambda x: -x[0])
+    good = [r for w, r in rated if w > 0 and r["kind"] not in ERRORS][:min(GOOD, scenes - 1)]
+    errors = [r for w, r in rated if w > 0 and r["kind"] in ERRORS][:scenes - len(good)]
+    return good + errors
 
 
 def choose(make, rows, boards, moves, scenes):
     """Scenes of the weightiest moves, in game order.
 
-    Every mistake is read again to depth 20 before it is told, once: one in five
+    Every error is read again to depth 20 before it is told, once: one in five
     is none there (MISTAKES_AT_20_20261223). So is a scene that contradicts
     itself. Then the choice is repeated.
     """
     made = {}
     while True:
-        ranked = sorted((r for r in rows if "value_cp" in r and weight(r, boards[r["index"]]) > 0), key=lambda r: -weight(r, boards[r["index"]]))[:scenes]
+        ranked = ranking(rows, boards, scenes)
         again = False
         for r in ranked:
             i = r["index"]
-            if r["kind"] == "MISTAKE" and not r.get("reread"):
+            if r["kind"] in ERRORS and not r.get("reread"):
                 rows[i], again = deepen(make, boards[i], r, correct=True), True
                 continue
             if i not in made:
@@ -456,6 +471,19 @@ def request(raw):
     return {"pgn": data["pgn"], "scenes": data.get("scenes", SCENES)}
 
 
+def read_moves(make, moves, board, progress=None):
+    """(rows, boards) of a game before any scene is chosen."""
+    rows, boards = [], []
+    for i, move in enumerate(moves):
+        r = M.explain(make, board.fen(), move.uci())
+        r.update(index=i, white=board.turn, number=f"{board.fullmove_number}{'.' if board.turn else '...'}")
+        rows.append(r); boards.append(board.copy())
+        board.push(move)
+        if progress:
+            progress(i + 1, len(moves))
+    return rows, boards
+
+
 def tell_game(exe, pgn, scenes=SCENES, progress=None):
     from c3x_explain_two_moves import evaluation_profile
     game = chess.pgn.read_game(io.StringIO(pgn))
@@ -466,14 +494,8 @@ def tell_game(exe, pgn, scenes=SCENES, progress=None):
     if not M.capability(exe)["pass"]:
         raise ValueError("REASON_ENGINE_CANNOT_BLOCK")
     make = M.sessions(exe, evaluation_profile("engine-default", threads=1, hash_mib=64))
-    moves, board, rows, boards = list(game.mainline_moves()), game.board(), [], []
-    for i, move in enumerate(moves):
-        r = M.explain(make, board.fen(), move.uci())
-        r.update(index=i, white=board.turn, number=f"{board.fullmove_number}{'.' if board.turn else '...'}")
-        rows.append(r); boards.append(board.copy())
-        board.push(move)
-        if progress:
-            progress(i + 1, len(moves))
+    moves = list(game.mainline_moves())
+    rows, boards = read_moves(make, moves, game.board(), progress)
     for i in range(len(rows)):
         if contradicted(rows, i):
             rows[i] = deepen(make, boards[i], rows[i])

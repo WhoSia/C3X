@@ -100,10 +100,31 @@ class TellingTests(unittest.TestCase):
         with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", lambda make, board, r, correct: {**r, "reread": True}):
             self.assertEqual([s["index"] for s in S.choose(None, rows, [b, b], ["e2e4", "e7e5"], 5)], [0, 1])
 
+    def test_errors_are_not_pushed_out_by_deep_looking_moves(self):
+        b = chess.Board()
+        row = lambda i, kind, loss=0, hidden=None, point=None: {"index": i, "kind": kind, "loss_cp": loss, "hidden_until": hidden, "point": point, "value_cp": 0, "best_other_cp": 0,
+                                                                "pull_until": None, "move": "e2e4", "deep_line": ["e2e4"], "other_line": ["d2d4"]}
+        rows = [row(i, "SOUND", hidden=9) for i in range(9)] + [row(i, "SOUND", hidden=3 + i - 9, point={"ply": 2}) for i in range(9, 13)]
+        rows += [row(13, "MISTAKE", 90), row(14, "INACCURACY", 60), row(15, "ALREADY_LOST", 300)]
+        chosen = {r["index"] for r in S.ranking(rows, [b] * 16, 7)}
+        # Two good moves with a named point, both errors, and nothing to fill up.
+        self.assertEqual(chosen, {11, 12, 13, 14})
+        rows += [row(i, "MISTAKE", 100 + i) for i in range(16, 26)]
+        chosen = [r["kind"] for r in S.ranking(rows, [b] * 26, 7)]
+        self.assertEqual((len(chosen), chosen.count("MISTAKE")), (7, 5))
+        self.assertEqual([r["index"] for r in S.ranking(rows, [b] * 26, 1)], [25])
+
+    def test_an_inaccuracy_is_told_as_a_small_error(self):
+        text = self.telling(kind="INACCURACY", loss_cp=60, value_cp=-60, end_cp=-60, oversight=None, outcome={"mate_by": None, "draw": False, "material": 0, "end": 0})
+        self.assertIn("— 아쉬운 수", text)
+        self.assertIn("dxe5였다면", text)
+
+    telling = scene
+
     def test_a_sound_move_is_read_again_only_if_it_contradicts_itself(self):
         import unittest.mock as mock
         b, calls = chess.Board(), []
-        rows = [{"index": i, "kind": "SOUND", "hidden_until": 9, "move": "e2e4", "deep_line": ["e2e4"], "other_line": ["d2d4"], "value_cp": 0, "best_other_cp": 0} for i in range(2)]
+        rows = [{"index": i, "kind": "SOUND", "hidden_until": 9, "move": "e2e4", "deep_line": ["e2e4"], "other_line": ["d2d4"], "value_cp": 0, "best_other_cp": 0, "point": {"ply": 2}} for i in range(2)]
         made = lambda make, board, r, *_: {"index": r["index"], "kind": "SOUND", "value_cp": 0, "end_cp": 500 * r["index"], "best_cp": 0, "other_end_cp": 0}
         deep = lambda make, board, r, correct: calls.append(r["index"]) or {**r, "reread": True}
         with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", deep):

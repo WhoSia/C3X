@@ -225,6 +225,9 @@ def check(make, fen, pair, depths=DEPTHS):
             key = tuple(option["moves"])
             done[key] = done.get(key) or blocked_gaps(make, fen, pair, key, depths)
             report["reasons"][family] = {**option, "blocked_cp": done[key], **judge(full, done[key], bands)}
+        reply = report["reasons"].get("REPLY")
+        if reply and reply["status"] == "EXPLAINS":
+            reply["after_better"] = fate(make, fen, pair[0], reply["moves"], depths)
     return report
 
 
@@ -240,7 +243,11 @@ def sentence(family, reason, report):
             "CONTRIBUTES": f"{name}: 차이의 일부입니다({mean(report['gap_cp']):+d}cp에서 {{}}cp)."}
     if reason["status"] not in text:
         return f"{name}: 판단 보류."
-    return text[reason["status"]].format(f"{mean(reason['blocked_cp']):+d}")
+    after = reason.get("after_better") or {}
+    more = {"GONE": f" {a} 뒤에는 이 수를 둘 수 없습니다.",
+            "ANSWERED": f" {a} 뒤에 이 수를 두면 상대가 약 {mean(after['cost_cp'])}cp 손해를 봅니다." if after.get("fate") == "ANSWERED" else "",
+            "STILL_GOOD": f" 이 수는 {a} 뒤에도 상대의 좋은 수입니다. 달라지는 것은 그 뒤의 결과입니다."}.get(after.get("fate"), "")
+    return text[reason["status"]].format(f"{mean(reason['blocked_cp']):+d}") + more
 
 
 def markdown(report):

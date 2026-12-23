@@ -75,7 +75,7 @@ function sceneView(scene) {
   });
   left.append(board);
   right.append(heading, body, lineButtons("둔 수 다음", scene.frames, show));
-  if (scene.kind === "MISTAKE") right.append(lineButtons("더 나은 수 다음", scene.other_frames, show));
+  if (scene.kind === "MISTAKE" || scene.kind === "INACCURACY") right.append(lineButtons("더 나은 수 다음", scene.other_frames, show));
   section.append(left, right);
   show(scene.frames, 1, section.querySelectorAll(".moves button")[1]);
   return section;
