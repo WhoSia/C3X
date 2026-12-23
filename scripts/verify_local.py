@@ -46,7 +46,8 @@ def verify(args):
     if not node:
         raise RuntimeError("Node.js missing: JavaScript regression HOLD")
     run("JavaScript syntax", [node, "--check", "product/c3x_assistant.js"])
-    run("JavaScript regression", [node, "--test", "product/test_c3x_study_store.cjs", "product/test_c3x_review_brief.cjs", "product/test_c3x_recall.cjs"])
+    run("JavaScript syntax (story)", [node, "--check", "product/c3x_story.js"])
+    run("JavaScript regression", [node, "--test", "product/test_c3x_study_store.cjs", "product/test_c3x_review_brief.cjs", "product/test_c3x_recall.cjs", "product/test_c3x_story.cjs"])
     if args.mode == "native":
         binary = Path(args.stockfish).expanduser().resolve()
         if not binary.is_file():

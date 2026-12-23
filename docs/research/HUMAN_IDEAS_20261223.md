@@ -111,6 +111,5 @@ unplayed move. Dates and moves come from an unverified
 
 ## Next
 
-The largest gap is plans: in the Immortal Game 18.Bd6 gets no idea, because
-giving up both rooks for the king is neither one threat nor one trap. Before
-more work on this topic, step back to the breadth map.
+The remarks were replaced by scenes the same day:
+[game story](GAME_STORY_20261223.md). The linked examples show the new text.

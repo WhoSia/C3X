@@ -91,6 +91,16 @@ class ChessStudyHarness:
         report["evidence_id"]=evidence_id({"schema":report["schema"]},report)
         return report
 
+    def tell_game(self,pgn: str,scenes: int=7) -> dict[str,Any]:
+        report=self._application.story(_raw({"pgn":pgn,"scenes":scenes}))
+        report["evidence_id"]=evidence_id({"schema":report["schema"]},report)
+        return report
+
+    def why_better(self,fen: str,candidate_a: str,candidate_b: str) -> dict[str,Any]:
+        report=self._application.why(_raw({"fen":fen,"candidate_a":candidate_a,"candidate_b":candidate_b}))
+        report["evidence_id"]=evidence_id({"schema":report["schema"]},report)
+        return report
+
     def compare_moves(self,fen: str,candidate_a: str,candidate_b: str,
                       history: list[str] | None=None,nodes: int=40000) -> dict[str,Any]:
         payload={"fen":fen,"candidate_a":candidate_a,"candidate_b":candidate_b,"nodes":nodes}

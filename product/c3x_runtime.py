@@ -1,6 +1,6 @@
 """Shared composition root for CLI, browser and MCP; no transport dependency."""
 def build_application(engine_path, evaluation_mode="classical", nnue_file=None,
-                      analysis_profile="quick", *, maia_checkpoint=None,
+                      analysis_profile="quick", *, maia_checkpoint=None, reason_engine=None,
                       ollama_model=None, ollama_port=11434):
     from c3x_analysis_application import AnalysisApplication, NativeEngineSessions
     from c3x_explain_two_moves import evaluation_profile
@@ -16,4 +16,4 @@ def build_application(engine_path, evaluation_mode="classical", nnue_file=None,
         from c3x_assistant_llm import LocalOllama
         language_model = LocalOllama(ollama_model, ollama_port)
     return AnalysisApplication(sessions, analysis_profile, human_policy=policy,
-                               language_model=language_model), profile
+                               language_model=language_model, reason_engine=reason_engine or engine_path), profile

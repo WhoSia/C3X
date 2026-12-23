@@ -143,6 +143,7 @@ class ExplainTests(unittest.TestCase):
 
     def test_particles(self):
         self.assertEqual([M.josa(s, "을", "를") for s in ("Nf3", "Qd5", "O-O", "Rd8#", "e8=Q")], ["Nf3을", "Qd5를", "O-O를", "Rd8#를", "e8=Q을"])
+        self.assertEqual([M.josa(s, "으로", "로") for s in ("Kxd1", "Nxe7", "Rg8", "Qd3", "Be2")], ["Kxd1로", "Nxe7로", "Rg8로", "Qd3으로", "Be2로"])
 
 
 class NativeTests(unittest.TestCase):

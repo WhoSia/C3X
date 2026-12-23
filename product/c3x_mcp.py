@@ -45,6 +45,24 @@ def build_server(harness: ChessStudyHarness, *, research=False):
         return harness.study_game(pgn,side,max_lessons)
 
     @mcp.tool()
+    def tell_game(pgn: str,scenes: int=7) -> dict[str,Any]:
+        """Tell a completed standard-start game as its decisive scenes: how the
+        position stood, why a move was natural, what refutes it, what is lost,
+        what the better move does, and whether the opponent found it. Needs the
+        engine from build_castling_engine.py; one to three minutes per game.
+        Retell only what the evidence contains. Motives are possibilities: keep
+        "may have". Name moves, tactics and material only as given."""
+        return harness.tell_game(pgn,scenes)
+
+    @mcp.tool()
+    def why_better(fen: str,candidate_a: str,candidate_b: str) -> dict[str,Any]:
+        """Explain why one legal UCI move is better than another in an offline
+        study position by forbidding single moves and searching again. A move is
+        a reason only when status is EXPLAINS. NOT_SEPARATED means the
+        difference is within search noise: then give no reason. Same engine."""
+        return harness.why_better(fen,candidate_a,candidate_b)
+
+    @mcp.tool()
     def compare_moves(fen: str,candidate_a: str,candidate_b: str,
                       history: list[str] | None=None,nodes: int=40000) -> dict[str,Any]:
         """Compare two explicit legal UCI moves for offline study/completed games.
@@ -94,11 +112,12 @@ def main():
     p.add_argument("--evaluation-mode", choices=("classical", "nnue"), default="classical")
     p.add_argument("--nnue-file")
     p.add_argument("--maia-checkpoint")
+    p.add_argument("--reason-engine", help="Stockfish 16 from build_castling_engine.py for tell_game and why_better; default: --stockfish")
     p.add_argument("--research", action="store_true", help="Enable experimental bounded study tools")
     args = p.parse_args()
     from c3x_runtime import build_application
     app, _ = build_application(args.stockfish, args.evaluation_mode, args.nnue_file,
-                               maia_checkpoint=args.maia_checkpoint)
+                               maia_checkpoint=args.maia_checkpoint, reason_engine=args.reason_engine)
     build_server(ChessStudyHarness(app), research=args.research).run(transport="stdio")
 
 if __name__ == "__main__":

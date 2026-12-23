@@ -1,0 +1,128 @@
+import json
+import os
+import unittest
+
+import chess
+
+import c3x_game_story as S
+import c3x_scene_facts as F
+
+LEGAL_TRAP = "1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0"
+
+
+def facts(fen, uci):
+    b = chess.Board(fen)
+    m = chess.Move.from_uci(uci)
+    found = F.motifs(b, m)
+    return {name for name, _ in found}, F.tell(b, m, found)
+
+
+class FactTests(unittest.TestCase):
+    def test_motifs(self):
+        evergreen = "1r2k1r1/pbpp1p1p/1b3P2/8/8/B1PB1q2/P4PPP/3R2K1 w - - 0 21".replace("1r2k1r1/pbpp1p1p", "1r4r1/pbpk1p1p")
+        self.assertIn("DOUBLE_CHECK", facts(evergreen, "d3f5")[0])
+        names, words = facts("4k3/8/8/3N4/8/8/8/q3K2r w - - 0 1".replace("q3K2r", "4K3").replace("4k3/8", "r3k3/8"), "d5c7")
+        self.assertIn("FORK", names)
+        self.assertEqual(words, "e8 킹과 a8 룩을 함께 공격합니다")
+        self.assertIn("DISCOVERED_CHECK", facts("4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 1", "e4c5")[0])
+        self.assertIn("PIN", facts("4k3/8/2n5/8/8/8/4B3/4K3 w - - 0 1", "e2b5")[0])
+        self.assertEqual(facts("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "a1a8")[1], "외통")
+
+    def test_a_defended_equal_target_is_no_fork_and_a_plain_move_says_nothing(self):
+        self.assertEqual(facts("4k3/8/1p3p2/2n3n1/8/8/4N3/4K3 w - - 0 1", "e2f4"), (set(), None))
+
+    def test_settled_line_does_not_stop_inside_an_exchange(self):
+        b = chess.Board("4k3/8/3p4/4p3/3P4/8/8/4K3 w - - 0 1")
+        self.assertEqual(F.settle(b, ["d4e5", "d6e5", "e1e2"], 1), ["d4e5"])
+        self.assertEqual(F.settle(b, ["d4e5", "d6e5", "e1e2"], 2), ["d4e5", "d6e5"])
+        self.assertEqual(F.outcome(b, ["d4e5", "d6e5"], True), {"mate_by": None, "material": 0, "end": -1})
+
+    def test_shape_differences_have_a_direction(self):
+        whole, broken = chess.Board("4k3/pp6/8/8/8/8/PP6/4K3 w - - 0 1"), chess.Board("4k3/pp6/8/8/8/P7/P7/4K3 w - - 0 1")
+        self.assertEqual(F.shape_words(broken, whole, True), ["백에게 겹친 폰이 생깁니다", "백에게 외톨이 폰이 2개 더 생깁니다"])
+        self.assertEqual(F.shape_words(whole, broken, True), [])
+
+    def test_particles(self):
+        self.assertEqual([F.with_(w, "을", "를") for w in ("룩", "나이트", "폰 하나", "퀸")], ["룩을", "나이트를", "폰 하나를", "퀸을"])
+
+
+class TellingTests(unittest.TestCase):
+    def scene(self, **k):
+        base = {"number": "6...", "side": "흑", "san": "Bxd1", "kind": "MISTAKE", "standing": [], "value_cp": -1000, "best_cp": 0, "late": False, "recapture": False, "takes": "퀸", "does": None,
+                "outcome": {"mate_by": "백", "material": 9, "end": 9}, "other_outcome": {"mate_by": None, "material": 0, "end": 0}, "gift": None, "line_san": "6...Bxd1 7.Bxf7+ Ke7 8.Nd5#", "other_san": "6...dxe5",
+                "oversight": {"san": "Bxf7+", "ply": 1, "tactic": None, "before": "6...Bxd1"}, "point": None, "key": None, "shape": [], "pull_until": 5, "loss_cp": 900, "best_other_san": "dxe5",
+                "threat": None, "trap": None, "plan": {"moves": [], "mate": False, "gain": 0}, "shallow_san": "6...Bxd1 7.Nxd1", "found": True, "other_way": False, "reply_san": "Bxf7+", "hidden_until": None}
+        return S.tell_scene({**base, **k})
+
+    def test_mistake(self):
+        text = self.scene()
+        for part in ("승부를 바꾼 실수", "퀸을 잡는 수입니다", "깊이 5까지는", "**Bxf7+**가 있습니다", "백이 외통으로 이깁니다", "dxe5였다면", "그대로 찾아냈습니다"):
+            self.assertIn(part, text)
+
+    def test_material_and_evaluation_do_not_contradict(self):
+        for end, words in ((3, "재료는 흑이 기물 하나 값만큼 앞서지만 백이 이기는 국면입니다"), (-3, "재료는 백이 기물 하나 값만큼 앞서고 이기는 국면입니다"), (0, "재료는 같고 백이 이기는 국면입니다")):
+            self.assertIn(words, self.scene(outcome={"mate_by": None, "material": 0, "end": end}))
+
+    def test_missed_chance_and_unknown(self):
+        self.assertIn("기회를 놓쳤습니다", self.scene(found=False, reply_san="Kxd1"))
+        self.assertNotIn("실전에서", self.scene(found=None))
+        self.assertIn("다른 길인 Kxd1로 응징", self.scene(found=False, other_way=True, reply_san="Kxd1"))
+
+    def test_background_is_told_once(self):
+        said = set()
+        k = {"number": "1.", "standing": ["백의 킹이 아직 가운데(e1)에 있습니다"]}
+        base = self.scene.__func__
+        import unittest.mock as mock
+        with mock.patch.object(S, "tell_scene", lambda s, _=None, real=S.tell_scene: real(s, said)):
+            first, second = base(self, **k), base(self, **k)
+        self.assertEqual([x.count("가운데") for x in (first, second)], [1, 0])
+
+    def test_grabbing_a_hanging_piece_is_no_plan(self):
+        self.assertFalse(S.worth_telling({"moves": ["Bxd1", "dxe5"], "mate": False, "gain": 10}))
+        self.assertTrue(S.worth_telling({"moves": ["h5", "hxg6"], "mate": False, "gain": 5}))
+        self.assertFalse(S.worth_telling({"moves": ["Kh1"], "mate": False, "gain": 0}))
+
+    def test_punished(self):
+        line = ["a", "b", "c", "d"]
+        self.assertEqual([S.punished(line, x, 3) for x in (["b", "c", "d"], ["x"], ["b", "c", "x"], ["b", "x"], ["b"])], [True, False, False, None, None])
+
+    def test_later_positions_can_contradict_a_score(self):
+        rows = [{"kind": "SOUND", "value_cp": 50}, {"kind": "SOUND", "value_cp": 40, "best_other_cp": 0}, {"kind": "SOUND", "value_cp": -700, "best_other_cp": -400}]
+        self.assertTrue(S.contradicted(rows, 0))
+        rows[2]["best_other_cp"] = 0
+        self.assertFalse(S.contradicted(rows, 0))
+
+    def test_request(self):
+        self.assertEqual(S.request(b'{"pgn": "x"}'), {"pgn": "x", "scenes": 7})
+        for bad in (b"[]", b'{"pgn": 1}', b'{"pgn": "x", "path": "y"}'):
+            with self.assertRaisesRegex(ValueError, "STORY_REQUEST"):
+                S.request(bad)
+
+
+class ApplicationTests(unittest.TestCase):
+    def app(self, engine):
+        from c3x_analysis_application import AnalysisApplication
+        return AnalysisApplication(None, reason_engine=engine)
+
+    def test_story_needs_an_engine(self):
+        with self.assertRaisesRegex(ValueError, "REASON_ENGINE_REQUIRED"):
+            self.app(None).story(json.dumps({"pgn": LEGAL_TRAP}).encode())
+
+    @unittest.skipUnless(os.environ.get("C3X_STOCKFISH"), "C3X_STOCKFISH unset: HOLD")
+    def test_stock_engine_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "CANNOT_BLOCK"):
+            self.app(os.environ["C3X_STOCKFISH"]).story(json.dumps({"pgn": LEGAL_TRAP}).encode())
+
+    @unittest.skipUnless(os.environ.get("C3X_CASTLING_ENGINE"), "C3X_CASTLING_ENGINE unset: HOLD")
+    def test_legal_trap_through_the_shared_harness(self):
+        from c3x_harness import ChessStudyHarness
+        r = ChessStudyHarness(self.app(os.environ["C3X_CASTLING_ENGINE"])).tell_game(LEGAL_TRAP, 3)
+        fatal = next(s for s in r["scenes"] if s["san"] == "Bxd1")
+        self.assertEqual((fatal["oversight"]["san"], fatal["outcome"]["mate_by"], fatal["found"]), ("Nd5#", "백", True))
+        self.assertEqual(fatal["frames"][-1]["san"][-1], "#")
+        self.assertIn("흑의 패착은 **5...Bxd1**", r["learner_markdown"])
+        self.assertNotIn("moves", r)
+
+
+if __name__ == "__main__":
+    unittest.main()

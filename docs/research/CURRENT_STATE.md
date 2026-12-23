@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-23 KST through the human-ideas replication (16112a78). This is a handoff,
+Updated 2026-12-23 KST through the game story and concept screen (2fbea536). This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -16,7 +16,9 @@ that into sentences that are checked before they are said.
 Where that stands: on ordinary decisions, 45% of comparisons do not differ
 beyond search noise. When they do, C3X can name one checked move as the reason
 in 70% [60, 80] of cases ([survey](REASON_COVERAGE_20261223.md)). It cannot yet
-say why that move is strong and cannot explain plans. For human mistakes it can
+say why that move is strong. Finished games are told as their decisive scenes:
+why a move was natural, which tactic refutes it, what is lost, what the better
+move does ([story](GAME_STORY_20261223.md)). For human mistakes it can
 name an aim and an overlooked reply; the story fits 26 of 106 played mistakes
 and 4 of 106 equally bad unplayed moves, 27 and 7 of 100 on other masters
 ([test](HUMAN_IDEAS_20261223.md), [examples](../user/CLASSICAL_GAMES_IDEAS.md)). No
@@ -27,12 +29,12 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Target | Last | State | Next candidate |
 |---|---|---|---|
 | Exact computation | 2026-12-23 | SF16 network rebuilt bit-exactly, 1061/1061 native traces; static evals of root children are frozen at iteration 1 | None needed for the product; reuse as a tool |
-| Mechanistic features | 2026-12-13 | Probes of B/C activations show no advantage over reply counts | With the network in hand, screen several concept families at once by exact edits, shallow, on fresh positions |
+| Mechanistic features | 2026-12-23 | 15 of 24 textbook concepts priced by the network in two cohorts ([screen](CONCEPT_PRICES_20261223.md)); outpost and passed pawn not shown. Channel probes earlier: no advantage over reply counts | Which hidden units carry the strongest prices (undefended pieces, king pawns)? |
 | Circuits | 2026-12-23 | Channel interventions flip moves by dose size, not channel | Parked until a feature is promoted |
-| Chess concepts | 2026-12-23 | Bishop: pawn colour and blocked diagonal are separate small prices, static and at depth 12 | Survey other concepts (passed pawn, outpost, pin, king shelter) before any more bishop work |
+| Chess concepts | 2026-12-23 | Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Pins and passed pawns need an edit that keeps the piece on the board |
 | Search and planning | 2026-12-23 | Reply or follow-up explains 70% of separated pairs; plans and substitutable threats are missed | Forbid an aim (all captures of a unit, all moves of a piece) instead of one move |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
-| Product | 2026-12-23 | CLI `why`, `ideas`, `castling`; web and MCP still use the older sampled comparison | Put `why` behind the shared application so web, MCP and game review use it |
+| Product | 2026-12-23 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison | Compare chosen scenes with published annotations; then retire or merge `/review` |
 
 ## Unit log
 
@@ -47,6 +49,8 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Reason survey](REASON_COVERAGE_20261223.md) | Product | reasons | "A is better because of this move; without it the gap falls to x" |
 | 2026-12-23 | [Human ideas](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "it aims at Qh2 mate and looks best to depth 7, but overlooks the second rook check R1f6+" |
 | 2026-12-23 | [Traps and replication](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "if the opponent takes the bait ...b5, Nxb5 punishes it" |
+| 2026-12-23 | [Concept screen](CONCEPT_PRICES_20261223.md) | Mechanistic features | concepts | "the network counts doubled pawns, loose pieces and the bishop pair" |
+| 2026-12-23 | [Game story](GAME_STORY_20261223.md) | Product | commentary | whole scenes: "best down to depth 16, but Rxe7+; Qh3 would have held" |
 
 ## Closed or parked
 

@@ -103,12 +103,14 @@ class Route:
 
 class AnalysisApplication:
     """Use cases receive validated inputs and depend only on the session port."""
-    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None):
+    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None, reason_engine=None):
         depth_profile(analysis_profile)
         self._sessions=sessions
         self._analysis_profile=analysis_profile
         self._human_policy=human_policy
         self._language_model=language_model
+        # Stockfish 16 that can forbid moves (build_castling_engine.py).
+        self._reason_engine=reason_engine
 
     def routes(self):
         return {
@@ -122,6 +124,8 @@ class AnalysisApplication:
             "/api/mirror":Route(self.mirror),
             "/api/review":Route(self.review,MAX_PGN_REQUEST_BYTES),
             "/api/study-game":Route(self.study_game,MAX_PGN_REQUEST_BYTES),
+            "/api/story":Route(self.story,MAX_PGN_REQUEST_BYTES),
+            "/api/why":Route(self.why),
             "/api/study-plan":Route(self.study_plan),
             "/api/review/card":Route(self.card),
             "/api/review/plan":Route(self.plan),
@@ -141,6 +145,25 @@ class AnalysisApplication:
             report=analyze_payload(req,engine,provenance,self._analysis_profile)
             report["engine_provenance"]=provenance
             return report
+
+    def _reason(self):
+        if not self._reason_engine:
+            raise ValueError("REASON_ENGINE_REQUIRED")
+        return self._reason_engine
+
+    def story(self,raw):
+        """Scenes that decided a completed game; about a second or two per move."""
+        from c3x_game_story import request, tell_game
+        req=request(raw)
+        report=tell_game(self._reason(),req["pgn"],req["scenes"])
+        # The move-by-move evidence stays available through the CLI.
+        return {k:v for k,v in report.items() if k!="moves"}
+
+    def why(self,raw):
+        """Which concrete move explains why one candidate is better."""
+        from c3x_reason_check import run
+        req,_,pair=comparison_request(raw)
+        return run(self._reason(),req["fen"],pair)
 
     def strategy(self,raw):
         req,board,a,b=self._pair(raw,history=True)

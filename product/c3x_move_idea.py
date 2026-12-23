@@ -215,7 +215,7 @@ def explain(make, fen, uci, traps=True):
     if out["kind"] == "HOLD":
         return out
     best = chess.Move.from_uci(other[DEPTH][1][0])
-    out.update(value_cp=own[DEPTH][0], best_other_cp=other[DEPTH][0], best_other=best.uci(), best_other_san=board.san(best), deep_line=own[DEPTH][1][:8])
+    out.update(value_cp=own[DEPTH][0], best_other_cp=other[DEPTH][0], best_other=best.uci(), best_other_san=board.san(best), deep_line=own[DEPTH][1][:12], other_line=other[DEPTH][1][:8])
     look = out["pull_until"] or 4
     out["shallow_line"] = own[look][1][:6]
     out["threat"] = threat(make, board, move, own[THREAT_DEPTH][0])
@@ -238,7 +238,9 @@ def sans(fen, line):
 def josa(san, closed, open_):
     """Particle after a move as it is read aloud in Korean."""
     last = san[-1]
-    return san + (closed if last in "13678QN" else open_)
+    # "으로" also becomes "로" after a final rieul: 1, 7, 8 (il, chil, pal).
+    vowel = last not in "13678QN" or closed.endswith("으로") and last in "178"
+    return san + (open_ if vowel else closed)
 
 
 def comment(r):

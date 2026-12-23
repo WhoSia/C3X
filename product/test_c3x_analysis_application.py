@@ -41,7 +41,7 @@ class ApplicationTests(unittest.TestCase):
 
     def test_pure_requests_and_provenance(self):
         s=FakeSessions();a=AnalysisApplication(s);routes=a.routes()
-        self.assertEqual(len(routes),13)
+        self.assertEqual(len(routes),15)
         self.assertIn("/api/compare-moves",routes)
         self.assertEqual(len(routes["/api/legal"].handler(raw({"fen":DEFAULT_FEN}))["legal_moves"]),20)
         self.assertEqual(s.opens,0)
