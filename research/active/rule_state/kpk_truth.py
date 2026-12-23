@@ -120,7 +120,10 @@ class Table:
 
 @functools.lru_cache(4096)
 def table(bans=()):
-    return Table(bans)
+    """Cached results; the 16 MB of successors per ban are not kept."""
+    out = Table(bans)
+    out.succ = None
+    return out
 
 
 def result(fen, uci, bans=()):

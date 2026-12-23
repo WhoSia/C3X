@@ -40,7 +40,7 @@ class TruthTests(unittest.TestCase):
         self.assertTrue(b.is_check())
         i = K.index(K.B, b.king(True), b.king(False), chess.E4)
         ban = ("bKd5e5",)
-        self.assertEqual((K.Table(ban).succ[i] != K.NONE).sum(), (K.table().succ[i] != K.NONE).sum())
+        self.assertEqual((K.Table(ban).succ[i] != K.NONE).sum(), (K.Table().succ[i] != K.NONE).sum())
         lone = chess.Board("k7/8/K7/P7/8/8/8/8 b - - 0 1")
         j = K.index(K.B, lone.king(True), lone.king(False), chess.A5)
         self.assertFalse(K.Table(("bKa8b8",)).win[j])

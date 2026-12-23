@@ -144,6 +144,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("engine", type=Path)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--searched", type=Path, required=True, help="engine rows, written once and reused")
     a = p.parse_args()
     from c3x_explain_two_moves import evaluation_profile
     nodes = int(re.search(r"Nodes searched\s*:\s*(\d+)", subprocess.run([str(a.engine), "bench"], capture_output=True, text=True).stderr).group(1))
@@ -151,9 +152,11 @@ def main():
     make = R.sessions(a.engine, evaluation_profile("engine-default", threads=1, hash_mib=64))
     jobs = pairs()
     print("pairs", len(jobs), flush=True)
-    with ThreadPoolExecutor(2) as pool:
-        rows = list(pool.map(lambda x: engine_side(make, x), jobs))
-        again = list(pool.map(lambda x: engine_side(make, x), jobs[:10]))
+    if not a.searched.exists():
+        with ThreadPoolExecutor(2) as pool:
+            both = [list(pool.map(lambda x: engine_side(make, x), part)) for part in (jobs, jobs[:10])]
+        a.searched.write_text(json.dumps(both), encoding="utf-8")
+    rows, again = json.loads(a.searched.read_text(encoding="utf-8"))
     gates["repeat"] = {"pass": rows[:10] == again}
     print("searched", flush=True)
     with ProcessPoolExecutor(2) as pool:
