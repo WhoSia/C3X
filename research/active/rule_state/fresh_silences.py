@@ -118,9 +118,10 @@ def silence(make, root, depths=R.DEPTHS):
         return {"status": "NOISE"}
     item = {"case": root["case"], "group": root.get("group"), "fen": fen, "pair": pair, "gap_cp": gaps, "bands_cp": bands, "lines": lines}
     found = R.proposals(chess.Board(fen), *lines)
-    for moves in {tuple(o["moves"]): 0 for o in found.values()}:
-        if explains(ban(make, item, moves, depths)):
-            return {"status": "NAMED", "pair": pair}
+    for moves, o in {tuple(o["moves"]): o for o in reversed(found.values())}.items():
+        got = ban(make, item, moves, depths)
+        if explains(got):
+            return {"status": "NAMED", "pair": pair, "item": {**item, "option": {**o, "blocked_cp": got["blocked_cp"]}}}
     return {"status": "SILENT", **item, "tried": {k: o["moves"] for k, o in found.items()}}
 
 
