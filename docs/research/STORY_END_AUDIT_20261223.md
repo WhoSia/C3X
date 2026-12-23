@@ -5,7 +5,7 @@ by GPT's review in the ledger and confirmed in the source here.
 
 **Corrections first.** The published story of Anderssen–Pitschel named
 26...Qxh3 as the losing move. That is wrong: read to depth 20, the better move
-loses as well (-441), and the decisive mistake shown is now 16...Bxf4. The
+loses as well (-441), and the decisive mistake shown is now 16...Bxf4 (since every error is read to depth 20: 22...g3). The
 first reason survey counted 56 of 80 explained comparisons; by the rule its
 text describes it is 50 of 80.
 
