@@ -35,7 +35,7 @@ class FactTests(unittest.TestCase):
         b = chess.Board("4k3/8/3p4/4p3/3P4/8/8/4K3 w - - 0 1")
         self.assertEqual(F.settle(b, ["d4e5", "d6e5", "e1e2"], 1), ["d4e5"])
         self.assertEqual(F.settle(b, ["d4e5", "d6e5", "e1e2"], 2), ["d4e5", "d6e5"])
-        self.assertEqual(F.outcome(b, ["d4e5", "d6e5"], True), {"mate_by": None, "material": 0, "end": -1})
+        self.assertEqual(F.outcome(b, ["d4e5", "d6e5"], True), {"mate_by": None, "draw": False, "material": 0, "end": -1})
 
     def test_shape_differences_have_a_direction(self):
         whole, broken = chess.Board("4k3/pp6/8/8/8/8/PP6/4K3 w - - 0 1"), chess.Board("4k3/pp6/8/8/8/P7/P7/4K3 w - - 0 1")
@@ -48,8 +48,8 @@ class FactTests(unittest.TestCase):
 
 class TellingTests(unittest.TestCase):
     def scene(self, **k):
-        base = {"number": "6...", "side": "흑", "san": "Bxd1", "kind": "MISTAKE", "standing": [], "value_cp": -1000, "best_cp": 0, "late": False, "recapture": False, "takes": "퀸", "does": None,
-                "outcome": {"mate_by": "백", "material": 9, "end": 9}, "other_outcome": {"mate_by": None, "material": 0, "end": 0}, "gift": None, "line_san": "6...Bxd1 7.Bxf7+ Ke7 8.Nd5#", "other_san": "6...dxe5",
+        base = {"number": "6...", "side": "흑", "san": "Bxd1", "kind": "MISTAKE", "standing": [], "value_cp": -1000, "best_cp": 0, "end_cp": -1000, "other_end_cp": 0, "late": False, "recapture": False, "takes": "퀸", "does": None,
+                "outcome": {"mate_by": "백", "draw": False, "material": 9, "end": 9}, "other_outcome": {"mate_by": None, "draw": False, "material": 0, "end": 0}, "gift": None, "line_san": "6...Bxd1 7.Bxf7+ Ke7 8.Nd5#", "other_san": "6...dxe5",
                 "oversight": {"san": "Bxf7+", "ply": 1, "tactic": None, "before": "6...Bxd1"}, "point": None, "key": None, "shape": [], "pull_until": 5, "loss_cp": 900, "best_other_san": "dxe5",
                 "threat": None, "trap": None, "plan": {"moves": [], "mate": False, "gain": 0}, "shallow_san": "6...Bxd1 7.Nxd1", "found": True, "other_way": False, "reply_san": "Bxf7+", "hidden_until": None}
         return S.tell_scene({**base, **k})
@@ -61,7 +61,35 @@ class TellingTests(unittest.TestCase):
 
     def test_material_and_evaluation_do_not_contradict(self):
         for end, words in ((3, "재료는 흑이 기물 하나 값만큼 앞서지만 백이 이기는 국면입니다"), (-3, "재료는 백이 기물 하나 값만큼 앞서고 이기는 국면입니다"), (0, "재료는 같고 백이 이기는 국면입니다")):
-            self.assertIn(words, self.scene(outcome={"mate_by": None, "material": 0, "end": end}))
+            self.assertIn(words, self.scene(outcome={"mate_by": None, "draw": False, "material": 0, "end": end}))
+
+    def test_the_end_is_described_by_the_end(self):
+        """The verdict used to be copied from the start of the line."""
+        level = {"mate_by": None, "draw": False, "material": 0, "end": 0}
+        text = self.scene(outcome=level, end_cp=-20)
+        self.assertIn("까지 가면 재료는 같고 팽팽한 국면입니다. 다만 수를 둔 시점의 평가로는 백이 이기는 국면이어서", text)
+        self.assertNotIn("다만", self.scene(outcome=level))
+        # A few centipawns across a border are no contradiction.
+        self.assertNotIn("다만", self.scene(outcome=level, value_cp=-210, end_cp=-190))
+        self.assertIn("무승부입니다", self.scene(outcome={**level, "draw": True}, end_cp=None))
+        self.assertIn("형세는 확인하지 못했습니다", self.scene(outcome=level, end_cp=None))
+
+    def test_end_value_is_seen_from_the_mover_and_only_when_undecided(self):
+        import unittest.mock as mock
+        b, out = chess.Board(), F.outcome(chess.Board(), ["e2e4"], True)
+        with mock.patch.object(S.M, "curve", lambda e, board, moves, depth: {depth: (70, [])}):
+            self.assertEqual([S.end_value(None, b, x, out) for x in (["e2e4"], ["e2e4", "e7e5"])], [-70, 70])
+            self.assertIsNone(S.end_value(None, b, ["e2e4"], {**out, "draw": True}))
+
+    def test_draws_at_the_end_of_a_line(self):
+        shuffle = chess.Board()
+        for m in ["g1f3", "g8f6", "f3g1", "f6g8"] * 2:
+            shuffle.push_uci(m)
+        self.assertTrue(F.outcome(shuffle, [], True)["draw"])
+        shuffle.pop()
+        self.assertTrue(F.outcome(shuffle, ["f6g8"], True)["draw"])
+        self.assertFalse(F.outcome(shuffle.copy(stack=False), ["f6g8"], True)["draw"])
+        self.assertTrue(F.outcome(chess.Board("k7/8/1Q6/8/8/8/8/K7 w - - 0 1"), ["b6c7"], True)["draw"])
 
     def test_missed_chance_and_unknown(self):
         self.assertIn("기회를 놓쳤습니다", self.scene(found=False, reply_san="Kxd1"))

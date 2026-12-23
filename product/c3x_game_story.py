@@ -19,7 +19,7 @@ import chess.pgn
 import c3x_move_idea as M
 import c3x_scene_facts as F
 
-WINNING, LOST_BY, SCENES, PLAN_STEPS = 200, 80, 7, 3
+WINNING, LOST_BY, SCENES, PLAN_STEPS, DISAGREE = 200, 80, 7, 3, 100
 
 
 def side(colour):
@@ -51,6 +51,19 @@ def extend(engine, board, line, depth=M.DEPTH):
         return list(line)
     best = M.curve(engine, b, list(b.legal_moves), depth)[depth]
     return list(line) + (best[1] if best else [])
+
+
+def end_value(engine, board, line, out, depth=M.DEPTH):
+    """Score of the position where the shown line stops, for the mover.
+
+    The score of the move itself belongs to the start of the line. Lines are
+    cut and continued, so the two can disagree (STORY_END_AUDIT_20261223).
+    """
+    if out["mate_by"] or out["draw"]:
+        return None
+    b = play(board, line)
+    got = M.curve(engine, b, list(b.legal_moves), depth)[depth]
+    return None if got is None else got[0] if b.turn == board.turn else -got[0]
 
 
 def plan(engine, board, move, steps=PLAN_STEPS, depth=8):
@@ -194,7 +207,8 @@ def scene(make, board, r, following, answer=None):
         s["line"] = F.settle(board, extend(engine, board, r["deep_line"][:cut + 1] if cut else r["deep_line"][:2]), max(9, (cut or 0) + 3))
         s["other_line"] = F.settle(board, extend(engine, board, r["other_line"][:1]), 7)
         s["plan"] = plan(engine, board, move)
-    s["outcome"], s["other_outcome"] = (F.outcome(board, x, me) for x in (s["line"], s["other_line"]))
+        s["outcome"], s["other_outcome"] = (F.outcome(board, x, me) for x in (s["line"], s["other_line"]))
+        s["end_cp"], s["other_end_cp"] = end_value(engine, board, s["line"], s["outcome"]), end_value(engine, board, s["other_line"], s["other_outcome"])
     near = all(not o["mate_by"] and abs(o["material"]) <= 2 for o in (s["outcome"], s["other_outcome"])) and abs(s["outcome"]["material"] - s["other_outcome"]["material"]) <= 1
     s["shape"] = F.shape_words(play(board, s["line"]), play(board, s["other_line"]), me) if near and r["kind"] == "MISTAKE" else []
     s["gift"] = gift(board, move, s["line"], s["other_line"])
@@ -225,18 +239,27 @@ def standing_of(cp):
 def result_words(s, which):
     """Who is ahead when the shown line ends, and who stands better.
 
-    Material is the count on the board then, not the change along the line.
+    Material is the count on the board then, not the change along the line. The
+    verdict is a search of that last position. If it contradicts the score of
+    the move, the text says so instead of letting the line prove the score.
     """
-    o, cp = (s["outcome"], s["value_cp"]) if which == "own" else (s["other_outcome"], s["best_cp"])
+    o, cp, start = (s["outcome"], s["end_cp"], s["value_cp"]) if which == "own" else (s["other_outcome"], s["other_end_cp"], s["best_cp"])
     if o["mate_by"]:
         return f"{o['mate_by']}이 외통으로 이깁니다"
+    if o["draw"]:
+        return "무승부입니다"
     me, you = s["side"], {"백": "흑", "흑": "백"}[s["side"]]
-    better = me if cp >= WINNING else you if cp <= -WINNING else None
+    ahead = lambda x: me if x >= WINNING else you if x <= -WINNING else None
+    leader = None if not o["end"] else me if o["end"] > 0 else you
+    lead = f"재료는 {leader}이 {F.loss_words(o['end'])}만큼 앞서" if leader else None
+    if cp is None:
+        return (f"{lead}지만" if leader else "재료는 같지만") + " 형세는 확인하지 못했습니다"
+    better = ahead(cp)
     view = f"{better}이 이기는 국면입니다" if better else "팽팽한 국면입니다"
-    if not o["end"]:
-        return f"재료는 같고 {view}"
-    leader = me if o["end"] > 0 else you
-    return f"재료는 {leader}이 {F.loss_words(o['end'])}만큼 앞서{'고' if leader == better else '지만'} {'이기는 국면입니다' if leader == better else view}"
+    text = f"재료는 같고 {view}" if not leader else f"{lead}고 이기는 국면입니다" if leader == better else f"{lead}지만 {view}"
+    if ahead(start) != better and abs(start - cp) >= DISAGREE:
+        text += f". 다만 수를 둔 시점의 평가로는 {ahead(start) + '이 이기는' if ahead(start) else '팽팽한'} 국면이어서 이 수순만으로는 결론이 나지 않습니다"
+    return text
 
 
 def and_form(clause):

@@ -28,6 +28,18 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(self.status([100, 100, 10, 100], flat(0)), "NOT_SEPARATED")
         self.assertEqual(self.status(flat(100), [0, 0, 95, 0]), "NO_RESOLVED_EFFECT")
 
+    def test_half_is_asked_at_every_depth_not_on_average(self):
+        # The average keeps exactly half, two depths keep nine tenths.
+        self.assertEqual(self.status(flat(100), [90, 90, 10, 10], [5] * 4), "CONTRIBUTES")
+        self.assertEqual(self.status([200, 100, 100, 100], [100, 50, 50, 50], [5] * 4), "EXPLAINS")
+
+    def test_malformed_rows_hold(self):
+        for args in (([], [], []), (flat(100), [0] * 3), (flat(100), flat(0), [10] * 3), (flat(100), []), (flat(100), flat(float("nan"))), (flat(float("inf")), flat(0))):
+            self.assertEqual(self.status(*args), "HOLD_INCOMPLETE")
+
+    def test_a_worse_better_move_is_not_separated(self):
+        self.assertEqual(self.status(flat(-100), flat(-10)), "NOT_SEPARATED")
+
     def test_missing_scores_hold(self):
         for args in ((flat(100), [None, 0, 0, 0]), ([None] + [100] * 3, flat(0)), (flat(100), flat(0), [None] + [10] * 3)):
             self.assertEqual(self.status(*args), "HOLD_INCOMPLETE")

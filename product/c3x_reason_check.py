@@ -4,8 +4,8 @@ The two principal variations propose reasons: the reply that meets the worse
 move, the follow-up of the better move, a pawn break, castling. Each proposal
 is one concrete move, or for a pawn push every push to that square. The engine
 then searches both candidates again with that move forbidden for the whole
-line below the root. If the gap falls beyond search noise at every depth by
-at least half, the move explains the comparison; otherwise it is not named as
+line below the root. If at every depth the gap falls beyond search noise and
+to at most half, the move explains the comparison; otherwise it is not named as
 the reason, however prominent it is in the variation.
 
 Noise: the same position at eight halfmove clocks; one search restricted to
@@ -19,6 +19,7 @@ moves may explain it too, and a reason may be missing from the variations.
 """
 import os
 import subprocess
+from math import isfinite
 
 from c3x_castling_claim import PROBE, edge_evidence, mean_shift, observe, world
 
@@ -87,18 +88,28 @@ def proposals(board, better, worse):
     return out
 
 
+def measured(*rows):
+    """Every row has numbers only, and at least one."""
+    return all(row and all(type(x) in (int, float) and isfinite(x) for x in row) for row in rows)
+
+
 def judge(full, blocked, bands):
-    """Gaps per depth, better minus worse, without and with the block."""
-    if None in full or any(b is None for b in bands):
+    """Gaps per depth, better minus worse, without and with the block.
+
+    EXPLAINS asks for half at every depth, not on average (until 2026-12-23 the
+    average was enough); `kept` stays the average share that is left.
+    """
+    if not measured(full, bands) or len(full) != len(bands):
         return {"status": "HOLD_INCOMPLETE", "kept": None}
     limits = [{"band_cp": b} for b in bands]
     if any(g <= b for g, b in zip(full, bands)):
         return {"status": "NOT_SEPARATED", "kept": None}
-    if blocked is None or None in blocked:
+    if blocked is None or not measured(blocked) or len(blocked) != len(full):
         return {"status": "HOLD_INCOMPLETE", "kept": None}
     kept = sum(blocked) / sum(full)
+    halved = all(b <= HALF * g for b, g in zip(blocked, full))
     moved = edge_evidence(list(zip(blocked, full)), limits).startswith("RESOLVED") and mean_shift(blocked, full) > 0
-    return {"status": "EXPLAINS" if moved and kept <= HALF else "CONTRIBUTES" if moved else "NO_RESOLVED_EFFECT", "kept": kept}
+    return {"status": "EXPLAINS" if moved and halved else "CONTRIBUTES" if moved else "NO_RESOLVED_EFFECT", "kept": kept}
 
 
 def capability(exe):

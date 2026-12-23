@@ -110,12 +110,16 @@ def settle(board, line, limit=9):
 
 
 def outcome(board, line, colour):
-    """Material won or lost for colour at the end of a settled line, and mate."""
-    b, start = board.copy(stack=False), balance(board, colour)
+    """Material won or lost for colour at the end of a settled line, mate, draw.
+
+    The moves already played count for repetition when the board carries them.
+    """
+    b, start = board.copy(), balance(board, colour)
     for uci in line:
         m = chess.Move.from_uci(uci)
         b.push(m)
-    return {"mate_by": SIDE[not b.turn] if b.is_checkmate() else None, "material": balance(b, colour) - start, "end": balance(b, colour)}
+    draw = not b.is_checkmate() and (b.is_stalemate() or b.is_insufficient_material() or b.halfmove_clock >= 100 or b.is_repetition(3))
+    return {"mate_by": SIDE[not b.turn] if b.is_checkmate() else None, "draw": draw, "material": balance(b, colour) - start, "end": balance(b, colour)}
 
 
 def loss_words(points):
