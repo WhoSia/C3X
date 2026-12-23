@@ -2,7 +2,7 @@
 
 Claude, base main 9c1e82e5. Program target: Human transfer. A learner can now
 read, for a classical game: "26...Qxh3 aims at Qh2 mate and looks best down to
-depth 7, but overlooks Rf6+."
+depth 7, but overlooks the second rook check, R1f6+."
 
 **Answer.** Such a story fits 26 of 106 mistakes that masters and their
 opponents played, and 4 of 106 equally bad moves they did not play. A second

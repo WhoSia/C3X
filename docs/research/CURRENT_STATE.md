@@ -45,7 +45,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Bishop colour, search](BISHOP_COLOUR_SEARCH_20261223.md) | Chess concepts | bishop | the same holds at depth 12 |
 | 2026-12-23 | [Castling sentence](CASTLING_CLAIM_20261223.md) | Product | castling | "this comparison depends on castling kingside", when checked |
 | 2026-12-23 | [Reason survey](REASON_COVERAGE_20261223.md) | Product | reasons | "A is better because of this move; without it the gap falls to x" |
-| 2026-12-23 | [Human ideas](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "it aims at Qh2 mate and looks best to depth 7, but overlooks Rf6+" |
+| 2026-12-23 | [Human ideas](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "it aims at Qh2 mate and looks best to depth 7, but overlooks the second rook check R1f6+" |
 | 2026-12-23 | [Traps and replication](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "if the opponent takes the bait ...b5, Nxb5 punishes it" |
 
 ## Closed or parked
