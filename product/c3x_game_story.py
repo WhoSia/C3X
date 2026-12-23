@@ -119,8 +119,9 @@ LATE_DEPTH, LATE = 20, (18, 19, 20)
 def deepen(make, board, r, correct=False):
     """Read a move again to depth 20 when later positions contradict its score.
 
-    correct=True is for a scene whose own lines contradict its scores: then the
-    depth-20 result replaces the old one even if no mistake is left of it.
+    correct=True is for a mistake about to be told and for a scene whose own
+    lines contradict its scores: then the depth-20 result replaces the old one
+    even if no mistake is left of it.
     """
     move = chess.Move.from_uci(r["move"])
 
@@ -145,7 +146,7 @@ def deepen(make, board, r, correct=False):
                 # A point is a ply of the old line; keep it only if the line still contains it.
                 "point": r.get("point") if r.get("point") and own[LATE_DEPTH][1][:r["point"]["ply"] + 1] == r["deep_line"][:r["point"]["ply"] + 1] else None}
     pull = max((d for d in range(3, 18) if gap[d] >= 0 and gap[d - 1] >= 0), default=None)
-    out = {**r, "kind": "MISTAKE", "late": True, "reread": True, "loss_cp": round(loss), "pull_until": pull, "value_cp": own[LATE_DEPTH][0], "best_other_cp": other[LATE_DEPTH][0],
+    out = {**r, "kind": "MISTAKE", "late": r["kind"] != "MISTAKE", "reread": True, "loss_cp": round(loss), "pull_until": pull, "value_cp": own[LATE_DEPTH][0], "best_other_cp": other[LATE_DEPTH][0],
            "seen_from": min(d for d in gap if all(gap[e] <= -loss / 2 for e in gap if e >= d)), "hidden_until": None, "point": None,
            "deep_line": own[LATE_DEPTH][1][:12], "other_line": other[LATE_DEPTH][1][:8], "best_other": other[LATE_DEPTH][1][0],
            "best_other_san": board.san(chess.Move.from_uci(other[LATE_DEPTH][1][0])), "shallow_line": own[pull or 4][1][:6], "oversight": None}
@@ -405,8 +406,9 @@ def weight(r, board):
 def choose(make, rows, boards, moves, scenes):
     """Scenes of the weightiest moves, in game order.
 
-    A scene that contradicts itself is read again to depth 20, once, and the
-    choice is repeated: some mistakes are none, because the better move fails.
+    Every mistake is read again to depth 20 before it is told, once: one in five
+    is none there (MISTAKES_AT_20_20261223). So is a scene that contradicts
+    itself. Then the choice is repeated.
     """
     made = {}
     while True:
@@ -414,6 +416,9 @@ def choose(make, rows, boards, moves, scenes):
         again = False
         for r in ranked:
             i = r["index"]
+            if r["kind"] == "MISTAKE" and not r.get("reread"):
+                rows[i], again = deepen(make, boards[i], r, correct=True), True
+                continue
             if i not in made:
                 made[i] = scene(make, boards[i], r, moves[i + 1:i + 7], rows[i + 1] if i + 1 < len(rows) else None)
             if contradicts_itself(made[i]) and not rows[i].get("reread"):

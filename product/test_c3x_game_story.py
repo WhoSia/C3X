@@ -91,14 +91,24 @@ class TellingTests(unittest.TestCase):
 
         def lost(make, board, r, correct):
             calls.append((r["index"], correct))
-            return {**r, "kind": "ALREADY_LOST", "reread": True}
+            return {**r, "kind": "MISTAKE" if r["index"] else "ALREADY_LOST", "reread": True}
         with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", lost):
             self.assertEqual([s["index"] for s in S.choose(None, rows, [b, b], ["e2e4", "e7e5"], 5)], [1])
-        self.assertEqual((calls, rows[0]["kind"]), ([(0, True)], "ALREADY_LOST"))
+        self.assertEqual((calls, rows[0]["kind"]), ([(0, True), (1, True)], "ALREADY_LOST"))
         # Still contradictory at depth 20: told with the reservation, no loop.
         rows[0].update(kind="MISTAKE", reread=False)
         with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", lambda make, board, r, correct: {**r, "reread": True}):
             self.assertEqual([s["index"] for s in S.choose(None, rows, [b, b], ["e2e4", "e7e5"], 5)], [0, 1])
+
+    def test_a_sound_move_is_read_again_only_if_it_contradicts_itself(self):
+        import unittest.mock as mock
+        b, calls = chess.Board(), []
+        rows = [{"index": i, "kind": "SOUND", "hidden_until": 9, "move": "e2e4", "deep_line": ["e2e4"], "other_line": ["d2d4"], "value_cp": 0, "best_other_cp": 0} for i in range(2)]
+        made = lambda make, board, r, *_: {"index": r["index"], "kind": "SOUND", "value_cp": 0, "end_cp": 500 * r["index"], "best_cp": 0, "other_end_cp": 0}
+        deep = lambda make, board, r, correct: calls.append(r["index"]) or {**r, "reread": True}
+        with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", deep):
+            self.assertEqual(len(S.choose(None, rows, [b, b], ["e2e4", "e7e5"], 5)), 2)
+        self.assertEqual(calls, [1])
 
     def test_rereading_can_withdraw_a_mistake(self):
         import contextlib
@@ -113,6 +123,10 @@ class TellingTests(unittest.TestCase):
             scores["other"] = -500
             got = S.deepen(make, b, r, correct=True)
         self.assertEqual((got["kind"], got["best_other_cp"], got["reread"]), ("ALREADY_LOST", -500, True))
+        # A mistake that stays one was not hidden from the first reading.
+        scores["other"], sound = 0, {**r, "kind": "SOUND"}
+        with mock.patch.object(S.M, "curve", curve):
+            self.assertEqual([S.deepen(make, b, x, correct=True)["late"] for x in (r, sound)], [False, True])
 
     def test_draws_at_the_end_of_a_line(self):
         shuffle = chess.Board()
