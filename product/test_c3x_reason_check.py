@@ -1,6 +1,7 @@
 import contextlib
 import os
 import unittest
+import unittest.mock
 
 import chess
 
@@ -103,6 +104,30 @@ class CheckTests(unittest.TestCase):
         report, calls = self.run_check(["g8f6", "f7f6"], worse=0)
         self.assertEqual((report["status"], report["reasons"], len(calls)), ("NOT_SEPARATED", {}, 1))
         self.assertIn("만들어 내지 않습니다", R.markdown(report))
+
+
+class FateTests(unittest.TestCase):
+    FEN = "4k3/8/8/2n5/8/8/3PP3/4K3 w - - 0 1"
+
+    def fate(self, better, codes, cost=(0, 0)):
+        """Fake engine: the asked reply scores -cost, any other move 0."""
+        @contextlib.contextmanager
+        def make(moves=()):
+            yield None, {}
+
+        def observe(engine, fen, moves, depth):
+            asked = len(moves) == 1
+            return {"cp": -cost[depth] if asked else 0, "exact": cost[depth] is not None}
+        with unittest.mock.patch.object(R, "observe", observe):
+            return R.fate(make, self.FEN, better, codes, (0, 1))["fate"]
+
+    def test_fates(self):
+        self.assertEqual(self.fate("d2d4", ["bNc5d3"], (60, 80)), "ANSWERED")
+        self.assertEqual(self.fate("d2d4", ["bNc5d3"], (10, 20)), "STILL_GOOD")
+        self.assertEqual(self.fate("d2d4", ["bNc5d3"], (10, 80)), "UNCLEAR")
+        self.assertEqual(self.fate("d2d4", ["bNc5e5"]), "GONE")
+        # The same squares for another piece are another move.
+        self.assertEqual(self.fate("d2d4", ["bBc5d3"]), "GONE")
 
 
 class BishopTests(unittest.TestCase):

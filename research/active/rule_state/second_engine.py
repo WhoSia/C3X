@@ -51,6 +51,31 @@ SHAS = ("7b9a7c47729bd33c6840fd41e269be95eb0342f874ff27d05368b00299033618", "2a4
 is_ = lambda x: int(bool(x) and x["status"] == "EXPLAINS")
 
 
+def restore(rows, archive):
+    """Positions of the first survey, from the private archive by case hash.
+
+    Its published rows carry no positions; neither may anything written here.
+    """
+    import io
+    import zipfile
+    import castling_decision_ladder as L
+    raw = archive.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != L.TWIC:
+        raise ValueError("TWIC_SHA")
+    wanted, fens = {r["case"] for r in rows}, {}
+    for moves in L.games(io.StringIO(zipfile.ZipFile(io.BytesIO(raw)).read("twic1665.pgn").decode("latin-1"))):
+        key = C.key_of(C.SEED, moves)
+        if key in wanted:
+            fens[key] = C.candidate(moves, key)[0]
+    if set(fens) != wanted:
+        raise ValueError("POSITIONS_MISSING")
+    return [{**r, "fen": fens[r["case"]]} for r in rows]
+
+
+def public(rows):
+    return [{k: v for k, v in r.items() if k != "fen" or r["source"] != 1} for r in rows]
+
+
 def tasks(files):
     """One item per separated pair; reasons judged again by the current rule."""
     out = []
@@ -110,7 +135,7 @@ def analyze(rows, gates, draws=10000):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ("first", "second", "engine", "stock"):
+    for name in ("first", "archive", "second", "engine", "stock"):
         p.add_argument(name, type=Path)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--checkpoint", type=Path, required=True)
@@ -124,6 +149,7 @@ def main():
         if hashlib.sha256(raw).hexdigest() != sha:
             raise ValueError("SURVEY_SHA")
         files.append(json.loads(raw)["rows"])
+    files[0] = restore(files[0], a.archive)
     counts = [bench(x.resolve()) for x in (a.engine, a.stock)]
     gates = {"G1": {"bench": counts, "pass": counts[0] == counts[1] and R.capability(a.engine)["pass"] and not R.capability(a.stock)["pass"]}}
     if not gates["G1"]["pass"]:
@@ -147,7 +173,7 @@ def main():
     gates["G3"] = {"pass": rows[:5] == again}
     result = {"schema": "c3x-second-engine-v1", "engine_sha256": digest, **analyze(rows, gates)}
     with a.output.open("x", encoding="utf-8") as f:
-        json.dump({**result, "rows": rows}, f, indent=1, sort_keys=True); f.write("\n")
+        json.dump({**result, "rows": public(rows)}, f, indent=1, sort_keys=True); f.write("\n")
     print(json.dumps(result, indent=1))
 
 

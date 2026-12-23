@@ -24,7 +24,7 @@ from math import isfinite
 from c3x_castling_claim import PROBE, edge_evidence, mean_shift, observe, world
 
 DEPTHS = (12, 13, 14, 15)
-CLOCKS, HALF, BREAK_PLIES, CASTLE_PLIES = range(8), .5, 10, 16
+CLOCKS, HALF, BREAK_PLIES, CASTLE_PLIES, ANSWERED = range(8), .5, 10, 16, 50
 FAMILIES = ("REPLY", "FOLLOW_UP", "BREAK", "CASTLING")
 
 
@@ -173,6 +173,29 @@ def blocked_gaps(make, fen, pair, moves, depths):
     pair = [chess.Move.from_uci(m) for m in pair]
     with make(moves) as (engine, _):
         return [gap(*(observe(engine, fen, [m], d) for m in pair)) for d in depths]
+
+
+def fate(make, fen, better, codes, depths=DEPTHS):
+    """What became of the reply to the worse move once the better move is played.
+
+    GONE: it cannot be played. ANSWERED: it can, but at every depth it costs the
+    opponent at least ANSWERED cp against his best other move. STILL_GOOD: at
+    every depth it costs less. UNCLEAR: the depths disagree.
+    """
+    import chess
+    board = chess.Board(fen)
+    board.push_uci(better)
+    same = [m for m in board.legal_moves if code(board, m) in codes]
+    if not same:
+        return {"fate": "GONE", "cost_cp": None}
+    others = [m for m in board.legal_moves if m not in same]
+    if not others:
+        return {"fate": "STILL_GOOD", "cost_cp": None}
+    with make() as (engine, _):
+        cost = [gap(observe(engine, board.fen(), others, d), observe(engine, board.fen(), same, d)) for d in depths]
+    if None in cost:
+        return {"fate": "HOLD_INCOMPLETE", "cost_cp": cost}
+    return {"fate": "ANSWERED" if min(cost) >= ANSWERED else "STILL_GOOD" if max(cost) < ANSWERED else "UNCLEAR", "cost_cp": cost}
 
 
 def validate(fen, pair):

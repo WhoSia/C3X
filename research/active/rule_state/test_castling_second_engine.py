@@ -35,6 +35,10 @@ class SecondEngineTests(unittest.TestCase):
         self.assertEqual({f: x["explains"] for f, x in got[0]["sf16"].items()}, {"REPLY": False, "FOLLOW_UP": True})
         self.assertEqual(len(got), 1)
 
+    def test_private_positions_are_not_written(self):
+        got = M.public([{"source": 1, "fen": "x", "a": 1}, {"source": 2, "fen": "y"}])
+        self.assertEqual(got, [{"source": 1, "a": 1}, {"source": 2, "fen": "y"}])
+
     def test_a_moved_patch_site_is_refused(self):
         with self.assertRaisesRegex(ValueError, "PATCH_SITE"):
             E.patch("something else", E.EDITS["movegen.cpp"], "movegen.cpp")
