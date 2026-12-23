@@ -122,6 +122,9 @@ session that genuinely finds nothing executable records why in the ledger
   history, never amend a pushed commit, never use GitHub Actions bot commits.
   Existing history is not rewritten without the user's explicit approval
   (historical commits use the display name `OOZ OON" Kim`; leave them).
+- After the last push, look at the runs of that commit
+  (`gh api repos/WhoSia/C3X/actions/runs?branch=main`). A failure your commit
+  caused is yours to fix first; local success is not enough.
 - If push is refused (permission, proxy, conflict you cannot resolve
   safely): keep the work on a local branch `claude/<topic>-<YYYYMMDD>`,
   upload `git bundle` + `git format-patch` output to Drive (section 7), say

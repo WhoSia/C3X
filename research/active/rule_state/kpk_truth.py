@@ -8,7 +8,7 @@ the engine. Promotion wins unless the new piece is lost at once or stalemates;
 queen and rook are tried, and a ban ends its effect there.
 
 Tested against the KPK bitbase of the pinned Stockfish 16 source
-(test_castling_kpk_reasons.py).
+(test_kpk_reasons.py).
 """
 import functools
 

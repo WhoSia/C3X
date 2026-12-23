@@ -20,24 +20,35 @@ def run(label, argv, *, capture=False, env=None):
     print("PASS:", label, flush=True)
     return p.stdout
 
+def light(folder, pattern):
+    """Test command of the smoke set, with numpy blocked.
+
+    The repository workflow installs only python-chess. A smoke test that needs
+    more must fail here too, not first on the server (2026-12-23).
+    """
+    code = "import sys, unittest; sys.modules['numpy'] = None; unittest.main(module=None, argv=['unittest', 'discover', *sys.argv[1:]])"
+    return [sys.executable, "-c", code, "-s", folder, "-p", pattern, "-v"]
+
+
 def verify(args):
     py = sys.executable
     cli = [py, "product/c3x_cli.py"]
     run("repository placement", [py, "scripts/check_repository.py"])
     run("breadth of the working state", [py, "scripts/check_breadth.py"])
-    run("breadth gate tests", [py, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_check_breadth.py", "-v"])
-    run("CLI adapter fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_cli.py", "-v"])
-    run("Archived evidence fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_evidence*.py", "-v"])
-    run("Castling-rights edge-atlas tests", [py, "-m", "unittest", "discover", "-s", "research/active/rule_state", "-p", "test_castling_*.py", "-v"])
+    run("breadth gate tests", light("scripts", "test_check_breadth.py"))
+    run("CLI adapter fixture tests", light("product", "test_c3x_cli.py"))
+    run("Archived evidence fixture tests", light("product", "test_c3x_evidence*.py"))
+    run("Castling-rights edge-atlas tests", light("research/active/rule_state", "test_castling_*.py"))
     result = json.loads(run("rule-only CLI process", cli + ["legal", "--fen", FEN], capture=True))
     moves = result.get("legal_moves")
     if not isinstance(moves, list) or len(moves) != 20 or "e2e4" not in {m["uci"] for m in moves}:
         raise RuntimeError("starting-position legal move contract")
     if args.mode == "smoke":
         # Fake-engine contract tests; no Stockfish binary is required.
-        run("native rule-state dispatcher contract tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_rule_state_experiment.py", "-v"])
+        run("native rule-state dispatcher contract tests", light("product", "test_c3x_rule_state_experiment.py"))
         return
     run("product Python regression", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_*.py", "-v"])
+    run("Solved pawn endings (needs numpy)", [py, "-m", "unittest", "discover", "-s", "research/active/rule_state", "-p", "test_kpk_*.py", "-v"])
     # Inspector reconstruction suite. The SF16 make_index differential test
     # runs only with C3X_SF16_SRC pointing at pinned source; otherwise skip = HOLD.
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT), str(ROOT / "product"), os.environ.get("PYTHONPATH", "")]))
