@@ -3,6 +3,10 @@
 Claude, base main f9a374f1. Program target: Product. User direction the same
 day: the move-by-move comments were too superficial.
 
+> Corrected the same day: sentences about the end of a line used the score of
+> its start; 8 of 47 in the published games were wrong
+> ([audit](STORY_END_AUDIT_20261223.md)).
+
 ## What was missing
 
 `ideas` said how deep a move looked good and which reply refuted it. It did not

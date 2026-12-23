@@ -67,7 +67,7 @@ class TellingTests(unittest.TestCase):
         """The verdict used to be copied from the start of the line."""
         level = {"mate_by": None, "draw": False, "material": 0, "end": 0}
         text = self.scene(outcome=level, end_cp=-20)
-        self.assertIn("까지 가면 재료는 같고 팽팽한 국면입니다. 다만 수를 둔 시점의 평가로는 백이 이기는 국면이어서", text)
+        self.assertIn("까지 가면 재료는 같고 팽팽한 국면입니다. 다만 수를 둔 시점의 평가로는 백이 이기는 국면이었습니다", text)
         self.assertNotIn("다만", self.scene(outcome=level))
         # A few centipawns across a border are no contradiction.
         self.assertNotIn("다만", self.scene(outcome=level, value_cp=-210, end_cp=-190))
@@ -80,6 +80,39 @@ class TellingTests(unittest.TestCase):
         with mock.patch.object(S.M, "curve", lambda e, board, moves, depth: {depth: (70, [])}):
             self.assertEqual([S.end_value(None, b, x, out) for x in (["e2e4"], ["e2e4", "e7e5"])], [-70, 70])
             self.assertIsNone(S.end_value(None, b, ["e2e4"], {**out, "draw": True}))
+
+    def test_a_scene_that_contradicts_itself_is_read_again_once(self):
+        import unittest.mock as mock
+        b = chess.Board()
+        rows = [{"index": i, "kind": "MISTAKE", "loss_cp": 500 - i, "value_cp": 0, "best_other_cp": 400, "pull_until": None, "number": "1."} for i in range(2)]
+        # The first move's better line ends lost; the second is consistent.
+        made = lambda make, board, r, *_: {"index": r["index"], "kind": r["kind"], "value_cp": 0, "end_cp": 0, "best_cp": 400, "other_end_cp": -900 if r["index"] == 0 else 390}
+        calls = []
+
+        def lost(make, board, r, correct):
+            calls.append((r["index"], correct))
+            return {**r, "kind": "ALREADY_LOST", "reread": True}
+        with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", lost):
+            self.assertEqual([s["index"] for s in S.choose(None, rows, [b, b], ["e2e4", "e7e5"], 5)], [1])
+        self.assertEqual((calls, rows[0]["kind"]), ([(0, True)], "ALREADY_LOST"))
+        # Still contradictory at depth 20: told with the reservation, no loop.
+        rows[0].update(kind="MISTAKE", reread=False)
+        with mock.patch.object(S, "scene", made), mock.patch.object(S, "deepen", lambda make, board, r, correct: {**r, "reread": True}):
+            self.assertEqual([s["index"] for s in S.choose(None, rows, [b, b], ["e2e4", "e7e5"], 5)], [0, 1])
+
+    def test_rereading_can_withdraw_a_mistake(self):
+        import contextlib
+        import unittest.mock as mock
+        b, scores = chess.Board(), {"own": -900, "other": -950}
+        make = lambda codes=(): contextlib.nullcontext((None, None))
+        curve = lambda e, board, moves, depth: {d: (scores["own" if len(moves) == 1 else "other"], ["e2e4" if len(moves) == 1 else "d2d4", "e7e5"]) for d in range(1, depth + 1)}
+        r = {"move": "e2e4", "kind": "MISTAKE", "deep_line": ["e2e4"], "value_cp": -900, "best_other_cp": 400}
+        with mock.patch.object(S.M, "curve", curve):
+            self.assertEqual(S.deepen(make, b, r, correct=True)["kind"], "SOUND")
+            self.assertIs(S.deepen(make, b, r), r)
+            scores["other"] = -500
+            got = S.deepen(make, b, r, correct=True)
+        self.assertEqual((got["kind"], got["best_other_cp"], got["reread"]), ("ALREADY_LOST", -500, True))
 
     def test_draws_at_the_end_of_a_line(self):
         shuffle = chess.Board()

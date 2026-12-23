@@ -4,6 +4,10 @@ Claude, base main 9c1e82e5. Program target: Human transfer. A learner can now
 read, for a classical game: "26...Qxh3 aims at Qh2 mate and looks best down to
 depth 7, but overlooks the second rook check, R1f6+."
 
+> Added the same day: at depth 20 this example is no longer a mistake that
+> decided the game; the better move loses too ([audit](STORY_END_AUDIT_20261223.md)).
+> The studies below judged mistakes at depths 12–14 and were not re-measured.
+
 **Answer.** Such a story fits 26 of 106 mistakes that masters and their
 opponents played, and 4 of 106 equally bad moves they did not play. A second
 study on other masters repeats it: 27 against 7 of 100. The commentary is

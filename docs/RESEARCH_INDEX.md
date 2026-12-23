@@ -38,6 +38,9 @@
 | Ideas in human moves | [Aim, attraction by depth and overlooked reply on 141 mistakes in classical games](research/HUMAN_IDEAS_20261223.md) |
 | Concept prices | [24 textbook concepts at once: 15 priced in two cohorts](research/CONCEPT_PRICES_20261223.md) |
 | Game story | [Decisive scenes behind CLI, web and MCP](research/GAME_STORY_20261223.md) |
+| Story and reason audit | [Verdicts taken from the last position, half the gap at every depth](research/STORY_END_AUDIT_20261223.md) |
+| Aims instead of moves | [Wide bans fail against equal controls; single moves hold on a second source](research/AIM_COVERAGE_20261223.md) |
+| Price of a defender | [One defender moves: about 11 cp, only under attack, and the units that carry it](research/LOOSE_DEFENDER_20261223.md) |
 | State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.

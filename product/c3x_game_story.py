@@ -116,8 +116,12 @@ def gift(board, move, line, other_line):
 LATE_DEPTH, LATE = 20, (18, 19, 20)
 
 
-def deepen(make, board, r):
-    """Read a move again to depth 20 when later positions contradict its score."""
+def deepen(make, board, r, correct=False):
+    """Read a move again to depth 20 when later positions contradict its score.
+
+    correct=True is for a scene whose own lines contradict its scores: then the
+    depth-20 result replaces the old one even if no mistake is left of it.
+    """
     move = chess.Move.from_uci(r["move"])
 
     def both(codes=()):
@@ -125,11 +129,23 @@ def deepen(make, board, r):
             return M.curve(engine, board, [move], LATE_DEPTH), M.curve(engine, board, M.rivals(board, move), LATE_DEPTH)
     own, other = both()
     gap = M.gaps(own, other)
-    if None in gap.values() or max(gap[d] for d in LATE) > -LOST_BY:
-        return r
+    if None in gap.values():
+        return {**r, "reread": True} if correct else r
     loss = -sum(gap[d] for d in LATE) / len(LATE)
+    value, best = own[LATE_DEPTH][0], other[LATE_DEPTH][0]
+    kind = "MISTAKE" if max(gap[d] for d in LATE) <= -LOST_BY else "SOUND" if loss <= M.SOUND else "INACCURACY"
+    if kind == "MISTAKE" and correct and (value >= M.WON or best <= -M.WON):
+        kind = "STILL_WINNING" if value >= M.WON else "ALREADY_LOST"
+    if kind != "MISTAKE":
+        if not correct:
+            return r
+        line = other[LATE_DEPTH][1]
+        return {**r, "kind": kind, "reread": True, "loss_cp": round(loss), "value_cp": value, "best_other_cp": best, "deep_line": own[LATE_DEPTH][1][:12],
+                "other_line": line[:8], "best_other": line[0], "best_other_san": board.san(chess.Move.from_uci(line[0])), "oversight": None, "pull_until": None,
+                # A point is a ply of the old line; keep it only if the line still contains it.
+                "point": r.get("point") if r.get("point") and own[LATE_DEPTH][1][:r["point"]["ply"] + 1] == r["deep_line"][:r["point"]["ply"] + 1] else None}
     pull = max((d for d in range(3, 18) if gap[d] >= 0 and gap[d - 1] >= 0), default=None)
-    out = {**r, "kind": "MISTAKE", "late": True, "loss_cp": round(loss), "pull_until": pull, "value_cp": own[LATE_DEPTH][0], "best_other_cp": other[LATE_DEPTH][0],
+    out = {**r, "kind": "MISTAKE", "late": True, "reread": True, "loss_cp": round(loss), "pull_until": pull, "value_cp": own[LATE_DEPTH][0], "best_other_cp": other[LATE_DEPTH][0],
            "seen_from": min(d for d in gap if all(gap[e] <= -loss / 2 for e in gap if e >= d)), "hidden_until": None, "point": None,
            "deep_line": own[LATE_DEPTH][1][:12], "other_line": other[LATE_DEPTH][1][:8], "best_other": other[LATE_DEPTH][1][0],
            "best_other_san": board.san(chess.Move.from_uci(other[LATE_DEPTH][1][0])), "shallow_line": own[pull or 4][1][:6], "oversight": None}
@@ -232,6 +248,16 @@ def scene(make, board, r, following, answer=None):
     return s
 
 
+def disagree(start, end):
+    """Do two scores say something different about who stands better?"""
+    return end is not None and standing_of(start) != standing_of(end) and abs(start - end) >= DISAGREE
+
+
+def contradicts_itself(s):
+    """Is the end of a line that the scene shows at odds with the move's score?"""
+    return disagree(s["value_cp"], s["end_cp"]) or s["kind"] == "MISTAKE" and disagree(s["best_cp"], s["other_end_cp"])
+
+
 def standing_of(cp):
     return "이기는" if cp >= WINNING else "지는" if cp <= -WINNING else "팽팽한"
 
@@ -257,8 +283,8 @@ def result_words(s, which):
     better = ahead(cp)
     view = f"{better}이 이기는 국면입니다" if better else "팽팽한 국면입니다"
     text = f"재료는 같고 {view}" if not leader else f"{lead}고 이기는 국면입니다" if leader == better else f"{lead}지만 {view}"
-    if ahead(start) != better and abs(start - cp) >= DISAGREE:
-        text += f". 다만 수를 둔 시점의 평가로는 {ahead(start) + '이 이기는' if ahead(start) else '팽팽한'} 국면이어서 이 수순만으로는 결론이 나지 않습니다"
+    if disagree(start, cp):
+        text += f". 다만 수를 둔 시점의 평가로는 {ahead(start) + '이 이기는' if ahead(start) else '팽팽한'} 국면이었습니다. 두 평가가 엇갈려 결론은 내리지 않습니다"
     return text
 
 
@@ -376,6 +402,27 @@ def weight(r, board):
     return (250 + 60 * g["points"] if g else 0) + (40 * r["hidden_until"] + 100 * bool(r.get("point")) if r.get("hidden_until") else 0)
 
 
+def choose(make, rows, boards, moves, scenes):
+    """Scenes of the weightiest moves, in game order.
+
+    A scene that contradicts itself is read again to depth 20, once, and the
+    choice is repeated: some mistakes are none, because the better move fails.
+    """
+    made = {}
+    while True:
+        ranked = sorted((r for r in rows if "value_cp" in r and weight(r, boards[r["index"]]) > 0), key=lambda r: -weight(r, boards[r["index"]]))[:scenes]
+        again = False
+        for r in ranked:
+            i = r["index"]
+            if i not in made:
+                made[i] = scene(make, boards[i], r, moves[i + 1:i + 7], rows[i + 1] if i + 1 < len(rows) else None)
+            if contradicts_itself(made[i]) and not rows[i].get("reread"):
+                rows[i], again = deepen(make, boards[i], r, correct=True), True
+                del made[i]
+        if not again:
+            return [made[i] for i in sorted(r["index"] for r in ranked)]
+
+
 def summary(rows, headers):
     """Two or three sentences: who stood how, and which move decided."""
     white = lambda r: r["value_cp"] * (1 if r["white"] else -1)
@@ -425,8 +472,7 @@ def tell_game(exe, pgn, scenes=SCENES, progress=None):
     for i in range(len(rows)):
         if contradicted(rows, i):
             rows[i] = deepen(make, boards[i], rows[i])
-    ranked = sorted((r for r in rows if "value_cp" in r and weight(r, boards[r["index"]]) > 0), key=lambda r: -weight(r, boards[r["index"]]))[:scenes]
-    told = [scene(make, boards[r["index"]], r, [m.uci() for m in moves[r["index"] + 1:r["index"] + 7]], rows[r["index"] + 1] if r["index"] + 1 < len(rows) else None) for r in sorted(ranked, key=lambda r: r["index"])]
+    told = choose(make, rows, boards, [m.uci() for m in moves], scenes)
     title = f"## {game.headers.get('White', '?').strip()} – {game.headers.get('Black', '?').strip()}, {game.headers.get('Date', '?')[:4]} ({game.headers.get('Result', '*')})"
     said, overview = set(), summary(rows, game.headers)
     for s in told:

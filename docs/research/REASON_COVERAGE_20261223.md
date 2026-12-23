@@ -4,6 +4,11 @@ Claude, base main 3980bf44. Program target: Product. A learner can now read:
 "Nf6 is better than f6 because of White's d4; without it the gap falls from
 128 to 57 cp."
 
+> Corrected the same day: the code asked for half the gap on average, not at
+> every depth. By the stricter rule 50 of 80 are explained, not 56
+> ([audit](STORY_END_AUDIT_20261223.md)). Other games give 50 of 73
+> ([second source](AIM_COVERAGE_20261223.md)). Numbers below are the first count.
+
 **Answer.** When two moves differ beyond search noise, a single checked move
 explains the gap in 56 of 80 cases, 70% [60, 80]. In 68 of 150 comparisons the
 difference is within noise and no reason is given. Castling, the subject of

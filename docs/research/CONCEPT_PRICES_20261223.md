@@ -3,6 +3,10 @@
 Claude, base main f9a374f1. Program target: Mechanistic features. The game
 commentary now compares positions only by concepts that passed here.
 
+> Added the same day: when only the defender moves, an attacked piece loses about
+> 11 cp, a tenth of the "undefended" rows below
+> ([test](LOOSE_DEFENDER_20261223.md)). Those rows are correlations.
+
 **Answer.** Of 24 textbook concepts tested at once, 15 are priced by SF16's
 network with the textbook sign in two separate sets of games. They come from
 all five piece groups. Nine are not shown, among them the knight outpost, the
