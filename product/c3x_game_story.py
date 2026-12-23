@@ -443,6 +443,51 @@ def choose(make, rows, boards, moves, scenes):
             return [made[i] for i in sorted(r["index"] for r in ranked)]
 
 
+def reason_for(make, s):
+    """A checked reason for an error without a refuting move: what `why` names.
+
+    The scene was read to depth 20 and `why` works at 12 to 15, so the reason is
+    kept only if the better move is the same and forbidding the named move
+    leaves at most half of the gap at depths 18 to 20 as well.
+    """
+    import c3x_reason_check as R
+    board = chess.Board(s["fen"])
+    pair = [board.parse_san(x).uci() for x in (s["best_other_san"], s["san"])]
+    report = R.check(make, s["fen"], pair, deeper=True)
+    out = {"status": report["status"], "same_order": report["better"] == pair[0], "option": None}
+    if report["status"] != "SEPARATED" or not out["same_order"]:
+        return out
+    found = [{**o, "family": o.get("family", f)} for f, o in [*report["reasons"].items(), *((None, o) for o in report.get("further", ()))] if o["status"] == "EXPLAINS"]
+    found.sort(key=lambda o: o["family"] != "REPLY")
+    if found:
+        out["full_late_cp"] = R.blocked_gaps(make, s["fen"], pair, (), LATE)
+    for o in found:
+        o["late_cp"] = R.blocked_gaps(make, s["fen"], pair, o["moves"], LATE)
+        o["late"] = holds_late(out["full_late_cp"], o["late_cp"])
+    out["tried"] = [{k: o[k] for k in ("san", "moves", "late", "ply", "family")} | {"line_uci": report["lines"][o["line"] == "worse"][:o["ply"]]} for o in found]
+    out["option"] = next((o for o in found if o["late"]), None)
+    return out
+
+
+def holds_late(full, left):
+    return None not in full and None not in left and all(g > 0 and x <= g / 2 for g, x in zip(full, left))
+
+
+def reason_words(s):
+    """Korean sentences for reason_for(); empty without a confirmed reason."""
+    from c3x_move_strength import words
+    o = (s.get("reason") or {}).get("option")
+    if not o:
+        return ""
+    if o["family"] == "TWO_REPLIES":
+        return f"차이를 만드는 것은 상대의 두 가지 응수 **{o['san']}**와 **{o['second']['san']}**입니다. 하나만 막아서는 다른 하나가 남습니다."
+    mine, line = o["ply"] % 2 == 0, s["san"] if o["line"] == "worse" else s["best_other_san"]
+    n = o["ply"] // 2 + 1 if mine else (o["ply"] + 1) // 2
+    place = f"{line} 뒤 " + ("상대의 응수" if o["ply"] == 1 else f"{'이쪽' if mine else '상대'}의 {n}번째 수")
+    more = words(o["strength"], numbers=False) if o.get("strength") else ""
+    return f"차이를 만드는 수는 {place} **{o['san']}**입니다. 이 수를 둘 수 없다면 차이의 절반 이상이 사라집니다." + (" " + more if more else "")
+
+
 def summary(rows, headers):
     """Two or three sentences: who stood how, and which move decided."""
     white = lambda r: r["value_cp"] * (1 if r["white"] else -1)

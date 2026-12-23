@@ -14,9 +14,10 @@ search can refuse:
             forbidden most of the gap is back.
 On 252 fresh comparisons with a named move they held in 31%, 29% and 15%, equal
 bans on random moves in 4%, 4% and 1% (WHY_STRONG_20261224). Stockfish 17.1
-confirmed 43 of 52 and 33 of 40 of the first two, and `why` says those. STOPS lacks a check against solved endings and stays out. The
-second-best move after the pass closes the gap about half as often as T, so T
-is told as an example of what follows, not as the reason.
+confirmed 43 of 52 and 33 of 40 of the first two, and `why` says those. STOPS
+lacks a check against solved endings and stays out. The second-best move after
+the pass closes the gap about half as often as T, so T is told as an example of
+what follows, not as the reason.
 
 A side in check cannot pass, so a check has no THREATENS and an answer to a
 check no STOPS. Finite searches of one engine, no game history.
@@ -141,7 +142,7 @@ def explain(make, report, option, depths=R.DEPTHS):
     return {k: got[k] for k in ("WINS", "THREATENS")}
 
 
-def words(found):
+def words(found, numbers=True):
     """Korean sentences for explain(); empty when nothing was confirmed."""
     import chess
     out, w, t = [], found["WINS"], found["THREATENS"]
@@ -151,5 +152,5 @@ def words(found):
         board, move = chess.Board(t["fen"]), chess.Move.from_uci(t["uci"])
         fact = S.tell(board, move, S.motifs(board, move))
         left = round(sum(t["blocked_cp"]) / len(t["blocked_cp"]))
-        out.append(f"이 수에 대응하지 않으면 예를 들어 {S.with_(t['san'], '이', '이(가)')} 이어집니다{' (외통)' if fact == '외통' else ''}. " + (f"{fact}. " if fact and fact != "외통" else "") + f"이 후속수만 막아도 차이가 {left:+d}cp가 됩니다.")
+        out.append(f"이 수에 대응하지 않으면 예를 들어 {S.with_(t['san'], '이', '이(가)')} 이어집니다{' (외통)' if fact == '외통' else ''}. " + (f"{fact}. " if fact and fact != "외통" else "") + (f"이 후속수만 막아도 차이가 {left:+d}cp가 됩니다." if numbers else "이 후속수만 막아도 차이가 절반 이하로 줄어듭니다."))
     return " ".join(out)
