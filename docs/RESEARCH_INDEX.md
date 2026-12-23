@@ -29,6 +29,8 @@
 | Frozen-eval intervention | [Refresh, constant, residual, permuted and unit doses on 576 roots; decision, cost and referee controls](research/FROZEN_EVAL_INTERVENTION_20261223.md) |
 | Frozen-eval fresh-root test | [2400 new roots with history, Stockfish 17.1 referee: no 2 cp cost; flip floor replicated](research/FROZEN_EVAL_FRESH_ROOTS_20261223.md) |
 | Native driver repair and edge ladder | [Engine-default startup, stale bounds, noise and depth gate for castling-rights edges](research/NATIVE_DRIVER_REPAIR_AND_EDGE_LADDER_20261223.md) |
+| Channel interventions against a noise floor | [315 roots, unit, negated and borrowed doses: 12-07 counts not distinguishable, excess follows dose size](research/CHANNEL_FLIP_FLOOR_20261223.md) |
+| Castling-decision ladder | [40 real castling positions with a clock placebo: 47/832 edges pass, 0/416 placebo](research/CASTLING_DECISION_LADDER_20261223.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 
