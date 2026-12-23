@@ -6,6 +6,9 @@ commentary now compares positions only by concepts that passed here.
 > Added the same day: when only the defender moves, an attacked piece loses about
 > 11 cp, a tenth of the "undefended" rows below
 > ([test](LOOSE_DEFENDER_20261223.md)). Those rows are correlations.
+>
+> 2026-12-24: the open file and the bishop pair were not shown when only one man
+> moves ([test](PAIR_AND_FILE_20261224.md)). The open file is no longer told.
 
 **Answer.** Of 24 textbook concepts tested at once, 15 are priced by SF16's
 network with the textbook sign in two separate sets of games. They come from

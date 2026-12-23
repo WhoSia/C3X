@@ -42,6 +42,11 @@ class FactTests(unittest.TestCase):
         self.assertEqual(F.shape_words(broken, whole, True), ["백에게 겹친 폰이 생깁니다", "백에게 외톨이 폰이 2개 더 생깁니다"])
         self.assertEqual(F.shape_words(whole, broken, True), [])
 
+    def test_an_open_file_is_not_a_priced_difference(self):
+        shut = chess.Board("4k3/p6p/8/8/8/8/P6P/R3K3 w - - 0 1")
+        opened = chess.Board("4k3/3p3p/8/8/8/8/3P3P/R3K3 w - - 0 1")
+        self.assertEqual((F.shape_words(shut, opened, True), F.shape_words(opened, shut, False)), ([], []))
+
     def test_particles(self):
         self.assertEqual([F.with_(w, "을", "를") for w in ("룩", "나이트", "폰 하나", "퀸")], ["룩을", "나이트를", "폰 하나를", "퀸을"])
 

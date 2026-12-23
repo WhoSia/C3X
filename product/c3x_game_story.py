@@ -292,7 +292,7 @@ def result_words(s, which):
 
 def and_form(clause):
     """'...합니다' -> '...하고' for the few verb endings used in shape_words."""
-    for a, b in (("생깁니다", "생기고"), ("잃습니다", "잃고"), ("유지합니다", "유지하고"), ("차지합니다", "차지하고"), ("못합니다", "못하고"), ("적습니다", "적고"), ("공격받습니다", "공격받고")):
+    for a, b in (("생깁니다", "생기고"), ("잃습니다", "잃고"), ("유지합니다", "유지하고"), ("적습니다", "적고"), ("공격받습니다", "공격받고")):
         if clause.endswith(a):
             return clause[:-len(a)] + b
     return clause

@@ -132,14 +132,15 @@ def shape(board, colour):
     """Counts of features that SF16's network prices (CONCEPT_PRICES_20261223).
 
     Only features confirmed there are used. They are named as differences
-    between two positions, never as the cause of a score.
+    between two positions, never as the cause of a score. Rooks on open files
+    were removed when the price did not survive moving one pawn
+    (PAIR_AND_FILE_20261224); for the bishop pair the comparison is the only support.
     """
     pawns, files = board.pieces(chess.PAWN, colour), [chess.square_file(p) for p in board.pieces(chess.PAWN, colour)]
-    enemy = {chess.square_file(p) for p in board.pieces(chess.PAWN, not colour)}
     k = board.king(colour)
     ahead = lambda s: (chess.square_rank(s) - chess.square_rank(k)) * (1 if colour else -1)
     return {"doubled": sum(files.count(f) - 1 for f in set(files)), "isolated": sum(1 for f in files if f - 1 not in files and f + 1 not in files),
-            "pair": int(len(board.pieces(chess.BISHOP, colour)) > 1), "open_rooks": sum(1 for r in board.pieces(chess.ROOK, colour) if chess.square_file(r) not in enemy | set(files)),
+            "pair": int(len(board.pieces(chess.BISHOP, colour)) > 1),
             "shield": sum(1 for s in pawns if abs(chess.square_file(s) - chess.square_file(k)) <= 1 and 0 < ahead(s) <= 2) if board.queens else None,
             "loose": sum(1 for t in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) for s in board.pieces(t, colour) if board.attackers(not colour, s) and not board.attackers(colour, s))}
 
@@ -156,10 +157,6 @@ def shape_words(own, other, colour):
         out.append(f"{me}이 비숍 쌍을 잃습니다")
     if x["pair"] > y["pair"]:
         out.append(f"{you}이 비숍 쌍을 유지합니다")
-    if x["open_rooks"] > y["open_rooks"]:
-        out.append(f"{you}의 룩이 열린 줄을 차지합니다")
-    if a["open_rooks"] < b["open_rooks"]:
-        out.append(f"{me}의 룩이 열린 줄을 얻지 못합니다")
     if None not in (a["shield"], b["shield"]) and a["shield"] < b["shield"]:
         out.append(f"{me} 킹 앞의 폰이 {b['shield'] - a['shield']}개 적습니다")
     if a["loose"] > b["loose"]:
