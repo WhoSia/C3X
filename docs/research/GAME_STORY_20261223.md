@@ -5,7 +5,8 @@ day: the move-by-move comments were too superficial.
 
 > Corrected the same day: sentences about the end of a line used the score of
 > its start; 8 of 47 in the published games were wrong
-> ([audit](STORY_END_AUDIT_20261223.md)).
+> ([audit](STORY_END_AUDIT_20261223.md)). The choice of scenes was replaced too
+> ([annotators](ANNOTATOR_MATCH_20261223.md)).
 
 ## What was missing
 

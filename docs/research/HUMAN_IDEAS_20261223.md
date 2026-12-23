@@ -6,7 +6,8 @@ depth 7, but overlooks the second rook check, R1f6+."
 
 > Added the same day: at depth 20 this example is no longer a mistake that
 > decided the game; the better move loses too ([audit](STORY_END_AUDIT_20261223.md)).
-> The studies below judged mistakes at depths 12–14 and were not re-measured.
+> Read again at depth 20, 80% of the mistakes below remain and the main result
+> holds ([reread](MISTAKES_AT_20_20261223.md)).
 
 **Answer.** Such a story fits 26 of 106 mistakes that masters and their
 opponents played, and 4 of 106 equally bad moves they did not play. A second

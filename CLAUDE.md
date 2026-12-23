@@ -36,6 +36,17 @@ order:
    mechanical gate (schema field, fail-closed HOLD, differential test,
    mutant/negative control).
 
+### Loop by default (user direction, 2026-12-23)
+
+Finishing a unit starts the next one. After a unit is verified and pushed,
+rank the candidates again in the light of its result, drop those it made
+worthless, prefer another target over a third unit on the same topic, and
+execute. Do not stop to ask whether to continue, and do not end with a list of
+candidates that could have been run. Stop when a limit set by the user or the
+run's prompt is reached, when the next unit cannot be verified and pushed in the
+time left, or when nothing executable remains. Never split units, skip
+preregistration or drop controls to raise the count.
+
 ### Breadth before depth (user direction, 2026-12-23)
 
 The purpose is the founding question: why is this move good, and why slightly

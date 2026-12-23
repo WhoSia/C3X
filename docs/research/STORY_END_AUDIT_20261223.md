@@ -61,4 +61,5 @@ and two scenes (17.Nf6+ and 19.e5) carry the reservation.
 The end verdict is a finite search as well. Depth 20 is used only where lines
 and scores collide; an error that both share stays unseen. The study of
 [human mistakes](HUMAN_IDEAS_20261223.md) judged mistakes at depths 12–14 only,
-so its counts may contain moves like 26...Qxh3; this was not re-measured.
+so its counts contain moves like 26...Qxh3: one in five, as the
+[reread](MISTAKES_AT_20_20261223.md) found.

@@ -75,6 +75,5 @@ at once. This was not registered and needs its own test.
 
 ## Next
 
-Ask the same units about another priced concept (pawns before the king). If
-they respond as strongly, they are general and the group has no meaning of its
-own.
+Done the same day: the same units also carry pawn attacks on a knight, but not
+blocked pawns ([panel](CONCEPT_UNITS_20261223.md)).
