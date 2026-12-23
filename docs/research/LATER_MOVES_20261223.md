@@ -3,6 +3,9 @@
 Claude, base main 91f47c03. Program target: Product. What a learner can read:
 nothing new yet. `why` stays as it is.
 
+> Settled a day later on 225 fresh comparisons: +24 points [18, 30]. `why` now
+> offers later moves ([test](FRESH_SILENCES_20261224.md)).
+
 **Answer.** In the pawn endings where `why` was silent, trying the moves that
 come later in its own two lines cures 20 of the 21 silences that such a move can
 cure, and all 26 moves it names are right. In 53 middlegame comparisons without a

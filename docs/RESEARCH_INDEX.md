@@ -51,6 +51,7 @@
 | Absolute pin microstructure | [Matched geometry, channel swaps and finite search](research/PIN_MICROSTRUCTURE_20261223.md) |
 | Relative pin interaction | [Four-world queen interaction, corrected blocker gate and signed null](research/RELATIVE_PIN_INTERACTION_20261223.md) |
 | Doubled pawn interaction | [Positive contrast and positive placebo](research/PAWN_PAIR_INTERACTION_20261223.md) |
+| Fresh silences | [A later move or a second reply explains half of what was unexplained; now in `why`](research/FRESH_SILENCES_20261224.md) |
 | Pawn neighbours | [Doubling costs 27 cp and a neighbour brings 17 when only the file changes](research/PAWN_NEIGHBOURS_20261224.md) |
 | State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 

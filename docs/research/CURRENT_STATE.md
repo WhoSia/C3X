@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-24 KST through pawn neighbours. This is a handoff,
+Updated 2026-12-24 KST through fresh silences. This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -15,8 +15,9 @@ that into sentences that are checked before they are said.
 
 Where that stands: on ordinary decisions, 45% of comparisons do not differ
 beyond search noise. When they do, C3X can name one checked move as the reason
-in 50 of 80 and, on other games, 50 of 73 cases ([second source](AIM_COVERAGE_20261223.md)).
-Stockfish 17.1 confirms 84% of these reasons and contradicts no preference
+in 50 of 80, 50 of 73 and 331 of 556 cases on three sources; a second pass over
+later moves and pairs of replies brings the last to 437 ([test](FRESH_SILENCES_20261224.md)).
+Stockfish 17.1 confirms 84% of the first-pass reasons and contradicts no preference
 ([second engine](SECOND_ENGINE_20261223.md)); in solved pawn endings 137 of 138
 are right ([truth](KPK_TRUTH_20261223.md)). It cannot yet say why that move is strong. Finished games are told as their decisive scenes:
 why a move was natural, which tactic refutes it, what is lost, what the better
@@ -32,10 +33,10 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Target | Last | State | Next candidate |
 |---|---|---|---|
 | Exact computation | 2026-12-23 | SF16 network rebuilt bit-exactly, 1061/1061 native traces; static evals of root children are frozen at iteration 1 | None needed for the product; reuse as a tool |
-| Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (endings 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)) | Interventions for the bishop pair and the open file, which still rest on comparison |
+| Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)) | Interventions for the bishop pair and the open file, which still rest on comparison |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-23 | Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-23 | A single move explains 62–68% of separated pairs in two sources, 84% of these reasons hold in SF17.1; forbidding whole aims does not beat equal controls | Later moves of the line: +13 points [0, 26] on 53 pairs ([test](LATER_MOVES_20261223.md)); settle on about 100 fresh unexplained pairs, or test additivity. Pin depth-8 contrast is exploratory on synthetic pairs |
+| Search and planning | 2026-12-24 | A single early move explains 60–68% of separated pairs in three sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13% ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | Say why the named move is strong; do the second-pass reasons hold in SF17.1? |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
 | Product | 2026-12-23 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators |
 
@@ -66,6 +67,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Relative pin and channel swaps](RELATIVE_PIN_INTERACTION_20261223.md) | Circuits | pin | no verified pin-specific channels; a queen behind a piece is not an absolute king pin |
 | 2026-12-23 | [Doubled pawn interaction](PAWN_PAIR_INTERACTION_20261223.md) | Mechanistic features | pawn structure | no isolated new doubling price; a non-doubling control is positive |
 | 2026-12-24 | [Pawn neighbours](PAWN_NEIGHBOURS_20261224.md) | Mechanistic features | pawn structure | "doubled pawns cost about a quarter of a pawn, more in endings; a neighbour helps most when one protects the other" |
+| 2026-12-24 | [Fresh silences](FRESH_SILENCES_20261224.md) | Search and planning | reasons | "not the next move but the opponent's second one explains it", or "after Qb3 there are two good answers, c5 and a5" |
 
 ## Closed or parked
 
@@ -73,6 +75,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
   the check stays available. The opening question about e4, d4 and b4 without
   rights remains open only for the user's exact position.
 - Forbidding whole aims: 65 of 73 "explained", but 33 by equal bans elsewhere.
+- Reply and follow-up forbidden together: 48 of 225, its controls 36. Not offered.
 - Pawn breaks as a separate source: no coverage beyond reply and follow-up.
 - Quality loss from refreshed static evals: not replicated on 2400 roots.
 - Odd RBF, kernel and sparse probes on the exposed B/C cohort: negative; no
@@ -100,7 +103,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 ## Holds and user actions
 
 - Fresh games: rozim/ChessData on GitHub (pgnmentor mirror) can be cloned here;
-  most of its player files are still unread.
+  most of its player files are still unread. Bundesliga, Britbase and ChessNostalgia 1941–1960 are now read.
 - Exact PGN or FEN of the user's b4 example, and a Stockfish 20 dev binary.
 - Stockfish 18/19 networks (`nn-c288c895ea92.nnue`, `nn-1a298aa575a0.nnue`): Git LFS is
   blocked here; attach the files or allow the host.
