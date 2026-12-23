@@ -60,7 +60,9 @@ around estimates near 0). That was a design error; its numbers were seen. With
 --pair 2, G3 is: the 99.8% interval of FAKE contains 0 in all ten fits. The
 cohorts are C: Capablanca, Alekhine, Fischer, Tal, Keres, Lasker, and D:
 Spassky, Bronstein, Rubinstein, Nimzowitsch, Marshall, Tarrasch, Tartakower,
-Spielmann, Stein, without any game of A and B, 8000 positions each. Labels, signs, margin,
+Spielmann, Stein, without any game of A and B, up to 8000 positions each and
+at least 4000 (a launch that required exactly 8000 stopped for lack of games
+before any result was computed or shown). Labels, signs, margin,
 intervals and support are unchanged. Verdicts come from C and D alone.
 
 Scope: static network, correlation within square across real positions; a
@@ -287,7 +289,8 @@ def main():
             used += 1
             if used == wanted:
                 break
-        require(used == wanted, "COHORT")
+        require(POSITIONS <= used <= wanted, "COHORT")
+        print("positions", cohort, used, flush=True)
         data[cohort] = rows
     gates = {"G1": {"pass": True}, "G2": {"boards": checked, "wrong": wrong, "pass": checked == 200 and wrong == 0}}
     result = {"schema": "c3x-concept-prices-v1", "network_sha256": NETWORK, "pair": a.pair, **analyze(data, gates, DRAWS, a.pair)}
