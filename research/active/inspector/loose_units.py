@@ -175,19 +175,27 @@ class Case:
         self.base = net.tail(self.fc0, self.stack)
         inter = np.tensordot(SIGN, x, 1)
         # Units are named from P's owner: row 0 owner, row 1 opponent.
-        w = net.stacks[self.stack][0][1].reshape(16, 2, 768)
-        order = [0, 1] if case["owner_moves"] else [1, 0]
-        self.inter, self.w = inter[order].reshape(-1), w[:, order].reshape(16, -1)
+        self.inter = inter[self.order].reshape(-1).astype(np.int16)
         self.full = self.view * (1000 * self.psqt + 1048 * int(self.base @ SIGN)) * CP
+
+    @property
+    def order(self):
+        return [0, 1] if self.info["owner_moves"] else [1, 0]
+
+    @property
+    def w(self):
+        """First-layer weights from the owner's view; built on use, a copy per case exhausted the memory."""
+        return self.net.stacks[self.stack][0][1].reshape(16, 2, 768)[:, self.order].reshape(16, -1)
 
     def without(self, sets):
         """I after removing the interaction of each set of unit ids."""
-        first = np.stack([self.fc0[0] - self.w[:, s] @ self.inter[s] for s in sets])
+        w, inter = self.w, self.inter.astype(np.int64)
+        first = np.stack([self.fc0[0] - w[:, s] @ inter[s] for s in sets])
         rest = int(self.base[1:] @ SIGN[1:])
         return self.view * (1000 * self.psqt + 1048 * (self.net.tail(first, self.stack) + rest)) * CP
 
     def alone(self):
-        first = self.fc0[0][None] - (self.w * self.inter).T
+        first = self.fc0[0][None] - (self.w * self.inter.astype(np.int64)).T
         rest = int(self.base[1:] @ SIGN[1:])
         return self.full - self.view * (1000 * self.psqt + 1048 * (self.net.tail(first, self.stack) + rest)) * CP
 
