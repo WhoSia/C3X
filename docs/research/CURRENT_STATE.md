@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-23 KST through later moves and exact endings. This is a handoff,
+Updated 2026-12-23 KST through pin microstructures and pawn-pair interactions. This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -32,10 +32,10 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Target | Last | State | Next candidate |
 |---|---|---|---|
 | Exact computation | 2026-12-23 | SF16 network rebuilt bit-exactly, 1061/1061 native traces; static evals of root children are frozen at iteration 1 | None needed for the product; reuse as a tool |
-| Mechanistic features | 2026-12-23 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)) | Interventions for doubled and isolated pawns, bishop pair, open file |
-| Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | "Under fire" units are shared by defender and pawn attack, not by blockades: try a third kind of attack |
+| Mechanistic features | 2026-12-23 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)) | [Doubled-pawn pilot](PAWN_PAIR_INTERACTION_20261223.md): +36 cp with +18–21 cp placebo; match same actors on fresh games; isolated pawns, bishop pair, open file |
+| Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-23 | Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-23 | A single move explains 62–68% of separated pairs in two sources, 84% of these reasons hold in SF17.1; forbidding whole aims does not beat equal controls | Later moves of the line: +13 points [0, 26] on 53 pairs ([test](LATER_MOVES_20261223.md)); settle on about 100 fresh unexplained pairs, or test additivity |
+| Search and planning | 2026-12-23 | A single move explains 62–68% of separated pairs in two sources, 84% of these reasons hold in SF17.1; forbidding whole aims does not beat equal controls | Later moves of the line: +13 points [0, 26] on 53 pairs ([test](LATER_MOVES_20261223.md)); settle on about 100 fresh unexplained pairs, or test additivity. Pin depth-8 contrast is exploratory on synthetic pairs |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
 | Product | 2026-12-23 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators |
 
@@ -63,6 +63,11 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Exact endings](KPK_TRUTH_20261223.md) | Chess concepts | endgames | in king and pawn endings a named reason ("this only draws because of that reply") was right 137 times of 138 |
 | 2026-12-23 | [Later moves](LATER_MOVES_20261223.md) | Product | reasons | none yet; right in pawn endings, inconclusive in middlegames |
 
+| 2026-12-23 | [Absolute pin microstructure](PIN_MICROSTRUCTURE_20261223.md) | Mechanistic features | pin | pinned pieces may be immobile or retain moves along the ray; static and search contrasts are exploratory |
+| 2026-12-23 | [Relative pin and channel swaps](RELATIVE_PIN_INTERACTION_20261223.md) | Circuits | pin | no verified pin-specific channels; a queen behind a piece is not an absolute king pin |
+| 2026-12-23 | [Doubled pawn interaction](PAWN_PAIR_INTERACTION_20261223.md) | Mechanistic features | pawn structure | no isolated new doubling price; a non-doubling control is positive |
+
+
 ## Closed or parked
 
 - Castling as an explanation source: 1 of 80 separated comparisons. Closed;
@@ -89,6 +94,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 - Judge a line by its last position, not by the score of its first move.
 - A shift of a few moves is no neutral control: errors come in clusters.
 - An average effect is not a reason in one position.
+- Pin and pawn-pair screens reuse exposed B/C roots with synthetic relocations; prevalence in ordinary games and causal attribution are HOLD.
 - B/C, July and September cohorts are exposed. The TWIC 1665 file has now fed
   six studies; new confirmations should come from another source.
 

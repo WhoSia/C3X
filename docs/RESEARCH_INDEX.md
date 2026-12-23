@@ -48,6 +48,9 @@
 | Exact truth | [In solved pawn endings 137 of 138 named reasons are right; half of the silences miss one](research/KPK_TRUTH_20261223.md) |
 | Later moves | [Cure the silences in pawn endings, inconclusive in middlegames](research/LATER_MOVES_20261223.md) |
 | Prevented reply | [The better move stops the explaining reply in 77%, but this is not what explains](research/PREVENTED_REPLY_20261223.md) |
+| Absolute pin microstructure | [Matched geometry, channel swaps and finite search](research/PIN_MICROSTRUCTURE_20261223.md) |
+| Relative pin interaction | [Four-world queen interaction, corrected blocker gate and signed null](research/RELATIVE_PIN_INTERACTION_20261223.md) |
+| Doubled pawn interaction | [Positive contrast and positive placebo](research/PAWN_PAIR_INTERACTION_20261223.md) |
 | State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.

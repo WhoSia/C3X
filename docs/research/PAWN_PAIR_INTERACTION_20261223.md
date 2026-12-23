@@ -25,5 +25,10 @@ within-root inference). A new matched same-actor control and fresh real
 game family are needed before claiming specificity. Do not add a new product
 concept price. No fresh confirmation, no search.
 
+Post-hoc paired-by-game diagnostic (not same actor matching): on the 338 and
+174 roots supporting both arms, difference +16.5 [4.9,29.5] and +18.9
+[6.5,31.4] cp (99% root bootstrap, seed 7). This does not repair the selection
+confound; it suggests what a truly matched design should test.
+
 Result `pawn_pair.json` SHA256
 906833520e04ddc87d06903672571276a6b9a8c5c6a02925756c5e6c4c3eecd9.
