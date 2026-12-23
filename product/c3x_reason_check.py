@@ -15,6 +15,10 @@ bans on random moves 6% and 7%; Stockfish 17.1 confirmed 77% and 72%
 (FRESH_SILENCES_20261224). A reply and a
 follow-up forbidden together did no better than chance and are not tried.
 
+For an early move that explains the gap `why` also asks what the move does:
+whether its line ends with more material and which move it prepares
+(c3x_move_strength).
+
 Noise: the same position at eight halfmove clocks; one search restricted to
 the two candidates against the separate search of the one it prefers. The
 largest difference is the band of that depth.
@@ -273,7 +277,7 @@ def explained(options):
 
 
 def check(make, fen, pair, depths=DEPTHS, deeper=False):
-    """deeper: also try further() when no early move explains. Surveys leave it off."""
+    """deeper: also ask what an explaining move does, or try further() when none explains. Surveys leave it off."""
     board, pair = validate(fen, pair), list(pair)
     with make() as (engine, provenance):
         full, bands, lines = measure(engine, fen, pair, depths)
@@ -295,6 +299,14 @@ def check(make, fen, pair, depths=DEPTHS, deeper=False):
             reply["after_better"] = fate(make, fen, pair[0], reply["moves"], depths)
         if deeper and not explained(report["reasons"].values()):
             report["further"] = further(make, report, depths)
+        elif deeper:
+            import c3x_move_strength
+            asked = {}
+            for r in report["reasons"].values():
+                if r["status"] == "EXPLAINS":
+                    key = tuple(r["moves"])
+                    asked[key] = asked.get(key) or c3x_move_strength.explain(make, report, r, depths)
+                    r["strength"] = asked[key]
     return report
 
 
@@ -314,6 +326,9 @@ def sentence(family, reason, report):
     more = {"GONE": f" {a} 뒤에는 이 수를 둘 수 없습니다.",
             "ANSWERED": f" {a} 뒤에 이 수를 두면 상대가 약 {mean(after['cost_cp'])}cp 손해를 봅니다." if after.get("fate") == "ANSWERED" else "",
             "STILL_GOOD": f" 이 수는 {a} 뒤에도 상대의 좋은 수입니다. 달라지는 것은 그 뒤의 결과입니다."}.get(after.get("fate"), "")
+    if reason.get("strength"):
+        from c3x_move_strength import words
+        more += (" " + words(reason["strength"])).rstrip()
     return text[reason["status"]].format(f"{mean(reason['blocked_cp']):+d}") + more
 
 

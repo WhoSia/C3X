@@ -59,7 +59,9 @@ def build_server(harness: ChessStudyHarness, *, research=False):
         """Explain why one legal UCI move is better than another in an offline
         study position by forbidding single moves and searching again. A move is
         a reason only when status is EXPLAINS. NOT_SEPARATED means the
-        difference is within search noise: then give no reason. Same engine."""
+        difference is within search noise: then give no reason. Under strength,
+        WINS compares the material of two lines; THREATENS is an example of what
+        follows the move, not the only reason. Same engine."""
         return harness.why_better(fen,candidate_a,candidate_b)
 
     @mcp.tool()

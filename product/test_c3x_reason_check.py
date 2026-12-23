@@ -163,10 +163,16 @@ class FurtherTests(unittest.TestCase):
         self.assertEqual(self.named(report), [])
         self.assertIn("혼자 설명하는 것은 없습니다", R.markdown(report))
 
-    def test_nothing_more_is_searched_when_an_early_move_explains_or_a_survey_asks(self):
-        early, calls = self.run_check(["wPd2d4"])
-        plain, fewer = self.run_check(["wPd2d4"], deeper=False)
-        self.assertEqual((early, calls), (plain, fewer))
+    def test_no_further_moves_are_tried_when_an_early_move_explains_or_a_survey_asks(self):
+        found = {"WINS": {"yes": True, "points": 1}, "THREATENS": {"yes": False}}
+        with unittest.mock.patch("c3x_move_strength.explain", return_value=found) as asked:
+            early, calls = self.run_check(["wPd2d4"])
+            self.assertEqual(asked.call_count, 1)  # reply and break are the same move
+            plain, fewer = self.run_check(["wPd2d4"], deeper=False)
+            self.assertEqual((asked.call_count, calls), (1, fewer))
+        self.assertIn("폰 하나만큼 더 얻고", R.markdown(early))
+        self.assertNotIn("strength", plain["reasons"]["REPLY"])
+        self.assertNotIn("further", early)
         self.assertNotIn("further", self.run_check(deeper=False)[0])
 
 
