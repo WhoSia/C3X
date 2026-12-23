@@ -7,8 +7,10 @@ A played move is compared with the best alternative at every depth from 1 to
             that was not available before the move
   OVERSIGHT an opposing move in the deep line without which the move would be
             (nearly) fine: forbidding it restores at least half of the loss
+  TRAP      a reply that looks best to the opponent at low depth costs at least
+            150 cp, and one punishing follow-up is what makes it cost that
 For a good move that looks bad at first, POINT is the own follow-up without
-which it would not work. THREAT, OVERSIGHT and POINT are named only when
+which it would not work. THREAT, OVERSIGHT, TRAP and POINT are named only when
 forbidding that one move changes the result (engine of build_castling_engine).
 
 "The player saw this and missed that" is the natural reading, but it stays a
@@ -24,6 +26,7 @@ from c3x_reason_check import option_moves, sessions, capability
 
 DEPTH, DEEP, SHALLOW, THREAT_DEPTH = 14, (12, 13, 14), 10, 10
 MISTAKE, SOUND, THREAT, STEP, CAP, WON = 80, 40, 100, 50, 1000, 300
+TRAP, TEMPTING, TRAP_DEPTH = 150, range(2, 7), 12
 
 
 def curve(engine, board, moves, depth=DEPTH):
@@ -157,7 +160,45 @@ def threat(make, board, move, value):
     return {**named(0, idle, t), "gain_cp": best[0] - value, "mate": idle.san(t).endswith("#")}
 
 
-def explain(make, fen, uci):
+def trap(make, board, move):
+    """A tempting reply that loses to one follow-up.
+
+    Tempting: the opponent's best move at some depth from 2 to 6. Costly: at
+    depths 11 and 12 at least 150 cp worse than the opponent's best reply. The
+    punishing follow-up is the next move of that line; forbidding it must give
+    back at least half of the cost at both depths.
+    """
+    after = board.copy(stack=False)
+    after.push(move)
+    after = chess.Board(after.fen())
+    if after.legal_moves.count() < 2:
+        return None
+    ends = (TRAP_DEPTH - 1, TRAP_DEPTH)
+    cost = lambda best, bait: [best[d][0] - bait[d][0] for d in ends]
+    with make() as (engine, _):
+        best = curve(engine, after, list(after.legal_moves), TRAP_DEPTH)
+        if None in best.values():
+            return None
+        baits = list(dict.fromkeys(best[d][1][0] for d in reversed(TEMPTING)))
+        rows = [(b, curve(engine, after, [chess.Move.from_uci(b)], TRAP_DEPTH)) for b in baits if b != best[TRAP_DEPTH][1][0]]
+    for uci, line in rows:
+        if None in line.values() or min(cost(best, line)) < TRAP or len(line[TRAP_DEPTH][1]) < 2:
+            continue
+        bait = chess.Move.from_uci(uci)
+        ply, b, m = turns(after, line[TRAP_DEPTH][1], (1,))[0]
+        with make(option_moves(b, m)) as (engine, _):
+            free = curve(engine, after, list(after.legal_moves), TRAP_DEPTH)
+            spared = curve(engine, after, [bait], TRAP_DEPTH)
+        if None in free.values() or None in spared.values():
+            continue
+        if all(new <= old / 2 for new, old in zip(cost(free, spared), cost(best, line))):
+            return {"bait": uci, "bait_san": after.san(bait), **named(ply, b, m), "cost_cp": round(sum(cost(best, line)) / 2),
+                    "best_reply_san": after.san(chess.Move.from_uci(best[TRAP_DEPTH][1][0]))}
+    return None
+
+
+def explain(make, fen, uci, traps=True):
+    """traps=False looks for a trap only behind mistakes (surveys)."""
     board, move = chess.Board(fen), chess.Move.from_uci(uci)
     if not board.is_valid() or move not in board.legal_moves:
         raise ValueError("IDEA_POSITION")
@@ -175,6 +216,7 @@ def explain(make, fen, uci):
     look = out["pull_until"] or 4
     out["shallow_line"] = own[look][1][:6]
     out["threat"] = threat(make, board, move, own[THREAT_DEPTH][0])
+    out["trap"] = trap(make, board, move) if traps or out["kind"] == "MISTAKE" else None
     if out["kind"] == "MISTAKE":
         out["oversight"] = oversight(make, board, move, gap, own[DEPTH][1], own[look][1])
     if out["hidden_until"]:
@@ -198,21 +240,25 @@ def josa(san, closed, open_):
 
 def comment(r):
     """Korean comment for one move, or None when there is nothing to say."""
-    t = r.get("threat")
-    aim = None if not t else f"노림은 {t['san']}" + ("(외통)입니다." if t["mate"] else "입니다.")
+    t, s = r.get("threat"), r.get("trap")
+    aims = []
+    if t:
+        aims.append(f"노림은 {t['san']}" + ("(외통)입니다." if t["mate"] else "입니다."))
+    if s:
+        aims.append(f"상대가 솔깃한 {josa(s['bait_san'], '으로', '로')} 받으면 {josa('**' + s['san'], '**으로', '**로')} 벌합니다(약 {s['cost_cp']}cp).")
     if r["kind"] == "MISTAKE":
         o, pull = r.get("oversight"), r["pull_until"]
-        text = [f"**{r['san']}** (실수, 약 {r['loss_cp']}cp. 더 나은 수: {r['best_other_san']})"]
-        if aim:
-            text.append(aim)
+        text = [f"**{r['san']}** (실수, 약 {r['loss_cp']}cp. 더 나은 수: {r['best_other_san']})", *aims]
         if pull:
             text.append(f"깊이 {pull}까지는 가장 좋은 수로 보입니다. 그때 보이던 수순: {' '.join(sans(r['fen'], r['shallow_line'][:4]))}.")
         if o:
             text.append(f"상대의 {josa('**' + o['san'], '**이', '**가')} 이 수를 무너뜨립니다(깊이 {r['seen_from']}부터 드러남). 그 수만 없었다면 손해는 {max(0, o['loss_without_cp'])}cp입니다.")
-        if (aim or pull) and o:
-            seen = josa(t["san"], "을", "를") if t else "위 수순을"
+        if (aims or pull) and o:
+            seen = josa(t["san"], "을", "를") if t else f"{s['bait_san']}에 대한 덫을" if s else "위 수순을"
             text.append(f"→ {seen} 보고 두었고 {josa(o['san'], '을', '를')} 놓쳤을 수 있습니다.")
-        elif not aim and not pull:
+        elif s and not o:
+            text.append(f"→ 상대가 {josa(s['best_reply_san'], '을', '를')} 찾지 못하기를 기대했을 수 있습니다.")
+        elif not aims and not pull:
             text.append("얕게 보아도 좋아 보이지 않고 뚜렷한 노림도 없어서, 무엇을 보고 두었는지는 말할 수 없습니다.")
         elif not o:
             text.append("무엇을 놓쳤는지는 한 수로 특정되지 않습니다.")
@@ -221,9 +267,9 @@ def comment(r):
         p = r.get("point")
         text = [f"**{r['san']}** (깊은 수). 깊이 {r['hidden_until']}까지는 손해로 보이지만 더 읽으면 가장 좋은 수입니다."]
         text.append(f"성립하는 이유는 나중의 **{p['san']}**입니다. 그 수가 없으면 성립하지 않습니다." if p else "어느 한 수 덕분이라고 특정하지는 못했습니다.")
-        return " ".join(text + ([aim] if aim else []))
-    if r["kind"] in ("STILL_WINNING", "SOUND", "INACCURACY") and aim:
-        return f"**{r['san']}**: {aim}"
+        return " ".join(text + aims)
+    if r["kind"] in ("STILL_WINNING", "SOUND", "INACCURACY") and aims:
+        return f"**{r['san']}**: " + " ".join(aims)
     return None
 
 

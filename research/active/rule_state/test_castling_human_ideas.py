@@ -30,6 +30,17 @@ class HumanIdeaTests(unittest.TestCase):
     def test_a_story_that_fits_unplayed_moves_too_is_rejected(self):
         self.assertEqual(self.status(rows(control=result()))[:3], ["NO_PULL", "NO_AIM", "NO_STORY"])
 
+    def test_trap_verdict_appears_only_when_measured(self):
+        self.assertNotIn("T", H.analyze(rows(), OK, 50)["verdicts"])
+        data = rows()
+        for r in data:
+            r["result"]["trap"], r["control"] = {}, {**r["control"], "trap": None}
+        v = H.analyze(data, OK, 300)["verdicts"]
+        self.assertEqual((v["T"]["status"], v["M"]["status"]), ("HUMAN_TRAP", "HUMAN_MOTIVE"))
+        for r in data:
+            r["control"]["trap"] = {}
+        self.assertEqual(H.analyze(data, OK, 300)["verdicts"]["T"]["status"], "NO_TRAP")
+
     def test_holds(self):
         self.assertEqual(set(self.status(rows(placebo=True))), {"HOLD"})
         self.assertEqual(set(self.status(rows(), {**OK, "G3": {"pass": False}})), {"HOLD"})

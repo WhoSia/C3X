@@ -113,6 +113,27 @@ class ExplainTests(unittest.TestCase):
         board = chess.Board(self.BEFORE)
         self.assertIsNone(M.oversight(None, board, chess.Move.from_uci("b7b5"), shape(), ["b7b5", "c4b5"], ["b7b5", "c4b5", "c6b5"]))
 
+    def trap(self, costs, spared):
+        """After 9...b5 the bait c4b5 tempts at low depth; c6b5 punishes it."""
+        def score(board, uci, d, blocked):
+            if uci == "c4b5":
+                return 50 if d <= 6 else 0 if "bPc6b5" in blocked and spared else -costs
+            return 10 if uci == "c3b5" else -900
+        fake, old = FakeEngine(score), M.curve
+        M.curve = lambda blocked, board, moves, depth=M.DEPTH: {d: (v, [l[0], "c6b5"]) for d, (v, l) in fake.curve(blocked, board, moves, depth).items()}
+        try:
+            return M.trap(fake.make, chess.Board(self.BEFORE), chess.Move.from_uci("b7b5"))
+        finally:
+            M.curve = old
+
+    def test_trap_names_bait_and_punishment(self):
+        t = self.trap(300, True)
+        self.assertEqual((t["bait_san"], t["san"], t["best_reply_san"], t["cost_cp"]), ("Bxb5", "cxb5", "Nxb5", 310))
+
+    def test_no_trap_when_cheap_or_not_due_to_that_move(self):
+        self.assertIsNone(self.trap(100, True))
+        self.assertIsNone(self.trap(300, False))
+
     def test_particles(self):
         self.assertEqual([M.josa(s, "을", "를") for s in ("Nf3", "Qd5", "O-O", "Rd8#", "e8=Q")], ["Nf3을", "Qd5를", "O-O를", "Rd8#를", "e8=Q을"])
 

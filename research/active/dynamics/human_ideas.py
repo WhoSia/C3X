@@ -52,6 +52,21 @@ Reported: rates of each part; share with neither pull nor threat; "hidden"
 good moves and their POINT among all positions read; loss sizes; mistakes by
 year before / from 1900.
 
+Second study (added 2026-12-23 after the first, before any search on its
+positions). The first gave HUMAN_PULL, HUMAN_AIM (narrowly), HUMAN_STORY and
+PARTIAL, with neither pull nor aim for 58% of the mistakes. --study 2 repeats it
+with TRAP in the module, on other files (FILES2, games of the first pool
+excluded by move text) and its own seed. Everything else is unchanged. STORY
+keeps its first definition, so O is a replication. New:
+  T  TRAP, played minus control: low end > 0 HUMAN_TRAP; high end < .05
+     NO_TRAP; else INCONCLUSIVE.
+  M  any motive (PULL, THREAT or TRAP), played minus control: HUMAN_MOTIVE,
+     NO_MOTIVE_LINK or INCONCLUSIVE by the same limits.
+If T is not HUMAN_TRAP, the sentence "may have hoped the opponent would miss
+it" is withdrawn; the bait may still be described as a fact about the position.
+Reported: motives found by TRAP alone; TRAP among sound moves of the first 300
+positions, as a base rate.
+
 Scope: positions without history, one engine. It tests whether the comment
 fits played moves better than equally bad unplayed ones, not what anyone
 thought. Both could share a cause, e.g. captures and checks attract people and
@@ -77,16 +92,19 @@ SEED, MISTAKES, BLOCK, MOST, TRIES = "C3X-human-ideas-20261223", 150, 100, 3000,
 SOURCE = "aaadf90e11862bc6f207fed407a70e7017df26bd"
 FILES = ("Morphy", "Anderssen", "Capablanca", "Alekhine", "Tal", "Fischer")
 EXPOSED = {("Isouard", "1858"), ("Kieseritzky", "1851"), ("Dufresne", "1852"), ("Chigorin", "1892"), ("Spassky", "1972")}
+SEED2 = "C3X-human-ideas-2-20261223"
+FILES2 = ("Steinitz", "Zukertort", "Blackburne", "Chigorin", "Pillsbury", "Janowski", "Marshall", "Spielmann", "Tarrasch", "Lasker", "Nimzowitsch", "Reti",
+          "Rubinstein", "Tartakower", "Keres", "Bronstein", "Spassky", "Stein")
 sha = lambda *x: hashlib.sha256("|".join(map(str, x)).encode()).hexdigest()
 
 
-def games(folder):
+def games(folder, files=FILES, championships=True):
     """{move text: (year, moves)} of eligible games, duplicates merged."""
     import chess.pgn
     out = {}
     for path in sorted(folder.glob("*.pgn")):
         year = re.fullmatch(r"WorldChamp(\d{4})[ab]?", path.stem)
-        if path.stem not in FILES and not (year and int(year[1]) <= 1972):
+        if path.stem not in files and not (championships and year and int(year[1]) <= 1972):
             continue
         with path.open(encoding="latin-1") as f:
             while (g := chess.pgn.read_game(f)) is not None:
@@ -100,9 +118,9 @@ def games(folder):
     return out
 
 
-def position(text, year, moves):
+def position(text, year, moves, seed=SEED):
     import chess
-    key = sha(SEED, text)
+    key = sha(seed, text)
     ply = 12 + int(key, 16) % (len(moves) - 12)
     board = chess.Board()
     for m in moves[:ply]:
@@ -112,7 +130,8 @@ def position(text, year, moves):
 
 def parts(r):
     p, t, o = r["pull_until"] is not None, r["threat"] is not None, r["oversight"] is not None
-    return {"PULL": p, "THREAT": t, "OVERSIGHT": o, "STORY": (p or t) and o}
+    s = r.get("trap") is not None
+    return {"PULL": p, "THREAT": t, "OVERSIGHT": o, "STORY": (p or t) and o, "TRAP": s, "MOTIVE": p or t or s}
 
 
 def nature(fen, uci):
@@ -124,7 +143,7 @@ def nature(fen, uci):
 def measure(make, root):
     """Explain the played move; for a mistake also placebo and control."""
     import chess
-    r = M.explain(make, root["fen"], root["played"])
+    r = M.explain(make, root["fen"], root["played"], root.get("base", False))
     out = {**root, "result": r}
     if r["kind"] != "MISTAKE":
         return out
@@ -163,15 +182,21 @@ def analyze(rows, gates, draws=10000):
         e = interval([parts(r["result"])[part] - parts(r["control"])[part] for r in pairs], draws)
         e["status"] = "HOLD" if not ok or len(pairs) < 60 else f"HUMAN_{label}" if e["low"] > 0 else f"NO_{label}" if e["high"] < .05 else "INCONCLUSIVE"
         out[name] = e
+    if any("trap" in r["result"] for r in wrong):
+        for name, part, yes, no in (("T", "TRAP", "HUMAN_TRAP", "NO_TRAP"), ("M", "MOTIVE", "HUMAN_MOTIVE", "NO_MOTIVE_LINK")):
+            e = interval([parts(r["result"])[part] - parts(r["control"])[part] for r in pairs], draws)
+            e["status"] = "HOLD" if not ok or len(pairs) < 60 else yes if e["low"] > 0 else no if e["high"] < .05 else "INCONCLUSIVE"
+            out[name] = e
     e = interval([int(parts(r["result"])["STORY"]) for r in wrong], draws)
     e["status"] = "HOLD" if not ok or len(wrong) < 60 else "BROAD" if e["low"] >= .5 else "NARROW" if e["high"] < .25 else "PARTIAL"
     out["E"] = e
-    rate = lambda rs: {k: sum(parts(r)[k] for r in rs) for k in ("PULL", "THREAT", "OVERSIGHT", "STORY")} | {
-        "NO_MOTIVE": sum(not parts(r)["PULL"] and not parts(r)["THREAT"] for r in rs), "n": len(rs)}
+    rate = lambda rs: {k: sum(parts(r)[k] for r in rs) for k in ("PULL", "THREAT", "TRAP", "OVERSIGHT", "STORY", "MOTIVE")} | {
+        "TRAP_ONLY": sum(parts(r)["TRAP"] and not parts(r)["PULL"] and not parts(r)["THREAT"] for r in rs), "n": len(rs)}
     kinds = [r["result"]["kind"] for r in rows]
     hidden = [r["result"] for r in rows if r["result"].get("hidden_until")]
     count = lambda rs: {k: sum(nature(r["fen"], r["move"]) == k for r in rs) for k in ("capture", "check", "quiet")}
-    return {"gates": gates, "verdicts": out, "read": len(rows), "kinds": {k: kinds.count(k) for k in sorted(set(kinds))},
+    sound = [r["result"] for r in rows[:300] if r["result"]["kind"] == "SOUND"]
+    return {"sound_moves_with_trap": [sum(r.get("trap") is not None for r in sound), len(sound)], "gates": gates, "verdicts": out, "read": len(rows), "kinds": {k: kinds.count(k) for k in sorted(set(kinds))},
             "mistakes": rate([r["result"] for r in wrong]), "paired_played": rate([r["result"] for r in pairs]), "paired_control": rate([r["control"] for r in pairs]),
             "nature": {"played": count([r["result"] for r in pairs]), "control": count([r["control"] for r in pairs])},
             "by_period": {n: rate([r["result"] for r in wrong if (r["year"] < 1900) == early]) for n, early in (("before 1900", True), ("from 1900", False))},
@@ -186,6 +211,7 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--jobs", type=int, default=2)
+    p.add_argument("--study", type=int, choices=(1, 2), default=1)
     a = p.parse_args()
     from c3x_explain_two_moves import evaluation_profile
     from castling_claim_fresh import resume
@@ -196,8 +222,13 @@ def main():
     if not all(g["pass"] for g in gates.values()):
         raise ValueError("ENGINE_GATE")
     make = M.sessions(a.engine, evaluation_profile("engine-default", threads=1, hash_mib=64))
-    pool_ = games(a.source / "PgnMentor")
-    roots = [x for x in (position(t, *pool_[t]) for t in sorted(pool_, key=lambda t: sha(SEED, t))[:MOST]) if x]
+    pool_, seed = games(a.source / "PgnMentor"), SEED
+    if a.study == 2:
+        first, seed = pool_, SEED2
+        pool_ = {t: v for t, v in games(a.source / "PgnMentor", FILES2, False).items() if t not in first}
+    roots = [x for x in (position(t, *pool_[t], seed) for t in sorted(pool_, key=lambda t: sha(seed, t))[:MOST]) if x]
+    for r in roots[:300] if a.study == 2 else ():
+        r["base"] = True
     print("games", len(pool_), "positions", len(roots), flush=True)
     digest, lock = hashlib.sha256(a.engine.read_bytes()).hexdigest(), threading.Lock()
     saved = resume(a.checkpoint, digest)
@@ -220,7 +251,7 @@ def main():
                 break
         again = list(pool.map(one, [(r, 1) for r in roots[:10]]))
     gates["G3"] = {"mismatched": sum(x != y for x, y in zip(rows, again)), "pass": rows[:10] == again}
-    result = {"schema": "c3x-human-ideas-v1", "engine_sha256": digest, "source": SOURCE, **analyze(rows, gates)}
+    result = {"schema": "c3x-human-ideas-v1", "engine_sha256": digest, "source": SOURCE, "study": a.study, **analyze(rows, gates)}
     with a.output.open("x", encoding="utf-8") as f:
         json.dump({**result, "rows": rows}, f, indent=1, sort_keys=True); f.write("\n")
     print(json.dumps(result, indent=1))
