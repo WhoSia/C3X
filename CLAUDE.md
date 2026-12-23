@@ -182,9 +182,8 @@ session that genuinely finds nothing executable records why in the ledger
 - GPT-sealed artifacts: use only after matching ZIP/JSON SHA-256 to the
   record; GitHub Actions artifacts may be unreachable — use the Drive copy or
   record UNVERIFIED.
-- Missing literature goes only to `00_MISSING_LITERATURE.txt`
-  (ID 1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1); if it cannot be edited, list the
-  entries in the session report. No parallel registers.
+- Missing literature goes only to the Google Doc `00_MISSING_LITERATURE`.
+  Edit it directly with the Google Docs connector (document ID `163NnGfwurMuP8ihqBphrns2v3fWYw956yCLgPoDYGwY`): re-read first, append at the end with continuous numbering, pass `writeControl.requiredRevisionId`, and read back. If the session has no Docs connector, list the entries in the session report under "Ledger pending". No parallel registers.
 
 ## 8. Reporting
 

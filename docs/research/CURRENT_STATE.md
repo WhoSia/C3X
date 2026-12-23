@@ -82,7 +82,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 - Fresh games: rozim/ChessData on GitHub (pgnmentor mirror) can be cloned here;
   most of its player files are still unread.
 - Exact PGN or FEN of the user's b4 example, and a Stockfish 20 dev binary.
-- Literature: [missing register](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view); Tomašev et al. 2020 bytes not acquired.
+- Literature: [missing register](https://docs.google.com/document/d/163NnGfwurMuP8ihqBphrns2v3fWYw956yCLgPoDYGwY/edit); Tomašev et al. 2020 bytes not acquired.
 
 ## Working notes
 

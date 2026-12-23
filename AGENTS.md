@@ -193,9 +193,9 @@ independent tracks rather than ending the session or fabricating acceptance.
   every track was executed in a session.
 - Search prior work during development; compare actual primary sources and
   existing notes. Lawfully acquire and verify missing full texts when possible;
-  use the single 00_MISSING_LITERATURE.txt for truly unowned sources, preserve
-  its ID and unrelated entries. If in-place update fails, retain local draft and
-  report HOLD; no duplicate canonical register. Study owned papers and write or
+  use the single Google Doc `00_MISSING_LITERATURE` for truly unowned sources, preserve
+  unrelated entries. Without a Docs connector, report them as "Ledger pending";
+  no duplicate canonical register. Study owned papers and write or
   deepen the shared Paper Study Note with precise scope and teach-back.
 - Separate coordinate correlations from abstract features, interaction
   arithmetic from physical interventions, and static readout from search.
@@ -244,12 +244,10 @@ Do not use GitHub Actions bots to write commits; CI is read-only verification.
 - Study owned primary-source bytes first. Verify Drive ID, version, hash,
   relevant pages, figures and tables before writing a formal shared Paper
   Study Note. Separate source reading from implementation and verification.
-- Missing papers belong in the single canonical 00_MISSING_LITERATURE.txt,
+- Missing papers belong in the single canonical Google Doc `00_MISSING_LITERATURE`,
   not new formal study notes. Attempt lawful full-text acquisition first;
   keep unacquired items in the register. Do not duplicate a shared note.
-- Update the existing Drive file in place, preserve unrelated entries,
-  normalize UTF-8 BOM/LF and consecutive numbering, and download again to
-  verify the resulting bytes. Never create a parallel remote missing register.
+- Edit it directly with the Google Docs connector (document ID `163NnGfwurMuP8ihqBphrns2v3fWYw956yCLgPoDYGwY`): re-read first, append at the end with continuous numbering, pass `writeControl.requiredRevisionId`, and read back. If the session has no Docs connector, list the entries in the session report under "Ledger pending". Preserve unrelated entries. Never create a parallel register.
 - Preserve the existing partial Adebayo draft as a preliminary record, not
   completed study, until primary bytes are actually acquired.
 
