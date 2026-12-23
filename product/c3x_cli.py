@@ -63,6 +63,10 @@ def parser():
         s = subs.add_parser(name, help=text + " Needs the engine from build_castling_engine.py")
         for flag in ("--fen", "--candidate-a", "--candidate-b"):
             s.add_argument(flag, required=True)
+    ideas = subs.add_parser("ideas", help="Comment a game move by move: aim, how deep it looks good, what it overlooked. Needs the engine from build_castling_engine.py; about a second per move")
+    ideas.add_argument("--pgn-file", required=True)
+    ideas.add_argument("--side", choices=("white", "black", "both"), default="both")
+    ideas.add_argument("--first-move", type=int, default=1)
     state = subs.add_parser("state-contrast", help="Compare castling rights and common continuations; optional imported search observations")
     state.add_argument("--input-file", required=True)
     return p
@@ -135,6 +139,9 @@ def main(argv=None, *, factory=native_harness, stdout=None, stderr=None):
             if not isinstance(data, dict) or not required <= set(data) or set(data) - (required | {"observed"}):
                 raise ValueError("STATE_INPUT_FIELDS")
             result = analyze(**data)
+        elif args.operation == "ideas":
+            from c3x_move_idea import annotate
+            result = annotate(args.stockfish, read_bytes(args.pgn_file).decode("utf-8-sig"), args.side, args.first_move)
         elif args.operation in ("castling", "why"):
             if args.operation == "why":
                 from c3x_reason_check import run
