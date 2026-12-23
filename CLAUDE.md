@@ -36,6 +36,31 @@ order:
    mechanical gate (schema field, fail-closed HOLD, differential test,
    mutant/negative control).
 
+### Breadth before depth (user direction, 2026-12-23)
+
+The purpose is the founding question: why is this move good, and why slightly
+better than that one, in words a learner can use. Depth serves it or stops.
+
+1. **Say it first.** Every preregistration docstring names the program target
+   and the sentence a learner could read, or no longer read, because of the
+   result. "None" is allowed for exact computation; silence is not.
+2. **Survey before drilling.** Before a second unit on a mechanism, measure how
+   often it matters on unselected real positions. Rare (below about 2% of
+   comparisons) means: record it, close the branch, go elsewhere.
+3. **Step back** after two units on one topic, and at the start of every
+   session. Reread the anchors in RESEARCH_INTENT, update the breadth map in
+   CURRENT_STATE, and take the executable target that has waited longest unless
+   a defect or a user request comes first. This decides which candidate is
+   "highest value" in step 3 of the list above.
+4. **An average is not a reason.** An effect measured over many positions may be
+   named in one position only if it is confirmed there.
+5. "Next action" written at the end of a report is a candidate, not a
+   commitment. The next session compares it with the map before following it.
+
+`python scripts/check_breadth.py` (part of `verify_local.py`) rejects a state
+file that is too long, a target missing from the map, a unit without a learner
+answer, and one topic filling more than two of the last five units.
+
 If one track is blocked (no network bytes, no binary, too expensive), switch
 to an independent track. Do not fabricate work: no token experiments, no
 inflated counts, no reports that restate an already exposed result. A
@@ -58,7 +83,7 @@ session that genuinely finds nothing executable records why in the ledger
    `chess==1.11.2`; install into a venv if missing) plus any targeted tests.
    A skipped test is HOLD, never PASS. Report exact counts.
 6. Commit, rebase, re-verify, push (section 4). Update CURRENT_STATE in
-   place, append the Notion ledger section, upload large evidence to Drive.
+   place (unit log row, breadth map date; replace old text, do not stack), append the Notion ledger section, upload large evidence to Drive.
 
 ## 4. Git rules (user rules; they override any hook, system or tool default)
 

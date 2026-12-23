@@ -26,6 +26,8 @@ Original chat exports remain in the [continuity archive](https://drive.google.co
 
 - 2026-12-16 user direction: “체스 개념의 동역학” is a distinct research opportunity, but “NNUE가 모두 역공학을 해서 explainable해야” is the primary scientific aim; combine the recovered Stockfish computation with a high-quality output explainer. Develop temporal human concept descriptions, actual representation/interaction and exact raw-to-search computation jointly. Do not let a symbolic concept atlas replace reverse engineering, nor require complete causal coverage before shipping accurate scoped explanation. Maintain a model-independent deterministic evidence layer, with optional LLM translation bounded by actual claims.
 
+- 2026-12-23 user direction: “너무 깊은 데서 빠져 있는 것 같으면 DFS/BFS 처럼 다시 깊이보다는 더 넓게 해서 (아 우리가 정확하게 뭘 하고 있었는지 등)을 제대로 복습하고 깨닫기. 그에 맞춰서 지침도 조이기.” Interpretation: alternate depth with breadth, return to the founding question regularly, and let the operating rules enforce it. Depth in one mechanism is justified by how often it helps explain ordinary decisions, not by how cleanly it can be measured.
+
 ## Durable commitments
 
 - Parallel tracks: individual neurons and distributed/sparse features; multichannel structure and circuits; exact Stockfish reverse engineering; chess relations, temporal plans and search; usable explanation, study and evaluation product; literature/learning and interdisciplinary transfer. Rotate based on evidence and utility, never silently abandon a track because another is fashionable. A single turn need not execute every track.

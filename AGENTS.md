@@ -49,6 +49,9 @@ research, source verification or testing.
   increment (bug fix with test, open request implemented, next
   discriminating action, or a mechanical evidence gate). "No new commits"
   is not a stopping condition; fabricated or token work is still forbidden.
+- Breadth before depth (user direction, 2026-12-23) binds both agents: the
+  rules are in [CLAUDE.md](CLAUDE.md) section 2, the map and unit log in
+  CURRENT_STATE, the mechanical part in `scripts/check_breadth.py`.
 - Coordination: append-only Notion ledger sections; do not revert the other
   agent's work without a concrete defect and a regression test; record
   disagreements with evidence rather than deferring them.

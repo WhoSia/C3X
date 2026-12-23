@@ -38,7 +38,13 @@ $Fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 Global flags (including --stockfish and --output) precede subcommands. Output files are new only; existing files are never overwritten. Use --history-file for known standard-start UCI history. Optional local browser and MCP are documented in the [assistant quickstart](../C3X_039_ASSISTANT_QUICKSTART_20261207.md) and [MCP contract](../C3X_AI_HARNESS.md). Offline study only.
 
-Does a comparison of two moves depend on a castling right? This needs a Stockfish 16 built with `research/active/rule_state/build_castling_engine.py`; a stock engine is refused. About a minute per position. Neither candidate may be a castling move.
+Why is one candidate better than the other? `why` proposes the reply, the follow-up, a pawn break or castling from the two variations and names a move only if forbidding it closes at least half of the gap. About ten to thirty seconds per pair. It needs a Stockfish 16 built with `research/active/rule_state/build_castling_engine.py`; a stock engine is refused.
+
+```powershell
+& .\.venv\Scripts\python.exe product\c3x_cli.py --stockfish $CastlingEngine why --fen 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3' --candidate-a g8f6 --candidate-b f7f6
+```
+
+Does a comparison of two moves depend on a castling right? The same engine is needed. About a minute per position. Neither candidate may be a castling move.
 
 ```powershell
 & .\.venv\Scripts\python.exe product\c3x_cli.py --stockfish $CastlingEngine castling --fen $Fen --candidate-a e2e4 --candidate-b d2d4

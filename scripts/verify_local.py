@@ -24,6 +24,8 @@ def verify(args):
     py = sys.executable
     cli = [py, "product/c3x_cli.py"]
     run("repository placement", [py, "scripts/check_repository.py"])
+    run("breadth of the working state", [py, "scripts/check_breadth.py"])
+    run("breadth gate tests", [py, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_check_breadth.py", "-v"])
     run("CLI adapter fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_cli.py", "-v"])
     run("Archived evidence fixture tests", [py, "-m", "unittest", "discover", "-s", "product", "-p", "test_c3x_evidence*.py", "-v"])
     run("Castling-rights edge-atlas tests", [py, "-m", "unittest", "discover", "-s", "research/active/rule_state", "-p", "test_castling_*.py", "-v"])

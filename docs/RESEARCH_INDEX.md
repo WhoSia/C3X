@@ -32,6 +32,10 @@
 | Channel interventions against a noise floor | [315 roots, unit, negated and borrowed doses: 12-07 counts not distinguishable, excess follows dose size](research/CHANNEL_FLIP_FLOOR_20261223.md) |
 | Castling-decision ladder | [40 real castling positions with a clock placebo: 47/832 edges pass, 0/416 placebo](research/CASTLING_DECISION_LADDER_20261223.md) |
 | Castling mechanism | [Right kept but castling move blocked: 6.5% of the shift remains; hash-key rerouting excluded as main cause](research/CASTLING_MECHANISM_20261223.md) |
+| Castling sentence | [Checked claim on 120 fresh positions; wrong-wing control](research/CASTLING_CLAIM_20261223.md) |
+| Bishop colour price | [Static piece swap](research/BISHOP_COLOUR_SWAP_20261223.md), [survives depth 12](research/BISHOP_COLOUR_SEARCH_20261223.md) |
+| Reason coverage | [150 ordinary comparisons: one checked move explains 70% of the separated ones](research/REASON_COVERAGE_20261223.md) |
+| State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
 

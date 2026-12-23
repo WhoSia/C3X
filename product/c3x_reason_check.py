@@ -203,8 +203,7 @@ def sentence(family, reason, report):
     name = SAY[family].format(san=reason["san"], side=SIDE[reason["side"]])
     a, b = report["san"]
     text = {"EXPLAINS": f"**{name}**: {a}와 {b}의 차이를 설명합니다. 이 수를 둘 수 없으면 차이가 {mean(report['gap_cp']):+d}cp에서 {{}}cp가 됩니다.",
-            "CONTRIBUTES": f"{name}: 차이의 일부입니다({mean(report['gap_cp']):+d}cp에서 {{}}cp).",
-            "NO_RESOLVED_EFFECT": f"{name}: 대표 수순에 나오지만, 막아도 차이가 잡음 이상으로 줄지 않아 이유로 꼽지 않습니다."}
+            "CONTRIBUTES": f"{name}: 차이의 일부입니다({mean(report['gap_cp']):+d}cp에서 {{}}cp)."}
     if reason["status"] not in text:
         return f"{name}: 판단 보류."
     return text[reason["status"]].format(f"{mean(reason['blocked_cp']):+d}")
@@ -217,13 +216,18 @@ def markdown(report):
         return "\n".join(out + ["두 수의 차이가 탐색 잡음보다 뚜렷하지 않습니다. 이유를 만들어 내지 않습니다."])
     if report["status"] != "SEPARATED":
         return "\n".join(out + ["같은 깊이의 유한한 점수를 얻지 못해 판단을 보류합니다."])
-    seen, order = set(), ("EXPLAINS", "CONTRIBUTES", "NO_RESOLVED_EFFECT", "HOLD_INCOMPLETE")
+    seen, order, rejected = set(), ("EXPLAINS", "CONTRIBUTES", "NO_RESOLVED_EFFECT", "HOLD_INCOMPLETE"), []
     for family, r in sorted(report["reasons"].items(), key=lambda x: (order.index(x[1]["status"]), FAMILIES.index(x[0]))):
         if tuple(r["moves"]) not in seen:
             seen.add(tuple(r["moves"]))
-            out.append("- " + sentence(family, r, report))
+            if r["status"] == "NO_RESOLVED_EFFECT":
+                rejected.append(r["san"])
+            else:
+                out.append("- " + sentence(family, r, report))
     if not any(r["status"] == "EXPLAINS" for r in report["reasons"].values()):
-        out.append("한 수로는 이 차이가 설명되지 않습니다. 여러 작은 이점이 겹쳤거나, 후보에 없는 이유가 있을 수 있습니다.")
+        out.append("한 수로는 이 차이가 설명되지 않습니다. 여러 수에 걸친 계획이거나, 다른 수로도 같은 목적을 이룰 수 있거나, 작은 이점이 겹쳤을 수 있습니다.")
+    if rejected:
+        out.append(f"(막아도 차이가 뚜렷이 줄지 않은 수: {', '.join(rejected)})")
     return "\n".join(out)
 
 
