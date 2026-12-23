@@ -66,7 +66,7 @@ with a learner.
   mechanism, a search result or advice.
 - An average effect is not a reason in one position.
 - B/C, July and September cohorts are exposed. The TWIC 1665 file has now fed
-  seven studies; new confirmations should come from another source.
+  six studies; new confirmations should come from another source.
 
 ## Holds and user actions
 
