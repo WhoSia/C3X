@@ -3,7 +3,12 @@
 Consumes c3x_rights_factorial.collect output. It does not run an engine or
 infer causes; it identifies one-right hypercube edges worth deeper probing.
 """
+import sys
+from pathlib import Path
 from statistics import fmean
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "product"))
+from c3x_castling_claim import edge_evidence
 
 RIGHTS = "KQkq"
 SEARCH_SCHEMA = "c3x-rights-factorial-search-v1"
@@ -573,16 +578,6 @@ def _band(cells, depth, candidates):
                     and type(root["cp"]) is int and type(row["cp"]) is int and row["bound"] == "none"):
                 noise.append(abs(root["cp"] - row["cp"]))
     return {"band_cp": max(noise) if len(noise) >= 8 else None, "worlds_measured": len(noise)}
-
-
-def edge_evidence(pairs, bands):
-    """Label (gap without, gap with) per depth against the band per depth."""
-    beyond = lambda values: (all(abs(v) > band["band_cp"] for v, band in zip(values, bands))
-                             and len({v > 0 for v in values}) == 1)
-    without, with_right = zip(*pairs)
-    if beyond(without) and beyond(with_right) and without[0] * with_right[0] < 0:
-        return "RESOLVED_REVERSAL"
-    return "RESOLVED_SHIFT" if beyond([b - a for a, b in pairs]) else "UNRESOLVED"
 
 
 def gate_depth_ladder(results):

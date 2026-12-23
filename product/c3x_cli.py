@@ -58,6 +58,10 @@ def parser():
     evidence.add_argument("--kind", choices=KINDS, default="all")
     evidence.add_argument("--offset", type=int, default=0)
     evidence.add_argument("--limit", type=int, default=20)
+    castling = subs.add_parser("castling", help="Does a move comparison depend on a castling right? Needs the engine from build_castling_engine.py; minutes per position")
+    castling.add_argument("--fen", required=True)
+    castling.add_argument("--candidate-a", required=True)
+    castling.add_argument("--candidate-b", required=True)
     state = subs.add_parser("state-contrast", help="Compare castling rights and common continuations; optional imported search observations")
     state.add_argument("--input-file", required=True)
     return p
@@ -130,6 +134,9 @@ def main(argv=None, *, factory=native_harness, stdout=None, stderr=None):
             if not isinstance(data, dict) or not required <= set(data) or set(data) - (required | {"observed"}):
                 raise ValueError("STATE_INPUT_FIELDS")
             result = analyze(**data)
+        elif args.operation == "castling":
+            from c3x_castling_claim import run
+            result = run(args.stockfish, args.fen, [args.candidate_a, args.candidate_b])
         else:
             payload = request(args)
             harness = factory(args)
