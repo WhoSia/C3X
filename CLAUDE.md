@@ -36,16 +36,20 @@ order:
    mechanical gate (schema field, fail-closed HOLD, differential test,
    mutant/negative control).
 
-### Loop by default (user direction, 2026-12-23)
+### Loop by default, within reason (user direction, 2026-12-23)
 
-Finishing a unit starts the next one. After a unit is verified and pushed,
-rank the candidates again in the light of its result, drop those it made
-worthless, prefer another target over a third unit on the same topic, and
-execute. Do not stop to ask whether to continue, and do not end with a list of
-candidates that could have been run. Stop when a limit set by the user or the
-run's prompt is reached, when the next unit cannot be verified and pushed in the
-time left, or when nothing executable remains. Never split units, skip
-preregistration or drop controls to raise the count.
+Finishing a unit starts the next one without asking, as long as it is worth
+its cost. There is no fixed number of units and no duty to go on forever.
+After a unit is verified and pushed, rank the candidates again in the light of
+its result and drop those it made worthless.
+
+- Go on for a defect, or when the outcome would change the product, a claim or
+  the direction. Prefer another target over a third unit on the same topic.
+- Stop when only small confirmations or fine tuning remain, even after one
+  unit; when a limit of the user or the run's prompt is reached; or when the
+  next unit cannot be verified and pushed in the time left.
+
+Never split units, skip preregistration or drop controls to raise the count.
 
 ### Breadth before depth (user direction, 2026-12-23)
 
