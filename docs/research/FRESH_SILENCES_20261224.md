@@ -62,6 +62,26 @@ move of which line it is. On 15 of the 225 positions the product gave the same
 verdict as the experiment for all 71 bans; ten seconds each. The survey function
 `check()` is unchanged unless asked, so older studies can be repeated.
 
+## Asked again in Stockfish 17.1
+
+[second_pass_171.py](../../research/active/rule_state/second_pass_171.py), rules
+pushed in cbcedff5 before any search of these pairs with 17.1. A kind that 17.1
+did not confirm would have left `why` again. Of the 106 comparisons SF16 could
+now explain, 17.1 prefers the same move in 67, the opposite one in none, and sees
+no clear difference in 39. `bench` 2,030,154 for the patched and the unpatched
+engine, 5 of 201 clock placebos named, five pairs repeated identically.
+
+| SF16's second-pass reason | Also one for 17.1 | Its random control | Difference, 97.5% | Verdict |
+|---|---|---|---|---|
+| A: a later move | 30 of 39, 77% [62, 90] | 2 | +72 points [54, 87] | TRANSFERS |
+| C: two replies | 31 of 43, 72% [56, 86] | 11 | +47 [26, 65] | TRANSFERS |
+
+Both stay. The first pass had 84% and no random move named, so the order is
+clear: an early move is the best supported reason, then a later one, then two
+replies. In 23 of the 67, 17.1's own first pass finds a reason where SF16 had
+none. Result file SHA-256
+dda063789eec21f6232ab2213e99079bf9b3e09eb43c5ae7bae741a400ccdbcc.
+
 ## Limits
 
 - One in eight of these silences would also get a "reason" from random moves of

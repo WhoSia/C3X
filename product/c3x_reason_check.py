@@ -11,7 +11,8 @@ the reason, however prominent it is in the variation.
 Only when none of these explains it, `why` asks further: the next moves of the
 same side in each line, and the first reply together with the one the engine
 plays instead of it. In 225 such comparisons they explained 30% and 29%, equal
-bans on random moves 6% and 7% (FRESH_SILENCES_20261224). A reply and a
+bans on random moves 6% and 7%; Stockfish 17.1 confirmed 77% and 72%
+(FRESH_SILENCES_20261224). A reply and a
 follow-up forbidden together did no better than chance and are not tried.
 
 Noise: the same position at eight halfmove clocks; one search restricted to
