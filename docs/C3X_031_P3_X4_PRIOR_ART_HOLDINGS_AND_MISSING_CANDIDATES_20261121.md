@@ -1,5 +1,9 @@
 # C3X 0.31 — Literature Commons Availability Audit and Unowned New Research Leads (2026-11-21)
 
+> **Canonical ledger (synced 2026-12-23):** the single Research OS missing-literature ledger is Google Drive [`00_MISSING_LITERATURE.txt`](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view).
+
+**2026-12-23 sync status — all 6 candidates in §B are ACQUIRED in Drive:** Kishimoto & Müller (2004) `10_PAPERS` `1jlEb5vv_a5xxpIeD6dFOrfBW9XebZF3k`; Russell & Wefald (1989) `10_PAPERS` `14I4tON08eID25fNNGDDcu2zd9xZEJ5on`; Hay & Russell (2011) `00_INTAKE` `1JJCpEmc42bCK6XSagNknwRXTeVnX7aO6`; Hay, Russell, Tolpin & Shimony (2012) `10_PAPERS` `1f3gGGuhNlQzfQILsCYfakxmfghUgIeHA`; Geiger et al. (2024) `00_INTAKE` `1TmlHcvPxWgKqwb5s_rML1rRBsxCQQ8jF`; Pîslar, Magliacane & Geiger (2025) `10_PAPERS` `1B9AxEppQNP2ynpE3LqLOpz_lc_Yyiano`.
+
 **Method**: Direct connected Google Drive PDF metadata/title searches, not just whether a work is *cited* in the C3X literature index; DOI/author/title/version normalization required. Confirmed one direct PDF is **not proof of scientific reading**; a negative exact-title Drive search is **not proof of universal absence** (untitled scans, PDFs in ZIP, aliases and inaccessible folders can remain). Cross-checked official publisher/proceedings public download links. C3X canonical policy: centralized `10_PAPERS` owns PDF bytes; lab `00_LITERATURE_INDEX` owns specific interpretation, citations and version; new unverified bytes to `00_INTAKE` before SHA/edition validation. Do not duplicate `10_PAPERS`.
 
 ## A. Directly confirmed PDF owned in Google Drive

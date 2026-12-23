@@ -1,5 +1,13 @@
 # C3X R30 — Remaining unconfirmed Drive holdings
 
+> **Canonical ledger (synced 2026-12-23):** the single Research OS missing-literature ledger is Google Drive [`00_MISSING_LITERATURE.txt`](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view). Register new missing items in that Drive ledger; this file records the C3X 0.30 R30 reading queue only.
+
+## 2026-12-23 Drive-ledger sync status
+
+- **MOVED_TO_DRIVE_LEDGER:** Björnsson (2024) → Drive ledger [006]; Demura & Kaneko (2024) → Drive ledger [007].
+- **ACQUIRED (Drive holding verified):** Bhatlapenumarthi et al. (2026) — `10_PAPERS` `Shivkumar et al. (2026) — Bridging Chess Engines and Language Models - A Novel Framework for Generating Human-Like Chess Commentary` (`1BOP1Qx7kApbNWKCf7KbKbowPrTTTP6IR`; the Drive filename uses a different first-author name — verify attribution); Chi et al. (1989) — `30_OCR_WORKSHOP/IMAGE_SCANS` `Chi et al. (1989) — Self-Explanations - How Students Study and Use Examples in Learning to Solve Problems — IMAGE SCAN` (`1Q9XCGfuAK-VbhEMYr-a0b_w0hby3si_c`).
+- **NEW_MISSING → Drive ledger:** Kopec & Bratko (1982) → [018]; Barth & Barth (1991, TU Wien Institutsbericht 34 full report) → [019]; Barth (1994, TU Wien Institutsbericht 36 full report) → [020]. Only the ICCA abstract/summary notices are held (`12rAcb1dQ1-SQ8V9Ql1TTZZ8dbdFDgc0H`, `11OnINES2n3fifb_qT6Mvtehk_UbRcT4U`).
+
 Althöfer is now verified in 10_PAPERS. The issue lists 2024 and
 SAGE published it online in February 2025. Three R26 sources were
 also filed with exact matching bytes. Five papers or chapters and

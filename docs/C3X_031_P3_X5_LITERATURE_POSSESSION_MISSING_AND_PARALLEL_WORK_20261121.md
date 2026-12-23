@@ -1,5 +1,9 @@
 # C3X 0.31/P3-X5 — Literature possession audit and missing originals (2026-11-21)
 
+> **Canonical ledger (synced 2026-12-23):** the single Research OS missing-literature ledger is Google Drive [`00_MISSING_LITERATURE.txt`](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view).
+
+**2026-12-23 sync status — all 5 keys C3X-LIT-001..005 in §B are ACQUIRED in Drive (`10_PAPERS`):** 001 Kishimoto & Müller (2004) `1jlEb5vv_a5xxpIeD6dFOrfBW9XebZF3k`; 002 Schaeffer (1983) `15l2A0uQPQ9UaUxrV9fQmif6nKapCksdN`; 003 Russell & Wefald (1989) `14I4tON08eID25fNNGDDcu2zd9xZEJ5on`; 004 Hay et al. (2012) `1f3gGGuhNlQzfQILsCYfakxmfghUgIeHA`; 005 Warnock & Wendroff (1988) `1zFn0GgRDzIkQ3MZaJJgLm81JzmqVF3eJ`.
+
 **Scope and honesty:** Actual connected Google Drive file metadata, exact-title/name searches across accessible files, and first-page extracted text from three readable PDFs. This does not prove every inaccessible or differently named file is absent. No new paper has yet been downloaded, moved, or refiled. Book and repository source are not automatically journal papers.
 
 ## A. Verified or identified source possession
