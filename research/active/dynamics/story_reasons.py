@@ -31,6 +31,9 @@ scenes within the noise of `why`; reasons by family; how many carry a gain or
 threat.
 Scope: master games of 2008 to 2010, one engine. S counts sentences whose content
 was checked, not whether a reader finds them helpful.
+Tool error, fixed before any reason was computed: the first launch stopped at a
+scene without the key "oversight". The rules are unchanged. A smoke run on one
+published classical game (four scenes, no confirmed reason) is in no count.
 """
 import argparse
 import hashlib
@@ -69,7 +72,7 @@ def games(folder):
 
 
 def used(s):
-    return s["kind"] in G.ERRORS and not s["oversight"] and not s["outcome"]["mate_by"]
+    return s["kind"] in G.ERRORS and not s.get("oversight") and not s["outcome"]["mate_by"]
 
 
 def random_ban(s, option, key):

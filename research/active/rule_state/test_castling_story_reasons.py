@@ -14,7 +14,7 @@ FEN = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
 NO = {"yes": False}
 REPLY = {"line": "worse", "ply": 1, "uci": "d2d4", "san": "d4", "side": "white", "moves": ["wPd2d4"], "status": "EXPLAINS", "strength": {"WINS": {"yes": True, "points": 1}, "THREATENS": NO}}
 FOLLOW = {**REPLY, "line": "better", "ply": 2, "san": "Bc5", "side": "black", "moves": ["bBf8c5"], "strength": None}
-SCENE = {"fen": FEN, "san": "f6", "best_other_san": "Nf6", "side": "흑", "kind": "MISTAKE", "oversight": None, "outcome": {"mate_by": None}}
+SCENE = {"fen": FEN, "san": "f6", "best_other_san": "Nf6", "side": "흑", "kind": "MISTAKE", "outcome": {"mate_by": None}}
 
 
 def ask(reasons, late, better="g8f6", status="SEPARATED"):
@@ -69,7 +69,7 @@ class VerdictTests(unittest.TestCase):
             self.assertTrue(moves[0].startswith("w") and "wPd2d4" not in moves)
 
     def test_scenes_with_a_refuting_move_are_left_alone(self):
-        self.assertTrue(S.used(SCENE))
+        self.assertTrue(S.used(SCENE))  # a scene without a refuting move has no such key
         self.assertFalse(S.used({**SCENE, "oversight": {"san": "d4"}}) or S.used({**SCENE, "kind": "SOUND"}) or S.used({**SCENE, "outcome": {"mate_by": "백"}}))
 
 
