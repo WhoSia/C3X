@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-23 KST through two annotators, a second engine and shared units. This is a handoff,
+Updated 2026-12-23 KST through exact endings, two annotators and a second engine. This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -17,7 +17,8 @@ Where that stands: on ordinary decisions, 45% of comparisons do not differ
 beyond search noise. When they do, C3X can name one checked move as the reason
 in 50 of 80 and, on other games, 50 of 73 cases ([second source](AIM_COVERAGE_20261223.md)).
 Stockfish 17.1 confirms 84% of these reasons and contradicts no preference
-([second engine](SECOND_ENGINE_20261223.md)). It cannot yet say why that move is strong. Finished games are told as their decisive scenes:
+([second engine](SECOND_ENGINE_20261223.md)); in solved pawn endings 137 of 138
+are right ([truth](KPK_TRUTH_20261223.md)). It cannot yet say why that move is strong. Finished games are told as their decisive scenes:
 why a move was natural, which tactic refutes it, what is lost, what the better
 move does ([story](GAME_STORY_20261223.md)). Which moves deserve a scene was
 wrong until two annotators were asked ([match](ANNOTATOR_MATCH_20261223.md)). For human mistakes it can
@@ -33,8 +34,8 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Exact computation | 2026-12-23 | SF16 network rebuilt bit-exactly, 1061/1061 native traces; static evals of root children are frozen at iteration 1 | None needed for the product; reuse as a tool |
 | Mechanistic features | 2026-12-23 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)) | Interventions for doubled and isolated pawns, bishop pair, open file |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | "Under fire" units are shared by defender and pawn attack, not by blockades: try a third kind of attack |
-| Chess concepts | 2026-12-23 | Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Endgames and pawn structure still untouched |
-| Search and planning | 2026-12-23 | A single move explains 62–68% of separated pairs in two sources, 84% of these reasons hold in SF17.1; forbidding whole aims does not beat equal controls | Unexplained gaps as sums of small advantages: test additivity, not wider bans |
+| Chess concepts | 2026-12-23 | Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
+| Search and planning | 2026-12-23 | A single move explains 62–68% of separated pairs in two sources, 84% of these reasons hold in SF17.1; forbidding whole aims does not beat equal controls | Half of the silences in pawn endings miss a reply outside the line: try more replies; then additivity |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
 | Product | 2026-12-23 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators |
 
@@ -59,6 +60,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Annotators](ANNOTATOR_MATCH_20261223.md) | Human transfer | annotators | the story stops at errors, not at moves that only looked bad for a moment |
 | 2026-12-23 | [Second engine](SECOND_ENGINE_20261223.md) | Search and planning | engines | "because of this move" is not a quirk of one engine |
 | 2026-12-23 | [Prevented reply](PREVENTED_REPLY_20261223.md) | Chess concepts | prevention | "after Nf6 the same d4 costs White 70 cp", or "cannot be played" |
+| 2026-12-23 | [Exact endings](KPK_TRUTH_20261223.md) | Chess concepts | endgames | in king and pawn endings a named reason ("this only draws because of that reply") was right 137 times of 138 |
 
 ## Closed or parked
 

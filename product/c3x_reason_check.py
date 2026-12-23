@@ -266,7 +266,7 @@ def markdown(report):
             else:
                 out.append("- " + sentence(family, r, report))
     if not any(r["status"] == "EXPLAINS" for r in report["reasons"].values()):
-        out.append("한 수로는 이 차이가 설명되지 않습니다. 여러 수에 걸친 계획이거나, 다른 수로도 같은 목적을 이룰 수 있거나, 작은 이점이 겹쳤을 수 있습니다.")
+        out.append("살펴본 수 가운데 이 차이를 혼자 설명하는 것은 없습니다. 두 수순에 나오지 않은 수가 이유이거나, 여러 수에 걸친 계획이거나, 다른 수로도 같은 목적을 이룰 수 있거나, 작은 이점이 겹쳤을 수 있습니다.")
     if rejected:
         out.append(f"(막아도 차이가 뚜렷이 줄지 않은 수: {', '.join(rejected)})")
     return "\n".join(out)
