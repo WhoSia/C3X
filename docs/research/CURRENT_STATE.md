@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-23 KST through the reason survey (1d81be29). This is a handoff,
+Updated 2026-12-23 KST through the human-ideas test (e6ad575e). This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -16,8 +16,10 @@ that into sentences that are checked before they are said.
 Where that stands: on ordinary decisions, 45% of comparisons do not differ
 beyond search noise. When they do, C3X can name one checked move as the reason
 in 70% [60, 80] of cases ([survey](REASON_COVERAGE_20261223.md)). It cannot yet
-say why that move is strong, cannot explain plans, and has never been tried
-with a learner.
+say why that move is strong and cannot explain plans. For human mistakes it can
+name an aim and an overlooked reply; the story fits 26 of 106 played mistakes
+and 4 of 106 equally bad unplayed moves ([test](HUMAN_IDEAS_20261223.md)). No
+learner is being recruited (user, 2026-12-23): human games are the human side.
 
 ## Breadth map
 
@@ -28,8 +30,8 @@ with a learner.
 | Circuits | 2026-12-23 | Channel interventions flip moves by dose size, not channel | Parked until a feature is promoted |
 | Chess concepts | 2026-12-23 | Bishop: pawn colour and blocked diagonal are separate small prices, static and at depth 12 | Survey other concepts (passed pawn, outpost, pin, king shelter) before any more bishop work |
 | Search and planning | 2026-12-23 | Reply or follow-up explains 70% of separated pairs; plans and substitutable threats are missed | Forbid an aim (all captures of a unit, all moves of a piece) instead of one move |
-| Human transfer | never | No learner has seen an explanation; offline Maia only as behaviour proxy | Prepare a small self-test the user can run: predict the reason, then compare |
-| Product | 2026-12-23 | CLI `why`, `castling`; web and MCP still use the older sampled comparison | Put `why` behind the shared application so web, MCP and game review use it |
+| Human transfer | 2026-12-23 | `ideas` comments classical games: aim, depth of attraction, overlooked reply. Full story for 26% of mistakes, silent on 58% | Read traps and sacrifices; then plans |
+| Product | 2026-12-23 | CLI `why`, `ideas`, `castling`; web and MCP still use the older sampled comparison | Put `why` behind the shared application so web, MCP and game review use it |
 
 ## Unit log
 
@@ -42,6 +44,7 @@ with a learner.
 | 2026-12-23 | [Bishop colour, search](BISHOP_COLOUR_SEARCH_20261223.md) | Chess concepts | bishop | the same holds at depth 12 |
 | 2026-12-23 | [Castling sentence](CASTLING_CLAIM_20261223.md) | Product | castling | "this comparison depends on castling kingside", when checked |
 | 2026-12-23 | [Reason survey](REASON_COVERAGE_20261223.md) | Product | reasons | "A is better because of this move; without it the gap falls to x" |
+| 2026-12-23 | [Human ideas](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "it aims at Qh2 mate and looks best to depth 7, but overlooks Rf6+" |
 
 ## Closed or parked
 
@@ -70,10 +73,9 @@ with a learner.
 
 ## Holds and user actions
 
-- Another source of games (another TWIC week in Drive, or the user's own
-  games if offered) for fresh confirmation.
+- Fresh games: rozim/ChessData on GitHub (pgnmentor mirror) can be cloned here;
+  the files of twelve classical masters are still unread.
 - Exact PGN or FEN of the user's b4 example, and a Stockfish 20 dev binary.
-- A learner trial needs the user's decision on who and how.
 - Literature: [missing register](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view); Tomašev et al. 2020 bytes not acquired.
 
 ## Working notes
