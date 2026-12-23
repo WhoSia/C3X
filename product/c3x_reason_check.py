@@ -8,6 +8,12 @@ line below the root. If at every depth the gap falls beyond search noise and
 to at most half, the move explains the comparison; otherwise it is not named as
 the reason, however prominent it is in the variation.
 
+Only when none of these explains it, `why` asks further: the next moves of the
+same side in each line, and the first reply together with the one the engine
+plays instead of it. In 225 such comparisons they explained 30% and 29%, equal
+bans on random moves 6% and 7% (FRESH_SILENCES_20261224). A reply and a
+follow-up forbidden together did no better than chance and are not tried.
+
 Noise: the same position at eight halfmove clocks; one search restricted to
 the two candidates against the separate search of the one it prefers. The
 largest difference is the band of that depth.
@@ -92,11 +98,7 @@ LATER = (("LATER_REPLY", "worse", (3, 5)), ("LATER_FOLLOW", "better", (4, 6)))
 
 
 def later(board, better, worse):
-    """{(family, ply): option}: the same side's next moves deeper in each line.
-
-    Not used by check(): the gain in middlegames is not shown yet
-    (LATER_MOVES_20261223).
-    """
+    """{(family, ply): option}: the same side's next moves deeper in each line."""
     import chess
     out = {}
     for family, name, plies in LATER:
@@ -198,6 +200,40 @@ def blocked_gaps(make, fen, pair, moves, depths):
         return [gap(*(observe(engine, fen, [m], d) for m in pair)) for d in depths]
 
 
+def second_reply(make, fen, worse, reply, depth):
+    """The engine's answer to the worse move when `reply` (codes) is forbidden."""
+    import chess
+    with make(reply) as (engine, _):
+        line = observe(engine, fen, [chess.Move.from_uci(worse)], depth)["pv"]
+    board = chess.Board(fen)
+    board.push_uci(worse)
+    if len(line) < 2 or chess.Move.from_uci(line[1]) not in board.legal_moves:
+        return None
+    move = chess.Move.from_uci(line[1])
+    moves = option_moves(board, move)
+    return None if set(moves) & set(reply) else {"uci": line[1], "san": board.san(move), "moves": moves}
+
+
+def further(make, report, depths=DEPTHS):
+    """What to try when no single early move explains the gap: a list of options."""
+    import chess
+    fen, pair, tried = report["fen"], [report["better"], report["worse"]], {tuple(r["moves"]) for r in report["reasons"].values()}
+    options = []
+    for (family, _), o in later(chess.Board(fen), *report["lines"]).items():
+        if tuple(o["moves"]) not in tried:
+            tried.add(tuple(o["moves"]))
+            options.append({**o, "family": family})
+    first = report["reasons"].get("REPLY")
+    second = first and second_reply(make, fen, pair[1], first["moves"], depths[-1])
+    if second:
+        options.append({"family": "TWO_REPLIES", "line": "worse", "ply": 1, "uci": first["uci"], "san": first["san"], "side": first["side"],
+                        "moves": first["moves"] + second["moves"], "second": second})
+    for o in options:
+        o["blocked_cp"] = blocked_gaps(make, fen, pair, o["moves"], depths)
+        o.update(judge(report["gap_cp"], o["blocked_cp"], report["bands_cp"]))
+    return options
+
+
 def fate(make, fen, better, codes, depths=DEPTHS):
     """What became of the reply to the worse move once the better move is played.
 
@@ -231,7 +267,12 @@ def validate(fen, pair):
     return board
 
 
-def check(make, fen, pair, depths=DEPTHS):
+def explained(options):
+    return any(o["status"] == "EXPLAINS" for o in options)
+
+
+def check(make, fen, pair, depths=DEPTHS, deeper=False):
+    """deeper: also try further() when no early move explains. Surveys leave it off."""
     board, pair = validate(fen, pair), list(pair)
     with make() as (engine, provenance):
         full, bands, lines = measure(engine, fen, pair, depths)
@@ -251,6 +292,8 @@ def check(make, fen, pair, depths=DEPTHS):
         reply = report["reasons"].get("REPLY")
         if reply and reply["status"] == "EXPLAINS":
             reply["after_better"] = fate(make, fen, pair[0], reply["moves"], depths)
+        if deeper and not explained(report["reasons"].values()):
+            report["further"] = further(make, report, depths)
     return report
 
 
@@ -273,6 +316,17 @@ def sentence(family, reason, report):
     return text[reason["status"]].format(f"{mean(reason['blocked_cp']):+d}") + more
 
 
+def further_sentence(option, report):
+    mean = lambda v: round(sum(v) / len(v))
+    a, b = report["san"]
+    change = f"차이가 {mean(report['gap_cp']):+d}cp에서 {mean(option['blocked_cp']):+d}cp가 됩니다."
+    if option["family"] == "TWO_REPLIES":
+        first, second = option["san"], option["second"]["san"]
+        return f"**응수 두 가지, {first}와 {second}**: {b} 뒤에 상대는 {first} 대신 {second}(으)로도 응할 수 있습니다. {first}만 막으면 {second}이(가) 그 자리를 대신하고, 둘 다 둘 수 없으면 {change}"
+    n, who = option["ply"] // 2 + 1, "상대의" if option["line"] == "worse" else "이쪽의"
+    return f"**{b if option['line'] == 'worse' else a} 수순에서 {who} {n}번째 수 {option['san']}**: 바로 다음 수가 아니라 이 수가 차이를 설명합니다. 이 수를 둘 수 없으면 {change}"
+
+
 def markdown(report):
     a, b = report["san"]
     out = [f"## 왜 {a}이(가) {b}보다 나은가"]
@@ -288,8 +342,16 @@ def markdown(report):
                 rejected.append(r["san"])
             else:
                 out.append("- " + sentence(family, r, report))
-    if not any(r["status"] == "EXPLAINS" for r in report["reasons"].values()):
+    named = set()
+    for option in report.get("further", ()):
+        if option["status"] == "EXPLAINS":
+            out.append("- " + further_sentence(option, report))
+            named |= {option["san"], option.get("second", option)["san"]}
+        elif option["family"] != "TWO_REPLIES" and option["status"] == "NO_RESOLVED_EFFECT" and option["san"] not in rejected:
+            rejected.append(option["san"])
+    if not explained([*report["reasons"].values(), *report.get("further", ())]):
         out.append("살펴본 수 가운데 이 차이를 혼자 설명하는 것은 없습니다. 두 수순에 나오지 않은 수가 이유이거나, 여러 수에 걸친 계획이거나, 다른 수로도 같은 목적을 이룰 수 있거나, 작은 이점이 겹쳤을 수 있습니다.")
+    rejected = [san for san in rejected if san not in named]
     if rejected:
         out.append(f"(막아도 차이가 뚜렷이 줄지 않은 수: {', '.join(rejected)})")
     return "\n".join(out)
@@ -302,7 +364,7 @@ def run(exe, fen, pair, depths=DEPTHS):
     probe = capability(exe)
     if not probe["pass"]:
         raise ValueError("REASON_ENGINE_CANNOT_BLOCK")
-    report = check(sessions(exe, evaluation_profile("engine-default", threads=1, hash_mib=64)), fen, pair, depths)
+    report = check(sessions(exe, evaluation_profile("engine-default", threads=1, hash_mib=64)), fen, pair, depths, deeper=True)
     report["bishop_colour"] = colour_check(exe, fen, [report["better"], report["worse"]])
     text = "\n".join([markdown(report), *("- " + s for s in sentences(report["bishop_colour"], report))])
     return {**report, "capability": probe, "learner_markdown": text}

@@ -115,6 +115,61 @@ class CheckTests(unittest.TestCase):
         self.assertIn("만들어 내지 않습니다", R.markdown(report))
 
 
+class FurtherTests(unittest.TestCase):
+    """Fake engine: f6 is worse by 100 unless every move of one cause is forbidden."""
+    LINES = {"g8f6": ["g8f6", "d2d3", "f8c5", "e1g1", "e8g8", "c2c3", "d7d6"], "f7f6": ["f7f6", "d2d4", "e5d4", "f3d4", "f8c5", "d4c6"]}
+
+    def run_check(self, *causes, deeper=True):
+        calls = []
+
+        @contextlib.contextmanager
+        def make(moves=()):
+            calls.append(tuple(moves))
+            yield tuple(moves), {}
+
+        def observe(engine, fen, moves, depth):
+            if fen.split()[1] == "w":
+                return {"cp": 0, "exact": True}
+            gone = any(set(c) <= set(engine) for c in causes)
+            score = {"g8f6": 0, "f7f6": 0 if gone else -100}
+            best = max((m.uci() for m in moves), key=score.get)
+            line = ["f7f6", "b1c3"] if best == "f7f6" and "wPd2d4" in engine else self.LINES[best]
+            return {"cp": score[best], "best": best, "exact": True, "pv": line}
+        with unittest.mock.patch.object(R, "observe", observe):
+            return R.check(make, CheckTests.FEN, ["g8f6", "f7f6"], deeper=deeper), calls
+
+    def named(self, report):
+        return [(o["family"], o["ply"]) for o in report["further"] if o["status"] == "EXPLAINS"]
+
+    def test_a_later_move_is_named_with_its_place(self):
+        report, _ = self.run_check(["wNf3d4"])
+        self.assertEqual(self.named(report), [("LATER_REPLY", 3)])
+        text = R.markdown(report)
+        self.assertIn("f6 수순에서 상대의 2번째 수 Nxd4", text)
+        self.assertNotIn("혼자 설명하는 것은 없습니다", text)
+        report, _ = self.run_check(["bPd7d6", "bPd6d6"], ["bPd7d6"])
+        self.assertEqual(self.named(report), [("LATER_FOLLOW", 6)])
+        self.assertIn("Nf6 수순에서 이쪽의 4번째 수 d6", R.markdown(report))
+
+    def test_two_replies_are_named_only_together(self):
+        report, _ = self.run_check(["wPd2d4", "wNb1c3"])
+        self.assertEqual(self.named(report), [("TWO_REPLIES", 1)])
+        text = R.markdown(report)
+        self.assertIn("응수 두 가지, d4와 Nc3", text)
+        self.assertNotIn(" d4,", text.partition("(막아도")[2])  # not listed as useless as well
+
+    def test_silence_stays_silence(self):
+        report, _ = self.run_check()
+        self.assertEqual(self.named(report), [])
+        self.assertIn("혼자 설명하는 것은 없습니다", R.markdown(report))
+
+    def test_nothing_more_is_searched_when_an_early_move_explains_or_a_survey_asks(self):
+        early, calls = self.run_check(["wPd2d4"])
+        plain, fewer = self.run_check(["wPd2d4"], deeper=False)
+        self.assertEqual((early, calls), (plain, fewer))
+        self.assertNotIn("further", self.run_check(deeper=False)[0])
+
+
 class FateTests(unittest.TestCase):
     FEN = "4k3/8/8/2n5/8/8/3PP3/4K3 w - - 0 1"
 
