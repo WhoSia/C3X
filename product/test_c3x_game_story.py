@@ -70,7 +70,7 @@ class TellingTests(unittest.TestCase):
         self.assertNotIn("노립니다", self.scene(oversight={**o, "purpose": {"kind": None}, "purpose_text": None}))
         key = {"san": "23...Rxg2+", "tactic": "체크입니다"}
         self.assertNotIn("결정타는", self.scene(oversight=o, key=key))
-        self.assertIn("결정타는", self.scene(oversight={**o, "purpose_text": None}, key=key))
+        self.assertIn("결정타는", self.scene(oversight={**o, "purpose": {"kind": None}}, key=key))
         # Not confirmed often enough: 13 asked, 15 required.
         won = {**o, "purpose": {"kind": "TAKES"}, "purpose_text": "나이트를 잡고 기물이 남습니다"}
         self.assertNotIn("기물이 남습니다", self.scene(oversight=won))

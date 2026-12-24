@@ -145,6 +145,8 @@ def how(make, board, a, b, x):
 
 def serves(make, card, depths=R.DEPTHS):
     """What the told reply threatens or needs (c3x_reply_purpose), by the rule that named the reply."""
+    if card["status"] != "EXPLAINED":
+        return None
     board, r = chess.Board(card["fen"]), card["reason"]
     b, x = chess.Move.from_uci(card["worse"]), chess.Move.from_uci(r["uci"])
     then = after(board, b, x)
@@ -214,5 +216,7 @@ def words(card):
     # A quiet reply is a good move for the opponent, not something one runs into.
     sharp = does or at.is_capture(x) or at.gives_check(x) or r["how"] and r["how"]["kind"] == "TAKEN"
     text = f"{bad}에는 **{particle(r['san'], '**이', '**가')} " + ("걸립니다." if sharp else "좋은 응수가 됩니다.") + (f" {does}." if does and does != "외통" else " 외통입니다." if does else "")
+    if P.second_move(card.get("serves")):
+        text += f" {P.words(card['serves'], at, x)}."
     then = r["how"] and how_words(board, a, b, x, r["how"])
     return text + (f" {good}라면 {then}." if then else "")

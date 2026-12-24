@@ -256,7 +256,8 @@ def scene(make, board, r, following, answer=None):
     # What it runs into, and how the better move stops that (BETTER_MOVE_20261224).
     s["runs_into"] = None
     if r["kind"] in ERRORS and not s.get("oversight") and not s["outcome"]["mate_by"]:
-        s["runs_into"] = V.words(V.explain(make, board.fen(), r["best_other"], r["move"]))
+        card = V.explain(make, board.fen(), r["best_other"], r["move"])
+        s["runs_into"] = V.words({**card, "serves": V.serves(make, card)})
     s["reply_san"] = None
     if following:
         s["reply_san"] = play(board, [r["move"]]).san(chess.Move.from_uci(following[0]))
@@ -321,12 +322,7 @@ def shapes(s):
 
 def does_words(o):
     """What the refutation does: its tactic, and what it threatens or needs (REFUTATION_WORDS_20261224)."""
-    return mild(o["tactic"]) + (f" {o['purpose_text']}." if second_move(o) else "")
-
-
-def second_move(o):
-    """The move that the refutation prepares, where the text names one."""
-    return o["purpose"]["san"] if o.get("purpose_text") and o["purpose"]["kind"] in ("THREAT", "NEXT") else None
+    return mild(o["tactic"]) + (f" {o['purpose_text']}." if P.second_move(o.get("purpose")) else "")
 
 
 def tell_mistake(s, fresh):
@@ -350,8 +346,8 @@ def tell_mistake(s, fresh):
     if o:
         lead = f"{o['before']} 다음에 " if o["ply"] > 1 else "상대에게 "
         p.append(f"그러나 {lead}**{M.josa(o['san'], '**이', '**가')} 있습니다.{does_words(o)} {s['line_san']}까지 가면 {result_words(s, 'own')}.")
-        told = second_move(o)
-        if s["key"] and not mild(o["tactic"]) and not (told and s["key"]["san"].endswith(told)):
+        second = P.second_move(o.get("purpose"))
+        if s["key"] and not mild(o["tactic"]) and not (second and s["key"]["san"].endswith(second)):
             p.append(f"결정타는 {s['key']['san']}입니다. {s['key']['tactic']}.")
     elif s["outcome"]["mate_by"]:
         p.append(f"이 수로는 {s['line_san']}의 외통을 막지 못합니다.")

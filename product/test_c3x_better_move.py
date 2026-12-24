@@ -39,6 +39,15 @@ class BetterMoveTests(unittest.TestCase):
                         "reason": {"uci": "g7d4", "san": "Bd4", "how": {"kind": "ANSWERED", "squares": ["h3"], "reply": "hxg4"}}})
         self.assertEqual(text, "Bc1에는 **Bd4**가 좋은 응수가 됩니다. h3라면 h3 폰이 g4 나이트를 노리므로 그 수를 둘 틈이 없습니다. 두면 hxg4로 잡힙니다.")
 
+    def test_the_reply_says_what_it_threatens(self):
+        card = {"status": "EXPLAINED", "fen": "r1bqkbnr/pppp1ppp/2n5/8/4p3/3P4/PPPQPPPP/RNB1KBNR w KQkq - 0 4", "better": "d3e4", "worse": "g1f3", "san": ["dxe4", "Nf3"],
+                "reason": {"uci": "c6d4", "san": "Nd4", "how": None}}
+        threat = {"kind": "THREAT", "san": "exf3", "uci": "e4f3", "fen": "r1bqkbnr/pppp1ppp/8/8/3np3/3P1N2/PPPQPPPP/RNB1KB1R b KQkq - 2 5", "link": None}
+        self.assertEqual(B.words({**card, "serves": threat}), "Nf3에는 **Nd4**가 좋은 응수가 됩니다. 다음에 exf3을 노립니다 (f3 나이트 잡기).")
+        for silent in ({"kind": "TAKES", "piece": "폰", "points": 1}, {"kind": None}, None):
+            self.assertEqual(B.words({**card, "serves": silent}), "Nf3에는 **Nd4**가 좋은 응수가 됩니다.")
+        self.assertIsNone(B.serves(None, {"status": "NO_REPLY_FOUND"}))
+
     def test_a_recapture_is_never_wanted(self):
         class Engine:
             """Always proposes the first two of a fixed list that are legal."""

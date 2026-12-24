@@ -19,7 +19,8 @@ confirmed often enough to be told; `story` leaves it out.
 
 How X makes T possible (the piece that moved plays T, a line opened, a guard
 was captured, a square is covered) is read from the board. Finite searches of one
-engine, no history. Rules and result: REFUTATION_WORDS_20261224.
+engine, no history. Rules and results: REFUTATION_WORDS_20261224 (depths 18 to 20, and
+12 to 15 for the replies that c3x_better_move names).
 """
 import chess
 
@@ -136,6 +137,11 @@ def keeps(at, x, line):
         return None
     got = F.outcome(at, F.settle(at, line), at.turn)
     return got["material"] if not got["mate_by"] and got["material"] >= 1 else None
+
+
+def second_move(p):
+    """The confirmed second move, where it may be told: TAKES may not."""
+    return p["san"] if p and p["kind"] in ("THREAT", "NEXT") else None
 
 
 def words(p, at, x):
