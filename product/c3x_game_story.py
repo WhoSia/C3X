@@ -18,6 +18,7 @@ import chess.pgn
 
 import c3x_better_move as V
 import c3x_move_idea as M
+import c3x_reply_purpose as P
 import c3x_scene_facts as F
 from c3x_reason_check import recapture
 
@@ -240,6 +241,9 @@ def scene(make, board, r, following, answer=None):
             b = play(board, line[:k["ply"]])
             m = chess.Move.from_uci(k["uci"])
             s[name] = {"san": k["san"], "ply": k["ply"], "tactic": F.tell(b, m, F.motifs(b, m)), "before": san_line(board, line[:k["ply"]], 99)}
+            if name == "oversight" and r.get("late_gap") and not recapture(board, line, k["ply"]):
+                s[name]["purpose"] = P.purpose(make, board, move, r["deep_line"], k["ply"], r["late_gap"], LATE)
+                s[name]["purpose_text"] = P.words(s[name]["purpose"], b, m)
     s["key"] = key_tactic(board, s["line"], (cut or 0) + 1 if cut else 1, r["kind"] in ERRORS)
     s.update({k: r.get(k) for k in ("pull_until", "seen_from", "hidden_until", "loss_cp", "best_other_san", "threat", "trap")})
     s["shallow_san"] = san_line(board, r["shallow_line"], 5)
@@ -315,6 +319,16 @@ def shapes(s):
     return ["재료는 비슷하지만 두 수순의 끝 모양이 다릅니다. 실전 쪽에서는 " + ", ".join([*map(and_form, s["shape"][:-1]), s["shape"][-1]]) + "."] if s["shape"] else []
 
 
+def does_words(o):
+    """What the refutation does: its tactic, and what it threatens or needs (REFUTATION_WORDS_20261224)."""
+    return mild(o["tactic"]) + (f" {o['purpose_text']}." if second_move(o) else "")
+
+
+def second_move(o):
+    """The move that the refutation prepares, where the text names one."""
+    return o["purpose"]["san"] if o.get("purpose_text") and o["purpose"]["kind"] in ("THREAT", "NEXT") else None
+
+
 def tell_mistake(s, fresh):
     before, after = standing_of(s["best_cp"]), standing_of(s["value_cp"])
     p, natural = fresh, []
@@ -335,8 +349,9 @@ def tell_mistake(s, fresh):
     o, told = s.get("oversight"), s.get("runs_into")
     if o:
         lead = f"{o['before']} 다음에 " if o["ply"] > 1 else "상대에게 "
-        p.append(f"그러나 {lead}**{M.josa(o['san'], '**이', '**가')} 있습니다.{mild(o['tactic'])} {s['line_san']}까지 가면 {result_words(s, 'own')}.")
-        if s["key"] and not mild(o["tactic"]):
+        p.append(f"그러나 {lead}**{M.josa(o['san'], '**이', '**가')} 있습니다.{does_words(o)} {s['line_san']}까지 가면 {result_words(s, 'own')}.")
+        told = second_move(o)
+        if s["key"] and not mild(o["tactic"]) and not (told and s["key"]["san"].endswith(told)):
             p.append(f"결정타는 {s['key']['san']}입니다. {s['key']['tactic']}.")
     elif s["outcome"]["mate_by"]:
         p.append(f"이 수로는 {s['line_san']}의 외통을 막지 못합니다.")

@@ -64,6 +64,17 @@ class TellingTests(unittest.TestCase):
         for part in ("승부를 바꾼 실수", "퀸을 잡는 수입니다", "깊이 5까지는", "**Bxf7+**가 있습니다", "백이 외통으로 이깁니다", "dxe5였다면", "그대로 찾아냈습니다"):
             self.assertIn(part, text)
 
+    def test_a_refutation_says_what_it_prepares(self):
+        o = {"san": "Rg5", "ply": 1, "tactic": None, "before": "22.Qc1", "purpose": {"kind": "THREAT", "san": "Rxg2+"}, "purpose_text": "다음에 Rxg2+를 노립니다"}
+        self.assertIn("**Rg5**가 있습니다. 다음에 Rxg2+를 노립니다. 6...", self.scene(oversight=o))
+        self.assertNotIn("노립니다", self.scene(oversight={**o, "purpose": {"kind": None}, "purpose_text": None}))
+        key = {"san": "23...Rxg2+", "tactic": "체크입니다"}
+        self.assertNotIn("결정타는", self.scene(oversight=o, key=key))
+        self.assertIn("결정타는", self.scene(oversight={**o, "purpose_text": None}, key=key))
+        # Not confirmed often enough: 13 asked, 15 required.
+        won = {**o, "purpose": {"kind": "TAKES"}, "purpose_text": "나이트를 잡고 기물이 남습니다"}
+        self.assertNotIn("기물이 남습니다", self.scene(oversight=won))
+
     def test_material_and_evaluation_do_not_contradict(self):
         for end, words in ((3, "재료는 흑이 기물 하나 값만큼 앞서지만 백이 이기는 국면입니다"), (-3, "재료는 백이 기물 하나 값만큼 앞서고 이기는 국면입니다"), (0, "재료는 같고 백이 이기는 국면입니다")):
             self.assertIn(words, self.scene(outcome={"mate_by": None, "draw": False, "material": 0, "end": end}))

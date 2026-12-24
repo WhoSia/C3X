@@ -13,6 +13,10 @@ search or a line can refuse:
   TAKES   X captures, and at the quiet end of the line its side still has at
           least a pawn more than before X. A recapture is not told.
 
+Reading the first 120 answers removed two empty kinds of NEXT: T that only takes
+back what was just captured, and T that only answers a check. TAKES was not
+confirmed often enough to be told; `story` leaves it out.
+
 How X makes T possible (the piece that moved plays T, a line opened, a guard
 was captured, a square is covered) is read from the board. Finite searches of one
 engine, no history. Rules and result: REFUTATION_WORDS_20261224.
@@ -21,8 +25,10 @@ import chess
 
 import c3x_move_idea as M
 import c3x_scene_facts as F
+from c3x_reason_check import recapture
 
 PASS_DEPTH = 14
+FORCING = ("DOUBLE_CHECK", "DISCOVERED_CHECK", "FORK", "DISCOVERED_ATTACK")
 
 
 def after(board, *moves):
@@ -109,7 +115,8 @@ def candidates(make, at, x, line, ply):
     if len(line) > ply + 2:
         on = after(at, x, chess.Move.from_uci(line[ply + 1]))
         t = chess.Move.from_uci(line[ply + 2])
-        if not got or t != got[0]:
+        # Taking back or answering a check is no point of its own.
+        if (not got or t != got[0]) and not on.is_check() and not recapture(at, line[ply:], 2):
             yield "NEXT", t, on, None
 
 
@@ -143,14 +150,16 @@ def words(p, at, x):
     how = {"SAME_PIECE": None, "LINE_OPENED": f"{name(on, t.from_square)}의 길을 열어",
            "GUARD_TAKEN": f"{chess.square_name(t.to_square)}의 수비를 없애", "SQUARE_COVERED": f"{chess.square_name(t.to_square)}에 받침을 만들어"}.get(p["link"])
     lead = f"{how} " if how else ""
+    san = "폰의 승격" if t.promotion else p["san"]
     if p["kind"] == "THREAT":
-        text = f"{lead}다음에 {M.josa(p['san'], '을', '를')} 노립니다"
+        text = f"{lead}다음에 {F.with_(san, '을', '를') if t.promotion else M.josa(san, '을', '를')} 노립니다"
     else:
-        text = f"{lead}뒤따르는 {p['san']}까지 있어야 통합니다"
+        text = f"{lead}뒤따르는 {san}까지 있어야 통합니다"
     if end.is_checkmate():
         text += " (외통)"
-    elif t.promotion:
-        text += " (승격)"
     elif on.is_capture(t) and on.piece_type_at(t.to_square) not in (None, chess.PAWN):
         text += f" ({name(on, t.to_square)} 잡기)"
+    facts = [f for f in F.motifs(on, t) if f[0] in FORCING]
+    if facts and not end.is_checkmate():
+        text += f". {M.josa(p['san'], '은', '는')} {F.tell(on, t, facts)}"
     return text

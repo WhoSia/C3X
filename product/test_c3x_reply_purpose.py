@@ -45,6 +45,26 @@ class ReplyPurposeTests(unittest.TestCase):
         self.assertEqual(P.words(got, None, None), "뒤따르는 Rxg2까지 있어야 통합니다")
         self.assertIsNone(P.words({"kind": None}, None, None))
 
+    def test_taking_back_and_leaving_check_are_no_point(self):
+        class Session:
+            def __enter__(self): return None, None
+            def __exit__(self, *a): return False
+        real, P.threat = P.threat, lambda engine, at, x: None
+        try:
+            told = lambda fen, line: [c[1].uci() for c in P.candidates(lambda moves=(): Session(), chess.Board(fen), M(line[0]), line, 0)]
+            self.assertEqual(told("6k1/8/5p2/8/8/5N1n/8/6K1 b - - 0 1", ["h3g5", "f3g5", "f6g5"]), [])
+            self.assertEqual(told("6k1/8/8/8/8/8/7r/R5K1 b - - 0 1", ["h2h7", "a1a8", "g8g7"]), [])
+            self.assertEqual(told("6k1/8/8/8/8/8/7r/R5K1 b - - 0 1", ["h2h7", "a1a2", "g8g7"]), ["g8g7"])
+        finally:
+            P.threat = real
+
+    def test_the_second_move_gets_its_tactic(self):
+        # The knight is given up for the fork: 27...Na3+ 28.bxa3 Nc3+.
+        got = {"kind": "NEXT", "san": "Nc3+", "uci": "a4c3", "fen": "1rr3k1/6pp/p2p1p1P/3P4/nq2Q1P1/PN1B1P2/P7/1KB4R b - - 0 28", "link": None}
+        self.assertEqual(P.words(got, None, None), "뒤따르는 Nc3+까지 있어야 통합니다. Nc3+는 b1 킹과 e4 퀸을 함께 공격합니다")
+        got = {"kind": "THREAT", "san": "h1=R", "uci": "h2h1r", "fen": "6k1/8/8/8/8/8/7p/K7 b - - 0 1", "link": "SAME_PIECE"}
+        self.assertEqual(P.words(got, None, None), "다음에 폰의 승격을 노립니다")
+
 
 if __name__ == "__main__":
     unittest.main()
