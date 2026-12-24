@@ -66,6 +66,18 @@ class ProposalTests(unittest.TestCase):
             R.proposals(b, ["e2e4"], ["f7f6"])
 
 
+class RecaptureTests(unittest.TestCase):
+    def test_taking_back_is_no_reason(self):
+        board = chess.Board("r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3")
+        trade = ["e5d4", "f3d4", "g8f6", "b1c3"]
+        self.assertTrue(R.recapture(board, trade, 1))
+        self.assertFalse(R.recapture(board, trade, 2))
+        self.assertFalse(R.recapture(board, ["d7d6", "d4e5", "d6e5"], 1))  # takes, but nothing was taken before
+        self.assertTrue(R.recapture(board, ["d7d6", "d4e5", "d6e5"], 2))
+        self.assertFalse(R.explained([{"status": "EXPLAINS", "recapture": True}]))
+        self.assertTrue(R.explained([{"status": "EXPLAINS", "recapture": True}, {"status": "EXPLAINS", "recapture": False}]))
+
+
 class CheckTests(unittest.TestCase):
     """Fake engine: f6 is worse by 100, all of it through White's d4."""
     FEN = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"

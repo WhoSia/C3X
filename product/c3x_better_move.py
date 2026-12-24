@@ -38,7 +38,11 @@ def after(board, *moves):
 def wanted(engine, board, a, b):
     """Opponent's moves worth testing after b: {codes: (move, source)}; his replies to b come first."""
     out, at = {}, after(board, b)
+    # Taking back is the rest of a trade, not a reason (c3x_reason_check.recapture).
+    back = lambda m: board.is_capture(b) and at.is_capture(m) and m.to_square == b.to_square
     for m, _ in top(engine, at, REPLIES):
+        if back(m):
+            continue
         out.setdefault(tuple(R.option_moves(at, m)), (m, "REPLY"))
     for c, _ in top(engine, board, ROOTS):
         if c in (a, b):
@@ -47,7 +51,7 @@ def wanted(engine, board, a, b):
         for m, _ in top(engine, other, 1):
             codes = tuple(R.option_moves(other, m))
             same = next((x for x in at.legal_moves if set(R.option_moves(at, x)) & set(codes)), None)
-            if same:
+            if same and not back(same):
                 out.setdefault(codes, (same, "ELSEWHERE"))
     return out
 
@@ -169,6 +173,11 @@ def how_words(board, a, b_move, x, h):
         s = h["squares"][0]
         return f"{F.with_(name(s), '이', '가')} {F_to(to)} 지키고 있어 {particle(h['reply'], '으로', '로')} 잡습니다"
     if kind == "ANSWERED":
+        then = after(board, a, x)
+        hit = then.parse_san(h["reply"])
+        victim = then.piece_type_at(hit.to_square) if then.is_capture(hit) and not then.is_en_passant(hit) else None
+        if victim:
+            return f"{F.with_(name(chess.square_name(hit.from_square)), '이', '가')} {chess.square_name(hit.to_square)} {F.with_(F.NAMES[victim], '을', '를')} 노리므로 그 수를 둘 틈이 없습니다. 두면 {particle(h['reply'], '으로', '로')} 잡힙니다"
         return f"그 수에는 {particle(h['reply'], '이', '가')} 있습니다"
     return None
 

@@ -16,8 +16,10 @@ import io
 import chess
 import chess.pgn
 
+import c3x_better_move as V
 import c3x_move_idea as M
 import c3x_scene_facts as F
+from c3x_reason_check import recapture
 
 WINNING, LOST_BY, SCENES, PLAN_STEPS, DISAGREE = 200, 80, 7, 3, 100
 ERRORS, GOOD = ("MISTAKE", "INACCURACY"), 2
@@ -244,6 +246,13 @@ def scene(make, board, r, following, answer=None):
     s["found"] = punished(s["line"], following, cut or 1)
     # A different answer that is no mistake itself also punishes the move.
     s["other_way"] = s["found"] is False and answer is not None and answer["kind"] != "MISTAKE"
+    # Taking back is the rest of a trade; it is not what the player overlooked.
+    if s.get("oversight") and r["kind"] in ERRORS and recapture(board, s["line"], s["oversight"]["ply"]):
+        s["oversight"] = None
+    # What it runs into, and how the better move stops that (BETTER_MOVE_20261224).
+    s["runs_into"] = None
+    if r["kind"] in ERRORS and not s.get("oversight") and not s["outcome"]["mate_by"]:
+        s["runs_into"] = V.words(V.explain(make, board.fen(), r["best_other"], r["move"]))
     s["reply_san"] = None
     if following:
         s["reply_san"] = play(board, [r["move"]]).san(chess.Move.from_uci(following[0]))
@@ -302,6 +311,10 @@ def mild(tactic):
     return f" {tactic}." if tactic and tactic != "외통" else ""
 
 
+def shapes(s):
+    return ["재료는 비슷하지만 두 수순의 끝 모양이 다릅니다. 실전 쪽에서는 " + ", ".join([*map(and_form, s["shape"][:-1]), s["shape"][-1]]) + "."] if s["shape"] else []
+
+
 def tell_mistake(s, fresh):
     before, after = standing_of(s["best_cp"]), standing_of(s["value_cp"])
     p, natural = fresh, []
@@ -319,7 +332,7 @@ def tell_mistake(s, fresh):
     if s["pull_until"]:
         natural.append(f"{s['shallow_san']}까지만 읽으면 문제가 보이지 않고, 엔진도 깊이 {s['pull_until']}까지는 이 수를 가장 좋게 봅니다")
     p += [". ".join(natural) + "."] if natural else []
-    o = s.get("oversight")
+    o, told = s.get("oversight"), s.get("runs_into")
     if o:
         lead = f"{o['before']} 다음에 " if o["ply"] > 1 else "상대에게 "
         p.append(f"그러나 {lead}**{M.josa(o['san'], '**이', '**가')} 있습니다.{mild(o['tactic'])} {s['line_san']}까지 가면 {result_words(s, 'own')}.")
@@ -327,17 +340,22 @@ def tell_mistake(s, fresh):
             p.append(f"결정타는 {s['key']['san']}입니다. {s['key']['tactic']}.")
     elif s["outcome"]["mate_by"]:
         p.append(f"이 수로는 {s['line_san']}의 외통을 막지 못합니다.")
+    elif told:
+        p.append(("그러나 " if natural else "") + f"{told} {s['line_san']}까지 가면 {result_words(s, 'own')}.")
+    elif result_words(s, "own") == result_words(s, "other"):
+        # Two lines with the same end explain nothing; do not recite them.
+        p.append(f"엔진은 {s['best_other_san']} 쪽을 약 {s['loss_cp']}cp 더 좋게 봅니다. 상대의 응수 하나로 설명되지는 않았고, 두 수순의 끝도 비슷해서 이유는 말하지 않습니다.")
+        return p + shapes(s)
     else:
         p.append(f"한 수에 무너지는 것은 아니지만 {s['line_san']}까지 가면 {result_words(s, 'own')}.")
     p.append(f"{M.josa(s['best_other_san'], '이었다면', '였다면')} {s['other_san']}까지 이어져 {result_words(s, 'other')}." +
              (" 이미 어렵지만 더 버틸 수 있었습니다." if before == after == "지는" else ""))
-    if s["shape"]:
-        p.append("재료는 비슷하지만 두 수순의 끝 모양이 다릅니다. 실전 쪽에서는 " + ", ".join([*map(and_form, s["shape"][:-1]), s["shape"][-1]]) + ".")
+    p += shapes(s)
     if s["reply_san"] and s["other_way"]:
         p.append(f"실전에서 상대는 다른 길인 {M.josa(s['reply_san'], '으로', '로')} 응징했습니다." if s["value_cp"] <= -WINNING else f"실전에서 상대는 {M.josa(s['reply_san'], '으로', '로')} 받았습니다.")
     elif s["reply_san"] and s["found"] is False:
         p.append(f"실전에서 상대는 {M.josa(s['reply_san'], '으로', '로')} 받아 이 기회를 놓쳤습니다." if (o or {}).get("ply", 1) == 1 else "실전에서 상대는 이 수순을 끝까지 찾지 못했습니다.")
-    elif s["found"] and o:
+    elif s["found"] and (o or told):
         p.append("실전에서 상대는 이 수순을 그대로 찾아냈습니다.")
     return p
 

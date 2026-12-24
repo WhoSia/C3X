@@ -122,7 +122,11 @@ class TellingTests(unittest.TestCase):
     def test_an_inaccuracy_is_told_as_a_small_error(self):
         text = self.telling(kind="INACCURACY", loss_cp=60, value_cp=-60, end_cp=-60, oversight=None, outcome={"mate_by": None, "draw": False, "material": 0, "end": 0})
         self.assertIn("— 아쉬운 수", text)
-        self.assertIn("dxe5였다면", text)
+        # Two lines that end alike are not recited as if they explained anything.
+        self.assertIn("엔진은 dxe5 쪽을 약 60cp 더 좋게 봅니다", text)
+        self.assertNotIn("dxe5였다면", text)
+        self.assertIn("Bc4에는 Nxe4가 걸립니다", self.telling(kind="INACCURACY", loss_cp=60, value_cp=-60, end_cp=-60, oversight=None, runs_into="Bc4에는 Nxe4가 걸립니다.",
+                                                                outcome={"mate_by": None, "draw": False, "material": 0, "end": 0}))
 
     telling = scene
 

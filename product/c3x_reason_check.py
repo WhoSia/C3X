@@ -50,6 +50,25 @@ def code(board, move):
     return ("w" if piece.color else "b") + piece.symbol().upper() + chess.square_name(move.from_square) + chess.square_name(to)
 
 
+def recapture(board, line, ply):
+    """Does line[ply] take back on the square where the move before it took?
+
+    Without it one side would win a piece for nothing, so forbidding it closes
+    almost any gap: that is the rest of a trade, not a reason. Found by reading
+    45 told reasons on 2026-12-24; no control and no second engine had objected.
+    """
+    import chess
+    if ply < 1 or len(line) <= ply:
+        return False
+    b = board.copy(stack=False)
+    for uci in line[:ply - 1]:
+        b.push(chess.Move.from_uci(uci))
+    before, move = chess.Move.from_uci(line[ply - 1]), chess.Move.from_uci(line[ply])
+    took = b.is_capture(before)
+    b.push(before)
+    return took and b.is_capture(move) and move.to_square == before.to_square
+
+
 def is_break(board, move):
     """A pawn push that attacks an enemy pawn."""
     import chess
@@ -273,7 +292,8 @@ def validate(fen, pair):
 
 
 def explained(options):
-    return any(o["status"] == "EXPLAINS" for o in options)
+    """A recapture closes the gap but explains nothing."""
+    return any(o["status"] == "EXPLAINS" and not o.get("recapture") for o in options)
 
 
 def check(make, fen, pair, depths=DEPTHS, deeper=False):
@@ -293,7 +313,8 @@ def check(make, fen, pair, depths=DEPTHS, deeper=False):
         for family, option in proposals(board, *lines).items():
             key = tuple(option["moves"])
             done[key] = done.get(key) or blocked_gaps(make, fen, pair, key, depths)
-            report["reasons"][family] = {**option, "blocked_cp": done[key], **judge(full, done[key], bands)}
+            report["reasons"][family] = {**option, "blocked_cp": done[key], **judge(full, done[key], bands),
+                                         "recapture": recapture(board, lines[0 if option["line"] == "better" else 1], option["ply"])}
         reply = report["reasons"].get("REPLY")
         if reply and reply["status"] == "EXPLAINS":
             reply["after_better"] = fate(make, fen, pair[0], reply["moves"], depths)
@@ -303,7 +324,7 @@ def check(make, fen, pair, depths=DEPTHS, deeper=False):
             import c3x_move_strength
             asked = {}
             for r in report["reasons"].values():
-                if r["status"] == "EXPLAINS":
+                if r["status"] == "EXPLAINS" and not r["recapture"]:
                     key = tuple(r["moves"])
                     asked[key] = asked.get(key) or c3x_move_strength.explain(make, report, r, depths)
                     r["strength"] = asked[key]
@@ -350,11 +371,13 @@ def markdown(report):
         return "\n".join(out + ["두 수의 차이가 탐색 잡음보다 뚜렷하지 않습니다. 이유를 만들어 내지 않습니다."])
     if report["status"] != "SEPARATED":
         return "\n".join(out + ["같은 깊이의 유한한 점수를 얻지 못해 판단을 보류합니다."])
-    seen, order, rejected = set(), ("EXPLAINS", "CONTRIBUTES", "NO_RESOLVED_EFFECT", "HOLD_INCOMPLETE"), []
+    seen, order, rejected, trades = set(), ("EXPLAINS", "CONTRIBUTES", "NO_RESOLVED_EFFECT", "HOLD_INCOMPLETE"), [], []
     for family, r in sorted(report["reasons"].items(), key=lambda x: (order.index(x[1]["status"]), FAMILIES.index(x[0]))):
         if tuple(r["moves"]) not in seen:
             seen.add(tuple(r["moves"]))
-            if r["status"] == "NO_RESOLVED_EFFECT":
+            if r.get("recapture"):
+                trades.append(r["san"])
+            elif r["status"] == "NO_RESOLVED_EFFECT":
                 rejected.append(r["san"])
             else:
                 out.append("- " + sentence(family, r, report))
@@ -368,6 +391,8 @@ def markdown(report):
     if not explained([*report["reasons"].values(), *report.get("further", ())]):
         out.append("살펴본 수 가운데 이 차이를 혼자 설명하는 것은 없습니다. 두 수순에 나오지 않은 수가 이유이거나, 여러 수에 걸친 계획이거나, 다른 수로도 같은 목적을 이룰 수 있거나, 작은 이점이 겹쳤을 수 있습니다.")
     rejected = [san for san in rejected if san not in named]
+    if trades:
+        out.append(f"(되잡는 수는 교환의 나머지일 뿐이라 이유로 치지 않습니다: {', '.join(trades)})")
     if rejected:
         out.append(f"(막아도 차이가 뚜렷이 줄지 않은 수: {', '.join(rejected)})")
     return "\n".join(out)

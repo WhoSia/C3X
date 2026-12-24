@@ -1,6 +1,7 @@
 import unittest
 
 import chess
+import chess.engine
 
 import c3x_better_move as B
 
@@ -32,6 +33,21 @@ class BetterMoveTests(unittest.TestCase):
         text = B.words({"status": "EXPLAINED", "fen": fen, "better": "d3d2", "worse": "g6f5", "san": ["d2", "Qf5"],
                         "reason": {"uci": "c4d3", "san": "Bxd3", "how": {"kind": "TARGET_GONE", "squares": ["d3"], "reply": None}}})
         self.assertEqual(text, "Qf5에는 **Bxd3**이 걸립니다. 지키는 기물이 없는 폰을 잡습니다. d2라면 폰이 먼저 d3에서 비켜나 잡히지 않습니다.")
+
+    def test_a_counter_threat_is_told_as_one(self):
+        text = B.words({"status": "EXPLAINED", "fen": "1r4k1/q2bppbp/3p2p1/3P4/2N1P1n1/Br4P1/4QPBP/3RR1K1 w - - 2 26", "better": "h2h3", "worse": "a3c1", "san": ["h3", "Bc1"],
+                        "reason": {"uci": "g7d4", "san": "Bd4", "how": {"kind": "ANSWERED", "squares": ["h3"], "reply": "hxg4"}}})
+        self.assertEqual(text, "Bc1에는 **Bd4**가 좋은 응수가 됩니다. h3라면 h3 폰이 g4 나이트를 노리므로 그 수를 둘 틈이 없습니다. 두면 hxg4로 잡힙니다.")
+
+    def test_a_recapture_is_never_wanted(self):
+        class Engine:
+            """Always proposes the first two of a fixed list that are legal."""
+            def analyse(self, board, limit, multipv=1, game=None):
+                score = chess.engine.PovScore(chess.engine.Cp(0), board.turn)
+                return [{"pv": [m], "score": score} for m in map(M, ("f3d4", "d1d4", "f1c4", "b1c3")) if m in board.legal_moves][:multipv]
+        board = chess.Board("r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3")
+        got = {m.uci() for m, _ in B.wanted(Engine(), board, M("g8f6"), M("e5d4")).values()}
+        self.assertEqual(got, {"f1c4", "b1c3"})
 
     def test_words(self):
         card = {"status": "EXPLAINED", "fen": "8/6kp/2r1p3/p5P1/2B5/P7/5K2/R7 w - - 0 42", "better": "c4d3", "worse": "c4e2", "san": ["Bd3", "Be2"],

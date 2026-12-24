@@ -1,5 +1,10 @@
 # Paper mainline, Stages 3 and 4: the numbers, what fails, and what is not claimed — 2026-12-24
 
+> **Corrected the same day:** 12 to 16% of the named reasons in two samples are
+> recaptures, which are true and say nothing ([count](BETTER_MOVE_20261224.md)). The 59% may
+> not be printed before all four samples are counted without them. The control that
+> was missing, an unrelated move as strong as the reason, is [there](STRONG_CONTROL_20261224.md): 6 of 90 against 34.
+
 Claude, base main 930b78d8. Paper mainline Stage 3, and Stage 4 in its reduced
 form. Targets: Search and planning, Chess concepts. What a learner can read:
 nothing new; this fixes what the paper may say about learners, which is nothing.
