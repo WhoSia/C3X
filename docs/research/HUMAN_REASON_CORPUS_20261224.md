@@ -19,6 +19,15 @@ on an authorized workstation, verify against the edition, and keep the raw
 file in the existing evidence custody. Do not infer 231 annotated games from
 231 game scores.
 
+Secondary sources for a different distribution: the
+[Stuttgart Chess Dataset](https://www.ims.uni-stuttgart.de/en/research/resources/corpora/chess/)
+contains annotated Chess.com games; verify README, rights and annotation
+quality. [Jhamtani et al. 2018](https://acl2018.org/paper/1085/) reported more
+than 298k move-commentary pairs across 11k games from a social forum. Neither
+source automatically supplies trustworthy explicit alternative variations or
+expert reasons; check source permission and use for diversity rather than
+treating scale as gold quality. Neither was downloaded or measured here.
+
 The prior Capablanca/Lasker annotations were used to change story selection;
 they are calibration, not independent confirmation. Scene matching is not
 reason matching. The previous shifted-ply control was contaminated by error
