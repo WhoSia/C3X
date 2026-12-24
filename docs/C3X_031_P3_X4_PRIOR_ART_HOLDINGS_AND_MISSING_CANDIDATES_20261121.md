@@ -1,6 +1,6 @@
 # C3X 0.31 — Literature Commons Availability Audit and Unowned New Research Leads (2026-11-21)
 
-> **Canonical ledger (synced 2026-12-23):** the single Research OS missing-literature ledger is Google Drive [`00_MISSING_LITERATURE.txt`](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view).
+> **Canonical ledger (synced 2026-12-24):** the single Research OS missing-literature ledger is the Google Doc [Google Doc `00_MISSING_LITERATURE`](https://docs.google.com/document/d/163NnGfwurMuP8ihqBphrns2v3fWYw956yCLgPoDYGwY/edit).
 
 **2026-12-23 sync status — all 6 candidates in §B are ACQUIRED in Drive:** Kishimoto & Müller (2004) `10_PAPERS` `1jlEb5vv_a5xxpIeD6dFOrfBW9XebZF3k`; Russell & Wefald (1989) `10_PAPERS` `14I4tON08eID25fNNGDDcu2zd9xZEJ5on`; Hay & Russell (2011) `00_INTAKE` `1JJCpEmc42bCK6XSagNknwRXTeVnX7aO6`; Hay, Russell, Tolpin & Shimony (2012) `10_PAPERS` `1f3gGGuhNlQzfQILsCYfakxmfghUgIeHA`; Geiger et al. (2024) `00_INTAKE` `1TmlHcvPxWgKqwb5s_rML1rRBsxCQQ8jF`; Pîslar, Magliacane & Geiger (2025) `10_PAPERS` `1B9AxEppQNP2ynpE3LqLOpz_lc_Yyiano`.
 

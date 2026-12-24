@@ -1,6 +1,6 @@
 # C3X 0.31/P3 — Literature inventory and controlled Work parallelization, 2026-11-21
 
-> **Canonical ledger (synced 2026-12-23):** the single Research OS missing-literature ledger is Google Drive [`00_MISSING_LITERATURE.txt`](https://drive.google.com/file/d/1NtFbOpy9Mcv_f-f_iIr6adDuZQTyWoy1/view).
+> **Canonical ledger (synced 2026-12-24):** the single Research OS missing-literature ledger is the Google Doc [Google Doc `00_MISSING_LITERATURE`](https://docs.google.com/document/d/163NnGfwurMuP8ihqBphrns2v3fWYw956yCLgPoDYGwY/edit).
 
 **2026-12-23 sync status — all 6 MISSING-CANDIDATE rows in §"MISSING-CANDIDATE ONLY" are ACQUIRED in Drive:** Kishimoto & Müller (2004) `1jlEb5vv_a5xxpIeD6dFOrfBW9XebZF3k`; Schaeffer (1989) `30_OCR_WORKSHOP/IMAGE_SCANS` `1avc608vvNCui68Uzluh6_gwiaH3jQBoj`; Schaeffer (1983) `15l2A0uQPQ9UaUxrV9fQmif6nKapCksdN`; Pîslar, Magliacane & Geiger (2025) `1B9AxEppQNP2ynpE3LqLOpz_lc_Yyiano`; Zilberstein (1996) `1cuVO2TX9nVLvxx8WiWRVrO-aZs_NMu5x`; Hansen & Zilberstein (1996) `30_OCR_WORKSHOP/IMAGE_SCANS` `1WHYcLw9vVHlazHc6HphL31TFP4ktoBvI`.
 
