@@ -1,0 +1,18 @@
+{
+ "schema": "c3x-paper-manifest-v1",
+ "engine": {"source": "Stockfish sf_16 68e1e9b3811e16cad014b590d7443b9063b3eb52", "network_sha256": "5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b", "bench": 2593605,
+  "patched_binary_sha256": "320769e0d1d29e95200fb8d0d295a9241de1377fd9e8d08dd4e3a755fdea9fee", "builder": "research/active/rule_state/build_castling_engine.py"},
+ "second_engine": {"source": "Stockfish sf_17.1", "bench": 2030154, "builder": "research/active/rule_state/build_reason_engine_171.py"},
+ "search": {"depths": [12, 13, 14, 15], "threads": 1, "hash_mib": 64, "new_game_per_search": true, "python_chess": "1.11.2"},
+ "games": {"mirror": "https://github.com/rozim/ChessData", "commit": "aaadf90e11862bc6f207fed407a70e7017df26bd"},
+ "results": {
+  "reason.json": {"drive": "170Or7_zrNw5ef3zLpDOONneHswopXJmx", "sha256": "7b9a7c47729bd33c6840fd41e269be95eb0342f874ff27d05368b00299033618", "runner": "research/active/rule_state/reason_coverage.py"},
+  "aim.json": {"drive": "1j8Hs1JVN7fJa8RCBRoF_7LMevua1TaIi", "sha256": "2a4b0916895c377fa004517598cc8b309753a62f11d025d332c7ff4f1f42062b", "runner": "research/active/rule_state/aim_coverage.py"},
+  "fresh.json": {"drive": "1k6d_ayvMDVoLiZqibknhhg2cmpfkpsqK", "sha256": "69eea0b3d808f77c7a0835eddd795a87dd208d8531e098e0e1528b13de7abb18", "runner": "research/active/rule_state/fresh_silences.py"},
+  "why.json": {"drive": "1HLU8gbfH1nGnk51UQGnlkcRWVO1RougF", "sha256": "c0a4ff3f36524af77b6b2855f8fafa265c7dcefcc1ed6ef5965e00163c40ff54", "runner": "research/active/rule_state/why_strong.py"},
+  "kpk.json": {"drive": "1scceo1QHsb_mUxlMDPjys6PN9TM688X2", "sha256": "0a5359aecb7d0e51f6645450d99e06c000fd7736cc54d57b377c0c1af07e3c37", "runner": "research/active/rule_state/kpk_reasons.py"},
+  "second.json": {"drive": "12me1wWa8MLrdAJJwq1QOzVWlXHcMW9qf", "sha256": "69c440c77a1f6f28c5296f863f4bb2d0b03093b9e01e497e3207a9715e3dde17", "runner": "research/active/rule_state/second_engine.py"},
+  "second_pass.json": {"drive": "1ha38_1L4AR3Jg_b-dfAyabKONzm9jG8X", "sha256": "dda063789eec21f6232ab2213e99079bf9b3e09eb43c5ae7bae741a400ccdbcc", "runner": "research/active/rule_state/second_pass_171.py"},
+  "why171.json": {"drive": "1HGiWYBDefBk66aI230uBlMz6fusEwrk4", "sha256": "a8d1366ca7b5a646a8304aea39bf0661c233f294f3b27fb14d2aa12cce0ae5ad", "runner": "research/active/rule_state/why_strong_171.py"}
+ }
+}

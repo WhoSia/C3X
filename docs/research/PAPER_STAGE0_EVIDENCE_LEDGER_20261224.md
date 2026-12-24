@@ -42,7 +42,8 @@ contradictions 12 are settled by a later report and four stay open.
    count is unchanged; the paper should show both.
 5. **Two core shares have no interval of their own**: 106 of 225 and 133 of 252
    are unions of parts that were tested separately. The share in P3 was reported
-   without a verdict rule. Stage 3 has to compute the first two from the files.
+   without a verdict rule. The [recount](../../research/paper_mainline/tables/COUNTS.md)
+   gives 47.1% [40.7, 53.6] and 52.8% [46.6, 58.9].
 
 The table in 1 and the numbers in 4 are arithmetic on printed counts, made after
 the ledger was filled: exploratory.
