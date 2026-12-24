@@ -17,6 +17,7 @@ import chess
 import chess.engine
 
 import c3x_reason_check as R
+import c3x_reply_purpose as P
 import c3x_scene_facts as F
 
 REPLIES, ROOTS, DEPTH, ANSWERED = 4, 4, 14, 50
@@ -140,6 +141,20 @@ def how(make, board, a, b, x):
     with make() as (engine, _):
         hit = punished(engine, board, a, b, x)
     return hit and {"kind": hit[0], "squares": [chess.square_name(s) for s in hit[1]], "reply": hit[2], "cost_cp": hit[3]}
+
+
+def serves(make, card, depths=R.DEPTHS):
+    """What the told reply threatens or needs (c3x_reply_purpose), by the rule that named the reply."""
+    board, r = chess.Board(card["fen"]), card["reason"]
+    b, x = chess.Move.from_uci(card["worse"]), chess.Move.from_uci(r["uci"])
+    then = after(board, b, x)
+    with make() as (engine, _):
+        pv = [] if then.is_game_over() else engine.analyse(then, chess.engine.Limit(depth=DEPTH), game=object()).get("pv", [])
+
+    def closes(codes):
+        left = R.blocked_gaps(make, card["fen"], [card["better"], card["worse"]], codes, depths)
+        return {"yes": R.judge(card["gap_cp"], left, card["bands_cp"])["status"] == "EXPLAINS", "left_cp": left}
+    return P.purpose(make, board, b, [b.uci(), x.uci(), *(m.uci() for m in pv)], 1, None, None, closes)
 
 
 def particle(san, closed, open_):

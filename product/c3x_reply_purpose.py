@@ -97,7 +97,7 @@ def purpose(make, board, move, line, ply, gap, depths, closes=None):
         if set(codes) & set(M.option_moves(at, x)):
             continue
         got = closes(codes)
-        tried.append({"kind": kind, "uci": t.uci(), "codes": codes, **got})
+        tried.append({"kind": kind, "uci": t.uci(), "fen": on.fen(), "codes": codes, **got})
         if got["yes"]:
             return {"kind": kind, "uci": t.uci(), "san": on.san(t), "fen": on.fen(), "codes": codes, "gain_cp": gain, "link": link(at, x, t, on), "tried": tried}
     back = ply > 1 and at.is_capture(x) and chess.Move.from_uci(line[ply - 1]).to_square == x.to_square  # part of an exchange
