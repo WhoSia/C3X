@@ -74,6 +74,26 @@ proof that this is why it is better. Masters' mistakes of 50 to 300 cp only. Nob
 judged the sentences but their author.
 Result file SHA-256 5478d7de80f19c3ef4832f083abb9bb5ba85594d7828d112ccce211aa467a818.
 
+## Against exact truth
+
+[better_move_truth.py](../../research/active/rule_state/better_move_truth.py), rules
+pushed in dd8b2eb4 before any search of these pairs. King and pawn against king, 120
+new pairs, 109 used; which replies are reasons is known for every legal reply.
+
+| | |
+|---|---|
+| Pairs with a true reply: found by the new module | 61 of 72, 85% |
+| Found by the engine's first reply alone | 38 of 72, 53% |
+| Gain | +32 points [22, 43], **BETTER** |
+| Told replies that are true | 61 of 64, 95% [87, 98], **UNCLEAR** (90% was asked) |
+| Chance: true among all legal replies | 83 of 740, 11% |
+
+Two of the three errors compare b8=R with b8=B, one a winning move with a slower
+engine line. The sentences are those of an endgame book, for `8/8/8/1K6/4k3/8/2P5/8 w`:
+"Kc6 allows Kd4; after Kc5 the king guards d4 and the other king cannot get there."
+In 46 of 64 the board shows no such fact, and only the first half is said.
+Result file SHA-256 136088cc6c2e4813b3f4c2bbe014d590e542168e5cb4e113d80087d22bb49e1e.
+
 ## Lesson for the method
 
 Read thirty sentences before believing a share. This is now step 6 of the guide's
