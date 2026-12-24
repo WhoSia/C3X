@@ -25,6 +25,18 @@ class ReproduceTests(unittest.TestCase):
         for left in ([5], [5, None], [], None, [5, float("nan")], [5, True], [5, 6]):
             self.assertFalse(P.explains([10, 10], left, [2, 2]), left)
 
+    def test_each_option_of_the_rule_changes_one_thing(self):
+        gap, noise = [10, 10, 10], [2, 2, 2]
+        self.assertTrue(P.explains(gap, [5, 5, 5], noise))
+        self.assertFalse(P.explains(gap, [5, 5, 5], noise, keep=1 / 3))
+        self.assertFalse(P.explains(gap, [9, 1, 1], noise))
+        self.assertFalse(P.explains(gap, [9, 1, 1], noise, when="average"))  # the change must still exceed the noise at each depth
+        self.assertTrue(P.explains(gap, [7, 1, 1], noise, when="average"))
+        self.assertTrue(P.explains(gap, [9, 9, 1], noise, when="last"))
+        self.assertFalse(P.explains(gap, [5, 5, 5], [6, 6, 6]))
+        self.assertTrue(P.explains(gap, [5, 5, 5], [6, 6, 6], band=False))
+        self.assertFalse(P.explains([5, 5, 5], [0, 0, 0], [6, 6, 6], band=False))
+
     def test_wilson_at_the_edges(self):
         self.assertIsNone(P.wilson(0, 0))
         self.assertEqual(P.wilson(0, 61), [0.0, 0.0, 5.9])

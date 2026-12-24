@@ -40,7 +40,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file and the partner's colour for the bishop pair not shown ([test](PAIR_AND_FILE_20261224.md)) | Bishop pair with few men (exploratory +33, +35 cp), and against bishop and knight |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-24 | What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases only) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | **Paper, Stage 3:** ablation and failure tables, one command for all; counts are [reproduced](../../research/paper_mainline/tables/COUNTS.md). Stage 4 text. Later: truth for STOPS |
+| Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | **Paper, Stage 5:** draft for XAI 2027 (due 2027-02-01) from the [bundle](PAPER_EVIDENCE_BUNDLE_20261224.md); then an independent reader. Later: truth for STOPS |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
 | Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | Retire or merge `/review`; `why` by two lines where the modified engine is missing; compare reasons with annotators (GPT prepares a corpus); `why` at story depth (17–20) with its own noise band |
 
@@ -74,7 +74,7 @@ Older units are in the ledger of the paper.
 | 2026-12-24 | [Why strong](WHY_STRONG_20261224.md) | Chess concepts | purpose of a move | "if nothing is done about Nb6, Nxd5 follows, for example, taking an undefended bishop" |
 | 2026-12-24 | [Purposes in SF17.1](WHY_STRONG_20261224.md) | Chess concepts | engines | the same sentences; a second engine agrees in five of six |
 | 2026-12-24 | [Reasons in stories](STORY_REASONS_20261224.md) | Product | commentary | none yet; half of the quiet errors show only below the depths of `why` |
-| 2026-12-24 | [Claim ledger](PAPER_STAGE0_EVIDENCE_LEDGER_20261224.md) and [choice of the paper](PAPER_MAINLINE_SKETCH_20261224.md) | Search and planning | paper | none; two shares told too well are corrected |
+| 2026-12-24 | [Claim ledger](PAPER_STAGE0_EVIDENCE_LEDGER_20261224.md), [choice](PAPER_MAINLINE_SKETCH_20261224.md) and [bundle](PAPER_EVIDENCE_BUNDLE_20261224.md) of the paper | Search and planning | paper | none; two shares told too well are corrected |
 | 2026-12-24 | [Ban or two lines](PAPER_CHEAPER_RULES_20261224.md) | Search and planning | reasons | "because of ...Nb6" means that it can never be played, not that it comes at once; a second engine agrees in 87% |
 
 ## Closed or parked
@@ -110,6 +110,8 @@ Older units are in the ledger of the paper.
 
 ## Holds and user actions
 
+- Paper: which outlet, whose name, how much of the text an agent may draft (IJCAI 2027
+  forbids it, the others hold the author responsible).
 - Fresh games: rozim/ChessData on GitHub (pgnmentor mirror) can be cloned here;
   most of its player files are still unread. Bundesliga, Britbase and ChessNostalgia 1941–1960 are now read.
 - Annotated games with variations in PGN, to compare our reasons with a human's: the

@@ -37,14 +37,23 @@ CLAIMS = {"online": [50, 80], "tournaments": [50, 73], "Bundesliga": [331, 556],
           "endings, two lines, whole line": [90, 92], "endings, two lines, at once": [91, 92], "ban kept by 17.1": [99, 114], "two lines kept by 17.1": [60, 93]}
 
 
-def explains(gap, left, noise):
-    """The rule in one line per condition; False for missing or unequal rows."""
+def explains(gap, left, noise, keep=.5, when="every", band=True):
+    """The rule; False for missing or unequal rows. The options are for ablate() only.
+
+    keep: largest share of the gap that may be left; when: at every depth, on
+    average, or at the last depth; band: whether what the ban removes must
+    exceed the noise.
+    """
     rows = (gap, left, noise)
     if not all(isinstance(r, list) and r for r in rows) or len({len(r) for r in rows}) != 1:
         return False
     if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not isfinite(x) for r in rows for x in r):
         return False
-    return all(g > n and 2 * b <= g and g - b > n for g, b, n in zip(gap, left, noise))
+    if any(g <= n for g, n in zip(gap, noise)):
+        return False
+    small = {"every": all(b <= keep * g for g, b in zip(gap, left)), "average": sum(left) <= keep * sum(gap), "last": left[-1] <= keep * gap[-1]}[when]
+    rows = list(zip(gap, left, noise))[-1 if when == "last" else 0:]
+    return small and (not band or all(g - b > n for g, b, n in rows))
 
 
 def wilson(k, n, z=1.959964):
@@ -133,6 +142,34 @@ def count(d):
     return out
 
 
+VARIANTS = {"as used: half, every depth, beyond noise": {}, "a third may stay": {"keep": 1 / 3}, "two thirds may stay": {"keep": 2 / 3}, "half on average": {"when": "average"},
+            "half at the last depth only": {"when": "last"}, "no noise band on the change": {"band": False}}
+
+
+def ablate(d):
+    """{variant: {measure: [hits, of]}}: what each part of the rule does. Chosen after the results."""
+    out = {}
+    surveys = [r for s in ("reason", "aim") for r in d[s]["rows"] if r["status"] == "SEPARATED"]
+    # The solved ending keeps no noise band per pair; its gaps are thousands of centipawns.
+    ends = [(r, o) for r in d["kpk"]["rows"] for o in r["options"] if not o["kind"].startswith("RANDOM")]
+    for name, how in VARIANTS.items():
+        hit = lambda r, o: bool(o) and explains(r["gap_cp"], o.get("blocked_cp"), r.get("bands_cp") or [0] * len(r["gap_cp"]), **how)
+        fakes = [hit(r, r["controls"].get(c)) for r in surveys for c in ("RANDOM_REPLY", "RANDOM_FOLLOW") if r["controls"].get(c)]
+        says = [(hit(r, o), o["exact"]) for r, o in ends]
+        both = sum(s and e for s, e in says)
+        out[name] = {"pairs explained": [sum(any(hit(r, r["reasons"].get(f)) for f in EARLY) for r in surveys), len(surveys)], "random moves named": [sum(fakes), len(fakes)],
+                     "right in endings": [both, sum(s for s, _ in says)], "found in endings": [both, sum(e for _, e in says)]}
+    return out
+
+
+def ablation_table(rows):
+    names = list(next(iter(rows.values())))
+    show = lambda c: f"{c[0]} of {c[1]}" + (f", {wilson(*c)[0]}%" if c[1] else "")
+    lines = ["# What each part of the rule does", "", "Written by `reproduce.py`; do not edit. Chosen after the results were known.", "Two surveys of 153 clear differences, and the solved endings without the random moves.", "",
+             "| Rule | " + " | ".join(names) + " |", "|---" * (len(names) + 1) + "|"]
+    return "\n".join(lines + ["| " + " | ".join([k] + [show(v[n]) for n in names]) + " |" for k, v in rows.items()]) + "\n"
+
+
 def compare(counts, claims=CLAIMS):
     return [f"{k}: counted {counts.get(k)}, claimed {v}" for k, v in claims.items() if counts.get(k) != v]
 
@@ -150,15 +187,17 @@ def main(argv=None):
     p.add_argument("folder", type=Path)
     p.add_argument("--write", action="store_true")
     a = p.parse_args(argv)
-    counts = count(load(a.folder))
-    found, text, target = compare(counts), table(counts), HERE / "tables" / "COUNTS.md"
+    data = load(a.folder)
+    counts = count(data)
+    found, texts = compare(counts), {HERE / "tables" / "COUNTS.md": table(counts), HERE / "tables" / "ABLATION.md": ablation_table(ablate(data))}
     for x in found:
         print("REPRODUCE_FAIL:", x, file=sys.stderr)
-    if a.write and not found:
-        target.write_text(text, encoding="utf-8", newline="\n")
-    elif not found and (not target.is_file() or target.read_text(encoding="utf-8") != text):
-        found.append("tables")
-        print("REPRODUCE_FAIL: tables/COUNTS.md is not this output", file=sys.stderr)
+    for target, text in texts.items() if not found else ():
+        if a.write:
+            target.write_text(text, encoding="utf-8", newline="\n")
+        elif not target.is_file() or target.read_text(encoding="utf-8") != text:
+            found.append(target.name)
+            print(f"REPRODUCE_FAIL: tables/{target.name} is not this output", file=sys.stderr)
     if not found:
         print(f"REPRODUCE_PASS: {len(CLAIMS)} claimed counts, {len(counts)} in all")
     return int(bool(found))
