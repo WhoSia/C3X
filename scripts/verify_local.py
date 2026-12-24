@@ -42,6 +42,7 @@ def verify(args):
     run("CLI adapter fixture tests", light("product", "test_c3x_cli.py"))
     run("Archived evidence fixture tests", light("product", "test_c3x_evidence*.py"))
     run("Castling-rights edge-atlas tests", light("research/active/rule_state", "test_castling_*.py"))
+    run("Annotated PGN intake tests", light("research/active/dynamics", "test_annotated_pgn_intake.py"))
     result = json.loads(run("rule-only CLI process", cli + ["legal", "--fen", FEN], capture=True))
     moves = result.get("legal_moves")
     if not isinstance(moves, list) or len(moves) != 20 or "e2e4" not in {m["uci"] for m in moves}:
