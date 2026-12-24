@@ -32,7 +32,9 @@ EARLY = ("REPLY", "FOLLOW_UP", "BREAK", "CASTLING")
 CLAIMS = {"online": [50, 80], "tournaments": [50, 73], "Bundesliga": [331, 556], "national": [252, 442], "endings precision": [137, 138], "endings recall": [137, 148],
           "second engine": [51, 61], "second engine, random move": [0, 61], "later move": [67, 225], "later move, random": [13, 225], "two replies": [65, 225], "two replies, random": [16, 225],
           "either": [106, 225], "either, random": [29, 225], "together": [48, 225], "together, random": [36, 225], "later move in 17.1": [30, 39], "two replies in 17.1": [31, 43],
-          "wins": [79, 252], "threatens": [73, 252], "wins or threatens": [133, 252], "wins in 17.1": [43, 52], "threatens in 17.1": [33, 40]}
+          "wins": [79, 252], "threatens": [73, 252], "wins or threatens": [133, 252], "wins in 17.1": [43, 52], "threatens in 17.1": [33, 40],
+          "games, ban or two lines: named by both": [95, 191], "games, ban and its repeat: named by both": [149, 169], "endings, ban, whole line": [205, 205], "endings, ban, at once": [111, 205],
+          "endings, two lines, whole line": [90, 92], "endings, two lines, at once": [91, 92], "ban kept by 17.1": [99, 114], "two lines kept by 17.1": [60, 93]}
 
 
 def explains(gap, left, noise):
@@ -115,6 +117,17 @@ def count(d):
     for label, k in (("wins in 17.1", "WINS"), ("threatens in 17.1", "THREATENS")):
         part = [r for r in d["why171"]["rows"] if r["explains"] and k in r["said"]]
         out[label] = [sum(bool(r["holds"].get(k)) for r in part), len(part)]
+    said = lambda r, o, x: hit(r, o[x])
+    pairs = [(r, o) for r in d["two_lines"]["rows"] for o in r["options"]]
+    for label, x in (("games, ban or two lines: named by both", "TWO"), ("games, ban and its repeat: named by both", "AGAIN")):
+        out[label] = [sum(said(r, o, "BAN") and said(r, o, x) for r, o in pairs), sum(said(r, o, "BAN") or said(r, o, x) for r, o in pairs)]
+    solved = [(r, o) for r in d["two_lines"]["solved"] for o in r["options"]]
+    for rule, x in (("ban", "BAN"), ("two lines", "TWO")):
+        for word, truth in (("whole line", "WHOLE"), ("at once", "ONCE")):
+            out[f"endings, {rule}, {word}"] = [sum(said(r, o, x) and o[truth] for r, o in solved), sum(said(r, o, x) for r, o in solved)]
+        old = {(r["case"], o["kind"]): said(r, o, x) for r, o in pairs}
+        new = [(old[r["case"], o["kind"]], said(r, o, x)) for r in d["two171"]["rows"] for o in r["options"]]
+        out[f"{rule} kept by 17.1"] = [sum(a and b for a, b in new), sum(a for a, _ in new)]
     total = [out[k] for k in ("online", "tournaments", "Bundesliga", "national")]
     out["all four samples"] = [sum(a for a, _ in total), sum(b for _, b in total)]
     return out

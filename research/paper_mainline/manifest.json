@@ -13,6 +13,8 @@
   "kpk.json": {"drive": "1scceo1QHsb_mUxlMDPjys6PN9TM688X2", "sha256": "0a5359aecb7d0e51f6645450d99e06c000fd7736cc54d57b377c0c1af07e3c37", "runner": "research/active/rule_state/kpk_reasons.py"},
   "second.json": {"drive": "12me1wWa8MLrdAJJwq1QOzVWlXHcMW9qf", "sha256": "69c440c77a1f6f28c5296f863f4bb2d0b03093b9e01e497e3207a9715e3dde17", "runner": "research/active/rule_state/second_engine.py"},
   "second_pass.json": {"drive": "1ha38_1L4AR3Jg_b-dfAyabKONzm9jG8X", "sha256": "dda063789eec21f6232ab2213e99079bf9b3e09eb43c5ae7bae741a400ccdbcc", "runner": "research/active/rule_state/second_pass_171.py"},
-  "why171.json": {"drive": "1HGiWYBDefBk66aI230uBlMz6fusEwrk4", "sha256": "a8d1366ca7b5a646a8304aea39bf0661c233f294f3b27fb14d2aa12cce0ae5ad", "runner": "research/active/rule_state/why_strong_171.py"}
+  "why171.json": {"drive": "1HGiWYBDefBk66aI230uBlMz6fusEwrk4", "sha256": "a8d1366ca7b5a646a8304aea39bf0661c233f294f3b27fb14d2aa12cce0ae5ad", "runner": "research/active/rule_state/why_strong_171.py"},
+  "two_lines.json": {"drive": "1cpK30CFbkhdepogzdnaL07r52QqOdfYu", "sha256": "42b57a3af8c0776a372b8778aef35d9b918eeacaf542dc3295bb17a2f79f3c42", "runner": "research/active/rule_state/two_lines.py"},
+  "two171.json": {"drive": "1rorwEg7Tq1FYRL8ksQNvaGJDxpl9WWGX", "sha256": "4197a3d738ed38bb5a0b2ed89f2a1353185f699e5b70b2fdede76be9506e9b76", "runner": "research/active/rule_state/two_lines_171.py"}
  }
 }

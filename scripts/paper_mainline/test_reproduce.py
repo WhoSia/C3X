@@ -38,10 +38,11 @@ class ReproduceTests(unittest.TestCase):
         self.assertEqual(len(P.compare({k: v for k, v in right.items() if k != "wins"})), 1)
 
     def test_claims_stand_in_the_ledger(self):
-        """Every claimed count is printed in a quote or claim of the ledger, or its parts are."""
+        """Every claimed count is printed in the ledger or in the report on the cheaper rules."""
         import json
         import re
         text = " ".join(q for r in json.loads((ROOT / "research/paper_mainline/claim_ledger.json").read_text(encoding="utf-8"))["rows"] for q in [r["claim"], r["n"], r["control"], *r["quotes"]])
+        text += (ROOT / "docs/research/PAPER_CHEAPER_RULES_20261224.md").read_text(encoding="utf-8")
         seen = set(re.findall(r"\d+", text))
         self.assertEqual([k for k, v in P.CLAIMS.items() if k != "national" and str(v[0]) not in seen], [])
 

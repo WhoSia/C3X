@@ -37,4 +37,12 @@ Written by `reproduce.py`; do not edit.
 | wins or threatens, random | 19 of 252 | 7.5% [4.9, 11.5] | no |
 | wins in 17.1 | 43 of 52 | 82.7% [70.3, 90.6] | equal |
 | threatens in 17.1 | 33 of 40 | 82.5% [68.1, 91.3] | equal |
+| games, ban or two lines: named by both | 95 of 191 | 49.7% [42.7, 56.8] | equal |
+| games, ban and its repeat: named by both | 149 of 169 | 88.2% [82.4, 92.2] | equal |
+| endings, ban, whole line | 205 of 205 | 100.0% [98.2, 100.0] | equal |
+| endings, ban, at once | 111 of 205 | 54.1% [47.3, 60.8] | equal |
+| ban kept by 17.1 | 99 of 114 | 86.8% [79.4, 91.9] | equal |
+| endings, two lines, whole line | 90 of 92 | 97.8% [92.4, 99.4] | equal |
+| endings, two lines, at once | 91 of 92 | 98.9% [94.1, 99.8] | equal |
+| two lines kept by 17.1 | 60 of 93 | 64.5% [54.4, 73.5] | equal |
 | all four samples | 683 of 1151 | 59.3% [56.5, 62.1] | no |

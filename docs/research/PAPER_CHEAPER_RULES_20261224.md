@@ -13,10 +13,13 @@ the move must be played *at once*, only about half of the named reasons are.
 **Answer.** Any engine prints its two best moves, and "the second is much worse"
 is a cheaper reason than forbidding the first. The two rules are not versions of
 one another. In 250 clear differences from fresh games they agree on half of the
-moves that either names, 0.50 [0.43, 0.57]; the ban agrees with itself under a
-meaningless change of the clock in 0.88 [0.83, 0.93]. **DIFFERENT.** In solved
+moves that either names, 95 of 191 or 0.50 [0.43, 0.57]; the ban agrees with itself
+under a meaningless change of the clock in 149 of 169, 0.88 [0.83, 0.93]. **DIFFERENT.** In solved
 endings each rule is right by its own meaning and wrong by the other's. By the
-rule fixed in advance the paper has to **show both** and may call neither better.
+rule fixed in advance the paper has to **show both**. Asked of Stockfish 17.1, a
+measure neither is built on, the ban carries over better: 99 of its 114 reasons
+hold there, 87% [80, 93], against 60 of 93 for two lines, 65% [54, 74].
+**BAN_CARRIES**, so the paper leads with the ban.
 
 ## Design
 
@@ -49,7 +52,9 @@ whole line, and ONCE, it is missing only where the line plays it.
 | Follow-up of the better move | 71 | 54 | 32 | 15 | 69 |
 
 Loss of agreement against the ban's own repeat: 0.38 [0.31, 0.45]; the limit for
-SAME was 0.10. A pair gets a reason from BAN in 133 cases of 250, from TWO in 111.
+SAME was 0.10. A pair gets a reason from BAN in 133 cases of 250, 53%, from TWO in 111.
+The 53% is a fifth sample beside the 57 to 68% of the ledger, with two of the four
+kinds of move tried; the other two hardly ever add one.
 
 ## Solved endings, 444 options
 
@@ -98,7 +103,31 @@ no count.
 Result file SHA-256
 42b57a3af8c0776a372b8778aef35d9b918eeacaf542dc3295bb17a2f79f3c42.
 
+## Asked again in Stockfish 17.1
+
+[two_lines_171.py](../../research/active/rule_state/two_lines_171.py), rules
+pushed in 331a6200 before any search of these pairs with 17.1. Each engine is
+asked by the same rule about the same moves. Of the 250 pairs 17.1 prefers the
+same move in 192, the opposite one in none, and sees no clear difference in 58.
+`bench` 2,030,154 for the patched and the unpatched engine, five pairs repeated
+identically.
+
+| Rule | SF16 named | 17.1 too | Named by both of either | If dealt at random |
+|---|---|---|---|---|
+| BAN | 114 | 99, 87% [80, 93] | 99 of 135, 0.73 [0.66, 0.81] | 0.19 |
+| TWO | 93 | 60, 65% [54, 74] | 60 of 103, 0.58 [0.48, 0.68] | 0.12 |
+
+Difference of the overlaps +0.15 [0.04, 0.27]. The ban's 87% is close to the 84%
+of the [first test](SECOND_ENGINE_20261223.md), on new games. Replies make the
+difference for two lines: 32 of 57 kept, against 55 of 67 for the ban.
+
+What this does not say: two lines may carry over worse because one search with a
+threshold is shakier, not because its meaning is. Its repeat within SF16 was not
+measured. Result file SHA-256
+4197a3d738ed38bb5a0b2ed89f2a1353185f699e5b70b2fdede76be9506e9b76.
+
 ## Next
 
-Ask the same of Stockfish 17.1: does each rule give the same answer there? That
-compares both by a measure neither is built on.
+The rest of Stage 3: the table of what each part of the evidence adds, and the
+draft's numbers from the [recount](../../research/paper_mainline/tables/COUNTS.md),
+which already holds the counts of both tests.

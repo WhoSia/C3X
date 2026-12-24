@@ -14,9 +14,9 @@ rows of `claim_ledger.json`. A sentence enters the draft only with its ids.
 
 Measured on 2026-12-24: forbidding and comparing the engine's two best moves name
 different moves (agreement 0.50, the ban with itself 0.88). Each is right by its
-own meaning of "reason". The draft shows both and calls neither better.
-
-Open before a draft: which of the two carries over better to a second engine.
+own meaning of "reason". In Stockfish 17.1 the ban's reasons hold in 99 of 114
+cases, those of two lines in 60 of 93. The draft leads with the ban, defines a
+reason as a move the line can never do without, and shows the other rule beside it.
 
 Not claimed: that the text teaches, that a named move is the only reason, that
 the network "thinks" the reason, that anything is first.
