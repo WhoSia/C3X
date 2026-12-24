@@ -6,7 +6,6 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "dynamics")]
 import chess
 
-import c3x_game_story as G
 import c3x_reason_check as R
 import story_reasons as S
 
@@ -20,7 +19,7 @@ SCENE = {"fen": FEN, "san": "f6", "best_other_san": "Nf6", "side": "흑", "kind"
 def ask(reasons, late, better="g8f6", status="SEPARATED"):
     report = {"status": status, "better": better, "lines": [["g8f6", "d2d3", "f8c5"], ["f7f6", "d2d4"]], "reasons": reasons}
     with mock.patch.object(R, "check", lambda *a, **k: report), mock.patch.object(R, "blocked_gaps", lambda make, fen, pair, moves, depths: late[tuple(moves)]):
-        return G.reason_for(None, SCENE)
+        return S.reason_for(None, SCENE)
 
 
 class ReasonForTests(unittest.TestCase):
@@ -28,23 +27,23 @@ class ReasonForTests(unittest.TestCase):
 
     def test_a_reason_must_hold_at_every_late_depth(self):
         r = ask({"REPLY": REPLY}, {**self.FULL, ("wPd2d4",): [50, 0, -20]})
-        text = G.reason_words({**SCENE, "reason": r})
+        text = S.reason_words({**SCENE, "reason": r})
         self.assertIn("f6 뒤 상대의 응수 **d4**", text)
         self.assertIn("폰 하나만큼 더 얻고", text)
         for left in ([50, 60, 0], [0, None, 0]):
             r = ask({"REPLY": REPLY}, {**self.FULL, ("wPd2d4",): left})
-            self.assertEqual((r["option"], G.reason_words({**SCENE, "reason": r})), (None, ""))
-        self.assertFalse(G.holds_late([100, -5, 100], [0, -9, 0]))
+            self.assertEqual((r["option"], S.reason_words({**SCENE, "reason": r})), (None, ""))
+        self.assertFalse(S.holds_late([100, -5, 100], [0, -9, 0]))
 
     def test_the_next_reason_is_taken_when_the_first_fails(self):
         r = ask({"FOLLOW_UP": FOLLOW, "REPLY": REPLY}, {**self.FULL, ("wPd2d4",): [90] * 3, ("bBf8c5",): [0] * 3})
         self.assertEqual([t["late"] for t in r["tried"]], [False, True])
-        self.assertIn("Nf6 뒤 이쪽의 2번째 수 **Bc5**", G.reason_words({**SCENE, "reason": r}))
+        self.assertIn("Nf6 뒤 이쪽의 2번째 수 **Bc5**", S.reason_words({**SCENE, "reason": r}))
 
     def test_nothing_is_said_against_the_story_or_within_noise(self):
         for kw in ({"better": "f7f6"}, {"status": "NOT_SEPARATED"}):
-            self.assertEqual(G.reason_words({**SCENE, "reason": ask({"REPLY": REPLY}, {}, **kw)}), "")
-        self.assertEqual(G.reason_words(SCENE), "")
+            self.assertEqual(S.reason_words({**SCENE, "reason": ask({"REPLY": REPLY}, {}, **kw)}), "")
+        self.assertEqual(S.reason_words(SCENE), "")
 
 
 def games(n=24, per=3, hits=1, control=False, against=0, extra=20):

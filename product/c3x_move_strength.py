@@ -142,7 +142,7 @@ def explain(make, report, option, depths=R.DEPTHS):
     return {k: got[k] for k in ("WINS", "THREATENS")}
 
 
-def words(found, numbers=True):
+def words(found):
     """Korean sentences for explain(); empty when nothing was confirmed."""
     import chess
     out, w, t = [], found["WINS"], found["THREATENS"]
@@ -152,5 +152,5 @@ def words(found, numbers=True):
         board, move = chess.Board(t["fen"]), chess.Move.from_uci(t["uci"])
         fact = S.tell(board, move, S.motifs(board, move))
         left = round(sum(t["blocked_cp"]) / len(t["blocked_cp"]))
-        out.append(f"이 수에 대응하지 않으면 예를 들어 {S.with_(t['san'], '이', '이(가)')} 이어집니다{' (외통)' if fact == '외통' else ''}. " + (f"{fact}. " if fact and fact != "외통" else "") + (f"이 후속수만 막아도 차이가 {left:+d}cp가 됩니다." if numbers else "이 후속수만 막아도 차이가 절반 이하로 줄어듭니다."))
+        out.append(f"이 수에 대응하지 않으면 예를 들어 {S.with_(t['san'], '이', '이(가)')} 이어집니다{' (외통)' if fact == '외통' else ''}. " + (f"{fact}. " if fact and fact != "외통" else "") + f"이 후속수만 막아도 차이가 {left:+d}cp가 됩니다.")
     return " ".join(out)

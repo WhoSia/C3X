@@ -39,7 +39,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Chess concepts | 2026-12-24 | What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases only) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
 | Search and planning | 2026-12-24 | A single early move explains 60–68% of separated pairs in three sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | A truth check for STOPS with enough cases; the 47% whose move has no stated purpose |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
-| Product | 2026-12-23 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators; tell purposes in `story` too |
+| Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators; `why` at story depth (17–20) with its own noise band |
 
 ## Unit log
 
@@ -73,6 +73,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-24 | [Pair and file](PAIR_AND_FILE_20261224.md) | Mechanistic features | piece features | "the rook takes the open file" is no longer told as a priced difference; the bishop pair rests on comparison only |
 | 2026-12-24 | [Why strong](WHY_STRONG_20261224.md) | Chess concepts | purpose of a move | "if nothing is done about Nb6, Nxd5 follows, for example, taking an undefended bishop" |
 | 2026-12-24 | [Purposes in SF17.1](WHY_STRONG_20261224.md) | Chess concepts | engines | the same sentences; a second engine agrees in five of six |
+| 2026-12-24 | [Reasons in stories](STORY_REASONS_20261224.md) | Product | commentary | none yet; half of the quiet errors show only below the depths of `why` |
 
 ## Closed or parked
 
@@ -109,6 +110,8 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 
 - Fresh games: rozim/ChessData on GitHub (pgnmentor mirror) can be cloned here;
   most of its player files are still unread. Bundesliga, Britbase and ChessNostalgia 1941–1960 are now read.
+- Annotated games with variations in PGN, to compare our reasons with a human's: the
+  mirror has none (13 files checked). Any annotated collection the user owns would do.
 - Exact PGN or FEN of the user's b4 example, and a Stockfish 20 dev binary.
 - Stockfish 18/19 networks (`nn-c288c895ea92.nnue`, `nn-1a298aa575a0.nnue`): Git LFS is
   blocked here; attach the files or allow the host.

@@ -8,7 +8,7 @@ to Rh4; if nothing is done about it, Nxd5 follows, for example".
 
 `why` finds such moves at depths 12 to 15, a story reads its errors to depth 20.
 So this also asks, for the first time, whether reasons found at 12-15 hold at
-18-20. A reason enters the story only if they do (c3x_game_story.reason_for).
+18-20. A reason enters the story only if they do (reason_for, then in c3x_game_story).
 
 Games (frozen): rozim/ChessData aaadf90e, PgnDownloads, files below, read by no
 earlier study; a game may also occur in a player file used for static studies.
@@ -34,6 +34,7 @@ was checked, not whether a reader finds them helpful.
 Tool error, fixed before any reason was computed: the first launch stopped at a
 scene without the key "oversight". The rules are unchanged. A smoke run on one
 published classical game (four scenes, no confirmed reason) is in no count.
+After the result (HOLD) the three functions were moved here from the product.
 """
 import argparse
 import hashlib
@@ -88,13 +89,57 @@ def random_ban(s, option, key):
     return [c for group in random.Random(sha(SEED, key, s["fen"])).sample(pool, width) for c in group]
 
 
+def reason_for(make, s):
+    """A checked reason for an error without a refuting move: what `why` names.
+
+    The scene was read to depth 20 and `why` works at 12 to 15, so the reason is
+    kept only if the better move is the same and forbidding the named move
+    leaves at most half of the gap at depths 18 to 20 as well.
+    """
+    board = chess.Board(s["fen"])
+    pair = [board.parse_san(x).uci() for x in (s["best_other_san"], s["san"])]
+    report = R.check(make, s["fen"], pair, deeper=True)
+    out = {"status": report["status"], "same_order": report["better"] == pair[0], "option": None}
+    if report["status"] != "SEPARATED" or not out["same_order"]:
+        return out
+    found = [{**o, "family": o.get("family", f)} for f, o in [*report["reasons"].items(), *((None, o) for o in report.get("further", ()))] if o["status"] == "EXPLAINS"]
+    found.sort(key=lambda o: o["family"] != "REPLY")
+    if found:
+        out["full_late_cp"] = R.blocked_gaps(make, s["fen"], pair, (), G.LATE)
+    for o in found:
+        o["late_cp"] = R.blocked_gaps(make, s["fen"], pair, o["moves"], G.LATE)
+        o["late"] = holds_late(out["full_late_cp"], o["late_cp"])
+    out["tried"] = [{k: o[k] for k in ("san", "moves", "late", "ply", "family")} | {"line_uci": report["lines"][o["line"] == "worse"][:o["ply"]]} for o in found]
+    out["option"] = next((o for o in found if o["late"]), None)
+    return out
+
+
+def holds_late(full, left):
+    return None not in full and None not in left and all(g > 0 and x <= g / 2 for g, x in zip(full, left))
+
+
+def reason_words(s):
+    """Korean sentences for reason_for(); empty without a confirmed reason."""
+    from c3x_move_strength import words
+    o = (s.get("reason") or {}).get("option")
+    if not o:
+        return ""
+    if o["family"] == "TWO_REPLIES":
+        return f"차이를 만드는 것은 상대의 두 가지 응수 **{o['san']}**와 **{o['second']['san']}**입니다. 하나만 막아서는 다른 하나가 남습니다."
+    mine, line = o["ply"] % 2 == 0, s["san"] if o["line"] == "worse" else s["best_other_san"]
+    n = o["ply"] // 2 + 1 if mine else (o["ply"] + 1) // 2
+    place = f"{line} 뒤 " + ("상대의 응수" if o["ply"] == 1 else f"{'이쪽' if mine else '상대'}의 {n}번째 수")
+    more = words(o["strength"]) if o.get("strength") else ""
+    return f"차이를 만드는 수는 {place} **{o['san']}**입니다. 이 수를 둘 수 없다면 차이의 절반 이상이 사라집니다." + (" " + more if more else "")
+
+
 def study(exe, make, pgn):
     start = time.time()
     told = G.tell_game(exe, pgn)["scenes"]
     middle, rows = time.time(), []
     for s in filter(used, told):
-        s["reason"] = G.reason_for(make, s)
-        rows.append({k: s[k] for k in ("number", "san", "fen", "kind", "loss_cp", "best_other_san", "reason")} | {"text": G.reason_words(s)})
+        s["reason"] = reason_for(make, s)
+        rows.append({k: s[k] for k in ("number", "san", "fen", "kind", "loss_cp", "best_other_san", "reason")} | {"text": reason_words(s)})
     extra = time.time() - middle
     for s in rows:
         board, r = chess.Board(s["fen"]), s["reason"]
@@ -103,7 +148,7 @@ def study(exe, make, pgn):
         for o in r.get("tried", ()):
             moves = random_ban(s, o, "control")
             if moves:
-                r["controls"].append(G.holds_late(r["full_late_cp"], R.blocked_gaps(make, s["fen"], pair, moves, G.LATE)))
+                r["controls"].append(holds_late(r["full_late_cp"], R.blocked_gaps(make, s["fen"], pair, moves, G.LATE)))
     return {"scenes": len(told), "errors": sum(s["kind"] in G.ERRORS for s in told), "seconds": middle - start, "extra": extra, "rows": rows}
 
 
