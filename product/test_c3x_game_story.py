@@ -179,6 +179,13 @@ class TellingTests(unittest.TestCase):
         self.assertFalse(F.outcome(shuffle.copy(stack=False), ["f6g8"], True)["draw"])
         self.assertTrue(F.outcome(chess.Board("k7/8/1Q6/8/8/8/8/K7 w - - 0 1"), ["b6c7"], True)["draw"])
 
+    def test_the_only_reply_is_said_before_the_better_move(self):
+        only = "상대는 바로 Rg5로 받아야 합니다. 다른 수로 받으면 이득의 절반 이상이 사라집니다"
+        text = self.scene(only=only)
+        self.assertIn(only, text)
+        self.assertLess(text.index(only), text.index("였다면") if "였다면" in text else text.index("이었다면"))
+        self.assertNotIn("받아야 합니다", self.scene(only=None))
+
     def test_missed_chance_and_unknown(self):
         self.assertIn("기회를 놓쳤습니다", self.scene(found=False, reply_san="Kxd1"))
         self.assertNotIn("실전에서", self.scene(found=None))

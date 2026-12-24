@@ -18,6 +18,7 @@ import chess.pgn
 
 import c3x_better_move as V
 import c3x_move_idea as M
+import c3x_only_reply as O
 import c3x_reply_purpose as P
 import c3x_scene_facts as F
 from c3x_reason_check import recapture
@@ -254,10 +255,16 @@ def scene(make, board, r, following, answer=None):
     if s.get("oversight") and r["kind"] in ERRORS and recapture(board, s["line"], s["oversight"]["ply"]):
         s["oversight"] = None
     # What it runs into, and how the better move stops that (BETTER_MOVE_20261224).
-    s["runs_into"] = None
+    s["runs_into"], first = None, s["line"][1] if s.get("oversight") and s["oversight"]["ply"] == 1 else None
     if r["kind"] in ERRORS and not s.get("oversight") and not s["outcome"]["mate_by"]:
         card = V.explain(make, board.fen(), r["best_other"], r["move"])
         s["runs_into"] = V.words({**card, "serves": V.serves(make, card)})
+        first = card["reason"]["uci"] if s["runs_into"] else None
+    # Is that the only reply that punishes the move (ONLY_REPLY_20261225)?
+    s["only"] = None
+    if r["kind"] in ERRORS and not s["outcome"]["mate_by"] and not s["other_way"] and not disagree(s["value_cp"], s["end_cp"]):
+        with make() as (engine, _):
+            s["only"] = O.words(O.measure(engine, board, move), first)
     s["reply_san"] = None
     if following:
         s["reply_san"] = play(board, [r["move"]]).san(chess.Move.from_uci(following[0]))
@@ -355,10 +362,12 @@ def tell_mistake(s, fresh):
         p.append(("그러나 " if natural else "") + f"{told} {s['line_san']}까지 가면 {result_words(s, 'own')}.")
     elif result_words(s, "own") == result_words(s, "other"):
         # Two lines with the same end explain nothing; do not recite them.
-        p.append(f"엔진은 {s['best_other_san']} 쪽을 약 {s['loss_cp']}cp 더 좋게 봅니다. 상대의 응수 하나로 설명되지는 않았고, 두 수순의 끝도 비슷해서 이유는 말하지 않습니다.")
+        p.append(f"엔진은 {s['best_other_san']} 쪽을 약 {s['loss_cp']}cp 더 좋게 봅니다. " +
+                 (f"{s['only']}." if s.get("only") else "상대의 응수 하나로 설명되지는 않았고, 두 수순의 끝도 비슷해서 이유는 말하지 않습니다."))
         return p + shapes(s)
     else:
         p.append(f"한 수에 무너지는 것은 아니지만 {s['line_san']}까지 가면 {result_words(s, 'own')}.")
+    p += [s["only"] + "."] if s.get("only") else []
     p.append(f"{M.josa(s['best_other_san'], '이었다면', '였다면')} {s['other_san']}까지 이어져 {result_words(s, 'other')}." +
              (" 이미 어렵지만 더 버틸 수 있었습니다." if before == after == "지는" else ""))
     p += shapes(s)

@@ -29,7 +29,9 @@ class OnlyReplyTests(unittest.TestCase):
     def test_only_several_unclear(self):
         got = self.card([0] * 3, [200] * 3, [99] * 3)
         self.assertEqual((got["status"], got["look"]), ("ONLY", "FORCING"))
-        self.assertIn("하나뿐", O.words(got))
+        self.assertIn("바로 Qh4#로 받아야", O.words(got))
+        self.assertIsNone(O.words(got, "b8c6"))
+        self.assertEqual(O.words(got, "d8h4"), O.words(got))
         self.assertEqual(self.card([0] * 3, [200] * 3, [100] * 3)["status"], "SEVERAL")
         self.assertEqual(self.card([0] * 3, [200] * 3, [99, 100, 99])["status"], "UNCLEAR")
         self.assertEqual(self.card([0] * 3, [200, 79, 200], [0] * 3)["status"], "NO_LOSS")
@@ -37,6 +39,7 @@ class OnlyReplyTests(unittest.TestCase):
 
     def test_no_sentence_for_a_recapture_or_several(self):
         self.assertIsNone(O.words({"status": "ONLY", "look": "RECAPTURE", "reply_san": "Qxd7"}))
+        self.assertIsNone(O.words({"status": "ONLY", "look": "FORCING", "trade": True, "reply_san": "Nxe4"}))
         self.assertIsNone(O.words({"status": "SEVERAL", "look": "QUIET", "reply_san": "Qd7"}))
 
     def test_looks(self):

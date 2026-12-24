@@ -66,7 +66,7 @@ def measure(engine, board, move, loss=LOSS):
     if None in own:
         return {**card, "status": "HOLD"}
     lost = [a + r for a, r in zip(best, own)]
-    card.update(reply=x.uci(), reply_san=at.san(x), reply_cp=own, loss_cp=lost, look=look(board, move, x), second_cp=None, second=None)
+    card.update(reply=x.uci(), reply_san=at.san(x), reply_cp=own, loss_cp=lost, look=look(board, move, x), trade=board.is_capture(move) and at.is_capture(x), second_cp=None, second=None)
     if min(lost) < loss:
         return {**card, "status": "NO_LOSS"}
     if len(replies) == 1:
@@ -86,8 +86,13 @@ def judge(engine, board, card, reply):
     return keeps(card["best_cp"], own, card["loss_cp"]), own
 
 
-def words(card):
-    """One sentence, or None. A recapture is the only reply as a matter of course."""
-    if card["status"] != "ONLY" or card["look"] == "RECAPTURE":
+def words(card, told=None):
+    """Two sentences, or None. `told` is the reply the text has just named, if any.
+
+    A capture that answers a capture is the rest of a trade, on whatever square, and
+    is not mentioned (32 of 687 besides recaptures, found by reading). If the text
+    has named another move than the one found here, nothing is said.
+    """
+    if not card or card["status"] != "ONLY" or card["look"] == "RECAPTURE" or card.get("trade") or told and told != card["reply"]:
         return None
-    return f"응징하는 수는 {M.josa(card['reply_san'], '이', '가')} 하나뿐입니다. 다른 수로 받으면 손해의 절반 이상이 사라집니다"
+    return f"상대는 바로 {M.josa(card['reply_san'], '으로', '로')} 받아야 합니다. 다른 수로 받으면 이득의 절반 이상이 사라집니다"

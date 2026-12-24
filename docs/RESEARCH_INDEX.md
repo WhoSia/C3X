@@ -53,6 +53,7 @@
 | Doubled pawn interaction | [Positive contrast and positive placebo](research/PAWN_PAIR_INTERACTION_20261223.md) |
 | Fresh silences | [A later move or a second reply explains half of what was unexplained; now in `why`](research/FRESH_SILENCES_20261224.md) |
 | Pawn neighbours | [Doubling costs 27 cp and a neighbour brings 17 when only the file changes](research/PAWN_NEIGHBOURS_20261224.md) |
+| Only reply | [45% of mistakes are punished by one reply only, and rated players found it in 81%](research/ONLY_REPLY_20261225.md) |
 | State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.

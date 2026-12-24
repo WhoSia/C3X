@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-24 KST, commentary first ([guide](../reference/COMMENTARY_GUIDE.md)). This is a handoff,
+Updated 2026-12-25 KST, commentary first ([guide](../reference/COMMENTARY_GUIDE.md)). This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -43,7 +43,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-24 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases only) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | The 42 of 113 refutations still without a word. Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
 | Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | Recount the four samples without recaptures. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
-| Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; plans over several moves later |
+| Human transfer | 2026-12-25 | After 45% of mistakes one single reply punishes; opponents found it 81% of the time, no worse if it is quiet, 74% if the engine needs more than depth 6 ([test](ONLY_REPLY_20261225.md)). `ideas`: full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; plans over several moves later |
 | Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason, mostly positional; retire `/review` |
 
 ## Unit log
@@ -52,10 +52,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-23 | [Mistakes at depth 20](MISTAKES_AT_20_20261223.md) | Human transfer | human ideas | "mistake" is said only after a reading to depth 20 |
-| 2026-12-23 | [Shared units](CONCEPT_UNITS_20261223.md) | Mechanistic features | concepts | "a pawn attacking your knight costs about 67 cp, in the same position" |
-| 2026-12-23 | [Annotators](ANNOTATOR_MATCH_20261223.md) | Human transfer | annotators | the story stops at errors, not at moves that only looked bad for a moment |
-| 2026-12-23 | [Second engine](SECOND_ENGINE_20261223.md) | Search and planning | engines | "because of this move" is not a quirk of one engine |
 | 2026-12-23 | [Prevented reply](PREVENTED_REPLY_20261223.md) | Chess concepts | prevention | "after Nf6 the same d4 costs White 70 cp", or "cannot be played" |
 | 2026-12-23 | [Exact endings](KPK_TRUTH_20261223.md) | Chess concepts | endgames | in king and pawn endings a named reason ("this only draws because of that reply") was right 137 times of 138 |
 | 2026-12-23 | [Absolute pin microstructure](PIN_MICROSTRUCTURE_20261223.md) | Mechanistic features | pin | pinned pieces may be immobile or retain moves along the ray; static and search contrasts are exploratory |
@@ -76,6 +72,7 @@ Older units are in the ledger of the paper.
 | 2026-12-24 | [Better move](BETTER_MOVE_20261224.md) | Product | commentary | "25.Rb1 runs into ...Nxd3; after 25.Bf1 the bishop has left and cannot be taken" |
 | 2026-12-24 | [Refutation words](REFUTATION_WORDS_20261224.md) | Chess concepts | purpose of a move | "33.Rxb7 runs into ...Qf2, which threatens ...Qg2+, a fork of king and rook" |
 | 2026-12-24 | [Reply words](REFUTATION_WORDS_20261224.md#the-same-words-for-small-mistakes) | Product | purpose of a move | "Nf3 runs into ...e4, which threatens ...exf3; after Qd3 the queen guards e4 and takes there" |
+| 2026-12-25 | [Only reply](ONLY_REPLY_20261225.md) | Human transfer | difficulty | "after 13...Qd5 White must answer 14.Rh4 at once; any other move gives half of the gain away" |
 
 ## Closed or parked
 
