@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://research-os.local/schemas/writing_agentic_v1/evidence_pack.schema.json",
+  "title": "Research OS WRITING 4.0 Evidence Pack (role 01 output)",
+  "description": "Fact-only evidence pack produced by the Evidence Packager. No prose sentences. Every number carries provenance (source_id + locator + commit). Status labels are copied verbatim from the source report and are never upgraded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "paper_id",
+    "language",
+    "register",
+    "question",
+    "thesis",
+    "sources",
+    "claims",
+    "objection_candidates",
+    "placeholders",
+    "constraints"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "paper_id": { "type": "string", "minLength": 1 },
+    "language": { "enum": ["ko", "en"] },
+    "register": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Fixed register token shared by every drafter call, e.g. 'ko-academic-dada' or 'en-academic-plain'"
+    },
+    "audience": { "type": "string", "maxLength": 300 },
+    "question": { "type": "string", "minLength": 5, "maxLength": 400 },
+    "thesis": { "type": "string", "minLength": 5, "maxLength": 600 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "path", "commit", "kind"],
+        "properties": {
+          "source_id": { "type": "string", "pattern": "^S[0-9]+$" },
+          "path": { "type": "string", "minLength": 1 },
+          "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+          "blob_sha": { "type": "string" },
+          "kind": { "enum": ["report", "table", "script", "receipt", "notion", "literature", "git_diff"] },
+          "note": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "role", "claim", "numbers", "evidence", "source_ids", "status", "limits"],
+        "properties": {
+          "claim_id": { "type": "string", "pattern": "^C[0-9]+$" },
+          "role": { "enum": ["thesis", "core", "support", "control", "failure", "limitation"] },
+          "claim": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "description": "Fact statement as a phrase (not polished prose). The drafter rewrites it."
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "context", "source_id", "locator"],
+              "properties": {
+                "value": { "type": "string", "minLength": 1 },
+                "unit": { "type": "string" },
+                "context": { "type": "string", "maxLength": 240 },
+                "ci": { "type": "string" },
+                "n": { "type": "string" },
+                "source_id": { "type": "string", "pattern": "^S[0-9]+$" },
+                "locator": { "type": "string", "minLength": 1, "description": "line, table row, section or cell in the source" }
+              }
+            }
+          },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "source_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^S[0-9]+$" } },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Original status label reproduced verbatim (TRUSTED / TRANSFERS / HOLD / INCONCLUSIVE / negative ...). Never upgraded."
+          },
+          "limits": { "type": "string", "maxLength": 400 },
+          "counterevidence": { "type": "array", "items": { "type": "string" } },
+          "preregistration_commit": { "type": "string" },
+          "reader_question": { "type": "string", "maxLength": 240, "description": "The one line question this claim answers for the reader." },
+          "verified": { "type": "boolean" }
+        }
+      }
+    },
+    "objection_candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5, "maxLength": 400 }
+    },
+    "placeholders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tag", "where", "question"],
+        "properties": {
+          "tag": { "enum": ["저자", "확인"] },
+          "where": { "type": "string", "minLength": 1 },
+          "question": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role_writes_no_prose",
+        "no_new_numbers",
+        "workspace_terms_forbidden"
+      ],
+      "properties": {
+        "role_writes_no_prose": { "const": true },
+        "no_new_numbers": { "const": true },
+        "workspace_terms_forbidden": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Terms that must not appear in the manuscript (slop_lint workspace_terms)"
+        },
+        "allowed_terms": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Genuine paper terms that look like workspace words and are passed to --allow-terms"
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "created_at": { "type": "string" },
+        "created_by_role": { "const": "evidence_packager" },
+        "source_head": { "type": "string" },
+        "conflicts": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

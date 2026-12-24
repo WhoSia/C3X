@@ -1,0 +1,707 @@
+{
+  "schema_version": "1.0",
+  "paper_id": "C3X-PAPER-01",
+  "language": "ko",
+  "register": "ko-academic-dada",
+  "audience": "XAI 2027 심사자 (마감 2027-02-01 AoE). 최종본은 영어로 옮길 예정.",
+  "question": "엔진이 이 수가 저 수보다 낫다고 할 때, 그 까닭이라고 짚은 것이 정말 까닭인지 어떻게 아는가?",
+  "thesis": "엔진이 두 수의 차이를 내세울 때, 까닭으로 짚은 한 수를 금지하고 다시 찾게 하면 진짜 까닭과 그저 수순에 끼어 있던 수를 가를 수 있다. 여기서 까닭은 '그 수순 내내 없어서는 안 되는 수'다.",
+  "sources": [
+    {
+      "source_id": "S1",
+      "path": "docs/research/PAPER_DRAFT2_KO_20261224.md",
+      "commit": "4eb2bec7c3ebaa45af4d6169717eca5611a097ff",
+      "blob_sha": "6abf731afda25c8c48e8b4a9a452367243b89b52",
+      "kind": "report",
+      "note": "Second draft in Korean (GitHub mirror of the Notion living draft; base main 87b93d36)."
+    },
+    {
+      "source_id": "S2",
+      "path": "research/paper_mainline/tables/COUNTS.md",
+      "commit": "1b846924eda0fb015e5525a2e7da17849032c15e",
+      "blob_sha": "74c9477a5776a52419d3bd4541db40a15f7c499c",
+      "kind": "table",
+      "note": "Numbers counted again from the stored searches (written by reproduce.py)."
+    },
+    {
+      "source_id": "S3",
+      "path": "research/paper_mainline/tables/ABLATION.md",
+      "commit": "1b846924eda0fb015e5525a2e7da17849032c15e",
+      "blob_sha": "3f3df90352fe2d8fb3bffe3b8c266cb01170b164",
+      "kind": "table",
+      "note": "What each part of the rule does (chosen after the results were known)."
+    },
+    {
+      "source_id": "S4",
+      "path": "docs/research/STRONG_CONTROL_20261224.md",
+      "commit": "276bcb8f649fb6cbc032d57fb1a3596cb4f408b6",
+      "blob_sha": "57462551bc3558fe764c97e24c5a4fd022ff3086",
+      "kind": "report",
+      "note": "Control as strong as the reason; base main 8f4c0df6. Not yet merged into draft 2 text."
+    },
+    {
+      "source_id": "S5",
+      "path": "docs/research/PAPER_CHEAPER_RULES_20261224.md",
+      "commit": "1b846924eda0fb015e5525a2e7da17849032c15e",
+      "blob_sha": "6501063a72f5012b4e8f7b969372e366110b9a4a",
+      "kind": "report",
+      "note": "Forbidding a move is not the same as comparing two lines (base main f2d1b6b7)."
+    },
+    {
+      "source_id": "S6",
+      "path": "notion://private-page-1",
+      "commit": "0000000",
+      "kind": "notion",
+      "note": "논문 초고 2 — 수순은 이유가 아니다 (살아 있는 원고, last edited 2026-12-24T07:12Z). (식별자 마스킹)"
+    },
+    {
+      "source_id": "S7",
+      "path": "notion://private-page-2",
+      "commit": "0000000",
+      "kind": "notion",
+      "note": "논문 작업실 — 그 수를 못 두게 하면 (펼치기·고르기·재료·뼈대·쪽지, §6 논문 잠시 멈춤). (식별자 마스킹)"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C1",
+      "role": "thesis",
+      "claim": "실제 대국에서 뚜렷한 차이 1,151건 중 683건(59.3%)이 한 수의 금지로 설명되었다. 네 표본의 비율은 62.5%, 68.5%, 59.5%, 57.0%로 거의 같다.",
+      "numbers": [
+        {
+          "value": "683 / 1,151",
+          "unit": "건",
+          "context": "all four samples, one move ban explains the gap",
+          "ci": "56.5–62.1%",
+          "n": "1,151",
+          "source_id": "S2",
+          "locator": "row 'all four samples'"
+        },
+        {
+          "value": "50 / 80 (62.5%)",
+          "context": "online blitz",
+          "ci": "51.5–72.3",
+          "n": "80",
+          "source_id": "S2",
+          "locator": "row 'online'"
+        },
+        {
+          "value": "50 / 73 (68.5%)",
+          "context": "international tournaments after 1990",
+          "ci": "57.1–78.0",
+          "n": "73",
+          "source_id": "S2",
+          "locator": "row 'tournaments'"
+        },
+        {
+          "value": "331 / 556 (59.5%)",
+          "context": "Bundesliga 1980–2009",
+          "ci": "55.4–63.5",
+          "n": "556",
+          "source_id": "S2",
+          "locator": "row 'Bundesliga'"
+        },
+        {
+          "value": "252 / 442 (57.0%)",
+          "context": "national championships and clubs",
+          "ci": "52.4–61.5",
+          "n": "442",
+          "source_id": "S2",
+          "locator": "row 'national'"
+        },
+        {
+          "value": "41%",
+          "context": "share not explained by any one candidate move",
+          "source_id": "S1",
+          "locator": "초록"
+        }
+      ],
+      "evidence": [
+        "표 3",
+        "COUNTS.md",
+        "초록"
+      ],
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "status": "unlabeled (descriptive count)",
+      "limits": "대국에서의 대조는 무작위 수 금지 3/305(1.0%)뿐이며, 지목된 수만큼 강한 무관한 수 대조는 별도 보고(S4)로 채워졌으나 초고 2 본문에는 아직 반영되지 않았다.",
+      "counterevidence": [
+        "45–50%의 비교는 잡음을 넘지 못했다 (S1 §6.1)."
+      ],
+      "reader_question": "실제 대국에서도 한 수가 차이를 떠받치는 일이 얼마나 자주 일어나는가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C2",
+      "role": "core",
+      "claim": "완전히 풀린 킹·폰 끝내기 첫 시험: 금지 검정은 138개 수를 이유로 지목했고 137개가 참이었다(99.3%).",
+      "numbers": [
+        {
+          "value": "137 / 138 (99.3%)",
+          "context": "endings precision (first test)",
+          "ci": "96.0–99.9",
+          "n": "138",
+          "source_id": "S2",
+          "locator": "row 'endings precision'"
+        },
+        {
+          "value": "137 / 148 (92.6%)",
+          "context": "endings recall",
+          "ci": "87.2–95.8",
+          "n": "148",
+          "source_id": "S2",
+          "locator": "row 'endings recall'"
+        },
+        {
+          "value": "126 / 127 (99.2%)",
+          "context": "precision without random moves",
+          "ci": "95.7–99.9",
+          "n": "127",
+          "source_id": "S2",
+          "locator": "row 'endings precision without random moves'"
+        },
+        {
+          "value": "134 / 294 (45.6%)",
+          "context": "every proposed move named untested",
+          "ci": "40.0–51.3",
+          "n": "294",
+          "source_id": "S2",
+          "locator": "row 'endings, every proposed move named untested'"
+        },
+        {
+          "value": "160쌍 중 147쌍",
+          "context": "engine distinguished above noise",
+          "source_id": "S1",
+          "locator": "§5 첫 번째 시험"
+        }
+      ],
+      "evidence": [
+        "표 2 (첫 시험 문단)",
+        "COUNTS.md"
+      ],
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "status": "unlabeled (first test; superseded framing by C3)",
+      "limits": "여기서 '참'은 지속 이유(수순 전체에서 없을 때) 기준이다. 정의를 국소 이유로 바꾸면 같은 205개 지목 중 111개만 참이다(C3).",
+      "reader_question": "정답이 있는 곳에서 금지 검정은 얼마나 맞히는가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C3",
+      "role": "core",
+      "claim": "두 번째 시험(새 222쌍, 후보 444개): 금지 검정이 지목한 205개는 지속 이유로서 205/205(100%), 국소 이유로서 111/205(54%)였다. 차선수 규칙은 92개를 지목해 지속 90/92(97.8%), 국소 91/92(98.9%)였다. 참인 지속 이유 223개 중 97개(43%, 사후 집계)는 국소 이유가 아니다.",
+      "numbers": [
+        {
+          "value": "205 / 205 (100%)",
+          "context": "ban test, persistent truth",
+          "ci": "98.2–100.0",
+          "n": "205",
+          "source_id": "S2",
+          "locator": "row 'endings, ban, whole line'"
+        },
+        {
+          "value": "111 / 205 (54.1%)",
+          "context": "ban test, local truth",
+          "ci": "47.3–60.8",
+          "n": "205",
+          "source_id": "S2",
+          "locator": "row 'endings, ban, at once'"
+        },
+        {
+          "value": "90 / 92 (97.8%)",
+          "context": "two-line rule, persistent truth",
+          "ci": "92.4–99.4",
+          "n": "92",
+          "source_id": "S2",
+          "locator": "row 'endings, two lines, whole line'"
+        },
+        {
+          "value": "91 / 92 (98.9%)",
+          "context": "two-line rule, local truth",
+          "ci": "94.1–99.8",
+          "n": "92",
+          "source_id": "S2",
+          "locator": "row 'endings, two lines, at once'"
+        },
+        {
+          "value": "97 / 223 (43%)",
+          "context": "persistent reasons that are not local; post hoc",
+          "n": "223",
+          "source_id": "S1",
+          "locator": "§5 '두 규칙의 실패는 대칭이 아니다'"
+        },
+        {
+          "value": "223 / 128",
+          "context": "true persistent / true local reasons",
+          "source_id": "S1",
+          "locator": "표 2 '참인 이유의 수'"
+        }
+      ],
+      "evidence": [
+        "표 2",
+        "COUNTS.md",
+        "명제 1"
+      ],
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "status": "unlabeled (two truths by definition)",
+      "limits": "정답은 아주 작은 끝내기 하나에서만 얻었다. 97/223은 결과를 본 뒤 센 사후 집계다.",
+      "counterevidence": [
+        "명제 1에 어긋나는 후보는 444개 중 둘(체크·승격 자리에서 금지가 풀리는 예외)."
+      ],
+      "reader_question": "같은 지목을 두 정의로 채점하면 어떤 차이가 나는가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C4",
+      "role": "core",
+      "claim": "새 250쌍에서 금지 검정과 차선수 규칙의 일치는 95/191(49.7%)이고, 금지 검정의 자기 반복 일치는 149/169(88.2%)였다. 무작위 대조 496개 중 차선수 규칙이 지목한 것은 0개다.",
+      "numbers": [
+        {
+          "value": "95 / 191 (49.7%)",
+          "context": "games, ban or two lines: named by both",
+          "ci": "42.7–56.8",
+          "n": "191",
+          "source_id": "S2",
+          "locator": "row 'games, ban or two lines: named by both'"
+        },
+        {
+          "value": "149 / 169 (88.2%)",
+          "context": "games, ban and its repeat (clock + 1)",
+          "ci": "82.4–92.2",
+          "n": "169",
+          "source_id": "S2",
+          "locator": "row 'games, ban and its repeat: named by both'"
+        },
+        {
+          "value": "0 / 496",
+          "context": "random moves named by two-line rule",
+          "source_id": "S5",
+          "locator": "§Design gate table"
+        },
+        {
+          "value": "88쌍 / 250쌍",
+          "context": "opponent best reply banned and judged a reason",
+          "source_id": "S1",
+          "locator": "§6.2"
+        }
+      ],
+      "evidence": [
+        "표 4",
+        "COUNTS.md",
+        "PAPER_CHEAPER_RULES"
+      ],
+      "source_ids": [
+        "S1",
+        "S2",
+        "S5"
+      ],
+      "status": "DIFFERENT (pre-fixed decision rule)",
+      "limits": "두 규칙이 서로 다른 것을 잰다는 것까지가 이 측정의 범위다. 어느 쪽이 '옳은지'는 정답(C3)과 다른 엔진(C5)이 가른다.",
+      "reader_question": "차선수 비교와 금지 검정은 같은 것을 재는가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C5",
+      "role": "core",
+      "claim": "다른 엔진(Stockfish 17.1)에서 금지 검정의 지목 유지율은 99/114(86.8%), 차선수 규칙은 60/93(64.5%)이었다. 앞의 두 표본에서도 51/61(83.6%)이었고, 17.1이 반대쪽 수를 선호한 비교는 153건 중 한 건도 없었다.",
+      "numbers": [
+        {
+          "value": "99 / 114 (86.8%)",
+          "context": "ban kept by Stockfish 17.1",
+          "ci": "79.4–91.9",
+          "n": "114",
+          "source_id": "S2",
+          "locator": "row 'ban kept by 17.1'"
+        },
+        {
+          "value": "60 / 93 (64.5%)",
+          "context": "two lines kept by Stockfish 17.1",
+          "ci": "54.4–73.5",
+          "n": "93",
+          "source_id": "S2",
+          "locator": "row 'two lines kept by 17.1'"
+        },
+        {
+          "value": "51 / 61 (83.6%)",
+          "context": "second engine, earlier sample",
+          "ci": "72.4–90.8",
+          "n": "61",
+          "source_id": "S2",
+          "locator": "row 'second engine'"
+        },
+        {
+          "value": "101 / 153 (66.0%)",
+          "context": "second engine agrees on the move",
+          "ci": "58.2–73.0",
+          "n": "153",
+          "source_id": "S2",
+          "locator": "row 'second engine agrees on the move'"
+        },
+        {
+          "value": "0 / 153",
+          "context": "comparisons where SF17.1 preferred the opposite move",
+          "source_id": "S1",
+          "locator": "§6.3"
+        },
+        {
+          "value": "0 / 61",
+          "context": "second engine, random move",
+          "ci": "0.0–5.9",
+          "n": "61",
+          "source_id": "S2",
+          "locator": "row 'second engine, random move'"
+        }
+      ],
+      "evidence": [
+        "표 4",
+        "COUNTS.md"
+      ],
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "status": "TRANSFERS / BAN_CARRIES (source wording)",
+      "limits": "두 엔진은 같은 계통이다. 계통이 다른 엔진은 [확인: 계통이 다른 엔진].",
+      "reader_question": "이유가 체스의 사정인가, Stockfish 16의 버릇인가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C6",
+      "role": "core",
+      "claim": "명제 1: 결과가 둘뿐인 유한 국면 게임에서(가정하에) 모든 국소 이유는 지속 이유이고 역은 성립하지 않는다. 무작위 유한 게임 5,164 사례에서 국소 이유 1,040개가 모두 지속 이유였고, 지속 이유 399개는 국소 이유가 아니었다. 마지막 수까지 지우는 금지를 허용하면 반례가 61개다.",
+      "numbers": [
+        {
+          "value": "5,164",
+          "unit": "cases",
+          "context": "random finite games satisfying the assumptions",
+          "source_id": "S1",
+          "locator": "머리말 / 부록 A"
+        },
+        {
+          "value": "1,040",
+          "unit": "local reasons",
+          "context": "all persistent",
+          "source_id": "S1",
+          "locator": "머리말 / 부록 A"
+        },
+        {
+          "value": "399",
+          "unit": "persistent reasons",
+          "context": "not local",
+          "source_id": "S1",
+          "locator": "머리말 / 부록 A"
+        },
+        {
+          "value": "61",
+          "unit": "exceptions",
+          "context": "when a ban may take the last move",
+          "source_id": "S1",
+          "locator": "머리말 / 부록 A"
+        },
+        {
+          "value": "444개 중 둘",
+          "context": "candidates against Proposition 1 in the solved endings",
+          "source_id": "S1",
+          "locator": "§5"
+        }
+      ],
+      "evidence": [
+        "정의 1·2",
+        "명제 1",
+        "증명",
+        "따름정리",
+        "부록 A"
+      ],
+      "source_ids": [
+        "S1"
+      ],
+      "status": "proved + checked (text + script)",
+      "limits": "결과가 둘일 때의 명제다. 센티폰처럼 값이 여럿이면 포함 관계가 깨질 수 있고 6.2절에서 실제로 깨진다.",
+      "reader_question": "차선수 규칙은 탐색을 깊게 하면 금지 검정과 같아지는가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C7",
+      "role": "support",
+      "claim": "넓은 금지(한 칸의 모든 잡기, 한 기물의 모든 수)는 대회 표본 73건 중 65건(89%)을 설명했지만, 엉뚱한 칸·기물에 걸어도 33건(45%)이 설명되었다. 한 수로 설명되지 않던 23건 중 넓은 금지 17건, 엉뚱한 금지 13건(+5점, 98.75% 구간 −3–14).",
+      "numbers": [
+        {
+          "value": "65 / 73 (89%)",
+          "context": "wide ban explains",
+          "n": "73",
+          "source_id": "S1",
+          "locator": "§7"
+        },
+        {
+          "value": "33 (45%)",
+          "context": "wrong piece/square wide ban explains",
+          "source_id": "S1",
+          "locator": "§7"
+        },
+        {
+          "value": "17 vs 13",
+          "context": "of 23 unexplained: wide ban vs wrong ban",
+          "source_id": "S1",
+          "locator": "§7"
+        },
+        {
+          "value": "+5점",
+          "context": "difference wide vs wrong",
+          "ci": "98.75% interval −3–14",
+          "source_id": "S1",
+          "locator": "§7"
+        }
+      ],
+      "evidence": [
+        "§7",
+        "부록 B"
+      ],
+      "source_ids": [
+        "S1"
+      ],
+      "status": "control shows wide ban mostly a trap",
+      "limits": "대조군이 없었다면 89%가 대표 결과가 되었을 것이다.",
+      "reader_question": "한 수로 설명 안 되는 차이는 넓게 금지하면 설명되는가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C8",
+      "role": "control",
+      "claim": "이유만큼 강하지만 다른 수를 답하는 대조 수를 금지하면 90번 중 6번(7%, 구간 3–14)만 차이가 무너졌고, 지목된 수는 같은 90번 중 34번(구간 20–43) 무너뜨렸다. 차이 +31점(구간 20–43).",
+      "numbers": [
+        {
+          "value": "6 / 90 (7%)",
+          "context": "matched-strength control explains",
+          "ci": "3–14",
+          "n": "90",
+          "source_id": "S4",
+          "locator": "Answer / table 'Matched in strength'"
+        },
+        {
+          "value": "34 / 90",
+          "context": "tested move explains",
+          "n": "90",
+          "source_id": "S4",
+          "locator": "table 'Matched in strength'"
+        },
+        {
+          "value": "+31점",
+          "context": "difference tested vs control",
+          "ci": "20–43",
+          "source_id": "S4",
+          "locator": "table 'Matched in strength'"
+        },
+        {
+          "value": "107 / 310 vs 10 / 310",
+          "context": "all controls, tested vs control explains",
+          "ci": "+31 [26, 37]",
+          "n": "310",
+          "source_id": "S4",
+          "locator": "table 'All controls'"
+        },
+        {
+          "value": "90 / 646",
+          "context": "places with a matched control",
+          "ci": "",
+          "n": "646",
+          "source_id": "S4",
+          "locator": "Limits"
+        }
+      ],
+      "evidence": [
+        "STRONG_CONTROL table"
+      ],
+      "source_ids": [
+        "S4"
+      ],
+      "status": "SPECIFIC",
+      "limits": "엔진 하나, 이미 쓴 국면, 정답 없음. 대조가 설명한 6건은 두 번째 이유와 구별되지 않는다. 646곳 중 90곳만 대조가 맞았다. 초고 2 본문에는 아직 반영되지 않음(작업실 §6 '돌아올 때 바꿀 것').",
+      "reader_question": "아무 강한 수나 금지해도 차이가 무너지는 것 아닌가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C9",
+      "role": "failure",
+      "claim": "실패한 시도: 캐슬링 80건 중 1건, 폰 충돌 80건 중 5건(모두 다른 수로 이미 지목됨), '상대의 수를 막으므로 좋다' 이유 응수 77% vs 비이유 65% 약화(+13점, −2–26, 불확정), 조용한 실수 30장면(필요 40)·무작위 금지 3/17 통과(허용 10%) 중단, 응수+후속수 동시 금지 48건 vs 대조 36건 불확정, 수순 결말 문장화 47개 중 8개 오류.",
+      "numbers": [
+        {
+          "value": "1 / 80",
+          "context": "castling as a reason",
+          "source_id": "S1",
+          "locator": "부록 B"
+        },
+        {
+          "value": "5 / 80",
+          "context": "pawn collision as a reason",
+          "source_id": "S1",
+          "locator": "부록 B"
+        },
+        {
+          "value": "77% vs 65%",
+          "context": "weakens when reply is a reason vs not; +13점 [−2, 26]",
+          "source_id": "S1",
+          "locator": "부록 B"
+        },
+        {
+          "value": "30 / 40",
+          "context": "quiet mistake scenes (needed 40); random ban 3/17 pass (allow 10%)",
+          "source_id": "S1",
+          "locator": "부록 B"
+        },
+        {
+          "value": "48 vs 36",
+          "context": "reply + follow-up simultaneous ban vs control",
+          "source_id": "S1",
+          "locator": "부록 B"
+        },
+        {
+          "value": "8 / 47",
+          "context": "line ending turned into sentences, errors",
+          "source_id": "S1",
+          "locator": "부록 B"
+        }
+      ],
+      "evidence": [
+        "부록 B"
+      ],
+      "source_ids": [
+        "S1"
+      ],
+      "status": "failure / INCONCLUSIVE (verbatim from draft)",
+      "limits": "부록 B는 실패 목록이며 대표 결과가 아니다.",
+      "reader_question": "안 된 시도는 무엇인가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C10",
+      "role": "limitation",
+      "claim": "이 검정은 체스의 이유가 아니라 엔진이 매긴 차이의 이유를 다룬다. 사람은 참여하지 않았다. 정답은 작은 끝내기 하나에서만 얻었고, 두 엔진은 같은 계통이다.",
+      "numbers": [],
+      "evidence": [
+        "§8 한계"
+      ],
+      "source_ids": [
+        "S1"
+      ],
+      "status": "limitation (verbatim from §8)",
+      "limits": "사람의 이해·실력 향상은 검정하지 않았다(사용자 결정 2026-12-23: 사람 모집 안 함).",
+      "reader_question": "이 논문이 말할 수 없는 것은 무엇인가?",
+      "verified": true
+    },
+    {
+      "claim_id": "C11",
+      "role": "support",
+      "claim": "임계값 민감도: 기준을 1/3이나 2/3로 옮겨도 끝내기 정밀도는 126/127(99.2%)로 같다. 반면 '모든 깊이'는 버릴 수 없다. 마지막 깊이만 보면 무작위 수 305개 중 이유로 지목되는 것이 3개에서 23개로 늘어난다.",
+      "numbers": [
+        {
+          "value": "124/125, 126/127 (99.2%)",
+          "context": "threshold 1/3 and 2/3, endings precision",
+          "source_id": "S3",
+          "locator": "rows 'a third may stay' / 'two thirds may stay'"
+        },
+        {
+          "value": "3 → 23 of 305",
+          "context": "random moves named when last depth only",
+          "n": "305",
+          "source_id": "S3",
+          "locator": "row 'half at the last depth only'"
+        },
+        {
+          "value": "23 / 305 (7.5%)",
+          "context": "half at the last depth only, random moves named",
+          "source_id": "S3",
+          "locator": "row 'half at the last depth only'"
+        }
+      ],
+      "evidence": [
+        "ABLATION.md"
+      ],
+      "source_ids": [
+        "S1",
+        "S3"
+      ],
+      "status": "ablation (chosen after results known)",
+      "limits": "ABLATION.md 머리말: 결과를 본 뒤 고른 분석이다.",
+      "reader_question": "절반이라는 기준과 '모든 깊이'는 결과를 떠받치는가?",
+      "verified": true
+    }
+  ],
+  "objection_candidates": [
+    "금지 검정은 최선수와 차선수의 점수 차, 곧 1990년의 단독수(singular move)를 다시 잰 것에 불과하다. 그러면 이 논문은 필요 없다.",
+    "금지한 체스는 엔진이 조율된 체스가 아니므로, 남은 차이의 변화가 정보 손실 때문인지 분포 이동 때문인지 알 수 없다 (Hooker et al., 2019).",
+    "그래서 사람에게 도움이 되는가? 사람 학습자 평가가 없다.",
+    "대국에서 지목된 수만큼 강하면서 이유와 무관한 수를 금지해 본 대조가 없었다 (초고 2 §8 [확인]; 이후 S4가 채움).",
+    "실제 대국의 59%는 무작위 수 금지(1.0%)보다 낫다는 것에 지나지 않는다."
+  ],
+  "placeholders": [
+    {
+      "tag": "확인",
+      "where": "§1 그림 1과 표 1 (L27)",
+      "question": "판 그림을 그려 넣고 좌표·표와 대조"
+    },
+    {
+      "tag": "확인",
+      "where": "§2 대조적 설명과 제약 (L46)",
+      "question": "Krarup 4.3절 이후와 Baier·Kaisers 전문을 읽고 이 문장을 확정"
+    },
+    {
+      "tag": "확인",
+      "where": "§2 체스 설명 (L50)",
+      "question": "Choudhury et al. (2026) 원문 확인"
+    },
+    {
+      "tag": "확인",
+      "where": "§2 체스 설명 (L50)",
+      "question": "Bhaskar et al. (2026) 원문 확인"
+    },
+    {
+      "tag": "확인",
+      "where": "§8 빠진 대조 (L171)",
+      "question": "사전 등록하고 마감 전에 실행 (S4가 이 대조를 채움 — 본문 반영 필요)"
+    },
+    {
+      "tag": "확인",
+      "where": "§8 엔진의 폭 (L179)",
+      "question": "계통이 다른 엔진"
+    },
+    {
+      "tag": "확인",
+      "where": "부록 A 재현 (L191)",
+      "question": "심사용 익명 사본"
+    }
+  ],
+  "constraints": {
+    "role_writes_no_prose": true,
+    "no_new_numbers": true,
+    "workspace_terms_forbidden": [
+      "gate",
+      "receipt",
+      "ledger",
+      "HOLD",
+      "PASS",
+      "FAIL",
+      "canonical",
+      "원장",
+      "게이트",
+      "영수증",
+      "판정"
+    ],
+    "allowed_terms": []
+  },
+  "meta": {
+    "created_at": "2026-12-24T20:55:00+09:00",
+    "created_by_role": "evidence_packager",
+    "source_head": "1b846924eda0fb015e5525a2e7da17849032c15e",
+    "conflicts": [
+      "초고 2 §8은 '빠진 대조'를 [확인]으로 두지만, 작업실 §6(2026-12-24 저자)은 S4(STRONG_CONTROL)로 채워졌다고 적는다. 살아 있는 초고 본문은 아직 갱신 전이다.",
+      "초고 2 §5는 차선수 규칙 지목을 '92'로, 초록은 '90개'로 적는다. 90은 지속 이유로서 참인 수(90/92)이고 92는 지목 수다. COUNTS.md와 대조 필요."
+    ]
+  }
+}
