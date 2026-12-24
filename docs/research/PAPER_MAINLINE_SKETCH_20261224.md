@@ -37,6 +37,7 @@ Read in the original here, to the extent given. "First" is claimed nowhere.
 | Work | What it does | What M1 adds or lacks |
 |---|---|---|
 | Krarup et al., JAIR 2021, [arXiv 2103.15575](https://arxiv.org/abs/2103.15575) (sections 1 to 4.2) | "Why A rather than B?" in planning: turn the question into a constraint, solve the restricted problem, show both plans | The idea of restricting and solving again is theirs. There the user names the foil and judges the plan; here the restriction is a test with a threshold, a control and a truth check. It has user studies; M1 has none |
+| Baier and Kaisers, *Towards Explainable MCTS*, AAAI workshop 2021 ([library copy](https://drive.google.com/file/d/1w6GBaN-dr1-Ei3mFeco8SMIY4NYYPn8a/view); searched for its passages on constraints and contrast) | For a game search: "expect response" does the whole search again under a constraint on the opponent's answer and contrasts both results | Closest in setting: a constrained second search explains a move. There the constraint fixes a reply the user expects, and no test says when a difference counts |
 | Choudhury et al. 2026, [TRACE-Chess, arXiv 2611.36459](https://arxiv.org/abs/2611.36459) ([study note](https://app.notion.com/p/42eef561cf92818eac53c944c3b2ddcd); original not reopened) | A language model explains from a selected search tree; claims are checked against the board | A true fact need not be the reason. M1 tests the reason, but writes plain sentences and has no human ratings |
 | *Explaining Chess and Go with Discovered Motifs* 2026, [arXiv 2610.23166](https://arxiv.org/abs/2610.23166) (sections 1 to 5.4) | Motifs that separate positions after the better and the worse move, judged on new positions; 15 titled players compare explanations | Says itself that it does not measure the engine's reasoning. M1 names one move, not a concept |
 | Parfenova 2026, [arXiv 2609.22245](https://arxiv.org/abs/2609.22245) (sections 1 to 8) | Can the move be recovered from a language model's explanation? | About a language model's text, not a search |
@@ -84,7 +85,7 @@ decision of 2026-12-23.
 ## Limits
 
 The search for earlier work was four web queries and the project's own register;
-arXiv's search was unavailable, and the three papers were read as the arXiv text,
+arXiv's search was unavailable, and the papers on arXiv were read as the arXiv text,
 without their figures. Work on "only moves", singular
 extensions and causal testing of search was not searched. That belongs to
 Stage 2 before any word on novelty.
