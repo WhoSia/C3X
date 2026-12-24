@@ -44,6 +44,9 @@ Read in the original here, to the extent given. "First" is claimed nowhere.
 
 ## The attack to answer first
 
+> Measured the same day: the two rules name different moves, and each is right by
+> its own meaning of a reason ([test](PAPER_CHEAPER_RULES_20261224.md)).
+
 Forbidding the opponent's best reply makes the engine take the second best. So
 "the reply explains the gap" may say no more than "the second reply is much
 worse", which any engine prints with two lines (MultiPV 2) and no change to its

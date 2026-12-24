@@ -54,6 +54,15 @@ class LedgerTests(unittest.TestCase):
         late = {**kpk, "prereg": "894de324", "runner": "research/active/rule_state/why_strong.py"}
         self.assertIn("not before", L.history([late])[0][0])
 
+    def test_a_new_report_is_noted_and_a_missing_one_fails(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            for n in ("NEW_20261224.md", "PAPER_X_20261224.md", "A_20261223.md"):
+                (Path(d) / n).write_text("x", encoding="utf-8")
+            self.assertEqual(L.unlisted(Path(d), ["A_20261223.md"]), ["NEW_20261224.md"])
+        self.assertTrue(any("not in B_" in f for f in L.problems(GOOD, {**TEXTS, "B_20261224.md": ""})))
+
     def test_rendered_table_keeps_one_line_per_row(self):
         text = L.render({**GOOD, "rows": [{**ROW, "control": "a | b\nc"}, OTHER]})
         self.assertIn("| a / b c |", text)

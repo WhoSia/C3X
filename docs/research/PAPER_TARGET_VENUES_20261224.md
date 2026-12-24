@@ -44,7 +44,7 @@ first says no, the text goes to the second; never to two at once.
 2. Earlier work: the table of Stage 1.
 3. Method: the gap, the noise, the ban, the rule; rules fixed before searches.
 4. Evidence: four samples; the solved ending; the second engine; silences.
-5. Cheaper rules: name the first reply; two lines ([test](../../research/active/rule_state/two_lines.py)).
+5. Cheaper rules: name the first reply; two lines ([test](PAPER_CHEAPER_RULES_20261224.md)).
 6. What failed: F1 to F8 of the ledger.
 7. Limits: no learner studied, one engine family, a small ending.
 8. How to run it again.

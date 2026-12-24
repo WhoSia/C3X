@@ -19,7 +19,9 @@ in 683 of 1151 cases on four sources, 57 to 68% ([ledger](PAPER_STAGE0_EVIDENCE_
 later moves and pairs of replies adds 106 of 225 silences ([test](FRESH_SILENCES_20261224.md)).
 Stockfish 17.1 confirms 84% of the first-pass reasons and contradicts no preference
 ([second engine](SECOND_ENGINE_20261223.md)); in solved pawn endings 137 of 138
-are right ([truth](KPK_TRUTH_20261223.md)). For 53% of the early reasons it now
+are right, if a reason is a move the line can never do without; about half must also
+be played at once ([two rules](PAPER_CHEAPER_RULES_20261224.md)). The paper mainline is chosen:
+[claims](../../research/paper_mainline/mainline_claims.md), [outlets](PAPER_TARGET_VENUES_20261224.md). For 53% of the early reasons it now
 says what the move does: the material it wins or the blow it prepares ([test](WHY_STRONG_20261224.md)). Finished games are told as their decisive scenes:
 why a move was natural, which tactic refutes it, what is lost, what the better
 move does ([story](GAME_STORY_20261223.md)). Which moves deserve a scene was
@@ -37,18 +39,16 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file and the partner's colour for the bishop pair not shown ([test](PAIR_AND_FILE_20261224.md)) | Bishop pair with few men (exploratory +33, +35 cp), and against bishop and knight |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-24 | What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases only) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | A truth check for STOPS with enough cases; the 47% whose move has no stated purpose |
+| Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | **Paper, Stage 3:** both rules (ban, two lines) in SF17.1; then the reproduction bundle. Later: truth for STOPS |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
-| Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators; `why` at story depth (17–20) with its own noise band |
+| Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | Retire or merge `/review`; `why` by two lines where the modified engine is missing; compare reasons with annotators (GPT prepares a corpus); `why` at story depth (17–20) with its own noise band |
 
 ## Unit log
 
+Older units are in the ledger of the paper.
+
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-23 | [Castling mechanism](CASTLING_MECHANISM_20261223.md) | Search and planning | castling | castling matters as a later option, not as the next move |
-| 2026-12-23 | [Bishop colour, static](BISHOP_COLOUR_SWAP_20261223.md) | Chess concepts | bishop | pawns on the bishop's colour cost a little, apart from blocking |
-| 2026-12-23 | [Bishop colour, search](BISHOP_COLOUR_SEARCH_20261223.md) | Chess concepts | bishop | the same holds at depth 12 |
-| 2026-12-23 | [Castling sentence](CASTLING_CLAIM_20261223.md) | Product | castling | "this comparison depends on castling kingside", when checked |
 | 2026-12-23 | [Reason survey](REASON_COVERAGE_20261223.md) | Product | reasons | "A is better because of this move; without it the gap falls to x" |
 | 2026-12-23 | [Human ideas](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "it aims at Qh2 mate and looks best to depth 7, but overlooks the second rook check R1f6+" |
 | 2026-12-23 | [Traps and replication](HUMAN_IDEAS_20261223.md) | Human transfer | human ideas | "if the opponent takes the bait ...b5, Nxb5 punishes it" |
@@ -63,7 +63,6 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-23 | [Second engine](SECOND_ENGINE_20261223.md) | Search and planning | engines | "because of this move" is not a quirk of one engine |
 | 2026-12-23 | [Prevented reply](PREVENTED_REPLY_20261223.md) | Chess concepts | prevention | "after Nf6 the same d4 costs White 70 cp", or "cannot be played" |
 | 2026-12-23 | [Exact endings](KPK_TRUTH_20261223.md) | Chess concepts | endgames | in king and pawn endings a named reason ("this only draws because of that reply") was right 137 times of 138 |
-| 2026-12-23 | [Later moves](LATER_MOVES_20261223.md) | Product | reasons | none yet; right in pawn endings, inconclusive in middlegames |
 | 2026-12-23 | [Absolute pin microstructure](PIN_MICROSTRUCTURE_20261223.md) | Mechanistic features | pin | pinned pieces may be immobile or retain moves along the ray; static and search contrasts are exploratory |
 | 2026-12-23 | [Relative pin and channel swaps](RELATIVE_PIN_INTERACTION_20261223.md) | Circuits | pin | no verified pin-specific channels; a queen behind a piece is not an absolute king pin |
 | 2026-12-23 | [Doubled pawn interaction](PAWN_PAIR_INTERACTION_20261223.md) | Mechanistic features | pawn structure | no isolated new doubling price; a non-doubling control is positive |
@@ -74,6 +73,8 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | 2026-12-24 | [Why strong](WHY_STRONG_20261224.md) | Chess concepts | purpose of a move | "if nothing is done about Nb6, Nxd5 follows, for example, taking an undefended bishop" |
 | 2026-12-24 | [Purposes in SF17.1](WHY_STRONG_20261224.md) | Chess concepts | engines | the same sentences; a second engine agrees in five of six |
 | 2026-12-24 | [Reasons in stories](STORY_REASONS_20261224.md) | Product | commentary | none yet; half of the quiet errors show only below the depths of `why` |
+| 2026-12-24 | [Claim ledger](PAPER_STAGE0_EVIDENCE_LEDGER_20261224.md) and [choice of the paper](PAPER_MAINLINE_SKETCH_20261224.md) | Search and planning | paper | none; two shares told too well are corrected |
+| 2026-12-24 | [Ban or two lines](PAPER_CHEAPER_RULES_20261224.md) | Search and planning | reasons | "because of ...Nb6" means that it can never be played, not that it comes at once |
 
 ## Closed or parked
 
@@ -103,7 +104,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 - A shift of a few moves is no neutral control: errors come in clusters.
 - An average effect is not a reason in one position.
 - Pin and pawn-pair screens reuse exposed B/C roots with synthetic relocations; prevalence in ordinary games and causal attribution are HOLD.
-- B/C, July and September cohorts are exposed. The TWIC 1665 file has now fed
+- B/C, July and September cohorts are exposed. The TWIC 1665 file has fed
   six studies; new confirmations should come from another source.
 
 ## Holds and user actions

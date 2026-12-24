@@ -35,7 +35,8 @@ a tool error is disclosed with its first result.
 Tool error, disclosed: the first run (4d80f907, 67 rows) compared with the commit
 that added the report file. That rejected S3, S4 and F9, whose sections were
 added to an existing report after their own preregistration. The rule now looks
-for the quote; it is stricter for all other rows.
+for the quote; it is stricter for all other rows. The snapshot was first found by
+date; it is now a list, so that a new report of the same day does not break it.
 
 Limits: a quoted number can still be the wrong number for the sentence, and a
 report can be wrong. This checks transcription, not truth.
@@ -50,7 +51,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LEDGER = ROOT / "research" / "paper_mainline" / "claim_ledger.json"
 REPORT = ROOT / "docs" / "research" / "PAPER_STAGE0_EVIDENCE_LEDGER_20261224.md"
-SNAPSHOT, SIZE, MAX_CORE = "20261224", 47, 5
+SIZE, MAX_CORE = 47, 5
 CLASSES = ("core", "support", "duplicate", "failed", "none")
 FAILURE = re.compile(r"\b(?:HOLD|INCONCLUSIVE|MIXED|PARTIAL|PARTLY|NOT_[A-Z_0-9]+|NO_[A-Z_]+|STORY_LOSES|BELOW_2CP|SINGLE_DEPTH_UNGATED|HOLD_[A-Z_]+)\b")
 NUMBER = re.compile(r"(?<![A-Za-z\d.])\d[\d,]*(?:\.\d+)?")
@@ -65,9 +66,9 @@ def numbers(text):
     return {x.rstrip(",").replace(",", "") for x in NUMBER.findall(text)}
 
 
-def snapshot(folder):
-    names = [p.name for p in folder.glob("*_2026????.md") if not p.name.startswith("PAPER_")]
-    return sorted(n for n in names if n[-11:-3] <= SNAPSHOT)
+def unlisted(folder, snapshot):
+    """Dated reports outside the snapshot: named in the output, no failure."""
+    return sorted(p.name for p in folder.glob("*_20??????.md") if not p.name.startswith("PAPER_") and p.name not in snapshot)
 
 
 def problems(ledger, texts):
@@ -180,9 +181,11 @@ def main(argv=None):
         print(render(ledger), end="")
         return 0
     folder = ROOT / "docs" / "research"
-    texts = {n: (folder / n).read_text(encoding="utf-8") for n in snapshot(folder)}
+    texts = {n: (folder / n).read_text(encoding="utf-8") if (folder / n).is_file() else "" for n in ledger["snapshot"]}
     found, held = history(ledger["rows"])
     found = problems(ledger, texts) + found
+    for x in unlisted(folder, texts):
+        print("LEDGER_NOTE: not in the snapshot:", x)
     if len(texts) != SIZE:
         found.append(f"{len(texts)} reports in the snapshot, {SIZE} expected")
     if not REPORT.is_file() or render(ledger) not in REPORT.read_text(encoding="utf-8"):
