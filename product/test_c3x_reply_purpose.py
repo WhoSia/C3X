@@ -62,6 +62,8 @@ class ReplyPurposeTests(unittest.TestCase):
         # The knight is given up for the fork: 27...Na3+ 28.bxa3 Nc3+.
         got = {"kind": "NEXT", "san": "Nc3+", "uci": "a4c3", "fen": "1rr3k1/6pp/p2p1p1P/3P4/nq2Q1P1/PN1B1P2/P7/1KB4R b - - 0 28", "link": None}
         self.assertEqual(P.words(got, None, None), "뒤따르는 Nc3+까지 있어야 통합니다. Nc3+는 b1 킹과 e4 퀸을 함께 공격합니다")
+        got = {"kind": "THREAT", "san": "Qxf7#", "uci": "f8f7", "fen": "5Q2/3b1pR1/3pk3/p1q1p3/1p2P3/nP3P2/7P/3NK3 w - - 1 38", "link": "SQUARE_COVERED"}
+        self.assertEqual(P.words(got, None, None), "f7을 받쳐 다음에 Qxf7#를 노립니다 (외통)")
         got = {"kind": "THREAT", "san": "h1=R", "uci": "h2h1r", "fen": "6k1/8/8/8/8/8/7p/K7 b - - 0 1", "link": "SAME_PIECE"}
         self.assertEqual(P.words(got, None, None), "다음에 폰의 승격을 노립니다")
 

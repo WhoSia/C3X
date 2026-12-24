@@ -148,7 +148,7 @@ def words(p, at, x):
     end = after(on, t)
     name = lambda b, s: f"{chess.square_name(s)} {F.NAMES[b.piece_type_at(s)]}"
     how = {"SAME_PIECE": None, "LINE_OPENED": f"{name(on, t.from_square)}의 길을 열어",
-           "GUARD_TAKEN": f"{chess.square_name(t.to_square)}의 수비를 없애", "SQUARE_COVERED": f"{chess.square_name(t.to_square)}에 받침을 만들어"}.get(p["link"])
+           "GUARD_TAKEN": f"{chess.square_name(t.to_square)}의 수비를 없애", "SQUARE_COVERED": f"{M.josa(chess.square_name(t.to_square), '을', '를')} 받쳐"}.get(p["link"])
     lead = f"{how} " if how else ""
     san = "폰의 승격" if t.promotion else p["san"]
     if p["kind"] == "THREAT":
