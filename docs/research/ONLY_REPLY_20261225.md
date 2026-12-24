@@ -67,6 +67,16 @@ Exploratory, after the result, with those 655: single replies seen only from dep
 found 33 of 51 times. By rating of the finder: below 2200, 115 of 156; 2200 to 2399, 182 of
 228; from 2400, 219 of 260.
 
+## Against exact truth
+
+Not registered; asked after the result, following Research Telegram RT-20261224-004. Eleven of
+the 687 positions have at most seven men, so the tablebase (Lichess, through MCP-Hub) knows every
+reply. In 9 the named reply is the only one of 10 to 30 that keeps the best result. In one it is
+not: in `4b3/p7/6P1/1P6/7K/3Bk3/8/8 w` g7 wins, but so do b6 and three bishop moves. In one every reply
+loses, so there is no truth to compare. A first check, too small for a rate.
+
+> `8/8/7p/7b/4kp2/7N/5K1P/8 b`: Black wins with 64...Bg4 only. Nine other moves draw, three lose.
+
 ## Limits
 
 - "Only" is a statement about these searches at these depths and about half of the loss,
@@ -76,9 +86,6 @@ found 33 of 51 times. By rating of the finder: below 2200, 115 of 156; 2200 to 2
   there are missing. FOUND says what was played, not why.
 - Rated over-the-board players. For beginners the 81% is surely too high; not measured.
 - Two versions of one engine family, no game history. Nobody but the author has read the texts.
-- Exact endings: 16 of the 1515 positions have at most seven men. The tablebase service that
-  the Research Telegram RT-20261224-004 offers refused three requests (HTTP 429), so
-  this comparison is HOLD.
 
 [Result file](https://drive.google.com/file/d/1SpF8o4PgIlhsHMFNnB6ayT6PLHqT2U7i/view) (Drive, gzip), SHA-256 of the JSON
 687f1fd18eb8c7eb3b2096842069588f21e1a72ccc2fe8362d1efb7e648c680d.
