@@ -22,12 +22,16 @@
 빈 칸은 말하지 않는다. 확인하지 못한 칸을 그럴듯한 말로 채우지 않는다. 다 채울
 필요도 없다. 3과 6은 거의 언제나 있어야 한다.
 
-## 해설의 다섯 꼴
+## 해설의 일곱 꼴
 
 - **걸린다.** "a4로 b5를 치고 싶지만 ...Ng4가 먼저 들어온다." 자연스러운 수 → 상대의 수 → 잃는 것.
 - **한 수 이르다.** "생각은 맞다. 먼저 h3로 g4를 막으면 다음에 a4를 둘 수 있다." 버린 수가
   더 나은 수의 수순에 다시 나오고, 그때는 괜찮을 때만.
 - **보고 두었고, 놓쳤다.** "...Qh2 외통을 보고 두었지만 R1f6+를 놓쳤다." 의도는 가능성으로만 말한다.
+- **엉뚱한 걱정을 했다.** "17.f4로 ...Qg3를 막았지만 그건 아무것도 아니었고, ...Nc5 포크를 허용했다."
+  막은 수가 두어져도 괜찮았음을 확인했을 때만.
+- **자리는 맞는데 기물이 틀렸다.** "h4에 기물이 필요한 건 맞다. 퀸이 아니라 나이트다." 더 나은 수가 같은
+  칸을 쓰거나 같은 일을 다른 기물로 할 때.
 - **미세하다.** "둘 다 괜찮다. 엔진은 이쪽을 조금 더 좋아하는데, 차이는 이것이다." 차이가 잡음
   안이면 이유를 대지 않는다.
 - **멀리서 온다.** "열 수 뒤 끝내기에서 킹이 한 칸 가깝다." 이유가 바로 앞에 없다고 말해야 할 때.
@@ -53,6 +57,8 @@
 | 계획했던 수가 무엇에 걸리는지를 한 수로 말한다. 세계선수권 2024 12국에서 구케시는 17...Bg6 뒤 18.d4 exd4가 19.Bf4에 걸리는 것을 놓쳤다고 했다 | [chess.com 관전기](https://www.chess.com/news/view/fide-world-chess-championship-2024-game-12) | 2, 3 |
 | 패착이 왜 단정해 보였는지부터 말한다. 14국 55.Rf2는 룩을 바꾸어 비기려는 수였고 ...Bd5로 비숍까지 바뀌어 폰 끝내기가 졌다 | [14국 해설](https://stauntonchess.com/ding-rf2-2024.html) | 1, 3, 5 |
 | 몇 깊이에서 처음 최선이 되는지, 유일한 수를 몇 번 이어야 하는지 본다 | [엔진과 직관](https://chessgameanalysis.com/blog/stockfish-18-vs-human-intuition) | 8 |
+| 엔진의 수순 여러 개를 함께 놓고 되풀이되는 상대의 수를 찾는다. "백이 무엇을 두든 ...Ng4와 ...Qxh2+가 온다" | [Move Highlighter](https://chessimprovementlab.substack.com/p/make-sense-of-chess-engine-output) | 3 |
+| 무엇을 막으려 했고 무엇을 허용했는지, 어느 기물이어야 했는지를 자기 대국에 적는다 | [Path to Chess Mastery](https://www.pathtochessmastery.com/2026/09/) | 1, 3, 6 |
 | 상대가 최선에서 벗어나면 계획이 무엇인지 묻는다 | [Noël Studer](https://nextlevelchess.com/how-to-use-engines/) | 8 |
 | 작은 차이는 넘긴다. 개막 직후의 "부정확"은 대개 무시하라고 답한다 | [lichess 토론](https://lichess.org/forum/general-chess-discussion/please-tell-me-why-this-chess-move-is-an-inaccuracy) | 7 |
 

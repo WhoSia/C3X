@@ -8,7 +8,9 @@ without a single refutation, and both often end in "level".
 Pairs: the played mistakes of right_idea.py (British tournaments, loss 50 to 300
 cp), in order of game hash, the first 160. Their positions and losses are known,
 nothing about reasons. product/c3x_better_move.py, SF16 with forbidden moves.
-Development positions of the module (five) are not among them.
+Development positions of the module (five, and the mistakes of the Evergreen
+Game) are not among them. Changed before any run: a reply that takes something
+after the mistake and nothing after the better move counts as stopped.
 
 Per separated pair:
   FIRST  the engine's best reply to the mistake explains the gap (as before);

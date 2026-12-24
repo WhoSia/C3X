@@ -70,9 +70,14 @@ def stopped(board, a, x):
     way = chess.SquareSet(chess.between(x.from_square, x.to_square)) | chess.SquareSet([x.to_square])
     if a.to_square in way:
         return "WAY_CLOSED", [a.to_square]
-    if board.is_capture(x) and not b.is_capture(x):
-        return "TARGET_GONE", [x.to_square]
     return "IMPOSSIBLE", []
+
+
+def missed(board, a, b, x):
+    """x takes something after b, but after a there is nothing left to take."""
+    if after(board, b).is_capture(x) and not after(board, a).is_capture(x):
+        return "TARGET_GONE", [x.to_square]
+    return None
 
 
 def punished(engine, board, a, b_move, x, depth=DEPTH):
@@ -87,7 +92,7 @@ def punished(engine, board, a, b_move, x, depth=DEPTH):
     if not best or None in (best[0][1], own) or len(line) < 2 or best[0][1] - own < ANSWERED:
         return None
     hit, at = line[1], after(b, x)
-    if hit in after(board, b_move, x).legal_moves:
+    if hit in after(board, b_move, x).legal_moves or hit.promotion not in (None, chess.QUEEN):
         return None
     kind = "TAKEN" if hit.to_square == x.to_square else "ANSWERED"
     return kind, [hit.from_square], at.san(hit), best[0][1] - own
@@ -125,7 +130,7 @@ def explain(make, fen, better, worse, report=None, depths=R.DEPTHS, candidates=N
 
 
 def how(make, board, a, b, x):
-    gone = stopped(board, a, x)
+    gone = stopped(board, a, x) or missed(board, a, b, x)
     if gone:
         return {"kind": gone[0], "squares": [chess.square_name(s) for s in gone[1]], "reply": None}
     with make() as (engine, _):
@@ -138,9 +143,9 @@ def particle(san, closed, open_):
     return josa(san, closed, open_)
 
 
-def how_words(board, a, x, h):
+def how_words(board, a, b_move, x, h):
     """What the better move does about x, or None. The subject is the better move."""
-    b = after(board, a)
+    b, worse = after(board, a), after(board, b_move)
     name = lambda s: f"{s} {F.NAMES[b.piece_type_at(chess.parse_square(s))]}"
     mover = chess.square_name(a.to_square)
     to = chess.square_name(x.to_square)
@@ -155,7 +160,9 @@ def how_words(board, a, x, h):
     if kind == "WAY_CLOSED":
         return f"{F.with_(name(mover), '이', '가')} 길을 막습니다"
     if kind == "TARGET_GONE":
-        return "잡을 것이 그 자리에 없습니다"
+        own = a.from_square == x.to_square
+        what = F.NAMES[(board if own else worse).piece_type_at(x.to_square)]
+        return f"{F.with_(what, '이', '가')} 먼저 {to}에서 비켜나 잡히지 않습니다" if own else f"{to}에 잡힐 {F.with_(what, '이', '가')} 없습니다"
     if kind == "CHECK":
         return "체크라 상대가 그 수를 둘 틈이 없습니다"
     if kind == "TAKEN":
@@ -180,6 +187,8 @@ def words(card):
     good, bad = card["san"]
     at = after(board, b)
     does = F.tell(at, x, F.motifs(at, x))
-    text = f"{bad}에는 **{particle(r['san'], '**이', '**가')} 걸립니다." + (f" {does}." if does and does != "외통" else " 외통입니다." if does else "")
-    then = r["how"] and how_words(board, a, x, r["how"])
+    # A quiet reply is a good move for the opponent, not something one runs into.
+    sharp = does or at.is_capture(x) or at.gives_check(x) or r["how"] and r["how"]["kind"] == "TAKEN"
+    text = f"{bad}에는 **{particle(r['san'], '**이', '**가')} " + ("걸립니다." if sharp else "좋은 응수가 됩니다.") + (f" {does}." if does and does != "외통" else " 외통입니다." if does else "")
+    then = r["how"] and how_words(board, a, b, x, r["how"])
     return text + (f" {good}라면 {then}." if then else "")

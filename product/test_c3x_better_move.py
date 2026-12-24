@@ -23,12 +23,22 @@ class BetterMoveTests(unittest.TestCase):
         self.assertEqual(self.stop("4k3/4n3/8/8/8/8/8/R3K3 w - - 0 1", "a1a8", "e7d5")[0], "CHECK")
         self.assertEqual(self.stop("4k3/4r3/8/8/8/8/R7/3K4 w - - 0 1", "a2e2", "e7d7")[0], "PINNED")
 
+    def test_a_target_that_left(self):
+        # Evergreen Game after 15.Ne4: 15...d2 leaves the square where Bxd3 would take.
+        fen = "1r2k2r/pbppnppp/1bn3q1/4P3/Q1B1N3/B1Pp1N2/P4PPP/R3R1K1 b k - 0 15"
+        board = chess.Board(fen)
+        self.assertEqual(B.missed(board, M("d3d2"), M("g6f5"), M("c4d3")), ("TARGET_GONE", [chess.D3]))
+        self.assertIsNone(B.missed(board, M("e8g8"), M("g6f5"), M("c4d3")))
+        text = B.words({"status": "EXPLAINED", "fen": fen, "better": "d3d2", "worse": "g6f5", "san": ["d2", "Qf5"],
+                        "reason": {"uci": "c4d3", "san": "Bxd3", "how": {"kind": "TARGET_GONE", "squares": ["d3"], "reply": None}}})
+        self.assertEqual(text, "Qf5에는 **Bxd3**이 걸립니다. 지키는 기물이 없는 폰을 잡습니다. d2라면 폰이 먼저 d3에서 비켜나 잡히지 않습니다.")
+
     def test_words(self):
         card = {"status": "EXPLAINED", "fen": "8/6kp/2r1p3/p5P1/2B5/P7/5K2/R7 w - - 0 42", "better": "c4d3", "worse": "c4e2", "san": ["Bd3", "Be2"],
                 "reason": {"uci": "g7g6", "san": "Kg6", "how": {"kind": "GUARDED", "squares": ["d3"], "reply": None}}}
-        self.assertEqual(B.words(card), "Be2에는 **Kg6**이 걸립니다. Bd3라면 d3 비숍이 g6을 지켜 킹이 들어올 수 없습니다.")
+        self.assertEqual(B.words(card), "Be2에는 **Kg6**이 좋은 응수가 됩니다. Bd3라면 d3 비숍이 g6을 지켜 킹이 들어올 수 없습니다.")
         card["reason"]["how"] = None
-        self.assertEqual(B.words(card), "Be2에는 **Kg6**이 걸립니다.")
+        self.assertEqual(B.words(card), "Be2에는 **Kg6**이 좋은 응수가 됩니다.")
         self.assertIsNone(B.words({"status": "NO_REPLY_FOUND"}))
 
 
