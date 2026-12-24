@@ -21,12 +21,20 @@ and still binds. Where they differ on Claude's role, this file and the
 
 ## 2. Every session does real work
 
-**Paper mainline first.** When a session can move the mainline paper
-(docs/reference/PAPER_MAINLINE_WORKFLOW.md), that outranks another micro
-experiment on the same topic. State at the top of the session which stage and
-which exit gate the session advances. Stage 4 stays at the honest scope
-reduction unless the user explicitly approves a learner study (user direction,
-2026-12-23: no learner is being recruited).
+**Commentary first (user direction, 2026-12-24).** C3X exists to tell a person
+why Stockfish wants this move and what is wrong with the one they wanted to
+play. [COMMENTARY_GUIDE](docs/reference/COMMENTARY_GUIDE.md) says what such a
+scene must answer and how to work: start from one real position, find what the
+tool cannot yet say, count how often it matters, test it so that it can fail,
+turn it into a sentence. Percentages are checks, never the result; a report
+opens with the new sentence and a real position.
+
+The paper ([workflow](docs/reference/PAPER_MAINLINE_WORKFLOW.md)) is **paused** in
+favour of experiments; return to it when they give it something to say. Leave
+the author's Notion draft alone. No learner study without his approval.
+
+**Commit often.** Push each finished step (rules, runner, result, sentence) as
+its own small verified commit instead of one large one at the end.
 
 "No new commits" is never a reason to stop. Each session (including each
 scheduled run) completes at least one substantive increment, chosen in this
