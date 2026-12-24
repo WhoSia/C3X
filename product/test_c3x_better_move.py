@@ -1,0 +1,36 @@
+import unittest
+
+import chess
+
+import c3x_better_move as B
+
+M = chess.Move.from_uci
+
+
+class BetterMoveTests(unittest.TestCase):
+    def stop(self, fen, a, x):
+        got = B.stopped(chess.Board(fen), M(a), M(x))
+        return got and (got[0], [chess.square_name(s) for s in got[1]])
+
+    def test_a_guarded_square_keeps_the_king_out(self):
+        fen = "8/6kp/2r1p3/p5P1/2B5/P7/5K2/R7 w - - 0 42"
+        self.assertEqual(self.stop(fen, "c4d3", "g7g6"), ("GUARDED", ["d3"]))
+        self.assertIsNone(self.stop(fen, "c4e2", "g7g6"))
+
+    def test_taken_closed_pinned_check(self):
+        self.assertEqual(self.stop("4k3/8/8/3n4/8/8/3R4/4K3 w - - 0 1", "d2d5", "d5e3")[0], "PIECE_TAKEN")
+        self.assertEqual(self.stop("4k3/8/8/r7/8/2N5/8/4K3 w - - 0 1", "c3b5", "a5e5")[0], "WAY_CLOSED")
+        self.assertEqual(self.stop("4k3/4n3/8/8/8/8/8/R3K3 w - - 0 1", "a1a8", "e7d5")[0], "CHECK")
+        self.assertEqual(self.stop("4k3/4r3/8/8/8/8/R7/3K4 w - - 0 1", "a2e2", "e7d7")[0], "PINNED")
+
+    def test_words(self):
+        card = {"status": "EXPLAINED", "fen": "8/6kp/2r1p3/p5P1/2B5/P7/5K2/R7 w - - 0 42", "better": "c4d3", "worse": "c4e2", "san": ["Bd3", "Be2"],
+                "reason": {"uci": "g7g6", "san": "Kg6", "how": {"kind": "GUARDED", "squares": ["d3"], "reply": None}}}
+        self.assertEqual(B.words(card), "Be2에는 **Kg6**이 걸립니다. Bd3라면 d3 비숍이 g6을 지켜 킹이 들어올 수 없습니다.")
+        card["reason"]["how"] = None
+        self.assertEqual(B.words(card), "Be2에는 **Kg6**이 걸립니다.")
+        self.assertIsNone(B.words({"status": "NO_REPLY_FOUND"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

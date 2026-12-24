@@ -44,6 +44,7 @@ def verify(args):
     run("Castling-rights edge-atlas tests", light("research/active/rule_state", "test_castling_*.py"))
     run("Annotated PGN intake tests", light("research/active/dynamics", "test_annotated_pgn_intake.py"))
     run("Right idea at the wrong moment tests", light("research/active/dynamics", "test_right_idea.py"))
+    run("Better move survey tests", light("research/active/dynamics", "test_better_move_survey.py"))
     result = json.loads(run("rule-only CLI process", cli + ["legal", "--fen", FEN], capture=True))
     moves = result.get("legal_moves")
     if not isinstance(moves, list) or len(moves) != 20 or "e2e4" not in {m["uci"] for m in moves}:
