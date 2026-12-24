@@ -1,0 +1,1810 @@
+{
+ "schema": "c3x-claim-ledger-v1",
+ "rows": [
+  {
+   "id": "P1",
+   "class": "core",
+   "claim": "In king and pawn against king, a named reason agrees with the solved game 137 times of 138",
+   "target": "Chess concepts",
+   "report": "KPK_TRUTH_20261223.md",
+   "quotes": [
+    "`why` says that a move is the reason 138 times and is right 137 times: 99.3% [97.7, 100], **TRUSTED**",
+    "It finds 137 of the 148 proposed moves that are reasons, 93% [88, 97], **COMPLETE**"
+   ],
+   "n": "160 comparisons of a move that keeps the best result with one that spoils it",
+   "ci": "99.3% [97.7, 100]",
+   "control": "76 of 138, 55% [47, 63]",
+   "labels": [
+    "TRUSTED",
+    "COMPLETE"
+   ],
+   "prereg": "caaea94d",
+   "runner": "research/active/rule_state/kpk_reasons.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1scceo1QHsb_mUxlMDPjys6PN9TM688X2/view)",
+   "relation": "report cites 932da487, which holds no code of this test; the counts include 11 random moves that were named and right",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "P2",
+   "class": "core",
+   "claim": "Where SF17.1 agrees with SF16 on the move, SF16's reason is also its reason in 51 of 61 comparisons, and SF17.1 prefers the opposite move in none of 153",
+   "target": "Search and planning",
+   "report": "SECOND_ENGINE_20261223.md",
+   "quotes": [
+    "Of 153 comparisons that Stockfish 16 separates, it prefers the same move beyond its own noise in 101 and the opposite one in none; 52 are within its noise",
+    "the same move is a reason for 17.1 in 51 of 61 comparisons, 84% [74, 92]"
+   ],
+   "n": "153 comparisons that Stockfish 16 separates",
+   "ci": "84% [74, 92]",
+   "control": "A random move of the same comparison is one in 0 of 61",
+   "labels": [
+    "TRANSFERS"
+   ],
+   "prereg": "76ec7e9a",
+   "runner": "research/active/rule_state/second_engine.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/12me1wWa8MLrdAJJwq1QOzVWlXHcMW9qf/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "P3",
+   "class": "core",
+   "claim": "In tournament games one checked move explains 50 of 73 comparisons that differ beyond noise",
+   "target": "Search and planning",
+   "report": "AIM_COVERAGE_20261223.md",
+   "quotes": [
+    "| Separated beyond noise | 80 of 150 | 73 of 150 |",
+    "| A checked move explains, corrected rule | 50 (62.5%) | 50 (68%) [58, 79] |"
+   ],
+   "n": "73 of 150",
+   "ci": "50 (68%) [58, 79]",
+   "control": "| Random reply or follow-up explains | 3 of 160 | 0 of 145 |",
+   "labels": [],
+   "prereg": "0680e691",
+   "runner": "research/active/rule_state/aim_coverage.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1j8Hs1JVN7fJa8RCBRoF_7LMevua1TaIi/view)",
+   "relation": "share reported without a verdict rule; the rule C of the first survey was judged by the old average rule",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "P4",
+   "class": "core",
+   "claim": "Later moves and second replies explain 106 of 225 comparisons without an early reason, their random controls 29",
+   "target": "Search and planning",
+   "report": "FRESH_SILENCES_20261224.md",
+   "quotes": [
+    "they explain 106 of the 225 (47%), their controls 29 (13%)",
+    "| A: one later move, up to four tried | 67 | 13 | +24 points [18, 30] | ADDS |",
+    "| C: the reply and the one that replaces it | 65 | 16 | +22 [15, 29] | ADDS |"
+   ],
+   "n": "In 225 comparisons without a reason",
+   "ci": "+24 points [18, 30]",
+   "control": "Equal bans on random moves explain 13 and 16",
+   "labels": [
+    "ADDS"
+   ],
+   "prereg": "18184e36",
+   "runner": "research/active/rule_state/fresh_silences.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1k6d_ayvMDVoLiZqibknhhg2cmpfkpsqK/view)",
+   "relation": "the union has no interval of its own",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "P5",
+   "class": "core",
+   "claim": "For 133 of 252 named moves a checked statement says what the move wins or threatens",
+   "target": "Chess concepts",
+   "report": "WHY_STRONG_20261224.md",
+   "quotes": [
+    "Of 252 comparisons in which one early move is the reason, 133 (53%) now get a checked statement of what that move does",
+    "| WINS | 79, 31% | 11 | +27 points [19, 35] | not asked | ADDS | yes |",
+    "| THREATENS | 73, 29% | 10 of 231 | +25 [17, 33] | 76 of 76 | ADDS | yes |"
+   ],
+   "n": "252 with a reason, 190 silent",
+   "ci": "+27 points [19, 35]",
+   "control": "10 of 231",
+   "labels": [
+    "ADDS"
+   ],
+   "prereg": "894de324",
+   "runner": "research/active/rule_state/why_strong.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1HLU8gbfH1nGnk51UQGnlkcRWVO1RougF/view)",
+   "relation": "the union has no interval of its own; STOPS is not in the 133",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S1",
+   "class": "support",
+   "claim": "By the rule that asks for half the gap at every depth, 50 of 80 online comparisons are explained",
+   "target": "Product",
+   "report": "STORY_END_AUDIT_20261223.md",
+   "quotes": [
+    "| At least one move explains | 56 (70%) | 50 (62.5%) [51, 74] |",
+    "by the rule its text describes it is 50 of 80"
+   ],
+   "n": "80 separated pairs",
+   "ci": "50 (62.5%) [51, 74]",
+   "control": "| Random reply / random follow-up | 3 / 3 | 2 / 1 |",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/16yYBQ3arksYuWZwwd4fkclE7HgEeLIqL/view)",
+   "relation": "recount made after the first result",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S2",
+   "class": "support",
+   "claim": "The four early families explain 331 of 556 separated comparisons; with later moves and second replies 437",
+   "target": "Search and planning",
+   "report": "FRESH_SILENCES_20261224.md",
+   "quotes": [
+    "the four families explain 331 of 556 separated comparisons, 60% (62% and 68% before). With A and C it is 437, 79%"
+   ],
+   "n": "1120 comparisons",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "18184e36",
+   "runner": "research/active/rule_state/fresh_silences.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1k6d_ayvMDVoLiZqibknhhg2cmpfkpsqK/view)",
+   "relation": "no interval, no control for this share",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S3",
+   "class": "support",
+   "claim": "SF17.1 keeps later-move reasons in 30 of 39 cases and two-reply reasons in 31 of 43",
+   "target": "Search and planning",
+   "report": "FRESH_SILENCES_20261224.md",
+   "quotes": [
+    "| A: a later move | 30 of 39, 77% [62, 90] | 2 | +72 points [54, 87] | TRANSFERS |",
+    "| C: two replies | 31 of 43, 72% [56, 86] | 11 | +47 [26, 65] | TRANSFERS |"
+   ],
+   "n": "17.1 prefers the same move in 67, the opposite one in none",
+   "ci": "77% [62, 90]",
+   "control": "5 of 201 clock placebos named",
+   "labels": [
+    "TRANSFERS"
+   ],
+   "prereg": "cbcedff5",
+   "runner": "research/active/rule_state/second_pass_171.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1ha38_1L4AR3Jg_b-dfAyabKONzm9jG8X/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S4",
+   "class": "support",
+   "claim": "SF17.1 keeps a stated gain in 43 of 52 cases and a stated threat in 33 of 40",
+   "target": "Chess concepts",
+   "report": "WHY_STRONG_20261224.md",
+   "quotes": [
+    "| WINS | 43 of 52, 83% [69, 94] | 1 | +81 points [67, 92] | TRANSFERS |",
+    "| THREATENS | 33 of 40, 82% [68, 95] | 1 | +80 [65, 92] | TRANSFERS |"
+   ],
+   "n": "Of the 133 pairs it prefers the same move in 90",
+   "ci": "83% [69, 94]",
+   "control": "2 of 270 clock placebos named",
+   "labels": [
+    "TRANSFERS"
+   ],
+   "prereg": "8a1fbae2",
+   "runner": "research/active/rule_state/why_strong_171.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1HGiWYBDefBk66aI230uBlMz6fusEwrk4/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S5",
+   "class": "support",
+   "claim": "In amateur and national championship games 356 of 800 comparisons lie within noise; an early reason exists for 252 and none for 190",
+   "target": "Chess concepts",
+   "report": "WHY_STRONG_20261224.md",
+   "quotes": [
+    "800 comparisons: 356 within noise, 2 without a score, 252 with a reason, 190 silent"
+   ],
+   "n": "800 comparisons",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "894de324",
+   "runner": "research/active/rule_state/why_strong.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1HLU8gbfH1nGnk51UQGnlkcRWVO1RougF/view)",
+   "relation": "fourth coverage sample, 252 of 442, not stated as a share in the report",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S6",
+   "class": "support",
+   "claim": "The better move has dealt with the explaining reply in 48 of 62 cases",
+   "target": "Chess concepts",
+   "report": "PREVENTED_REPLY_20261223.md",
+   "quotes": [
+    "in 48 of 62 cases, 77% [66, 87]"
+   ],
+   "n": "153 comparisons of the two surveys",
+   "ci": "77% [66, 87]",
+   "control": "59 of 91, 65%",
+   "labels": [
+    "MOSTLY"
+   ],
+   "prereg": "d19be28d",
+   "runner": "research/active/rule_state/prevented_reply.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/12me1wWa8MLrdAJJwq1QOzVWlXHcMW9qf/view)",
+   "relation": "report cites 1775aab6, which holds no code of this test",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S7",
+   "class": "support",
+   "claim": "212 of 266 played mistakes are still mistakes at depth 20",
+   "target": "Human transfer",
+   "report": "MISTAKES_AT_20_20261223.md",
+   "quotes": [
+    "At depth 20, 212 of their 266 played mistakes are still mistakes: 80% [75, 85], **PARTLY**",
+    "fits 38 played moves and 3 unplayed ones of 161, +22 points [15, 29], **HOLDS**"
+   ],
+   "n": "All 266 mistakes, their 206 controls and 200 moves called sound",
+   "ci": "80% [75, 85]",
+   "control": "3 unplayed ones of 161",
+   "labels": [
+    "PARTLY",
+    "HOLDS"
+   ],
+   "prereg": "1e6d6193",
+   "runner": "research/active/dynamics/mistakes_at_20.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1IVoI0uA81wDRWfeGeSXKprdDQR-Jj-nf/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S8",
+   "class": "support",
+   "claim": "A full story fits 26 of 106 played mistakes and 4 equally bad unplayed moves; 27 and 7 of 100 on other masters",
+   "target": "Human transfer",
+   "report": "HUMAN_IDEAS_20261223.md",
+   "quotes": [
+    "fits 26 of 106 mistakes that masters and their opponents played, and 4 of 106 equally bad moves they did not play",
+    "27 against 7 of 100"
+   ],
+   "n": "141 played moves were mistakes",
+   "ci": "+21 [12, 30]",
+   "control": "4 of 106 equally bad moves",
+   "labels": [
+    "HUMAN_STORY",
+    "PARTIAL"
+   ],
+   "prereg": "e6ad575e",
+   "runner": "research/active/dynamics/human_ideas.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/11-vRTd61DPLNLx5pirEUabZpciCgSy_z/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S9",
+   "class": "support",
+   "claim": "The castling sentence was issued for 17 of 18 shifts and never for the wrong wing",
+   "target": "Product",
+   "report": "CASTLING_CLAIM_20261223.md",
+   "quotes": [
+    "issued for 17 of the 18 and never for the wrong wing (0 of 17)"
+   ],
+   "n": "In 96 measurable positions",
+   "ci": "2.5% [-4.9, 11.1]",
+   "control": "96.6% [78.7, 111.0]",
+   "labels": [
+    "REPLICATED",
+    "BLOCK_IS_SPECIFIC"
+   ],
+   "prereg": "18720f25",
+   "runner": "research/active/rule_state/castling_claim_fresh.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1T5ktRN5JL-8ZWdkuWxOdvJJ4qLITwmtm/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S10",
+   "class": "support",
+   "claim": "47 of 832 single-right edges pass the noise gate and none of 416 placebo edges",
+   "target": "Search and planning",
+   "report": "CASTLING_DECISION_LADDER_20261223.md",
+   "quotes": [
+    "47 of 832 single-right edges pass (5.6%), in 13 positions. None of 416 placebo edges pass"
+   ],
+   "n": "26 of 40",
+   "ci": "+5.6 points [2.9, 8.8]",
+   "control": "0 of 416",
+   "labels": [
+    "GATE_VALID",
+    "RIGHTS_DETECTED"
+   ],
+   "prereg": "737bbf48",
+   "runner": "research/active/rule_state/castling_decision_ladder.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1W-HSxPHcpQbF7MSvQ3LNGsL0H2mB03zi/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S11",
+   "class": "support",
+   "claim": "With the castling move never generated 6.5% of the shift remains",
+   "target": "Search and planning",
+   "report": "CASTLING_MECHANISM_20261223.md",
+   "quotes": [
+    "6.5% of the shift remains [-0.1%, 14.9%]"
+   ],
+   "n": "47/47 edges",
+   "ci": "[-0.1%, 14.9%]",
+   "control": "0 of 47 edges change",
+   "labels": [
+    "CASTLING_MOVE_NECESSARY"
+   ],
+   "prereg": "cb82197f",
+   "runner": "research/active/rule_state/castling_mechanism.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/13k8m6En-1aHi_Pgzk8Jf4NysTu2uzqPR/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S12",
+   "class": "support",
+   "claim": "One internal unit changes 17–20% of best moves at depth 14",
+   "target": "Search and planning",
+   "report": "FROZEN_EVAL_FRESH_ROOTS_20261223.md",
+   "quotes": [
+    "one internal unit changes 17–20% of best moves at depth 14"
+   ],
+   "n": "2400 games from one week of TWIC",
+   "ci": "none stated",
+   "control": "+1 19.5%, -1 16.9%",
+   "labels": [
+    "EQUIVALENT"
+   ],
+   "prereg": "9dddaf0f",
+   "runner": "research/active/inspector/freeze_fresh.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1ZZgp6b9mF9FRe_8a_bsaELHdZeItDpdW/view)",
+   "relation": "the noise floor",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S13",
+   "class": "support",
+   "claim": "A one-unit nudge of one child flips 7.3% of best moves; borrowed doses flip about as many as the channel's own",
+   "target": "Circuits",
+   "report": "CHANNEL_FLIP_FLOOR_20261223.md",
+   "quotes": [
+    "| +1 / -1 unit | 0/26, 2/26 | 42/581, 43/581 (7.3%) |",
+    "the dose borrowed from an unrelated root flips about as many"
+   ],
+   "n": "315 R82B roots",
+   "ci": "+10.5 [7.2, 13.9]",
+   "control": "15.1 / 14.8 / 14.9%",
+   "labels": [
+    "ABOVE_FLOOR",
+    "EQUIVALENT",
+    "INCONCLUSIVE",
+    "NOT_ABOVE_FLOOR"
+   ],
+   "prereg": "f4c6165d",
+   "runner": "research/active/inspector/channel_flip_floor.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1-nVSyJdh93rC5QAscg5z_hVla6fprU_s/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S14",
+   "class": "support",
+   "claim": "The rebuilt network equals the native engine on 1061 of 1061 archived traces",
+   "target": "Exact computation",
+   "report": "NATIVE_NNUE_PARITY_AND_FROZEN_SIBLING_EVALS_20261223.md",
+   "quotes": [
+    "| Archived traces exact on all fields | 1061/1061 (B 706, C 355) |"
+   ],
+   "n": "1061/1061",
+   "ci": "none stated",
+   "control": "325 / 1061 / 1061 / 1061 traces",
+   "labels": [
+    "PASS",
+    "SUPPORTED"
+   ],
+   "prereg": "2a7d1647",
+   "runner": "research/active/inspector/test_nnue_archive_native.py",
+   "receipt": "none cited",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S15",
+   "class": "support",
+   "claim": "Doubling costs 27 and 28 cp in two sets of games, a neighbour is worth 17 and 17",
+   "target": "Mechanistic features",
+   "report": "PAWN_NEIGHBOURS_20261224.md",
+   "quotes": [
+    "doubling costs 27 and 28 cp in two sets of games, and a neighbour on the next file is worth 17 and 17"
+   ],
+   "n": "8,815 cases",
+   "ci": "27.0 [24.7, 29.4]",
+   "control": "-3.7 [-5.4, -2.2]",
+   "labels": [
+    "SHOWN"
+   ],
+   "prereg": "bdbaf814",
+   "runner": "research/active/inspector/pawn_neighbours.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/17AWGyv6rf8QEl-y8IoMbN48Zh9qwy6p4/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S16",
+   "class": "support",
+   "claim": "A pawn that comes to attack a knight costs 67.3 and 67.1 cp in the same position",
+   "target": "Mechanistic features",
+   "report": "CONCEPT_UNITS_20261223.md",
+   "quotes": [
+    "| Enemy pawn steps so that it attacks the knight | 67.3 [60.3, 74.5] | 67.1 [59.7, 74.6] | SHOWN | 118, 115 |"
+   ],
+   "n": "12,000 new positions",
+   "ci": "67.3 [60.3, 74.5]",
+   "control": "-8.0 | -8.5",
+   "labels": [
+    "SHOWN"
+   ],
+   "prereg": "63f9d9c0",
+   "runner": "research/active/inspector/concept_units.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1zsxvXRJjPcWjAJqgn4X9tmhag1mqw5kE/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S17",
+   "class": "support",
+   "claim": "The last defender of an attacked piece is worth 11.2 and 10.6 cp; 32 units carry 56% of it",
+   "target": "Circuits",
+   "report": "LOOSE_DEFENDER_20261223.md",
+   "quotes": [
+    "11.2 cp [6.8, 15.2] and 10.6 [5.8, 15.1] in two sets of games, and only if the piece is attacked",
+    "| 32 | 56% | 7% |"
+   ],
+   "n": "12,000 positions",
+   "ci": "[6.8, 15.2]",
+   "control": "-1.8 [-6.7, 3.0], -0.8 [-5.8, 3.9]",
+   "labels": [
+    "NEEDS_ATTACK",
+    "CONCENTRATED"
+   ],
+   "prereg": "10139f46",
+   "runner": "research/active/inspector/loose_units.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1NhqeqWbsI0qKZkFjJSzXXH64HsGUEyAK/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S18",
+   "class": "support",
+   "claim": "15 of 24 textbook concepts have the textbook sign in two sets of games",
+   "target": "Mechanistic features",
+   "report": "CONCEPT_PRICES_20261223.md",
+   "quotes": [
+    "Of 24 textbook concepts tested at once, 15 are priced by SF16's network with the textbook sign in two separate sets of games"
+   ],
+   "n": "5797 and 6984 positions",
+   "ci": "none stated",
+   "control": "interval contains 0 in all ten fits",
+   "labels": [],
+   "prereg": "d9ea47b8",
+   "runner": "research/active/inspector/concept_prices.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1kl3m6eDDtHYF4_FG-1TyiIL0kVGzry9u/view)",
+   "relation": "comparison of positions, not an intervention",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S19",
+   "class": "support",
+   "claim": "A pawn on the bishop's colour costs the bishop about 4.5 cp more than a knight",
+   "target": "Chess concepts",
+   "report": "BISHOP_COLOUR_SWAP_20261223.md",
+   "quotes": [
+    "about 4.5 cp belongs to the bishop"
+   ],
+   "n": "12,658 steps",
+   "ci": "-4.5 [-5.0, -3.9]",
+   "control": "-0.2 [-1.0, 0.5]",
+   "labels": [
+    "COLOUR_COST",
+    "SPECIFIC",
+    "OBSTRUCTION_COSTS"
+   ],
+   "prereg": "6e767e7a",
+   "runner": "research/active/inspector/bishop_colour_swap.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1DgC-gh2AE7C4Vzvx8I1gUzy7dH5ouEL-/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S20",
+   "class": "support",
+   "claim": "The bishop colour price is 7.3 cp with many pieces and 4.6 cp with few at depth 12",
+   "target": "Chess concepts",
+   "report": "BISHOP_COLOUR_SEARCH_20261223.md",
+   "quotes": [
+    "At depth 12 the step costs a bishop 7.3 cp more than a knight with more than 16 pieces on the board, and 4.6 cp more with 16 or fewer"
+   ],
+   "n": "28,695 steps",
+   "ci": "-7.3 [-8.8, -6.0]",
+   "control": "0.7 [-0.5, 1.8] and 1.2 [-1.0, 3.2]",
+   "labels": [
+    "COST",
+    "FADES_WITH_PIECES"
+   ],
+   "prereg": "dd5dbef2",
+   "runner": "research/active/inspector/bishop_colour_search.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1DgC-gh2AE7C4Vzvx8I1gUzy7dH5ouEL-/view)",
+   "relation": "follows S19 from the static network into search",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S21",
+   "class": "support",
+   "claim": "No single castling right passes the depth gate at the start position",
+   "target": "Search and planning",
+   "report": "NATIVE_DRIVER_REPAIR_AND_EDGE_LADDER_20261223.md",
+   "quotes": [
+    "No single-right edge at the start position earns a deeper search at these depths"
+   ],
+   "n": "240 searches each",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [
+    "NO_RESOLVED_EDGE",
+    "HOLD_BAND_UNMEASURED"
+   ],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1_xQg9iQEbot6giraJ8dEw5eymDhUsULl/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S22",
+   "class": "support",
+   "claim": "The positional tail is rebuilt exactly on 1,046 of 1,046 children",
+   "target": "Exact computation",
+   "report": "SF16_INSPECTOR_FC1_RECOVERY_20261209.md",
+   "quotes": [
+    "1,046/1,046 exact on same eligible children"
+   ],
+   "n": "1,046/1,046",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/12swpnpiszOezB0y7Gim7ZXyiazPidCfG/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S23",
+   "class": "support",
+   "claim": "Exact attribution over 472 pairs: 471 have a group whose contribution changes sign with the order",
+   "target": "Exact computation",
+   "report": "EXACT_ATTRIBUTION_AND_EVIDENCE_CLI_20261209.md",
+   "quotes": [
+    "471/472 pairs have at least one sign-crossing group"
+   ],
+   "n": "All 472 eligible archived fixed-head pairs",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1FfyX7v5Dlh5H6QXMaxRPYtqtEo_8XzaY/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "S24",
+   "class": "support",
+   "claim": "A game is told in up to seven scenes with a checked refutation",
+   "target": "Product",
+   "report": "GAME_STORY_20261223.md",
+   "quotes": [
+    "picks up to seven decisive moves and tells each as a scene"
+   ],
+   "n": "none stated",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1zf0DGQjp9zQQizA2u5dWsgCLZj-WJpMI/view)",
+   "relation": "product description; seven is written as a word",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "D1",
+   "class": "duplicate",
+   "claim": "First count: 56 of 80 comparisons explained",
+   "target": "Product",
+   "report": "REASON_COVERAGE_20261223.md",
+   "quotes": [
+    "in 56 of 80 cases, 70% [60, 80]"
+   ],
+   "n": "150 comparisons from 150 new games",
+   "ci": "70% [60, 80]",
+   "control": "| Random reply / random follow-up | 80 / 80 | 3 / 3 (4%) | |",
+   "labels": [
+    "BROAD"
+   ],
+   "prereg": "1d81be29",
+   "runner": "research/active/rule_state/reason_coverage.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/170Or7_zrNw5ef3zLpDOONneHswopXJmx/view)",
+   "relation": "replaced by the stricter rule",
+   "replaces_or_repeats": [
+    "S1"
+   ],
+   "withdrawn_by": "STORY_END_AUDIT_20261223.md"
+  },
+  {
+   "id": "D2",
+   "class": "duplicate",
+   "claim": "A later move explains 12 of 53 comparisons, a random one 5",
+   "target": "Product",
+   "report": "LATER_MOVES_20261223.md",
+   "quotes": [
+    "In 53 middlegame comparisons without a reason, a later move explains 12 (23% [11, 34]), a random move at the same place 5"
+   ],
+   "n": "53 pairs",
+   "ci": "+13 points [0, 26]",
+   "control": "a random move at the same place 5",
+   "labels": [
+    "INCONCLUSIVE"
+   ],
+   "prereg": "91f47c03",
+   "runner": "research/active/rule_state/later_moves.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1zrCVXxpJE6dW2skMYjXP13RRDHnMPCG6/view)",
+   "relation": "decided by the larger sample",
+   "replaces_or_repeats": [
+    "P4"
+   ],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "D3",
+   "class": "duplicate",
+   "claim": "First noise floor: one unit flips 20.8 and 18.8% of best moves",
+   "target": "Search and planning",
+   "report": "FROZEN_EVAL_INTERVENTION_20261223.md",
+   "quotes": [
+    "| +1 / -1 | 20.8 / 18.8% | -0.002 / -0.017 |"
+   ],
+   "n": "576 roots",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "SHA-256 3a72c4e9…ab18, on Drive",
+   "relation": "repeated on fresh roots",
+   "replaces_or_repeats": [
+    "S12"
+   ],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "D4",
+   "class": "duplicate",
+   "claim": "With fixed penalty the odd kernel reaches 1.175697 against 1.317119 for the architecture model",
+   "target": "Mechanistic features",
+   "report": "MATCHED_KERNEL_CONTROLS_20261212.md",
+   "quotes": [
+    "| Both neural odd |1.443860|1.647923|1.175697|1.209115|",
+    "| Architecture linear |1.750394|2.073351|1.317119|1.323599|"
+   ],
+   "n": "472 cases, 247 train,61 internal,164 external",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/12ohRopPuJ5l0Fevd8BSlvEzarb27HKOi/view)",
+   "relation": "replaced by group cross-validation",
+   "replaces_or_repeats": [
+    "F16"
+   ],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F1",
+   "class": "failed",
+   "claim": "Reasons for quiet errors: 30 scenes where 40 were needed, 12 confirmed, and 3 of 17 random bans pass",
+   "target": "Product",
+   "report": "STORY_REASONS_20261224.md",
+   "quotes": [
+    "only 30 errors had no refuting move, 40 were required. 12 of the 30 got a reason that held to depth 20, but so did 3 of 17 random bans"
+   ],
+   "n": "24 games, 75 scenes, 50 errors",
+   "ci": "12, 40% [25, 58]",
+   "control": "3 of 17, 18%",
+   "labels": [
+    "HOLD"
+   ],
+   "prereg": "86bcd61d",
+   "runner": "research/active/dynamics/story_reasons.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1hkBBWxfBuTBJ6sPRp-oMLBxPRO7AaYPP/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F2",
+   "class": "failed",
+   "claim": "Reply and follow-up forbidden together explain 48 of the silences, their control 36",
+   "target": "Search and planning",
+   "report": "FRESH_SILENCES_20261224.md",
+   "quotes": [
+    "| B: reply and follow-up together | 48 | 36 | +5 [-1, 12] | INCONCLUSIVE |"
+   ],
+   "n": "225 silent",
+   "ci": "+5 [-1, 12]",
+   "control": "38 of 449",
+   "labels": [
+    "INCONCLUSIVE"
+   ],
+   "prereg": "18184e36",
+   "runner": "research/active/rule_state/fresh_silences.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1k6d_ayvMDVoLiZqibknhhg2cmpfkpsqK/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F3",
+   "class": "failed",
+   "claim": "That a move stops something holds in 38 cases, but the solved endings gave only 2 to check it",
+   "target": "Chess concepts",
+   "report": "WHY_STRONG_20261224.md",
+   "quotes": [
+    "| STOPS | 38, 15% | 3 of 251 | +14 [8, 20] | 2 of 2, HOLD | ADDS | no |"
+   ],
+   "n": "38, 15%",
+   "ci": "+14 [8, 20]",
+   "control": "3 of 251",
+   "labels": [
+    "HOLD"
+   ],
+   "prereg": "894de324",
+   "runner": "research/active/rule_state/why_strong.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1HLU8gbfH1nGnk51UQGnlkcRWVO1RougF/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F4",
+   "class": "failed",
+   "claim": "Forbidding a whole aim explains 65 of 73, the same ban elsewhere 33",
+   "target": "Search and planning",
+   "report": "AIM_COVERAGE_20261223.md",
+   "quotes": [
+    "65 of 73 separated comparisons are \"explained\". But the same ban on another square or piece explains 33"
+   ],
+   "n": "23 comparisons without a single-move reason",
+   "ci": "+5 points [-3, 14]",
+   "control": "39 of 245 cases (16%)",
+   "labels": [
+    "INCONCLUSIVE"
+   ],
+   "prereg": "0680e691",
+   "runner": "research/active/rule_state/aim_coverage.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1j8Hs1JVN7fJa8RCBRoF_7LMevua1TaIi/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F5",
+   "class": "failed",
+   "claim": "Castling explains 1 of 80 comparisons and pawn breaks add none",
+   "target": "Product",
+   "report": "REASON_COVERAGE_20261223.md",
+   "quotes": [
+    "explains 1 of 80",
+    "| Pawn break | 41 | 5 (6%) | 0 |"
+   ],
+   "n": "in 56 of 80 cases",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/170Or7_zrNw5ef3zLpDOONneHswopXJmx/view)",
+   "relation": "closed as a source; none stands for the 0 in the table",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F6",
+   "class": "failed",
+   "claim": "Prevention does not mark an explaining reply: +13 points against other replies",
+   "target": "Chess concepts",
+   "report": "PREVENTED_REPLY_20261223.md",
+   "quotes": [
+    "The difference, +13 points [-2, 26], is **INCONCLUSIVE**"
+   ],
+   "n": "62 cases",
+   "ci": "+13 points [-2, 26]",
+   "control": "59 of 91, 65%",
+   "labels": [
+    "INCONCLUSIVE"
+   ],
+   "prereg": "d19be28d",
+   "runner": "research/active/rule_state/prevented_reply.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/12me1wWa8MLrdAJJwq1QOzVWlXHcMW9qf/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F7",
+   "class": "failed",
+   "claim": "Stockfish 18 and 19 could not be asked",
+   "target": "Search and planning",
+   "report": "SECOND_ENGINE_20261223.md",
+   "quotes": [
+    "**HOLD:** Stockfish 18 and 19"
+   ],
+   "n": "none stated",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [
+    "HOLD"
+   ],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "not run",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F8",
+   "class": "failed",
+   "claim": "The story shows 14 of 44 criticised moves, a plain list of losses 15, and the control failed",
+   "target": "Human transfer",
+   "report": "ANNOTATOR_MATCH_20261223.md",
+   "quotes": [
+    "shows 14 of 44, the old rule 5, the plain list 15, chance 4.1",
+    "By the registered rule this second result is **HOLD**: the control failed"
+   ],
+   "n": "56 of 73 candidates remain",
+   "ci": "+20 points [10, 33]",
+   "control": "+12 points [1, 23]",
+   "labels": [
+    "HOLD",
+    "NO_BETTER",
+    "STORY_LOSES"
+   ],
+   "prereg": "08c28a3d",
+   "runner": "research/active/dynamics/annotator_match.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1HnTw7Y-NaqGX1b1jwPAXD09waKXlAlvk/view)",
+   "relation": "the second comparison was registered in 08658fef after its notes had arrived, as the report discloses",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F9",
+   "class": "failed",
+   "claim": "A threat alone and a trap alone do not mark human moves on other masters",
+   "target": "Human transfer",
+   "report": "HUMAN_IDEAS_20261223.md",
+   "quotes": [
+    "| New threat | 32 | 24 | +8 [-3, 19] | INCONCLUSIVE |",
+    "| Trap | 11 | 5 | +6 [-1, 13] | INCONCLUSIVE |"
+   ],
+   "n": "125 mistakes, 100 with an equally bad unplayed move",
+   "ci": "+8 [-3, 19]",
+   "control": "3 of 375",
+   "labels": [
+    "INCONCLUSIVE"
+   ],
+   "prereg": "16112a78",
+   "runner": "research/active/dynamics/human_ideas.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1_e9yUNuf7k9BKBBA5fbyntccXaKmYIrb/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F10",
+   "class": "failed",
+   "claim": "Sentences about the end of a line were wrong in 8 of 47 published lines; one named losing move was withdrawn",
+   "target": "Product",
+   "report": "STORY_END_AUDIT_20261223.md",
+   "quotes": [
+    "| Exploratory: the five published games | 8 of 47 |",
+    "26...Qxh3 as the losing move. That is wrong"
+   ],
+   "n": "108 lines",
+   "ci": "1.9% [0, 4.4]",
+   "control": "54 of 54 decided lines are called wrong",
+   "labels": [
+    "RARE"
+   ],
+   "prereg": "20df3be5",
+   "runner": "research/active/dynamics/story_end_audit.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/16yYBQ3arksYuWZwwd4fkclE7HgEeLIqL/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F11",
+   "class": "failed",
+   "claim": "Bishop pair as colour cover and the open file: +0.4 and +15.7 cp, neither shown against the control",
+   "target": "Mechanistic features",
+   "report": "PAIR_AND_FILE_20261224.md",
+   "quotes": [
+    "| Partner on the other colour | +0.4 [-1.6, 2.4] | +3.1 [0.8, 5.4] | +11.7, +11.5 | NOT_SHOWN |",
+    "| Own pawn leaves the rook's file | +15.7 [13.5, 17.9] | +18.2 [15.7, 20.6] | +14.9, +14.4 | NOT_SHOWN |"
+   ],
+   "n": "11,257 and 7,769 games",
+   "ci": "+15.7 [13.5, 17.9]",
+   "control": "+14.9, +14.4",
+   "labels": [
+    "NOT_SHOWN"
+   ],
+   "prereg": "835df898",
+   "runner": "research/active/inspector/pair_and_file.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1WFODRS2V_7s6F7FkF-qIEcM053RE1PPK/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F12",
+   "class": "failed",
+   "claim": "The first screen was held by its own gate; nine concepts are not shown",
+   "target": "Mechanistic features",
+   "report": "CONCEPT_PRICES_20261223.md",
+   "quotes": [
+    "**First run: HOLD.**",
+    "Nine are not shown"
+   ],
+   "n": "24 tests",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [
+    "HOLD"
+   ],
+   "prereg": "d9ea47b8",
+   "runner": "research/active/inspector/concept_prices.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1kl3m6eDDtHYF4_FG-1TyiIL0kVGzry9u/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F13",
+   "class": "failed",
+   "claim": "The king's pawn against the queen shows no price (1.6 and 1.2 cp); the defender's units are partly shared",
+   "target": "Circuits",
+   "report": "CONCEPT_UNITS_20261223.md",
+   "quotes": [
+    "| King's pawn at home, enemy queen on the board | 1.6 [-0.2, 3.3] | 1.2 [-0.6, 3.1] | NOT_SHOWN | 28, 31 |"
+   ],
+   "n": "12,000 new positions",
+   "ci": "1.6 [-0.2, 3.3]",
+   "control": "(chance: up to 9%)",
+   "labels": [
+    "NOT_SHOWN",
+    "MIXED",
+    "PARTLY"
+   ],
+   "prereg": "63f9d9c0",
+   "runner": "research/active/inspector/concept_units.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1zsxvXRJjPcWjAJqgn4X9tmhag1mqw5kE/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F14",
+   "class": "failed",
+   "claim": "A quality loss of -9.5 cp from refreshed evals did not replicate",
+   "target": "Search and planning",
+   "report": "FROZEN_EVAL_INTERVENTION_20261223.md",
+   "quotes": [
+    "-9.5 cp [-18.7, -1.4], 151 changed roots, median 0",
+    "The quality loss below did not replicate on 2400 fresh"
+   ],
+   "n": "576 roots",
+   "ci": "[-18.7, -1.4]",
+   "control": "+0.1 points [-2.8, 3.1]",
+   "labels": [
+    "SUPPORTED",
+    "NOT_CONFIRMED",
+    "INCONCLUSIVE"
+   ],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "SHA-256 3a72c4e9…ab18, on Drive",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": "FROZEN_EVAL_FRESH_ROOTS_20261223.md"
+  },
+  {
+   "id": "F15",
+   "class": "failed",
+   "claim": "Refreshing evals changes quality by +0.06 cp on fresh roots",
+   "target": "Search and planning",
+   "report": "FROZEN_EVAL_FRESH_ROOTS_20261223.md",
+   "quotes": [
+    "| P refresh minus ±1, Stockfish 17.1 | +0.06 [-1.02, 1.08] | BELOW_2CP |"
+   ],
+   "n": "2400 games from one week of TWIC",
+   "ci": "+0.06 [-1.02, 1.08]",
+   "control": "-312 / -317 / -318 cp",
+   "labels": [
+    "BELOW_2CP"
+   ],
+   "prereg": "9dddaf0f",
+   "runner": "research/active/inspector/freeze_fresh.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1ZZgp6b9mF9FRe_8a_bsaELHdZeItDpdW/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F16",
+   "class": "failed",
+   "claim": "Tuned on training families only, the architecture model (1.219906) beats every neural model for reply counts",
+   "target": "Mechanistic features",
+   "report": "GROUP_CV_AND_LAB_EXECUTION_20261213.md",
+   "quotes": [
+    "| Architecture linear |1.298002|1.414074|1.219906|1.203634|",
+    "Earlier fixed-penalty improvement does not survive this train-only tuning comparison"
+   ],
+   "n": "472 eligible pairs",
+   "ci": "none stated",
+   "control": "| Zero |1.409836|1.574534|1.304878|1.250708|",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1Gtp8uBtTekeZ_7N0IfkNx6nwa4Ng-MZI/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F17",
+   "class": "failed",
+   "claim": "Added single channels predict worse than movement alone: 1.339296 against 1.281964",
+   "target": "Mechanistic features",
+   "report": "EXACT_EVIDENCE_AND_SPARSE_SCREEN_20261211.md",
+   "quotes": [
+    "| Movement ridge |1.623837|1.281964|",
+    "| Movement + transform1 |1.619797|1.339296|"
+   ],
+   "n": "247 train,61 internal,164 external",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/10_D0dkE13u7S6N1T3QHJuT4uCv9B768c/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F18",
+   "class": "failed",
+   "claim": "The odd kernel's gain over zero is not separated from none: -.041592",
+   "target": "Mechanistic features",
+   "report": "ANTISYMMETRIC_LOCALITY_PROBES_20261211.md",
+   "quotes": [
+    "External family-equal paired loss difference vs zero -.041592",
+    "[-.217586,.115020]"
+   ],
+   "n": "472 eligible fixed-head cases",
+   "ci": "[-.217586,.115020]",
+   "control": "| zero |1.409836|1.304878|1.250708|",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1crgSCPsUooXnWKbga9smP1KBRT2JogRZ/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F19",
+   "class": "failed",
+   "claim": "No single channel is established as a mobility unit",
+   "target": "Mechanistic features",
+   "report": "CHANNEL_STRUCTURE_AND_LITERATURE_20261210.md",
+   "quotes": [
+    "External single-channel improvement over movement baseline not established; do not label a mobility neuron"
+   ],
+   "n": "472 fixed-head complete pairs",
+   "ci": "none stated",
+   "control": "1.23816",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1Oln7anGonYxM5S9duVyRZteDDCmfP1NR/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F20",
+   "class": "failed",
+   "claim": "A wiring proxy does not account for the recurring residual pairs; no semantic circuit follows",
+   "target": "Circuits",
+   "report": "WIRING_SHAPLEY_TAYLOR_AND_STACKS_20261211.md",
+   "quotes": [
+    "it is not a proof of a semantic or causal circuit"
+   ],
+   "n": "472 cases",
+   "ci": "none stated",
+   "control": "| Parameter-only projected wiring → pure residual |4|3|.1414|",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1qryCMCQfHKidl-4Amr7GtSHiRVNFPTzd/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F21",
+   "class": "failed",
+   "claim": "Raw interaction transfer was not specific evidence of pair structure",
+   "target": "Circuits",
+   "report": "WHOLE_PROGRAM_REVIEW_AND_RESIDUAL_CONTROLS_20261210.md",
+   "quotes": [
+    "Raw interaction transfer alone was not specific evidence of pair structure"
+   ],
+   "n": "472 cases",
+   "ci": "none stated",
+   "control": "Uniform expectation 7*25/105=1.6667 overlap",
+   "labels": [
+    "HOLD"
+   ],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "result SHA b7cd2e0b91f61658ff87e902b1cabbf12908cd2437d46a3dcee8671fd7cd635f",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F22",
+   "class": "failed",
+   "claim": "The absolute pin contrast of -37.5 and -27.4 cp is not an identified price",
+   "target": "Mechanistic features",
+   "report": "PIN_MICROSTRUCTURE_20261223.md",
+   "quotes": [
+    "| All | 136 | -37.5 | 78 | -27.4 |",
+    "Do not claim identified pin price"
+   ],
+   "n": "136 and 78 valid matched triples",
+   "ci": "none stated",
+   "control": "(3508, 2961)",
+   "labels": [],
+   "prereg": "2c1d8cd",
+   "runner": "research/active/inspector/pin_microstructure.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1p551Afo3Rl_EsufTProStixVkHFNd6Y0/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F23",
+   "class": "failed",
+   "claim": "The relative pin has no replicated signed mean: +2.55 and -3.05 cp",
+   "target": "Circuits",
+   "report": "RELATIVE_PIN_INTERACTION_20261223.md",
+   "quotes": [
+    "mean +2.55/-3.05",
+    "**No replicated signed mean.**"
+   ],
+   "n": "corrected 179/103",
+   "ci": "none stated",
+   "control": "+2.06 cp (200 sets)",
+   "labels": [],
+   "prereg": "2b797cb",
+   "runner": "research/active/inspector/relative_pin_interaction.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1p551Afo3Rl_EsufTProStixVkHFNd6Y0/view)",
+   "relation": "first run invalid (second blocker), kept",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F24",
+   "class": "failed",
+   "claim": "The 36 cp of the doubled-pawn pilot are not a pure price of doubling",
+   "target": "Mechanistic features",
+   "report": "PAWN_PAIR_INTERACTION_20261223.md",
+   "quotes": [
+    "36 cp estimate is NOT a pure doubling price"
+   ],
+   "n": "366",
+   "ci": "36.7 [27.8,46.3]",
+   "control": "21.0 [12.4,29.6]",
+   "labels": [],
+   "prereg": "746a613",
+   "runner": "research/active/inspector/pawn_pair_interaction.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1p551Afo3Rl_EsufTProStixVkHFNd6Y0/view)",
+   "relation": "explained by",
+   "replaces_or_repeats": [
+    "S15"
+   ],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F25",
+   "class": "failed",
+   "claim": "The flip counts are withdrawn as evidence: 5/26, 2/26 and 1/22 are not told from a nudge",
+   "target": "Circuits",
+   "report": "CHANNEL_FLIP_FLOOR_20261223.md",
+   "quotes": [
+    "The historical counts (joint 5/26, full 2/26, matched 1/22) cannot be told from a one-unit nudge",
+    "The 2026-12-07 counts are withdrawn"
+   ],
+   "n": "the 15 sealed roots",
+   "ci": "joint p = .16, full .38, matched .50",
+   "control": "0/26, 2/26",
+   "labels": [
+    "NOT_DISTINGUISHABLE"
+   ],
+   "prereg": "f4c6165d",
+   "runner": "research/active/inspector/channel_flip_floor.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1-nVSyJdh93rC5QAscg5z_hVla6fprU_s/view)",
+   "relation": "the withdrawn counts stand in a report outside this snapshot",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F26",
+   "class": "failed",
+   "claim": "Forbidding castling for the first four plies keeps 83.9% of the shift: neither side of the rule",
+   "target": "Search and planning",
+   "report": "CASTLING_MECHANISM_20261223.md",
+   "quotes": [
+    "| Plies 1–4 | 83.9% | [74.0, 92.6] |"
+   ],
+   "n": "47 edges",
+   "ci": "[74.0, 92.6]",
+   "control": "none stated",
+   "labels": [
+    "MIXED"
+   ],
+   "prereg": "cb82197f",
+   "runner": "research/active/rule_state/castling_mechanism.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/13k8m6En-1aHi_Pgzk8Jf4NysTu2uzqPR/view)",
+   "relation": "1–4 is written as a word",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F27",
+   "class": "failed",
+   "claim": "The first bishop search had 506 and 131 positions where 800 were required",
+   "target": "Chess concepts",
+   "report": "BISHOP_COLOUR_SEARCH_20261223.md",
+   "quotes": [
+    "found only 506 and 131 positions, below the 800 required: every verdict HOLD"
+   ],
+   "n": "506 and 131 positions",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [
+    "HOLD"
+   ],
+   "prereg": "c506c59a",
+   "runner": "research/active/inspector/bishop_colour_search.py",
+   "receipt": "[Drive](https://drive.google.com/file/d/1DgC-gh2AE7C4Vzvx8I1gUzy7dH5ouEL-/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "F28",
+   "class": "failed",
+   "claim": "No native score or b4 advantage was measured",
+   "target": "Search and planning",
+   "report": "NATIVE_RULE_STATE_SEARCH_AND_NO_CASTLING_PRIOR_ART_20261213.md",
+   "quotes": [
+    "No native depth-75 reversal or b4 advantage is claimed"
+   ],
+   "n": "none stated",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [
+    "PARTIAL",
+    "MIXED"
+   ],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1UMZdPA9ORCVDTS7DYUa_NQn3E9W01djq/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "N1",
+   "class": "support",
+   "claim": "Counting castling histories over all rights states agrees with 48 direct perft comparisons",
+   "target": "Exact computation",
+   "report": "NATIVE_RULE_STATE_SEARCH_AND_NO_CASTLING_PRIOR_ART_20261213.md",
+   "quotes": [
+    "48 direct perft comparisons (three pre-castling positions times16 worlds) agree with lattice counts"
+   ],
+   "n": "600 supported world/prefix comparisons",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1UMZdPA9ORCVDTS7DYUa_NQn3E9W01djq/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "N2",
+   "class": "support",
+   "claim": "In 468 of 472 pairs at least one of 15 groups changes sign across sampled orders",
+   "target": "Exact computation",
+   "report": "CONTRASTIVE_DECISION_EVIDENCE_20261209.md",
+   "quotes": [
+    "In 468/472 pairs at least one of 15 groups has both positive and negative marginal contribution"
+   ],
+   "n": "576 frozen candidate pairs",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1MN1OxZMDhs32y2Fcf8RuVwYvqBIFjr0F/view)",
+   "relation": "sampled orders; S23 has the exact count",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "N3",
+   "class": "support",
+   "claim": "24.42% of the differences between two reply sets vanish when only counts are compared",
+   "target": "Chess concepts",
+   "report": "ADAPTIVE_REUSE_AND_REPLY_PROFILES_20261213.md",
+   "quotes": [
+    "666 (24.42%) disappear under net-count comparison"
+   ],
+   "n": "2727 symmetric-difference reply occurrences",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1S-HCr4uUU2A0n60ojjauEzMGLTlpgb35/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "N4",
+   "class": "support",
+   "claim": "A king move changes 31.5 active inputs on its own side in the median, other moves 4",
+   "target": "Mechanistic features",
+   "report": "HALFKA_TRANSFORMER_AND_LOCALITY_20261211.md",
+   "quotes": [
+    "|0|371|4/4|110/110|1.249/1.326|",
+    "|1|86|4/31.5|96.5/126.5|.833/2.620|"
+   ],
+   "n": "all499 pairs",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/1g9opeorrqly3ZiJvLUGMICJqiPRONf0S/view)",
+   "relation": "descriptive, by architecture",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "N5",
+   "class": "support",
+   "claim": "Reply sets were replayed for 576 archived cases",
+   "target": "Product",
+   "report": "RULE_STATE_CONTRAST_AND_LAB_REENTRY_20261213.md",
+   "quotes": [
+    "All 576 pinned archived cases replayed through lesson generation"
+   ],
+   "n": "576/576",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "none cited",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  },
+  {
+   "id": "N6",
+   "class": "none",
+   "claim": "No measurement: a report on moving code and archives",
+   "target": "Product",
+   "report": "PRODUCT_FACTORY_MIGRATION_20261209.md",
+   "quotes": [],
+   "n": "none stated",
+   "ci": "none stated",
+   "control": "none stated",
+   "labels": [],
+   "prereg": "none stated",
+   "runner": "",
+   "receipt": "[Drive](https://drive.google.com/file/d/18OOgj7Np471yLox3yju54AVe3kfy6wgl/view)",
+   "relation": "",
+   "replaces_or_repeats": [],
+   "withdrawn_by": ""
+  }
+ ],
+ "waived": {
+  "ADAPTIVE_REUSE_AND_REPLY_PROFILES_20261213.md": {
+   "HOLD": "describes how the software treats missing input, not a result",
+   "HOLD_INPUT": "describes how the software treats missing input, not a result"
+  },
+  "ANTISYMMETRIC_LOCALITY_PROBES_20261211.md": {
+   "PARTIAL": "stands for a partly read paper or note, not for a result"
+  },
+  "CASTLING_DECISION_LADDER_20261223.md": {
+   "HOLD_BAND_UNMEASURED": "14 of 40 positions could not be measured; S10 gives 26 of 40 as its n"
+  },
+  "CHANNEL_STRUCTURE_AND_LITERATURE_20261210.md": {
+   "PARTIAL": "stands for a partly read paper or note, not for a result"
+  },
+  "EXACT_ATTRIBUTION_AND_EVIDENCE_CLI_20261209.md": {
+   "HOLD": "describes how the software treats missing input, not a result"
+  },
+  "EXACT_EVIDENCE_AND_SPARSE_SCREEN_20261211.md": {
+   "HOLD": "describes how the software treats missing input, not a result"
+  },
+  "FROZEN_EVAL_FRESH_ROOTS_20261223.md": {
+   "NOT_CONFIRMED": "quotes the verdict of the earlier report, carried by F14"
+  },
+  "GROUP_CV_AND_LAB_EXECUTION_20261213.md": {
+   "HOLD": "describes how the software treats missing input, not a result"
+  },
+  "HALFKA_TRANSFORMER_AND_LOCALITY_20261211.md": {
+   "HOLD": "input or engine was missing on that day; later acquired or listed in the working state"
+  },
+  "NATIVE_DRIVER_REPAIR_AND_EDGE_LADDER_20261223.md": {
+   "HOLD": "heading about a repaired defect of the driver",
+   "SINGLE_DEPTH_UNGATED": "name of a label the driver prints for ungated picks"
+  },
+  "NATIVE_NNUE_PARITY_AND_FROZEN_SIBLING_EVALS_20261223.md": {
+   "HOLD": "closes an older hold on network bytes; three rows used the classical evaluation"
+  },
+  "NATIVE_RULE_STATE_SEARCH_AND_NO_CASTLING_PRIOR_ART_20261213.md": {
+   "HOLD": "describes how the software treats missing input, not a result"
+  },
+  "SF16_INSPECTOR_FC1_RECOVERY_20261209.md": {
+   "HOLD": "bucket 0 had too few rows; read directly from the network on 2026-12-23"
+  },
+  "WHOLE_PROGRAM_REVIEW_AND_RESIDUAL_CONTROLS_20261210.md": {
+   "PARTIAL": "stands for a partly read paper or note, not for a result"
+  },
+  "WIRING_SHAPLEY_TAYLOR_AND_STACKS_20261211.md": {
+   "HOLD": "input or engine was missing on that day; later acquired or listed in the working state"
+  }
+ },
+ "contradictions": [
+  {
+   "id": "X1",
+   "measure": "Share explained, online games",
+   "a": {
+    "report": "REASON_COVERAGE_20261223.md",
+    "quote": "in 56 of 80 cases, 70% [60, 80]"
+   },
+   "b": {
+    "report": "STORY_END_AUDIT_20261223.md",
+    "quote": "by the rule its text describes it is 50 of 80"
+   },
+   "status": "resolved",
+   "reason": "50 of 80 is valid; the code averaged over depths",
+   "decided_by": {
+    "report": "STORY_END_AUDIT_20261223.md",
+    "quote": "Now every depth must be at most half"
+   }
+  },
+  {
+   "id": "X2",
+   "measure": "Share explained, four samples",
+   "a": {
+    "report": "FRESH_SILENCES_20261224.md",
+    "quote": "60% (62% and 68% before)"
+   },
+   "b": {
+    "report": "WHY_STRONG_20261224.md",
+    "quote": "252 with a reason, 190 silent"
+   },
+   "status": "unresolved",
+   "reason": "the same families give 252 of 442 = 57% in a fourth sample; no report says so. CURRENT_STATE and the diagnosis quoted three samples only. The paper must give all four; whether weaker players cause the difference is not tested"
+  },
+  {
+   "id": "X3",
+   "measure": "Share of comparisons within noise",
+   "a": {
+    "report": "REASON_COVERAGE_20261223.md",
+    "quote": "In 68 of 150 comparisons the difference is within noise"
+   },
+   "b": {
+    "report": "FRESH_SILENCES_20261224.md",
+    "quote": "563 within noise"
+   },
+   "status": "unresolved",
+   "reason": "45%, 44% (356 of 800) and 50% (563 of 1120) in three samples; the working state quoted 45% alone. The selection rules agree, the sources differ; quote the range"
+  },
+  {
+   "id": "X4",
+   "measure": "Later moves",
+   "a": {
+    "report": "LATER_MOVES_20261223.md",
+    "quote": "verdict is **INCONCLUSIVE** and the feature is not offered"
+   },
+   "b": {
+    "report": "FRESH_SILENCES_20261224.md",
+    "quote": "| A: one later move, up to four tried | 67 | 13 | +24 points [18, 30] | ADDS |"
+   },
+   "status": "resolved",
+   "reason": "the larger fresh sample is valid",
+   "decided_by": {
+    "report": "LATER_MOVES_20261223.md",
+    "quote": "Settled a day later on 225 fresh comparisons"
+   }
+  },
+  {
+   "id": "X5",
+   "measure": "Quality loss from refreshed evals",
+   "a": {
+    "report": "FROZEN_EVAL_INTERVENTION_20261223.md",
+    "quote": "-9.5 cp [-18.7, -1.4]"
+   },
+   "b": {
+    "report": "FROZEN_EVAL_FRESH_ROOTS_20261223.md",
+    "quote": "+0.06 cp per root, 95% interval [-1.02, 1.08]"
+   },
+   "status": "resolved",
+   "reason": "fresh roots and a neutral referee are valid",
+   "decided_by": {
+    "report": "FROZEN_EVAL_FRESH_ROOTS_20261223.md",
+    "quote": "The earlier -2.6 cp must not be quoted as a property of refreshing"
+   }
+  },
+  {
+   "id": "X6",
+   "measure": "Bishop colour with few pieces",
+   "a": {
+    "report": "BISHOP_COLOUR_SWAP_20261223.md",
+    "quote": "at most 16 -0.4 [-3.7, 3.2]"
+   },
+   "b": {
+    "report": "BISHOP_COLOUR_SEARCH_20261223.md",
+    "quote": "the static price there is -3.1 cp [-3.9, -2.3]"
+   },
+   "status": "resolved",
+   "reason": "the larger cohort is valid",
+   "decided_by": {
+    "report": "BISHOP_COLOUR_SEARCH_20261223.md",
+    "quote": "is withdrawn. It rested on 1007 steps"
+   }
+  },
+  {
+   "id": "X7",
+   "measure": "Bishop colour, two methods",
+   "a": {
+    "report": "BISHOP_COLOUR_SWAP_20261223.md",
+    "quote": "about 4.5 cp belongs to the bishop"
+   },
+   "b": {
+    "report": "CONCEPT_PRICES_20261223.md",
+    "quote": "| Own pawn on the bishop's colour | -1.0 [-3.3, 1.0] | -1.6 [-3.7, 0.0] |"
+   },
+   "status": "unresolved",
+   "reason": "swap against comparison of positions; the reports call them different questions. Not used in the product or by any core row"
+  },
+  {
+   "id": "X8",
+   "measure": "Undefended piece",
+   "a": {
+    "report": "CONCEPT_PRICES_20261223.md",
+    "quote": "| Attacked and undefended: knight | -106 | -104 |"
+   },
+   "b": {
+    "report": "LOOSE_DEFENDER_20261223.md",
+    "quote": "11.2 cp [6.8, 15.2]"
+   },
+   "status": "resolved",
+   "reason": "the price of the defence is the intervention's; the larger number is a correlation",
+   "decided_by": {
+    "report": "CONCEPT_PRICES_20261223.md",
+    "quote": "Those rows are correlations"
+   }
+  },
+  {
+   "id": "X9",
+   "measure": "Open file",
+   "a": {
+    "report": "CONCEPT_PRICES_20261223.md",
+    "quote": "| Rook on an open file | +15 | +16 |"
+   },
+   "b": {
+    "report": "PAIR_AND_FILE_20261224.md",
+    "quote": "so openness as such is not what is paid for"
+   },
+   "status": "resolved",
+   "reason": "no longer told by the product",
+   "decided_by": {
+    "report": "CONCEPT_PRICES_20261223.md",
+    "quote": "The open file is no longer told"
+   }
+  },
+  {
+   "id": "X10",
+   "measure": "Bishop pair",
+   "a": {
+    "report": "CONCEPT_PRICES_20261223.md",
+    "quote": "| Bishop pair | +21 | +16 |"
+   },
+   "b": {
+    "report": "PAIR_AND_FILE_20261224.md",
+    "quote": "| Partner on the other colour | +0.4 [-1.6, 2.4] | +3.1 [0.8, 5.4] | +11.7, +11.5 | NOT_SHOWN |"
+   },
+   "status": "unresolved",
+   "reason": "colour cover was tested, not two bishops against bishop and knight; the product sentence rests on comparison only"
+  },
+  {
+   "id": "X11",
+   "measure": "Doubled pawn",
+   "a": {
+    "report": "PAWN_PAIR_INTERACTION_20261223.md",
+    "quote": "| Doubled | 366 | 36.7 [27.8,46.3] | 191 | 36.3 [26.3,46.8] |"
+   },
+   "b": {
+    "report": "PAWN_NEIGHBOURS_20261224.md",
+    "quote": "27.0 [24.7, 29.4]"
+   },
+   "status": "resolved",
+   "reason": "27 and 28 cp are valid; the 36 held the neighbour effect too",
+   "decided_by": {
+    "report": "PAWN_NEIGHBOURS_20261224.md",
+    "quote": "so it held both effects at once (27 + 17 here)"
+   }
+  },
+  {
+   "id": "X12",
+   "measure": "New aim or threat in human mistakes",
+   "a": {
+    "report": "HUMAN_IDEAS_20261223.md",
+    "quote": "| New aim | 27 | 14 | +12 [1, 24] | HUMAN_AIM |"
+   },
+   "b": {
+    "report": "HUMAN_IDEAS_20261223.md",
+    "quote": "| New threat | 32 | 24 | +8 [-3, 19] | INCONCLUSIVE |"
+   },
+   "status": "resolved",
+   "reason": "not replicated; told as a fact about the move, not a motive",
+   "decided_by": {
+    "report": "HUMAN_IDEAS_20261223.md",
+    "quote": "A new threat alone, or a trap alone, does not distinguish human moves reliably"
+   }
+  },
+  {
+   "id": "X13",
+   "measure": "Odd kernel against architecture",
+   "a": {
+    "report": "MATCHED_KERNEL_CONTROLS_20261212.md",
+    "quote": "| Both neural odd |1.443860|1.647923|1.175697|1.209115|"
+   },
+   "b": {
+    "report": "GROUP_CV_AND_LAB_EXECUTION_20261213.md",
+    "quote": "| Neural odd |1.306377|1.433132|1.232477|1.215429|"
+   },
+   "status": "resolved",
+   "reason": "the tuned comparison is valid",
+   "decided_by": {
+    "report": "GROUP_CV_AND_LAB_EXECUTION_20261213.md",
+    "quote": "Architecture linear wins both case- and family-weighted MAE in both splits"
+   }
+  },
+  {
+   "id": "X14",
+   "measure": "Losing move of Anderssen–Pitschel",
+   "a": {
+    "report": "HUMAN_IDEAS_20261223.md",
+    "quote": "26...Qxh3 aims at Qh2 mate and looks best down to depth 7"
+   },
+   "b": {
+    "report": "STORY_END_AUDIT_20261223.md",
+    "quote": "the better move loses as well (-441)"
+   },
+   "status": "resolved",
+   "reason": "26...Qxh3 is not the losing move",
+   "decided_by": {
+    "report": "STORY_END_AUDIT_20261223.md",
+    "quote": "26...Qxh3 as the losing move. That is wrong"
+   }
+  },
+  {
+   "id": "X15",
+   "measure": "Mistakes counted at depth 14 and 20",
+   "a": {
+    "report": "HUMAN_IDEAS_20261223.md",
+    "quote": "141 played moves were mistakes"
+   },
+   "b": {
+    "report": "MISTAKES_AT_20_20261223.md",
+    "quote": "212 of their 266 played mistakes are still mistakes"
+   },
+   "status": "resolved",
+   "reason": "at depth 20 one in five is none; the story contrast holds",
+   "decided_by": {
+    "report": "MISTAKES_AT_20_20261223.md",
+    "quote": "Their main result stands"
+   }
+  },
+  {
+   "id": "X16",
+   "measure": "Sign changes across orders",
+   "a": {
+    "report": "CONTRASTIVE_DECISION_EVIDENCE_20261209.md",
+    "quote": "In 468/472 pairs"
+   },
+   "b": {
+    "report": "EXACT_ATTRIBUTION_AND_EVIDENCE_CLI_20261209.md",
+    "quote": "471/472 pairs have at least one sign-crossing group"
+   },
+   "status": "resolved",
+   "reason": "the exact enumeration is valid",
+   "decided_by": {
+    "report": "EXACT_ATTRIBUTION_AND_EVIDENCE_CLI_20261209.md",
+    "quote": "versus 468/472 sampled"
+   }
+  }
+ ]
+}

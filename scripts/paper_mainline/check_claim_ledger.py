@@ -23,13 +23,19 @@ waivers. Rules, each a failure when broken:
   CONFLICTS both sides are quoted; "resolved" needs a quoted deciding passage,
             "unresolved" needs a reason.
   HISTORY   a preregistration commit exists, touches the named runner, and is a
-            proper ancestor of the commit that added the report. With shallow
-            history this is a HOLD (exit 2), never a pass.
+            proper ancestor of the commit in which the row's first quote first
+            stood in the report. With shallow history this is a HOLD (exit 2),
+            never a pass.
   TABLES    the tables in the Stage 0 report equal the ones rendered from the
             ledger (--render prints them).
 Stop: a report whose numbers cannot be quoted is entered as it stands and
 listed; the report is not edited. Rules do not change after the first full run;
 a tool error is disclosed with its first result.
+
+Tool error, disclosed: the first run (4d80f907, 67 rows) compared with the commit
+that added the report file. That rejected S3, S4 and F9, whose sections were
+added to an existing report after their own preregistration. The rule now looks
+for the quote; it is stricter for all other rows.
 
 Limits: a quoted number can still be the wrong number for the sentence, and a
 report can be wrong. This checks transcription, not truth.
@@ -119,6 +125,15 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
 
 
+def first_stated(row):
+    """The oldest commit whose version of the report holds the first quote."""
+    path = f"docs/research/{row['report']}"
+    for commit in reversed(git("log", "--format=%H", "--", path).stdout.split()):
+        if norm(row["quotes"][0]) in norm(git("show", f"{commit}:{path}").stdout):
+            return commit
+    return None
+
+
 def history(rows):
     """(problems, holds) about preregistration commits."""
     if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
@@ -128,13 +143,14 @@ def history(rows):
         if r["prereg"] == NONE:
             continue
         files = git("show", "--name-only", "--format=", r["prereg"])
-        added = git("log", "--diff-filter=A", "--format=%H", "--", f"docs/research/{r['report']}").stdout.split()
         if files.returncode:
             out.append(f"{r['id']}: no commit {r['prereg']}")
         elif r["runner"] not in files.stdout.split():
             out.append(f"{r['id']}: {r['prereg']} does not touch {r['runner']}")
-        elif not added or git("rev-parse", r["prereg"]).stdout.strip() == added[-1] or git("merge-base", "--is-ancestor", r["prereg"], added[-1]).returncode:
-            out.append(f"{r['id']}: {r['prereg']} is not before the report")
+        else:
+            first = first_stated(r)
+            if not first or git("rev-parse", r["prereg"]).stdout.strip() == first or git("merge-base", "--is-ancestor", r["prereg"], first).returncode:
+                out.append(f"{r['id']}: {r['prereg']} is not before the result it registers")
     return out, []
 
 

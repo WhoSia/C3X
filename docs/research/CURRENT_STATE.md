@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-24 KST through the purposes of named moves. This is a handoff,
+Updated 2026-12-24 KST through the paper's claim ledger. This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -13,10 +13,10 @@ that one*, for people who cannot learn from engine lines. Everything else
 serves it: reading the engine exactly, finding what it distinguishes, turning
 that into sentences that are checked before they are said.
 
-Where that stands: on ordinary decisions, 45% of comparisons do not differ
+Where that stands: on ordinary decisions, 45 to 50% of comparisons do not differ
 beyond search noise. When they do, C3X can name one checked move as the reason
-in 50 of 80, 50 of 73 and 331 of 556 cases on three sources; a second pass over
-later moves and pairs of replies brings the last to 437 ([test](FRESH_SILENCES_20261224.md)).
+in 683 of 1151 cases on four sources, 57 to 68% ([ledger](PAPER_STAGE0_EVIDENCE_LEDGER_20261224.md)); a second pass over
+later moves and pairs of replies adds 106 of 225 silences ([test](FRESH_SILENCES_20261224.md)).
 Stockfish 17.1 confirms 84% of the first-pass reasons and contradicts no preference
 ([second engine](SECOND_ENGINE_20261223.md)); in solved pawn endings 137 of 138
 are right ([truth](KPK_TRUTH_20261223.md)). For 53% of the early reasons it now
@@ -37,7 +37,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file and the partner's colour for the bishop pair not shown ([test](PAIR_AND_FILE_20261224.md)) | Bishop pair with few men (exploratory +33, +35 cp), and against bishop and knight |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-24 | What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases only) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-24 | A single early move explains 60–68% of separated pairs in three sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | A truth check for STOPS with enough cases; the 47% whose move has no stated purpose |
+| Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | A truth check for STOPS with enough cases; the 47% whose move has no stated purpose |
 | Human transfer | 2026-12-23 | `ideas` comments classical games: threat, trap, depth of attraction, overlooked reply. Full story for 26–29% of mistakes, replicated; holds at depth 20, where 80% of the mistakes remain. Threat or trap alone is not evidence of intent | Plans over several moves; only after another target has had its turn |
 | Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | Retire or merge `/review`; compare the reasons, not only the scenes, with annotators; `why` at story depth (17–20) with its own noise band |
 

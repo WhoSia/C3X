@@ -36,6 +36,8 @@ def verify(args):
     run("repository placement", [py, "scripts/check_repository.py"])
     run("breadth of the working state", [py, "scripts/check_breadth.py"])
     run("breadth gate tests", light("scripts", "test_check_breadth.py"))
+    run("paper claim ledger tests", light("scripts/paper_mainline", "test_check_claim_ledger.py"))
+    run("paper claims against their reports", [py, "scripts/paper_mainline/check_claim_ledger.py"])
     run("CLI adapter fixture tests", light("product", "test_c3x_cli.py"))
     run("Archived evidence fixture tests", light("product", "test_c3x_evidence*.py"))
     run("Castling-rights edge-atlas tests", light("research/active/rule_state", "test_castling_*.py"))

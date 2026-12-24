@@ -44,6 +44,16 @@ class LedgerTests(unittest.TestCase):
         found, held = L.history([{**ROW, "prereg": "0" * 40}])
         self.assertTrue(held or "no commit" in found[0])
 
+    def test_history_rejects_a_registration_after_its_result(self):
+        """Real history: a later registration of another study cannot stand for this row."""
+        if L.git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+            self.skipTest("shallow history: HOLD")
+        kpk = {**ROW, "report": "KPK_TRUTH_20261223.md", "quotes": ["is right 137 times"], "prereg": "caaea94d", "runner": "research/active/rule_state/kpk_reasons.py"}
+        self.assertEqual(L.history([kpk])[0], [])
+        self.assertIn("does not touch", L.history([{**kpk, "prereg": "932da487"}])[0][0])
+        late = {**kpk, "prereg": "894de324", "runner": "research/active/rule_state/why_strong.py"}
+        self.assertIn("not before", L.history([late])[0][0])
+
     def test_rendered_table_keeps_one_line_per_row(self):
         text = L.render({**GOOD, "rows": [{**ROW, "control": "a | b\nc"}, OTHER]})
         self.assertIn("| a / b c |", text)
