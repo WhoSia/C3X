@@ -150,7 +150,7 @@ def deepen(make, board, r, correct=False):
     out = {**r, "kind": "MISTAKE", "late": r["kind"] != "MISTAKE", "reread": True, "loss_cp": round(loss), "pull_until": pull, "value_cp": own[LATE_DEPTH][0], "best_other_cp": other[LATE_DEPTH][0],
            "seen_from": min(d for d in gap if all(gap[e] <= -loss / 2 for e in gap if e >= d)), "hidden_until": None, "point": None,
            "deep_line": own[LATE_DEPTH][1][:12], "other_line": other[LATE_DEPTH][1][:8], "best_other": other[LATE_DEPTH][1][0],
-           "best_other_san": board.san(chess.Move.from_uci(other[LATE_DEPTH][1][0])), "shallow_line": own[pull or 4][1][:6], "oversight": None}
+           "best_other_san": board.san(chess.Move.from_uci(other[LATE_DEPTH][1][0])), "shallow_line": own[pull or 4][1][:6], "oversight": None, "late_gap": gap}
     for ply, b, m in M.turns(board, out["deep_line"], (1, 3, 5)):
         if out["deep_line"][:ply + 1] == out["shallow_line"][:ply + 1]:
             continue
