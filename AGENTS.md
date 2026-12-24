@@ -291,6 +291,10 @@ background work.
   section per session as above; Drive holds large evidence. Do not add a new
   parallel paper register.
 
+## Scope and upkeep (owner, 2026-12-25)
+
+- Extend an existing experiment or document before adding one. Actively work at most three lines at once; park one with a one-line reason before opening another.
+
 ## Knowledge inbox
 
 Shared by every AI working here (GPT and Claude). Chat memory does not carry over between sessions or providers; these pages do.
