@@ -21,6 +21,13 @@ and still binds. Where they differ on Claude's role, this file and the
 
 ## 2. Every session does real work
 
+**Paper mainline first.** When a session can move the mainline paper
+(docs/reference/PAPER_MAINLINE_WORKFLOW.md), that outranks another micro
+experiment on the same topic. State at the top of the session which stage and
+which exit gate the session advances. Stage 4 stays at the honest scope
+reduction unless the user explicitly approves a learner study (user direction,
+2026-12-23: no learner is being recruited).
+
 "No new commits" is never a reason to stop. Each session (including each
 scheduled run) completes at least one substantive increment, chosen in this
 order:

@@ -269,6 +269,28 @@ Do not use GitHub Actions bots to write commits; CI is read-only verification.
 Keep these rules across chats. Do not invent access, tests, artifacts or
 background work.
 
+## Paper mainline (user direction, 2026-12-24)
+
+- The next high-value work is one paper, not another dated micro-report.
+  Read [docs/reference/PAPER_MAINLINE_WORKFLOW.md](docs/reference/PAPER_MAINLINE_WORKFLOW.md)
+  and advance its stages in order: 0 claim inventory -> 1 mainline and derivative
+  sketches -> 2 venue match -> 3 evidence bundle and re-verification -> 4 human
+  evidence or honest scope reduction -> 5 draft, independent red-team, revision.
+- Every new experimental unit names the mainline claim or stage it serves; a
+  result that serves no claim is recorded in CURRENT_STATE and not started.
+- One mainline paper plus at most three derivative sketches. Do not open a fourth.
+- No paper claim without a report in docs/research, a receipt and a reproduce
+  command. HOLD, INCONCLUSIVE and withdrawn results stay in the paper as failure
+  cases; never delete them.
+- A human learner study is not run without the user's explicit approval (user
+  direction, 2026-12-23: no learner is being recruited). Default is an honest
+  scope reduction with engine-verifiable benchmarks.
+- Submission is the user's act. An agent prepares the manuscript and the
+  submission checklist; it never submits, emails editors or creates accounts.
+- The mainline report and the workflow live in Git; the Notion ledger gets one
+  section per session as above; Drive holds large evidence. Do not add a new
+  parallel paper register.
+
 ## Knowledge inbox
 
 Shared by every AI working here (GPT and Claude). Chat memory does not carry over between sessions or providers; these pages do.
