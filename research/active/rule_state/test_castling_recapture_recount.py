@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import recapture_recount as W
@@ -33,6 +35,21 @@ class RecountTests(unittest.TestCase):
     def test_selection_is_that_of_the_batches(self):
         roots = [{"group": g, "i": i} for i, g in enumerate(["ERROR"] * 5 + ["CLOSE"] * 3 + ["ERROR"])]
         self.assertEqual([r["i"] for r in W.select(iter(roots), 4)], [0, 1, 5, 6])
+
+
+class StoredResultTests(unittest.TestCase):
+    FILES = {"BUNDESLIGA": "recapture_recount_bundesliga_20261225.json", "NATIONAL": "recapture_recount_national_20261225.json"}
+
+    def test_stored_results_reproduce_the_published_counts(self):
+        folder = Path(__file__).resolve().parent
+        for sample, name in self.FILES.items():
+            data = json.loads((folder / name).read_text(encoding="utf-8"))
+            _, n, published = W.SAMPLES[sample]
+            self.assertEqual((data["sample"], len(data["rows"])), (sample, n))
+            got = W.analyze(data["rows"], published)
+            self.assertTrue(got["reproduced"])
+            self.assertEqual(got["old"]["NAMED"], published["NAMED"])
+            self.assertEqual({k: got[k] for k in ("old", "new", "old_share", "new_share", "groups")}, {k: data["summary"][k] for k in ("old", "new", "old_share", "new_share", "groups")})
 
 
 if __name__ == "__main__":
