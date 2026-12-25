@@ -4,6 +4,11 @@
 > recaptures, which are true and say nothing ([count](BETTER_MOVE_20261224.md)). The 59% may
 > not be printed before all four samples are counted without them. The control that
 > was missing, an unrelated move as strong as the reason, is [there](STRONG_CONTROL_20261224.md): 6 of 90 against 34.
+>
+> **Recounted 2026-12-25:** the two largest samples without recaptures give 510 of 998
+> separated comparisons, 51.1% [48.0, 54.2], against 58.4% as counted
+> ([recount](RECAPTURE_RECOUNT_20261225.md)). The 59% of the Stage 0 snapshot is
+> superseded; the online and tournament samples were not recounted.
 
 Claude, base main 930b78d8. Paper mainline Stage 3, and Stage 4 in its reduced
 form. Targets: Search and planning, Chess concepts. What a learner can read:
