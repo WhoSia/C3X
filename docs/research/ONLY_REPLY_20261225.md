@@ -69,13 +69,43 @@ found 33 of 51 times. By rating of the finder: below 2200, 115 of 156; 2200 to 2
 
 ## Against exact truth
 
-Not registered; asked after the result, following Research Telegram RT-20261224-004. Eleven of
-the 687 positions have at most seven men, so the tablebase (Lichess, through MCP-Hub) knows every
-reply. In 9 the named reply is the only one of 10 to 30 that keeps the best result. In one it is
-not: in `4b3/p7/6P1/1P6/7K/3Bk3/8/8 w` g7 wins, but so do b6 and three bishop moves. In one every reply
-loses, so there is no truth to compare. A first check, too small for a rate.
+> `8/6k1/8/5P1P/6PK/8/8/3b4 w`, Nakamura–Hillarp Persson 2005, after 88...Bd1. **White wins
+> with 89.g5 only; the five other moves draw.** He played it. `story` said "only", and the
+> tablebase says the same.
 
-> `8/8/7p/7b/4kp2/7N/5K1P/8 b`: Black wins with 64...Bg4 only. Nine other moves draw, three lose.
+Not registered at first; asked after the result, following Research Telegram RT-20261224-004.
+The first look had 11 positions of at most seven men: 9 agree, 1 not, 1 without contrast.
+Too few for a rate, so the same design was run on the next 8000 games of the same file and
+order, rules pushed in 8a7b570 before any search
+([only_reply_endgame.py](../../research/active/dynamics/only_reply_endgame.py)). Games that
+never reach seven men after ply 12 cannot give such a row and were skipped without search
+(5511); 513 mistakes, 26 new positions. Truth: Lichess tablebase through MCP-Hub, win > draw >
+loss, cursed results as draws.
+
+| Named single reply, at most seven men | First 11 | New 26 | All 37 |
+|---|---|---|---|
+| The only reply that keeps the best result (AGREE) | 9 | 23 | 32 |
+| Best result, but other replies keep it too | 1 | 2 | 3 |
+| Not the best result | 0 | 0 | 0 |
+| Every reply has the same result | 1 | 1 | 2 |
+
+**Answer.** 32 of 35 comparable, 91% [78, 97]. **TRUSTED**, as registered (lower end at
+least .60, at least 20). The named reply never threw away a result. Where it is not alone,
+the others reach the same result by another way: `4b3/p7/6P1/1P6/7K/3Bk3/8/8 w` g7, b6 and three
+bishop moves; `8/3K1pk1/2R5/5P2/8/8/1b6/8 w` Ke8 or Ke7; `2K5/1P6/3b4/7k/3N1p2/7P/8/8 w` Nb5,
+Nf3, Nf5, Kd7, Kd8. `story` stays as it is in such endgames.
+
+Exploratory, after the result: the players found the reply in 25 of the 32 AGREE positions.
+
+Limits of this check: only positions where the depths 14 to 16 already said ONLY; it does not
+measure how often the engine misses a single reply. The tablebase ignores the halfmove clock
+(two positions stood at 59 and 72). In every position the winning replies reach a capture or pawn
+move within 18 plies, inside what the 50-move rule leaves, so no verdict changes. The answers are kept in
+[only_reply_endgame_tablebase_20261225.json](../../research/active/dynamics/only_reply_endgame_tablebase_20261225.json)
+reduced to the fields used (move and result), copied by hand from the tool output; every move list
+was checked against the legal moves of its position. Result
+[only_reply_endgame_20261225.json](../../research/active/dynamics/only_reply_endgame_20261225.json),
+SHA-256 80e0ff0f8430e4e29f39e50f433f2ad0106edf32893cdb6f2297eb1b39e876a2.
 
 ## Limits
 

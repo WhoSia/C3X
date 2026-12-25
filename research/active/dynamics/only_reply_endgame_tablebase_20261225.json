@@ -1,0 +1,2705 @@
+{
+"8/8/7p/7b/4kp2/7N/5K1P/8 b - - 1 64": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 13,
+"moves": [
+{
+"uci": "h5g4",
+"result_for_mover": "win"
+},
+{
+"uci": "f4f3",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5d1",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5f3",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5g6",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5f7",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5e8",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4d4",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4f5",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "e4d3",
+"result_for_mover": "loss"
+},
+{
+"uci": "e4d5",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/1R6/1p5p/5k2/1P6/7r/4K3 w - - 0 41": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 13,
+"moves": [
+{
+"uci": "b6b5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e1f1",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6b7",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6b8",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6f6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6a6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6c6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6d6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6e6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6g6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b6h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1d1",
+"result_for_mover": "loss"
+},
+{
+"uci": "b3b4",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/4K2k/4P3/6pp/8/5R2/7r w - - 0 47": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 21,
+"moves": [
+{
+"uci": "f2f6",
+"result_for_mover": "draw"
+},
+{
+"uci": "f2f1",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2a2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2b2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2c2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2d2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2g2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2h2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2f4",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2f5",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2f7",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2f8",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6d5",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6f5",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6d6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6f6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6d7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6e7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6f7",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/6PK/2k5/3R3P/3b3r/8/8 w - - 3 91": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 17,
+"moves": [
+{
+"uci": "d4d3",
+"result_for_mover": "win"
+},
+{
+"uci": "g6g7",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4a4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4f4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4d7",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4d8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4b4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d4c4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d4e4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d4d5",
+"result_for_mover": "loss"
+},
+{
+"uci": "d4d6",
+"result_for_mover": "loss"
+},
+{
+"uci": "h6g5",
+"result_for_mover": "loss"
+},
+{
+"uci": "h6h5",
+"result_for_mover": "loss"
+},
+{
+"uci": "h6g7",
+"result_for_mover": "loss"
+},
+{
+"uci": "h6h7",
+"result_for_mover": "loss"
+},
+{
+"uci": "h4h5",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/8/8/P3Nk2/2b5/4K3/8 w - - 1 63": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 13,
+"moves": [
+{
+"uci": "e4c3",
+"result_for_mover": "win"
+},
+{
+"uci": "a4a5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4d2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4g3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4c5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4g5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4d6",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4f6",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2d1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2f1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2d3",
+"result_for_mover": "draw"
+}
+]
+},
+"4b3/p7/6P1/1P6/7K/3Bk3/8/8 w - - 1 58": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 14,
+"moves": [
+{
+"uci": "b5b6",
+"result_for_mover": "win"
+},
+{
+"uci": "g6g7",
+"result_for_mover": "win"
+},
+{
+"uci": "d3b1",
+"result_for_mover": "win"
+},
+{
+"uci": "d3c2",
+"result_for_mover": "win"
+},
+{
+"uci": "d3f5",
+"result_for_mover": "win"
+},
+{
+"uci": "d3f1",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "h4g3",
+"result_for_mover": "draw"
+},
+{
+"uci": "h4g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "h4g5",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3e4",
+"result_for_mover": "loss"
+},
+{
+"uci": "h4h3",
+"result_for_mover": "loss"
+},
+{
+"uci": "h4h5",
+"result_for_mover": "loss"
+}
+]
+},
+"4R3/8/8/1r2b3/4k3/8/8/2K5 b - - 19 72": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 17,
+"moves": [
+{
+"uci": "e4d3",
+"result_for_mover": "win"
+},
+{
+"uci": "b5b1",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5b2",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5b3",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5b4",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5a5",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5c5",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5b6",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5b7",
+"result_for_mover": "draw"
+},
+{
+"uci": "b5b8",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4e3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4f3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4d4",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4f4",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4f5",
+"result_for_mover": "draw"
+}
+]
+},
+"8/8/2p5/1P1k4/8/P7/5Kp1/8 w - - 0 57": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 10,
+"moves": [
+{
+"uci": "b5b6",
+"result_for_mover": "win"
+},
+{
+"uci": "b5c6",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f2g2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2g1",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2g3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2e1",
+"result_for_mover": "loss"
+}
+]
+},
+"5k2/2R5/3KB3/8/8/8/8/7r w - - 29 103": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 30,
+"moves": [
+{
+"uci": "c7f7",
+"result_for_mover": "win"
+},
+{
+"uci": "e6a2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6b3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6h3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6f5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6d7",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6f7",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6c8",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6g8",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c1",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c3",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7a7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7b7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7d7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7e7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7g7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7h7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c7c8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d6c5",
+"result_for_mover": "draw"
+},
+{
+"uci": "d6d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "d6e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "d6c6",
+"result_for_mover": "draw"
+},
+{
+"uci": "d6d7",
+"result_for_mover": "draw"
+}
+]
+},
+"8/8/8/2B5/4B3/5Pp1/1r6/4k1K1 b - - 39 75": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 18,
+"moves": [
+{
+"uci": "b2f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e1d2",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2a2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2h2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b5",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b1",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2c2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2d2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2g2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b3",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b4",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b6",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b7",
+"result_for_mover": "loss"
+},
+{
+"uci": "b2b8",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1d1",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3g2",
+"result_for_mover": "loss"
+}
+]
+},
+"3k4/5p2/5P2/4PQ1K/8/8/3q4/8 b - - 4 72": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 24,
+"moves": [
+{
+"uci": "d2h2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2c1",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2d1",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2e1",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2a2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2b2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2g2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2a5",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2d5",
+"result_for_mover": "loss"
+},
+{
+"uci": "d8e8",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2c2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2f2",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2c3",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2d3",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2b4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2d4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2f4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2g5",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2d6",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "d2d7",
+"result_for_mover": "loss"
+},
+{
+"uci": "d8c7",
+"result_for_mover": "loss"
+}
+]
+},
+"8/6k1/8/5P1P/6PK/8/8/3b4 w - - 3 89": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 6,
+"moves": [
+{
+"uci": "g4g5",
+"result_for_mover": "win"
+},
+{
+"uci": "f5f6",
+"result_for_mover": "draw"
+},
+{
+"uci": "h5h6",
+"result_for_mover": "draw"
+},
+{
+"uci": "h4g3",
+"result_for_mover": "draw"
+},
+{
+"uci": "h4h3",
+"result_for_mover": "draw"
+},
+{
+"uci": "h4g5",
+"result_for_mover": "draw"
+}
+]
+},
+"3R4/8/4k3/5p2/5P2/2P1K3/8/2r5 w - - 13 57": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 21,
+"moves": [
+{
+"uci": "e3d2",
+"result_for_mover": "win"
+},
+{
+"uci": "c3c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8d2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8d3",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8d4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8a8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8b8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8c8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8e8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8f8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8g8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d8h8",
+"result_for_mover": "draw"
+},
+{
+"uci": "e3e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e3f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e3f3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e3d3",
+"result_for_mover": "loss"
+},
+{
+"uci": "e3d4",
+"result_for_mover": "loss"
+},
+{
+"uci": "d8d1",
+"result_for_mover": "loss"
+},
+{
+"uci": "d8d5",
+"result_for_mover": "loss"
+},
+{
+"uci": "d8d6",
+"result_for_mover": "loss"
+},
+{
+"uci": "d8d7",
+"result_for_mover": "loss"
+}
+]
+},
+"1r6/8/8/P7/5kp1/1P1K4/8/6R1 w - - 8 59": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 18,
+"moves": [
+{
+"uci": "d3c4",
+"result_for_mover": "win"
+},
+{
+"uci": "g1g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3b4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a5a6",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1a1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1b1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1c1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1d1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1e1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1f1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1h1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1g2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3d2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3c3",
+"result_for_mover": "draw"
+},
+{
+"uci": "d3d4",
+"result_for_mover": "draw"
+},
+{
+"uci": "g1g3",
+"result_for_mover": "loss"
+}
+]
+},
+"R7/7k/P4r2/5K2/8/8/8/8 w - - 44 72": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 5,
+"moves": [
+{
+"uci": "f5f6",
+"result_for_mover": "win"
+},
+{
+"uci": "f5e4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5g5",
+"result_for_mover": "draw"
+}
+]
+},
+"8/8/5k2/8/4P1R1/r5P1/7K/8 b - - 0 60": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 17,
+"moves": [
+{
+"uci": "a3a2",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a1",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3b3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3c3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3d3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3a6",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3a7",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3a8",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3a5",
+"result_for_mover": "loss"
+},
+{
+"uci": "f6f7",
+"result_for_mover": "loss"
+},
+{
+"uci": "f6e5",
+"result_for_mover": "loss"
+},
+{
+"uci": "f6e6",
+"result_for_mover": "loss"
+},
+{
+"uci": "f6e7",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3a4",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3g3",
+"result_for_mover": "loss"
+}
+]
+},
+"5K2/4R1P1/2p5/3k4/3p2q1/8/8/8 w - - 0 78": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 19,
+"moves": [
+{
+"uci": "g7g8q",
+"result_for_mover": "draw"
+},
+{
+"uci": "e7c7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e1",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e4",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e5",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7a7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7b7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7d7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7f7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e7e8",
+"result_for_mover": "loss"
+},
+{
+"uci": "f8f7",
+"result_for_mover": "loss"
+},
+{
+"uci": "f8e8",
+"result_for_mover": "loss"
+},
+{
+"uci": "f8g8",
+"result_for_mover": "loss"
+},
+{
+"uci": "g7g8r",
+"result_for_mover": "loss"
+},
+{
+"uci": "g7g8b",
+"result_for_mover": "loss"
+},
+{
+"uci": "g7g8n",
+"result_for_mover": "loss"
+}
+]
+},
+"8/3K1pk1/2R5/5P2/8/8/1b6/8 w - - 21 73": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 21,
+"moves": [
+{
+"uci": "d7e8",
+"result_for_mover": "win"
+},
+{
+"uci": "d7e7",
+"result_for_mover": "win"
+},
+{
+"uci": "f5f6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6c5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6a6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6b6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6d6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6e6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6g6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6c7",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6c8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d7d6",
+"result_for_mover": "draw"
+},
+{
+"uci": "d7c7",
+"result_for_mover": "draw"
+},
+{
+"uci": "d7c8",
+"result_for_mover": "draw"
+},
+{
+"uci": "d7d8",
+"result_for_mover": "draw"
+},
+{
+"uci": "c6c1",
+"result_for_mover": "loss"
+},
+{
+"uci": "c6c3",
+"result_for_mover": "loss"
+},
+{
+"uci": "c6h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "c6f6",
+"result_for_mover": "loss"
+}
+]
+},
+"1R6/8/8/2r5/k7/p7/3K4/8 b - - 9 74": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 16,
+"moves": [
+{
+"uci": "a3a2",
+"result_for_mover": "win"
+},
+{
+"uci": "c5c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5a5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5b5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5f5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5g5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5h5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5c6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5c7",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a5",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5c8",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c1",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c2",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c3",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/2k5/8/4PNbp/8/5KP1/8 w - - 1 62": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 13,
+"moves": [
+{
+"uci": "f4g6",
+"result_for_mover": "win"
+},
+{
+"uci": "g2g3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e4e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f4e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "f4d3",
+"result_for_mover": "draw"
+},
+{
+"uci": "f4h3",
+"result_for_mover": "draw"
+},
+{
+"uci": "f4d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f4h5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f4e6",
+"result_for_mover": "draw"
+},
+{
+"uci": "f2e1",
+"result_for_mover": "draw"
+},
+{
+"uci": "f2f1",
+"result_for_mover": "draw"
+},
+{
+"uci": "f2g1",
+"result_for_mover": "draw"
+},
+{
+"uci": "f2e3",
+"result_for_mover": "draw"
+}
+]
+},
+"8/7k/3R1K1P/8/8/8/8/2b5 b - - 2 126": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 10,
+"moves": [
+{
+"uci": "h7h6",
+"result_for_mover": "draw"
+},
+{
+"uci": "c1f4",
+"result_for_mover": "loss"
+},
+{
+"uci": "c1e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "c1b2",
+"result_for_mover": "loss"
+},
+{
+"uci": "c1a3",
+"result_for_mover": "loss"
+},
+{
+"uci": "c1h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "h7g8",
+"result_for_mover": "loss"
+},
+{
+"uci": "c1d2",
+"result_for_mover": "loss"
+},
+{
+"uci": "c1g5",
+"result_for_mover": "loss"
+},
+{
+"uci": "h7h8",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/2pk4/8/R7/1KP3P1/7r/8 w - - 1 54": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 19,
+"moves": [
+{
+"uci": "a4a2",
+"result_for_mover": "win"
+},
+{
+"uci": "c3c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a1",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a3",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4b4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4d4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4e4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4f4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4h4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a5",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a6",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a7",
+"result_for_mover": "draw"
+},
+{
+"uci": "a4a8",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3a3",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3b4",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3c4",
+"result_for_mover": "draw"
+}
+]
+},
+"R7/2r5/8/8/1K1pk3/8/8/8 w - - 5 73": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 19,
+"moves": [
+{
+"uci": "a8h8",
+"result_for_mover": "draw"
+},
+{
+"uci": "b4b3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8e8",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8d8",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a2",
+"result_for_mover": "loss"
+},
+{
+"uci": "b4a3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a4",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a6",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8b8",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8f8",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8g8",
+"result_for_mover": "loss"
+},
+{
+"uci": "b4a4",
+"result_for_mover": "loss"
+},
+{
+"uci": "b4a5",
+"result_for_mover": "loss"
+},
+{
+"uci": "b4b5",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a1",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a5",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8a7",
+"result_for_mover": "loss"
+},
+{
+"uci": "a8c8",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/8/2R4P/3r4/6K1/3p4/3k4 w - - 4 76": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 19,
+"moves": [
+{
+"uci": "g3f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "c5a5",
+"result_for_mover": "loss"
+},
+{
+"uci": "h5h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3g2",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5e5",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c3",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5f5",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c6",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c7",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c8",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3h2",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3h3",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5b5",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5g5",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5d5",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c4",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c2",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c1",
+"result_for_mover": "loss"
+}
+]
+},
+"R7/8/8/P5p1/4P1k1/r7/4K3/8 w - - 7 47": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 16,
+"moves": [
+{
+"uci": "a5a6",
+"result_for_mover": "win"
+},
+{
+"uci": "e4e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8a6",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8a7",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8b8",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8c8",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8d8",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8e8",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8f8",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8g8",
+"result_for_mover": "draw"
+},
+{
+"uci": "a8h8",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2d1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2f1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2d2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2f2",
+"result_for_mover": "draw"
+}
+]
+},
+"8/8/8/8/1r3k2/4pp2/5P2/4R1K1 w - - 0 66": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 11,
+"moves": [
+{
+"uci": "e1e3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e1a1",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1b1",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1c1",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1d1",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1f1",
+"result_for_mover": "loss"
+},
+{
+"uci": "e1e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "g1f1",
+"result_for_mover": "loss"
+},
+{
+"uci": "g1h1",
+"result_for_mover": "loss"
+},
+{
+"uci": "g1h2",
+"result_for_mover": "loss"
+},
+{
+"uci": "f2e3",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/1r2BK2/7k/6p1/6R1/8/8 w - - 0 71": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 15,
+"moves": [
+{
+"uci": "g3g1",
+"result_for_mover": "win"
+},
+{
+"uci": "g3g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g2",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3a3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3b3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3c3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3d3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3e3",
+"result_for_mover": "draw"
+},
+{
+"uci": "f6e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f6f5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f6e7",
+"result_for_mover": "draw"
+},
+{
+"uci": "f6f7",
+"result_for_mover": "draw"
+},
+{
+"uci": "f6g7",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3h3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3f3",
+"result_for_mover": "loss"
+}
+]
+},
+"8/6k1/8/6K1/r6p/8/4R1PP/8 w - - 18 54": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 17,
+"moves": [
+{
+"uci": "h2h3",
+"result_for_mover": "win"
+},
+{
+"uci": "g2g3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g2g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2b2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2d2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e6",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e7",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2e8",
+"result_for_mover": "draw"
+},
+{
+"uci": "g5f5",
+"result_for_mover": "draw"
+},
+{
+"uci": "g5h5",
+"result_for_mover": "draw"
+},
+{
+"uci": "e2a2",
+"result_for_mover": "loss"
+},
+{
+"uci": "e2e4",
+"result_for_mover": "loss"
+}
+]
+},
+"8/4r3/6P1/8/4R3/3pkP2/8/5K2 b - - 8 62": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 3,
+"moves": [
+{
+"uci": "e7e4",
+"result_for_mover": "win"
+},
+{
+"uci": "e3d2",
+"result_for_mover": "loss"
+},
+{
+"uci": "e3f3",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/3p3R/3Ppk2/8/6r1/4K3/8 b - - 6 64": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 19,
+"moves": [
+{
+"uci": "g3g6",
+"result_for_mover": "win"
+},
+{
+"uci": "e5e4",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g1",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g2",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3a3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3b3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3c3",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g5",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g7",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g8",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5e4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5f4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f5g5",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3d3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g3h3",
+"result_for_mover": "loss"
+}
+]
+},
+"1K6/5Q2/3p4/2kP3P/6q1/8/8/8 b - - 20 62": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 28,
+"moves": [
+{
+"uci": "g4h3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4b4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4h4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4d4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g5",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4d1",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g1",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4e2",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g2",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g3",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4a4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4c4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4e4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4f4",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4f5",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4e6",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g6",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4d7",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g7",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4c8",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g8",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5b4",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5c4",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5d4",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5b5",
+"result_for_mover": "loss"
+},
+{
+"uci": "c5b6",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4h5",
+"result_for_mover": "loss"
+}
+]
+},
+"2K5/1P6/3b4/7k/3N1p2/7P/8/8 w - - 59 92": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 15,
+"moves": [
+{
+"uci": "d4b5",
+"result_for_mover": "win"
+},
+{
+"uci": "d4f3",
+"result_for_mover": "win"
+},
+{
+"uci": "d4f5",
+"result_for_mover": "win"
+},
+{
+"uci": "c8d7",
+"result_for_mover": "win"
+},
+{
+"uci": "c8d8",
+"result_for_mover": "win"
+},
+{
+"uci": "b7b8q",
+"result_for_mover": "draw"
+},
+{
+"uci": "b7b8r",
+"result_for_mover": "draw"
+},
+{
+"uci": "b7b8b",
+"result_for_mover": "draw"
+},
+{
+"uci": "b7b8n",
+"result_for_mover": "draw"
+},
+{
+"uci": "h3h4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4b3",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4c6",
+"result_for_mover": "draw"
+},
+{
+"uci": "d4e6",
+"result_for_mover": "draw"
+}
+]
+},
+"8/8/8/8/3r4/5BK1/7R/4k3 w - - 72 112": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 27,
+"moves": [
+{
+"uci": "h2e2",
+"result_for_mover": "win"
+},
+{
+"uci": "f3d1",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3h1",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3g2",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3e4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3g4",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3d5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3h5",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3c6",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3b7",
+"result_for_mover": "draw"
+},
+{
+"uci": "f3a8",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h1",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2a2",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2b2",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2d2",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2f2",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2g2",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h3",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h4",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h5",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h6",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h7",
+"result_for_mover": "draw"
+},
+{
+"uci": "h2h8",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3g2",
+"result_for_mover": "draw"
+},
+{
+"uci": "g3h3",
+"result_for_mover": "draw"
+}
+]
+},
+"1R6/6k1/6pp/8/6PK/r7/8/8 b - - 2 58": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 19,
+"moves": [
+{
+"uci": "g6g5",
+"result_for_mover": "win"
+},
+{
+"uci": "h6h5",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a1",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a2",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3c3",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3d3",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3e3",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3f3",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a4",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a5",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a6",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3a7",
+"result_for_mover": "draw"
+},
+{
+"uci": "g7f6",
+"result_for_mover": "draw"
+},
+{
+"uci": "g7f7",
+"result_for_mover": "draw"
+},
+{
+"uci": "g7h7",
+"result_for_mover": "draw"
+},
+{
+"uci": "a3b3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3g3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3h3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a3a8",
+"result_for_mover": "loss"
+}
+]
+},
+"8/3k4/8/7P/5KP1/8/R1p5/2r5 w - - 0 48": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 18,
+"moves": [
+{
+"uci": "f4g5",
+"result_for_mover": "win"
+},
+{
+"uci": "a2a7",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2b2",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2a3",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2a4",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2a5",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2a6",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2a8",
+"result_for_mover": "loss"
+},
+{
+"uci": "f4e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f4f3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f4g3",
+"result_for_mover": "loss"
+},
+{
+"uci": "f4e4",
+"result_for_mover": "loss"
+},
+{
+"uci": "f4e5",
+"result_for_mover": "loss"
+},
+{
+"uci": "f4f5",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2a1",
+"result_for_mover": "loss"
+},
+{
+"uci": "g4g5",
+"result_for_mover": "loss"
+},
+{
+"uci": "h5h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "a2c2",
+"result_for_mover": "loss"
+}
+]
+},
+"8/8/8/p4N1p/P7/5Kpk/8/8 b - - 1 72": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 3,
+"moves": [
+{
+"uci": "g3g2",
+"result_for_mover": "win"
+},
+{
+"uci": "h5h4",
+"result_for_mover": "draw"
+},
+{
+"uci": "h3h2",
+"result_for_mover": "loss"
+}
+]
+},
+"8/1k6/4Q3/1p1P4/5q2/1KP5/8/8 w - - 4 61": {
+"status": "ok",
+"source": "tablebase",
+"legal_moves": 27,
+"moves": [
+{
+"uci": "e6c6",
+"result_for_mover": "win"
+},
+{
+"uci": "c3c4",
+"result_for_mover": "draw"
+},
+{
+"uci": "d5d6",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6e1",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6e2",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6h3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6g6",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6d7",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6e7",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6e8",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6g8",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3a2",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3b2",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3c2",
+"result_for_mover": "draw"
+},
+{
+"uci": "b3a3",
+"result_for_mover": "draw"
+},
+{
+"uci": "e6e3",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6e4",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6g4",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6e5",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6f5",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6a6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6b6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6d6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6f6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6h6",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6f7",
+"result_for_mover": "loss"
+},
+{
+"uci": "e6c8",
+"result_for_mover": "loss"
+}
+]
+}
+}
