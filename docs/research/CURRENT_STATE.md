@@ -13,11 +13,11 @@ that one*, for people who cannot learn from engine lines. Everything else
 serves it: reading the engine exactly, finding what it distinguishes, turning
 that into sentences that are checked before they are said.
 
-**Corrected 2026-12-24:** 6 to 16% of the reasons counted below are recaptures, true but empty ([count](BETTER_MOVE_20261224.md)); shares are to be recounted.
+**Recounted 2026-12-25:** without recaptures one checked move explains 510 of 998 separated comparisons in the two largest samples, 51% ([recount](RECAPTURE_RECOUNT_20261225.md)); the 57 to 68% counted recaptures ([count](BETTER_MOVE_20261224.md)).
 
 Where that stands: on ordinary decisions, 45 to 50% of comparisons do not differ
 beyond search noise. When they do, C3X can name one checked move as the reason
-in 683 of 1151 cases on four sources, 57 to 68% ([ledger](PAPER_STAGE0_EVIDENCE_LEDGER_20261224.md)); a second pass over
+in 510 of 998 cases in the two largest samples once recaptures no longer count, 51% [48, 54] ([recount](RECAPTURE_RECOUNT_20261225.md)); a second pass over
 later moves and pairs of replies adds 106 of 225 silences ([test](FRESH_SILENCES_20261224.md)).
 Stockfish 17.1 confirms 84% of the first-pass reasons and contradicts no preference
 ([second engine](SECOND_ENGINE_20261223.md)); in solved pawn endings 137 of 138
@@ -42,7 +42,7 @@ learner is being recruited (user, 2026-12-23): human games are the human side.
 | Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file and the partner's colour for the bishop pair not shown ([test](PAIR_AND_FILE_20261224.md)) | Bishop pair with few men (exploratory +33, +35 cp), and against bishop and knight |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-24 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases only) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | The 42 of 113 refutations still without a word. Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-24 | A single early move explains 57–68% of separated pairs in four sources, 84% of these reasons hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, and 77% and 72% of these hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | Recount the four samples without recaptures. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
+| Search and planning | 2026-12-25 | A single early move explains 51% of separated pairs in the two largest samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims, and reply plus follow-up, do not beat their controls | The two smaller samples are not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
 | Human transfer | 2026-12-25 | After 45% of mistakes one single reply punishes; opponents found it 81% of the time, no worse if it is quiet, 74% if the engine needs more than depth 6 ([test](ONLY_REPLY_20261225.md)). `ideas`: full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; plans over several moves later |
 | Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason, mostly positional; retire `/review` |
 
@@ -73,6 +73,7 @@ Older units are in the ledger of the paper.
 | 2026-12-24 | [Refutation words](REFUTATION_WORDS_20261224.md) | Chess concepts | purpose of a move | "33.Rxb7 runs into ...Qf2, which threatens ...Qg2+, a fork of king and rook" |
 | 2026-12-24 | [Reply words](REFUTATION_WORDS_20261224.md#the-same-words-for-small-mistakes) | Product | purpose of a move | "Nf3 runs into ...e4, which threatens ...exf3; after Qd3 the queen guards e4 and takes there" |
 | 2026-12-25 | [Only reply](ONLY_REPLY_20261225.md) | Human transfer | difficulty | "after 13...Qd5 White must answer 14.Rh4 at once; any other move gives half of the gain away" |
+| 2026-12-25 | [Recapture recount](RECAPTURE_RECOUNT_20261225.md) | Search and planning | reasons | a move that only takes back is no reason; 51% have one, was 58% |
 
 ## Closed or parked
 
