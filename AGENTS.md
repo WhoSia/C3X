@@ -299,6 +299,15 @@ background work.
 - Stop the loop after max_rounds (default 3) or when the same issue signature returns in round 2. On a stop, set the verdict to NEEDS_EXPERIMENT and list the experiment in GAP_LIST; do not open another revision round.
 - A post-hoc diagnosis stays exploratory. It adds no product sentence and no learner claim. Submission, mail and release stay owner actions.
 
+## Paper-research dual track (user direction, 2026-12-27)
+
+- "실험이 곧 우리 지식이다": a paper-active lab never freezes experiments while writing. Writing and research run as two parallel tracks, and every paper revision round carries one follow-up experiment (or one declared scope reduction). Read docs/reference/PAPER_RESEARCH_DUAL_TRACK.md before the next paper pass.
+- Every adversarial review tackle (single-sample, missing control, aliased window, scope gap, citation recency or bias) closes either as a preregistered follow-up experiment ticket (EXP-NEXT) with data, endpoint, stopping rule and falsification conditions, or as an explicit scope downgrade in the response table. Prose alone never closes a tackle.
+- Each round emits, in order: review tackle -> sealed preregistered experiment (SHA-256 recorded before the first count) -> measured result with raw receipts -> revision vN to vN+1 with verify_numbers.py exit 0, paper_gate.py 0 errors, slop_gate.py 0 errors and citation_recency_gate.py recorded.
+- A refuted hypothesis, a failed threshold check or an unexpected range stays in the paper, the ledger and the receipt; never retune a threshold or definition after seeing the result. Same-sample reanalysis is exploratory (post-hoc) and is not a confirmation.
+- When an experiment cannot run here (missing engine, compiler, corpus or people), record what is missing, do not imitate its output, and run a sealed non-engine follow-up experiment on the stored evidence instead. A sealed preregistration is never edited after its hash is recorded.
+- Before submission run the local citation recency and bias gate (citation_recency_gate.py, or paper_gate.py --citation-gate): reference count, median age, author concentration, self-citation, venue diversity and the counter-evidence tracker. Never upload an unpublished manuscript to a commercial AI detector or a paid service.
+
 ## Scope and upkeep (owner, 2026-12-25)
 
 - Extend an existing experiment or document before adding one. Actively work at most three lines at once; park one with a one-line reason before opening another.
