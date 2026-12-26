@@ -1,6 +1,6 @@
 # C3X — Current working state
 
-Updated 2026-12-25 KST, commentary first ([guide](../reference/COMMENTARY_GUIDE.md)). This is a handoff,
+Updated 2026-12-27 KST, commentary first ([guide](../reference/COMMENTARY_GUIDE.md)). This is a handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
 and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Limits on size
 and focus are enforced by `scripts/check_breadth.py`.
@@ -10,11 +10,11 @@ and focus are enforced by `scripts/check_breadth.py`.
 
 The founding question: *why is this move good, and why slightly better than
 that one*, for people who cannot learn from engine lines. Everything else serves it: reading the engine exactly, finding what it
-distinguishes, turning that into sentences checked before they are said.
+distinguishes, turning that into checked sentences.
 
 **Recounted 2026-12-25:** without recaptures one checked move explains 510 of 998 separated comparisons in the two largest samples, 51% ([recount](RECAPTURE_RECOUNT_20261225.md)); was 57 to 68% ([count](BETTER_MOVE_20261224.md)).
 
-Where that stands: on ordinary decisions, 45 to 50% of comparisons do not differ
+On ordinary decisions, 45 to 50% of comparisons do not differ
 beyond search noise. When they do, a second pass over
 later moves and pairs of replies adds 106 of 225 silences ([test](FRESH_SILENCES_20261224.md)).
 Stockfish 17.1 confirms 84% and contradicts no preference
@@ -39,10 +39,10 @@ learner is recruited (user, 2026-12-23): human games are the human side.
 | Exact computation | 2026-12-23 | SF16 network rebuilt bit-exactly, 1061/1061 native traces; static evals of root children are frozen at iteration 1 | None needed for the product; reuse as a tool |
 | Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file and the partner's colour for the bishop pair not shown ([test](PAIR_AND_FILE_20261224.md)) | Bishop pair with few men (exploratory +33, +35 cp), and against bishop and knight |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
-| Chess concepts | 2026-12-26 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). The 42 silent: 18 quiet piece moves, 14 captures, 6 pawns, 3 king, 1 check; 17 end without queens, 7 trade; SF17.1 names 11 and keeps a pawn for 3 more, 28 stay silent ([test](SILENT_REFUTATIONS_20261226.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | A preregistered fresh-series test of the 11 words and 3 pawns. Prevention: the better move stops the explaining reply in 77%, no more than for other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-25 | A single early move explains 51% of separated pairs in the two largest samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims and reply plus follow-up fail | The two smaller samples are not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
+| Chess concepts | 2026-12-26 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). The 42 silent: 18 quiet piece moves, 14 captures, 6 pawns, 3 king, 1 check; 17 end without queens, 7 trade; SF17.1 names 11 and keeps a pawn for 3 more, 28 stay silent ([test](SILENT_REFUTATIONS_20261226.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | A preregistered fresh-series test of the 11 words and 3 pawns. Prevention: the better move stops the explaining reply in 77%, no more than other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
+| Search and planning | 2026-12-25 | A single early move explains 51% of separated pairs in the two largest samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims and reply plus follow-up fail | The two smaller samples not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
 | Human transfer | 2026-12-25 | After 45% of mistakes one single reply punishes; opponents found it 81% of the time, no worse if it is quiet, 74% if the engine needs more than depth 6 ([test](ONLY_REPLY_20261225.md)). `ideas`: full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; plans over several moves later |
-| Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page still uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason, mostly positional; retire `/review` |
+| Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason, mostly positional; retire `/review` |
 
 ## Unit log
 
@@ -73,49 +73,48 @@ Older units are in the ledger of the paper.
 | 2026-12-25 | [Only reply](ONLY_REPLY_20261225.md) | Human transfer | difficulty | "after 13...Qd5 White must answer 14.Rh4 at once; any other move gives half of the gain away" |
 | 2026-12-25 | [Recapture recount](RECAPTURE_RECOUNT_20261225.md) | Search and planning | reasons | a move that only takes back is no reason; 51% have one, was 58% |
 | 2026-12-26 | [Silent refutations](SILENT_REFUTATIONS_20261226.md) | Chess concepts | refutation words | a wordless refutation is usually a quiet piece move; SF17.1 names 11 of the 42 |
+| 2026-12-27 | [Sharded runner](C3X_HYBRID_SHARDED_RUNNER_20261227.md) | Product | sharded runner | none yet; laptop shards push small result files for G1 or exploratory runs |
 
 ## Closed or parked
 
 - Castling as an explanation source: 1 of 80 separated comparisons. Closed;
-  the check stays available. The e4, d4, b4 question stays open for the user's exact position.
+  the check stays. The e4, d4, b4 question is open for the user's position.
 - Forbidding whole aims: 65 of 73 "explained", but 33 by equal bans elsewhere.
 - Reply and follow-up forbidden together: 48 of 225, its controls 36. Not offered.
 - Missed material as a reason of its own: 2 of 76 mistakes, reversed control 2. Playing on at low depth: 6 falls, control 6. Tried by hand.
 - Pawn breaks as a separate source: no coverage beyond reply and follow-up.
 - Quality loss from refreshed static evals: not replicated on 2400 roots.
-- Odd RBF, kernel and sparse probes on the exposed B/C cohort: negative; no
-  retuning without a changed hypothesis.
+- Odd RBF, kernel and sparse probes on the exposed B/C cohort: negative; no retuning without a new hypothesis.
 - July M4 and September M3v2 prospective predictions: did not improve M0.
 
 ## Evidence boundaries
 
 - Best-move flips have a noise floor: +1 internal unit flips 17–21% of best
-  moves when all root children move, 7% when one does. Measure it per harness.
-- Compare CP only at equal reported depth and equal MultiPV width. MultiPV rows
+  moves when all root children move, 7% when one does. Measure per harness.
+- Compare CP only at equal reported depth and width. MultiPV rows
   not updated in an iteration are printed with old scores.
 - A channel intervention that reaches search only through the output equals a
   scalar shift of the same size. Pair controls by dose.
 - Exact Shapley and swap arithmetic describe the network's number, not a
   mechanism, a search result or advice.
 - A ban wider than one move needs a control of equal width.
-- Judge a line by its last position, not by the score of its first move.
+- Judge a line by its last position, not the score of its first move.
 - A shift of a few moves is no neutral control: errors come in clusters.
 - An average effect is not a reason in one position.
 - Pin and pawn-pair screens reuse exposed B/C roots with synthetic relocations; prevalence in ordinary games and causal attribution are HOLD.
-- B/C, July and September cohorts are exposed. The TWIC 1665 file has fed
-  six studies; new confirmations should come from another source.
+- B/C, July and September cohorts are exposed. TWIC 1665 fed
+  six studies; new confirmations need another source.
 
 ## Holds and user actions
 
 - Paper: author 김우준 (user, 2026-12-24); he rewrites the draft in Notion, leave his text alone.
-- Fresh games: rozim/ChessData can be cloned here; most player files are
-  still unread. Bundesliga, Britbase and ChessNostalgia 1941–1960 are read.
-- Annotated games with variations in PGN, to compare our reasons with a human's: the
-  mirror has none. Hastings 1895 is the candidate, its site refuses us (HTTP 403):
-  please attach [the file](https://saund.org.uk/britbase/pgn/189508hast.pgn).
+- Fresh games: rozim/ChessData can be cloned here; most player files are unread. Bundesliga, Britbase and ChessNostalgia 1941–1960 are read.
+- Annotated games with variations, to compare our reasons with a human's: none
+  in the mirror. Hastings 1895 is the candidate, site HTTP 403: please attach
+  [the file](https://saund.org.uk/britbase/pgn/189508hast.pgn).
 - Exact PGN or FEN of the user's b4 example, and a Stockfish 20 dev binary.
-- Stockfish 18/19 networks (`nn-c288c895ea92.nnue`, `nn-1a298aa575a0.nnue`): Git LFS is
-  blocked here; attach the files or allow the host.
+- Stockfish 18/19 networks (`nn-c288c895ea92.nnue`, `nn-1a298aa575a0.nnue`): Git LFS
+  blocked; attach them or allow the host.
 - Literature: [missing register](https://docs.google.com/document/d/163NnGfwurMuP8ihqBphrns2v3fWYw956yCLgPoDYGwY/edit); Tomašev et al. 2020 bytes not acquired.
 
 ## Working notes
@@ -123,6 +122,6 @@ Older units are in the ledger of the paper.
 Verification: `scripts/verify_local.py --mode full`. Zero skips need
 `C3X_STOCKFISH`, `C3X_CASTLING_ENGINE`, `C3X_SF16_SRC`, `C3X_SF16_NET`,
 `C3X_R82_DIR` ([archive](https://drive.google.com/file/d/12swpnpiszOezB0y7Gim7ZXyiazPidCfG/view), `inputs/`)
-and the MCP SDK. Long runs need a checkpoint file: one run was lost to a
+and the MCP SDK. Long runs need a checkpoint: one was lost to a
 container restart. Records: [Notion Lab](https://app.notion.com/p/3c4ef561cf92817ab76bcab15e7d1faf) ·
 [ledger](https://app.notion.com/p/425ef561cf928191be10d1f82d7e322a) · [Study Library](https://app.notion.com/p/42eef561cf928185a465f396bb365054).
