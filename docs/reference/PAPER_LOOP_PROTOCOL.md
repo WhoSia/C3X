@@ -15,6 +15,14 @@ Applies to every paper pass in this repository. It extends the Stage 5 workflow 
 3. slop_gate.py --mode paper --strict reports 0 errors and 0 warnings for every loop markdown file.
 4. Every issue id in review_round1.md appears in response_to_reviewers.md with a fix location or a rejection reason.
 5. review_round2.md states SUBMIT_READY or NEEDS_EXPERIMENT and carries a GAP_LIST with experiment, cost and priority.
+6. citation_recency_gate.py <draft> --year <year> --counter-evidence counter_evidence.json is run and recorded (JSON and text); paper_gate.py --citation-gate runs the same check as P7. A warning is printed in the paper, not hidden.
+
+## Dual track and follow-up experiments (user direction, 2026-12-27)
+
+- "실험이 곧 우리 지식이다": writing and experiments run in parallel; do not freeze experiments while a paper is drafted or reviewed. Read docs/reference/PAPER_RESEARCH_DUAL_TRACK.md.
+- Every review tackle closes as a preregistered follow-up experiment ticket (EXP-NEXT) or as an explicit scope downgrade; prose alone does not close a tackle.
+- A follow-up experiment seals its preregistration (SHA-256 in a seal file) before the first count, writes raw result files, and feeds the paper revision vN to vN+1. Refuted hypotheses stay in the record; same-sample reanalysis stays exploratory.
+- When engine, compiler, corpus or people are missing, record what is missing, do not imitate the output, and run a sealed non-engine experiment on the stored evidence (ablation, exact interval, stopping-rule table, threshold grid, Fisher exact, permutation). G1_PREREGISTRATION.md stays sealed until its patched engines and fresh games exist.
 
 ## Review roles (M37, separate inputs)
 - A statistics and evidence inspector: recompute shares and intervals, check denominators, selection bias, multiplicity, independence assumptions and leakage.
