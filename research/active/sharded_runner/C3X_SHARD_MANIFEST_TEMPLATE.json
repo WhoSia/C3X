@@ -1,0 +1,139 @@
+{
+  "schema": "c3x-g1-data-manifest-template-v1",
+  "status": "TEMPLATE: no PGN file listed here has been downloaded, counted or hashed",
+  "created": "2026-12-27",
+  "sealed_preregistration": "G1_PREREGISTRATION.md (sealed 2026-12-27 in the C3X paper loop; not tracked in this Git tree)",
+  "g1_contract": {
+    "blocks": 12,
+    "block_size_games": 60,
+    "total_games": 720,
+    "interim_integrity_games": 360,
+    "silent_stop_rows": 84,
+    "expected_refutations": 226,
+    "expected_silent_rows": 84,
+    "power_at_diagnostic_rate": 0.8061,
+    "depths": [18, 19, 20],
+    "after_reading_rule": "silent = no old tactic (ask.old falsy) and purpose.kind in (None, TAKES)",
+    "falsification": {
+      "F1": "18 or fewer of 84 words reject H1 at the 15.0% floor",
+      "F2": "fresh silent share outside [28.8%, 46.4%] rejects replication",
+      "F3": "zero of 84 TAKES rejects the kept-pawn lead",
+      "F4": "fewer than two same-refutation words rejects the same-X reading",
+      "F5": "fewer than 150 refutations or parse failure above the 5% cap voids the sample"
+    }
+  },
+  "source_policy": {
+    "eligible": "classical tournament games from closed round-robin events held in 2011-2019 in a public PGN corpus",
+    "exclusions": "the 360 Corus 2004-2010 games and any game used in an earlier C3X loop",
+    "partial_event_rule": "a listed event supplies all of its games; no partial event enters the sample",
+    "ordering": "c3x_shard_core reads the PGN in file order and cuts 60-game blocks (block = index // 60 + 1)"
+  },
+  "candidate_events": [
+    {
+      "event": "Tata Steel / Corus, Wijk aan Zee (masters round robin)",
+      "years": "2011-2019",
+      "format_unverified": "closed round robin, 14 players in most years",
+      "corpus_hint": "rozim/ChessData aaadf90e (mirror of pgnmentor.com) or pgnmentor.com",
+      "files": null,
+      "games": null,
+      "sha256": null,
+      "verified": false,
+      "note": "download, check the event header and count every game before listing it"
+    },
+    {
+      "event": "Dortmund Sparkassen Chess Meeting",
+      "years": "2011-2019",
+      "format_unverified": "round robin classical, 7-8 players in most years",
+      "corpus_hint": "pgnmentor.com or rozim/ChessData",
+      "files": null,
+      "games": null,
+      "sha256": null,
+      "verified": false,
+      "note": "check per-year format; one year may not be a closed round robin"
+    },
+    {
+      "event": "Sinquefield Cup",
+      "years": "2013-2019",
+      "format_unverified": "round robin classical, 6-12 players",
+      "corpus_hint": "pgnmentor.com or rozim/ChessData",
+      "files": null,
+      "games": null,
+      "sha256": null,
+      "verified": false,
+      "note": "check per-year player count and that no rapid tiebreak is included"
+    },
+    {
+      "event": "GRENKE Chess Classic",
+      "years": "2013-2019",
+      "format_unverified": "round robin classical",
+      "corpus_hint": "pgnmentor.com or rozim/ChessData",
+      "files": null,
+      "games": null,
+      "sha256": null,
+      "verified": false,
+      "note": "check per-year format and that the open event is not mixed in"
+    },
+    {
+      "event": "Norway Chess",
+      "years": "2013-2019",
+      "format_unverified": "round robin classical, 10 players",
+      "corpus_hint": "pgnmentor.com or rozim/ChessData",
+      "files": null,
+      "games": null,
+      "sha256": null,
+      "verified": false,
+      "note": "check per-year format; blitz and armageddon games must be excluded"
+    },
+    {
+      "event": "London Chess Classic (classical round robin years only)",
+      "years": "2011-2019 (round robin only in some years)",
+      "format_unverified": "round robin in the early years, other formats later",
+      "corpus_hint": "pgnmentor.com or rozim/ChessData",
+      "files": null,
+      "games": null,
+      "sha256": null,
+      "verified": false,
+      "note": "use only years whose classical section is a closed round robin"
+    }
+  ],
+  "exclusion": {
+    "corus_2004_2010": {
+      "header_rule": "c3x_shard_core.exclude_games always drops Event containing 'corus' or 'wijk aan zee' with Date year 2004-2010 (reason corus_2004_2010)",
+      "full_hash_list": "not built in this commit (UNVERIFIED): the repo stores the game names of the 120 refutation rows only (research/active/dynamics/refutation_words_20261224.json); the full 360-game exclusion list is not stored",
+      "build_recipe": "from rozim/ChessData aaadf90e Corus/2004.pgn..2010.pgn compute move_hash = sha256(' '.join(uci_moves)) and game_id = c3x_shard_core.game_id_for(headers, moves); pass the lists with -ExcludeFile",
+      "exclusion_file_schema": {
+        "schema": "c3x-exclusion-v1",
+        "game_ids": ["<16-hex game ids>"],
+        "move_hashes": ["<64-hex sha256 of the uci move text>"]
+      }
+    },
+    "earlier_c3x_loops": {
+      "status": "UNVERIFIED: not enumerable from this template; check docs/research reports and stored rows before adding an event"
+    }
+  },
+  "pins": {
+    "sf16": {
+      "role": "sf16",
+      "bench": 2593605,
+      "builder": "research/active/rule_state/build_castling_engine.py",
+      "upstream_source": "Stockfish sf_16 68e1e9b3811e16cad014b590d7443b9063b3eb52",
+      "network": "nn-5af11540bbfe.nnue (sha256 5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b)",
+      "patched_binary_sha256_recorded": "320769e0d1d29e95200fb8d0d295a9241de1377fd9e8d08dd4e3a755fdea9fee (research/paper_mainline/manifest.json)",
+      "patch_location": "programmatic edits inside build_castling_engine.py (castling_mechanism.EDITS + MOVE_EDITS, C3X_BLOCK_MOVES switch); patches/stockfish16/*.patch is the R23-R39 trace family, not this build"
+    },
+    "sf17": {
+      "role": "sf17",
+      "bench": 2015154,
+      "builder": "research/active/rule_state/build_reason_engine_171.py",
+      "upstream_source": "Stockfish sf_17.1 03e27488f3d21d8ff4dbf3065603afa21dbd0ef3",
+      "patched_binary_sha256_recorded": null,
+      "note": "no patched 17.1 binary sha256 is recorded in the repo; g1_strict requires -Sf17Sha256 and fails closed without it"
+    }
+  },
+  "unconfirmed": [
+    "candidate event formats, game counts and PGN file SHA-256 values",
+    "the full 360-game Corus 2004-2010 exclusion hash list",
+    "the patched Stockfish 17.1 binary SHA-256",
+    "whether any candidate event was already read by an earlier C3X loop"
+  ]
+}
