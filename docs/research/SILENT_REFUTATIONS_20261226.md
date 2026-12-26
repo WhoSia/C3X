@@ -15,8 +15,8 @@ rule and is not counted. Of the 33 without any answer, 24 had a 100 cp threat
 that the half-gap ban test turned down and 22 a needed next move; 2 had no
 candidate at all. Asked again by the same rules, **Stockfish 17.1 names a word
 for 11 of the 42 (THREAT 6, NEXT 5) and keeps a pawn for 3 more; 28 stay
-without a word in both engines** and one is no longer a mistake. For 24 it
-names the same refutation and for 18 another. No product sentence is added.
+without a word in both engines** (one of them is only an INACCURACY there).
+For 24 it names the same refutation and for 18 another. No product sentence is added.
 
 ## What was rerun
 
@@ -98,7 +98,6 @@ Same refutation means the same ply and move as Stockfish 16's.
 | NEXT | 5 | 2 | 3 |
 | TAKES (kept pawn) | 3 | 3 | 0 |
 | No answer | 28 | 17 | 11 |
-| No longer a MISTAKE (INACCURACY) | 1 | 0 | 1 |
 | Still an old tactic word | 0 | 0 | 0 |
 
 Examples, in 17.1's own line from the mistake:
@@ -116,8 +115,10 @@ Examples, in 17.1's own line from the mistake:
 > 2006. 10.b3 runs into 10...Nc6; 17.1: Nd4 has to follow (-47, -42, -45
 > left when it is forbidden).
 
-The 9 TAKES of 16 kept a pawn in 3 of 9 in 17.1 (Ivanchuk–Radjabov 2009,
-L'Ami–Naiditsch 2006, Braun–Reinderman 2008).
+Of the 28 without a word in 17.1, one is no longer a mistake there but an
+INACCURACY (Mamedyarov–Aronian 2006). The 9 TAKES of 16 kept a pawn in 3 of
+9 in 17.1 (Ivanchuk–Radjabov 2009, L'Ami–Naiditsch 2006, Braun–Reinderman
+2008).
 
 ## What it means
 
