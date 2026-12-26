@@ -55,6 +55,7 @@
 | Pawn neighbours | [Doubling costs 27 cp and a neighbour brings 17 when only the file changes](research/PAWN_NEIGHBOURS_20261224.md) |
 | Only reply | [45% of mistakes are punished by one reply only, and rated players found it in 81%](research/ONLY_REPLY_20261225.md) |
 | Recapture recount | [Without recaptures one checked move explains 51% of clear differences in the two largest samples](research/RECAPTURE_RECOUNT_20261225.md) |
+| Silent refutations | [What the 42 wordless refutations are and what Stockfish 17.1 says](research/SILENT_REFUTATIONS_20261226.md) |
 | State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
