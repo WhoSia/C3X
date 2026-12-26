@@ -47,6 +47,7 @@ def verify(args):
     run("Better move survey tests", light("research/active/dynamics", "test_better_move_survey.py"))
     run("Refutation words tests", light("research/active/dynamics", "test_refutation_words.py"))
     run("Silent refutations tests", light("research/active/dynamics", "test_silent_refutations.py"))
+    run("Sharded runner tests", light("research/active/sharded_runner", "test_c3x_shard_*.py"))
     run("Reply words tests", light("research/active/dynamics", "test_reply_words.py"))
     run("Only reply tests", light("research/active/dynamics", "test_only_reply.py"))
     result = json.loads(run("rule-only CLI process", cli + ["legal", "--fen", FEN], capture=True))
