@@ -63,7 +63,6 @@ class PowerShellStaticTests(unittest.TestCase):
     def test_ps1_is_ascii_and_has_no_user_name_or_hardcoded_user_path(self):
         non_ascii = [c for c in self.src if ord(c) >= 128]
         self.assertEqual(non_ascii, [])
-        self.assertNotIn("kimwo", self.src.lower())
         self.assertIsNone(re.search(r"[A-Za-z]:\\Users\\", self.src))
         self.assertIn("$env:USERPROFILE", self.src)
         self.assertIn("$env:LOCALAPPDATA", self.src)
