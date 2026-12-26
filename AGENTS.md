@@ -291,6 +291,14 @@ background work.
   section per session as above; Drive holds large evidence. Do not add a new
   parallel paper register.
 
+## Paper loop (paper mainline Stage 5, one bounded pass)
+
+- Every paper pass runs in order: draft -> verify_numbers.py (exit 0) -> M37 three-role review -> revise with a response table -> paper_gate.py --stage submission --strict and slop_gate.py --mode paper --strict (0 errors) -> owner approval. Read docs/reference/PAPER_LOOP_PROTOCOL.md before starting a pass.
+- A number enters a draft only after verify_numbers.py recomputes it from stored result files; a sentence with a share carries its interval and sample. Stored evidence is copied under the loop folder with SHA-256 and the commit it came from.
+- The three review roles (statistics/evidence inspector, falsification sceptic, editor/reproducibility auditor) are separate inputs. No merged verdict sentence; use LIRA/JEV axes and the M8 non-compensatory order (P0 -> Pareto -> Minimax Regret -> VOI).
+- Stop the loop after max_rounds (default 3) or when the same issue signature returns in round 2. On a stop, set the verdict to NEEDS_EXPERIMENT and list the experiment in GAP_LIST; do not open another revision round.
+- A post-hoc diagnosis stays exploratory. It adds no product sentence and no learner claim. Submission, mail and release stay owner actions.
+
 ## Scope and upkeep (owner, 2026-12-25)
 
 - Extend an existing experiment or document before adding one. Actively work at most three lines at once; park one with a one-line reason before opening another.
