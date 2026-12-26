@@ -101,3 +101,8 @@ Reading suggests trades into a better ending and squares taken away; nothing is 
 Result files (Drive, Claude_R36_workspace), SHA-256:
 [refutations](https://drive.google.com/file/d/1BBuRsG8MnlMA1Ei6t3p-b1IXhDFc5Jem/view) 9c1eb8a51c6b7a5cd8f253cb36b0102ddf59c68baec7d9bd9f96c654d8a2b600,
 [replies](https://drive.google.com/file/d/1kPjZwLHi_0SFNBrw9w0Owo09-Pu21wfG/view) c44f356cda7ce699627e62de56271a1da4069e5f77f56df59d0bc5161f2d046c.
+
+The 120 refutation rows were rerun from the public games on 2026-12-26 and
+stored in [refutation_words_20261224.json](../../research/active/dynamics/refutation_words_20261224.json);
+the after-reading column came back (113; 18; 53 of 95; 42) and 17.1 confirmed
+51 of 61. What the 42 are and the 17.1 re-ask: [SILENT_REFUTATIONS_20261226](SILENT_REFUTATIONS_20261226.md).
