@@ -242,6 +242,20 @@
 - `docs/research/PAPER_REDTEAM_ROUND1_2026122x.md`
 - `docs/research/PAPER_SUBMISSION_CHECKLIST_2026122x.md`
 
+### Stage 5.1 — Paper loop (bounded pass)
+
+**입력** Stage 3 재현 번들, Stage 4 범위 결정, 직전 초고·심사 문서.
+**순서** ① `draft` (`paper_v1.md`) → ② `verify_numbers.py --paper` 종료 코드 0 → ③ `review_round1.md`
+(M37 3역할: 통계·증거 검사관 A / 반증 회의론자 B / 편집자·재현성 심사관 C, 서로 다른 입력) →
+④ `paper_v2.md` + `response_to_reviewers.md`(지적 ID 전건 대응) → ⑤ `paper_gate.py --stage submission --strict`
+와 `slop_gate.py --mode paper --strict` 0오류 → ⑥ `review_round2.md`(GAP_LIST와 `SUBMIT_READY` 또는
+`NEEDS_EXPERIMENT`) → ⑦ 사용자 승인. 각 단계 상태는 `paper_loop_state.json`에 남긴다.
+
+**중단 규칙** `max_rounds`(기본 3) 초과 또는 같은 지적 서명의 2라운드 재등장 → 루프 중단,
+`NEEDS_EXPERIMENT`로 올리고 GAP_LIST에 실험을 적는다. 같은 표본 재사용 결과는 확인이 아니다.
+
+**금지** 대리 투고·메일·태그, 탐색적 수치를 제품 문장·학습자 주장으로 승격, 지적을 지우고 수치만 바꾸는 수정.
+
 ---
 
 ## 부록 A — Stage 의존성과 세션 운영
