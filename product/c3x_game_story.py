@@ -17,6 +17,7 @@ import chess
 import chess.pgn
 
 import c3x_better_move as V
+import c3x_half_right as H
 import c3x_move_idea as M
 import c3x_only_reply as O
 import c3x_reply_purpose as P
@@ -265,6 +266,12 @@ def scene(make, board, r, following, answer=None):
     if r["kind"] in ERRORS and not s["outcome"]["mate_by"] and not s["other_way"] and not disagree(s["value_cp"], s["end_cp"]):
         with make() as (engine, _):
             s["only"] = O.words(O.measure(engine, board, move), first)
+    # Was the square or the piece right (HALF_RIGHT_20261228)? Only about the better move told here.
+    s["half"] = None
+    if r["kind"] in ERRORS and not s["outcome"]["mate_by"] and not contradicts_itself(s):
+        with make() as (engine, _):
+            card = H.measure(engine, board, move)
+        s["half"] = H.words(board, card) if card["better"] == [r["best_other"]] else None
     s["reply_san"] = None
     if following:
         s["reply_san"] = play(board, [r["move"]]).san(chess.Move.from_uci(following[0]))
@@ -335,6 +342,7 @@ def does_words(o):
 def tell_mistake(s, fresh):
     before, after = standing_of(s["best_cp"]), standing_of(s["value_cp"])
     p, natural = fresh, []
+    half = [s["half"] + "."] if s.get("half") else []
     if s["recapture"]:
         natural.append("방금 들어온 기물을 되잡는 수라 손이 먼저 나가기 쉽습니다")
     elif s["takes"]:
@@ -364,10 +372,11 @@ def tell_mistake(s, fresh):
         # Two lines with the same end explain nothing; do not recite them.
         p.append(f"엔진은 {s['best_other_san']} 쪽을 약 {s['loss_cp']}cp 더 좋게 봅니다. " +
                  (f"{s['only']}." if s.get("only") else "상대의 응수 하나로 설명되지는 않았고, 두 수순의 끝도 비슷해서 이유는 말하지 않습니다."))
-        return p + shapes(s)
+        return p + half + shapes(s)
     else:
         p.append(f"한 수에 무너지는 것은 아니지만 {s['line_san']}까지 가면 {result_words(s, 'own')}.")
     p += [s["only"] + "."] if s.get("only") else []
+    p += half
     p.append(f"{M.josa(s['best_other_san'], '이었다면', '였다면')} {s['other_san']}까지 이어져 {result_words(s, 'other')}." +
              (" 이미 어렵지만 더 버틸 수 있었습니다." if before == after == "지는" else ""))
     p += shapes(s)

@@ -47,10 +47,11 @@ class HalfRightTests(unittest.TestCase):
         board, c, asked = self.card(fen, "f6e8", "f6d7", [0] * 3, [100] * 3, [-200] * 3)
         self.assertEqual((c["half"], c["status"], c["attacked"]), ("PIECE", "NEEDED", True))
         self.assertTrue(asked and all(m.from_square != chess.F6 for m in asked))
-        self.assertIsNone(H.words(board, c))  # the knight is attacked by a pawn: nothing new
+        self.assertFalse(H.told(c))  # the knight is attacked by a pawn: nothing new
         calm = "2r3k1/1p3ppp/p3pnb1/1qNp4/3P1B2/QP3P2/P5PP/2R3K1 b - - 0 23"
         board, c, _ = self.card(calm, "f6e8", "f6d7", [0] * 3, [100] * 3, [-200] * 3)
-        self.assertIn("f6 나이트를 움직이는 것은 맞지만 e8이 아니라 d7입니다", H.words(board, c))
+        self.assertTrue(H.told(c))
+        self.assertIsNone(H.words(board, c))  # removed after reading: fits unplayed moves as often
 
     def test_no_choice_and_no_shared_half(self):
         check = "4k3/8/8/8/8/8/4r3/K7 w - - 0 1"

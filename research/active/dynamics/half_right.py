@@ -18,7 +18,7 @@ still winning by 300. Until 1800 mistakes or 90 minutes, in complete blocks of 4
 Development: the 1515 stored mistakes of only_reply_20261225.json, all SQUARE and a third
 of PIECE measured: about 2.0% SQUARE and 7.5% PIECE NEEDED, attacked pieces included; the
 sentences read there led to the exception for attacked pieces. The runner was tried on 80
-games of 1997-1998_part_01.pgn (43 mistakes).
+games of 1997-1998_part_01.pgn (41 mistakes; the preregistration said 43 by error).
 
 Twin: an unplayed legal move C, not A and not B, as bad as B: loss >= 80 at each depth,
 mean loss .7 to 1.3 of B's, not still winning by 300; from one MultiPV search over all

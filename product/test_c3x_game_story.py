@@ -186,6 +186,14 @@ class TellingTests(unittest.TestCase):
         self.assertLess(text.index(only), text.index("였다면") if "였다면" in text else text.index("이었다면"))
         self.assertNotIn("받아야 합니다", self.scene(only=None))
 
+    def test_what_was_right_is_said_before_the_better_move(self):
+        half = "c3에서 잡는 것은 맞지만 폰이 아니라 퀸이어야 합니다"
+        text = self.scene(half=half)
+        self.assertLess(text.index(half), text.index("였다면"))
+        self.assertNotIn("맞지만", self.scene(half=None))
+        same = {"mate_by": None, "draw": False, "material": 0, "end": 0}
+        self.assertIn(half, self.scene(half=half, oversight=None, outcome=same, other_outcome=same, value_cp=-100, end_cp=-100, best_cp=0, other_end_cp=0))
+
     def test_missed_chance_and_unknown(self):
         self.assertIn("기회를 놓쳤습니다", self.scene(found=False, reply_san="Kxd1"))
         self.assertNotIn("실전에서", self.scene(found=None))

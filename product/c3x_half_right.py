@@ -12,7 +12,7 @@ half of L too, at every depth of DEPTHS. Then the half is NEEDED. If such a move
 good, it is not (FREE); if the depths disagree, UNCLEAR. If the rules leave no move
 outside (a king in check, one square to go to), the half was FORCED and saying it is empty.
 It is empty too that an ATTACKED piece had to move (attacked by something cheaper, or
-attacked and unguarded): everybody sees that, so words() leaves it out.
+attacked and unguarded): everybody sees that, so told() leaves it out.
 
 The sentence speaks about these searches, never about what the player had in mind.
 Castling moves king and rook and is neither kind; nor is a promotion to another piece.
@@ -82,15 +82,18 @@ def told(card):
 
 
 def words(board, card):
-    """One sentence, or None."""
-    if not told(card):
+    """One sentence, or None. Only the square is told (HALF_RIGHT_20261228).
+
+    "The rook has to move, but to c6" was removed after reading: equally bad moves that
+    nobody played fit it as often, and mostly no third square works either, so that it
+    says no more than the name of the better move.
+    """
+    if not told(card) or card["half"] != "SQUARE":
         return None
     a, b = (chess.Move.from_uci(x) for x in (card["better"][0], card["move"]))
     pa, pb = (F.NAMES[board.piece_type_at(m.from_square)] for m in (a, b))
-    here, there = chess.square_name(b.to_square), chess.square_name(a.to_square)
-    if card["half"] == "SQUARE":
-        if pa == pb:  # two rooks, two knights: name them by where they stand
-            pa, pb = (f"{chess.square_name(m.from_square)} {p}" for m, p in ((a, pa), (b, pb)))
-        does = f"{here}에서 잡는 것" if board.is_capture(b) else f"{here}에 두는 것"
-        return f"{does}은 맞지만 {F.with_(pb, '이', '가')} 아니라 {F.with_(pa, '이어야', '여야')} 합니다. 다른 칸으로 가는 수는 적어도 이 손해의 절반을 봅니다"
-    return f"{chess.square_name(b.from_square)} {F.with_(pb, '을', '를')} 움직이는 것은 맞지만 {M.josa(here, '이', '가')} 아니라 {there}입니다. 다른 기물을 움직이는 수는 적어도 이 손해의 절반을 봅니다"
+    here = chess.square_name(b.to_square)
+    if pa == pb:  # two rooks, two knights: name them by where they stand
+        pa, pb = (f"{chess.square_name(m.from_square)} {p}" for m, p in ((a, pa), (b, pb)))
+    does = f"{here}에서 잡는 것" if board.is_capture(b) else f"{here}에 두는 것"
+    return f"{does}은 맞지만 {F.with_(pb, '이', '가')} 아니라 {F.with_(pa, '이어야', '여야')} 합니다. 다른 칸으로 가는 수는 적어도 이 손해의 절반을 봅니다"
