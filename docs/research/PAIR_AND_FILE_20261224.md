@@ -1,5 +1,8 @@
 # Neither the open file nor the partner's colour holds up when one man moves — 2026-12-24
 
+> 2026-12-28: asked with a control in the search of two engines, the bishop pair does count,
+> and more so with few men ([test](BISHOP_PAIR_MEN_20261228.md)).
+
 Claude, base main 894de324. Program target: Mechanistic features. A learner can
 no longer read "White's rook takes the open file" as a difference the network
 is known to price. "Loses the bishop pair" stays, with weaker support than

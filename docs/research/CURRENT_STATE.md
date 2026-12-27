@@ -37,7 +37,7 @@ learner is recruited (user, 2026-12-23): human games are the human side.
 | Target | Last | State | Next candidate |
 |---|---|---|---|
 | Exact computation | 2026-12-23 | SF16 network rebuilt bit-exactly, 1061/1061 native traces; static evals of root children are frozen at iteration 1 | None needed for the product; reuse as a tool |
-| Mechanistic features | 2026-12-24 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file and the partner's colour for the bishop pair not shown ([test](PAIR_AND_FILE_20261224.md)) | Bishop pair with few men (exploratory +33, +35 cp), and against bishop and knight |
+| Mechanistic features | 2026-12-28 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file not shown ([test](PAIR_AND_FILE_20261224.md)). Bishop pair, in the search of two engines: 14 to 18 cp on a full board, 39 with 17 to 24 men, 62 to 68 with fewer ([test](BISHOP_PAIR_MEN_20261228.md)) | Ask the search, with a control, about the open file: the network alone missed the pair |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-26 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). The 42 silent: 18 quiet piece moves, 14 captures, 6 pawns, 3 king, 1 check; 17 end without queens, 7 trade; SF17.1 names 11 and keeps a pawn for 3 more, 28 stay silent ([test](SILENT_REFUTATIONS_20261226.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | A preregistered fresh-series test of the 11 words and 3 pawns. Prevention: the better move stops the explaining reply in 77%, no more than other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
 | Search and planning | 2026-12-25 | A single early move explains 51% of separated pairs in the two largest samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims and reply plus follow-up fail | The two smaller samples not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
@@ -50,8 +50,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-23 | [Doubled pawn interaction](PAWN_PAIR_INTERACTION_20261223.md) | Mechanistic features | pawn structure | no isolated new doubling price; a non-doubling control is positive |
-| 2026-12-24 | [Pawn neighbours](PAWN_NEIGHBOURS_20261224.md) | Mechanistic features | pawn structure | "doubled pawns cost about a quarter of a pawn, more in endings; a neighbour helps most when one protects the other" |
 | 2026-12-24 | [Fresh silences](FRESH_SILENCES_20261224.md) | Search and planning | reasons | "not the next move but the opponent's second one explains it", or "after Qb3 there are two good answers, c5 and a5" |
 | 2026-12-24 | [Second pass in SF17.1](FRESH_SILENCES_20261224.md) | Search and planning | engines | the same sentences; a second engine agrees in about three of four |
 | 2026-12-24 | [Pair and file](PAIR_AND_FILE_20261224.md) | Mechanistic features | piece features | "the rook takes the open file" is no longer told as a priced difference; the bishop pair rests on comparison only |
@@ -72,6 +70,8 @@ Older units are in the ledger of the paper.
 | 2026-12-27 | [Sharded runner](C3X_HYBRID_SHARDED_RUNNER_20261227.md) | Product | sharded runner | none yet; laptop shards push small result files for G1 or exploratory runs |
 | 2026-12-28 | [Half right](HALF_RIGHT_20261228.md) | Human transfer | human ideas | "taking on e5 is right, but with the knight, not the bishop" |
 | 2026-12-28 | [Wrong worry](WRONG_WORRY_20261228.md) | Human transfer | human ideas | none; "you stopped something that was nothing" is too rare to be told |
+| 2026-12-28 | [Bishop pair and men](BISHOP_PAIR_MEN_20261228.md) | Mechanistic features | piece features | "two bishops are worth more than twice one, most of all with few men on the board" |
+| 2026-12-28 | [Pair in place](BISHOP_PAIR_MEN_20261228.md) | Product | piece features | not "the pair counts here": a search says it nearly as often without a pair |
 
 ## Closed or parked
 
@@ -100,6 +100,7 @@ Older units are in the ledger of the paper.
 - Judge a line by its last position, not the score of its first move.
 - A shift of a few moves is no neutral control: errors come in clusters.
 - An average effect is not a reason in one position.
+- The static network alone can miss what the search prices; ask both before removing a sentence.
 - Pin and pawn-pair screens reuse exposed B/C roots with synthetic relocations; prevalence in ordinary games and causal attribution are HOLD.
 - B/C, July and September cohorts are exposed. TWIC 1665 fed
   six studies; new confirmations need another source.
