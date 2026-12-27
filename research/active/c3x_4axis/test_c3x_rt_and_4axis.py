@@ -405,5 +405,107 @@ class TestSelftest(unittest.TestCase):
         self.assertTrue(math.isclose(out["rt4_probe"]["accuracy_percent"], 91.34, abs_tol=0.01))
 
 
+
+class TestSacrificeClassifier(unittest.TestCase):
+    """RT-3: real legal-capture SEE sacrifice detection separate from is_capture."""
+
+    def test_greek_gift_capture_sacrifice(self) -> None:
+        # Classic Bxh7+ where Kxh7 wins the bishop for a pawn (net -2)
+        fen = "r1bq1rk1/pppn1ppp/4p3/3pP3/3P4/3B1N2/PPP2PPP/R1BQ1RK1 w - - 0 1"
+        out = c3x.classify_sacrifice(fen, "d3h7", pv=["d3h7", "g8h7"])
+        self.assertTrue(out["is_capture"])
+        self.assertTrue(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "capture_sacrifice")
+        self.assertEqual(out["see_net_delta"], -2)
+        self.assertEqual(out["pv_status"], "accepted")
+
+    def test_greek_gift_declined_on_ply2(self) -> None:
+        fen = "r1bq1rk1/pppn1ppp/4p3/3pP3/3P4/3B1N2/PPP2PPP/R1BQ1RK1 w - - 0 1"
+        out = c3x.classify_sacrifice(fen, "d3h7", pv=["d3h7", "g8h8"])
+        self.assertTrue(out["is_sacrifice"])
+        self.assertEqual(out["pv_status"], "declined")
+
+    def test_quiet_destination_sacrifice(self) -> None:
+        # Quiet Nd5 into pawn c6/e6? Use clean position: knight steps onto square attacked by pawn
+        fen = "r1bqkbnr/pp3ppp/2p1p3/8/3P4/2N2N2/PPP2PPP/R1BQKB1R w KQkq - 0 1"
+        out = c3x.classify_sacrifice(fen, "c3d5", pv=["c3d5", "c6d5"])
+        self.assertFalse(out["is_capture"])
+        self.assertTrue(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "quiet_destination_sacrifice")
+        self.assertEqual(out["see_net_delta"], -3)
+        self.assertEqual(out["pv_status"], "accepted")
+
+    def test_equal_trade_is_not_sacrifice(self) -> None:
+        # Bishop takes knight defended by pawn (net 0) — old is_capture proxy failed here
+        fen = "r1bqkb1r/ppp2ppp/2n2n2/3p4/3P4/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1"
+        # Move c1-g5? First give exact FEN with Bg5xf6
+        fen2 = "r1bqkb1r/ppp2ppp/2n2n2/3p2B1/3P4/5N2/PPP2PPP/RN1QKB1R w KQkq - 0 1"
+        out = c3x.classify_sacrifice(fen2, "g5f6", pv=["g5f6", "d8f6"])
+        self.assertTrue(out["is_capture"])
+        self.assertFalse(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "equal_trade")
+        self.assertEqual(out["see_net_delta"], 0)
+
+    def test_free_pawn_capture_is_not_sacrifice(self) -> None:
+        # Hanging pawn captured cleanly (net +1)
+        fen = "4k3/8/8/4p3/8/8/8/4Q2K w - - 0 1"
+        out = c3x.classify_sacrifice(fen, "e1e5")
+        self.assertTrue(out["is_capture"])
+        self.assertFalse(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "material_gain")
+        self.assertEqual(out["see_net_delta"], 1)
+
+    def test_checkmate_capture_is_not_sacrifice(self) -> None:
+        # Queen takes pawn delivering mate (Qxf7# protected by Bc4)
+        fen = "r1bqk2r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1"
+        out = c3x.classify_sacrifice(fen, "h5f7")
+        self.assertTrue(out["is_capture"])
+        self.assertTrue(out["is_checkmate"])
+        self.assertFalse(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "checkmate")
+
+    def test_or2_hxg4_vs_ne4_flips_proxy_error(self) -> None:
+        # Real dogfood position XAI2027-OR2:
+        # old proxy marked hxg4=sacrifice and Ne4=non-sacrifice; SEE fixes both.
+        fen = "r4rk1/5pp1/pp2pnb1/7p/P1BP2Pq/BQ2PP1P/6K1/R4R2 b - - 4 20"
+        hxg4 = c3x.classify_sacrifice(fen, "h5g4", pv=["h5g4", "h3g4", "f6g4"])
+        ne4 = c3x.classify_sacrifice(fen, "f6e4", pv=["f6e4", "a1a2", "e4g5"])
+        self.assertTrue(hxg4["is_capture"])
+        self.assertFalse(hxg4["is_sacrifice"])
+        self.assertEqual(hxg4["kind"], "equal_trade")
+        self.assertFalse(ne4["is_capture"])
+        self.assertTrue(ne4["is_sacrifice"])
+        self.assertEqual(ne4["kind"], "quiet_destination_sacrifice")
+        self.assertEqual(ne4["see_net_delta"], -2)
+        self.assertEqual(ne4["left_en_prise_other"]["square"], "f8")
+
+    def test_sc2_later_trade_does_not_false_trigger(self) -> None:
+        # Real dogfood position XAI2027-SC2: equal knight trade on ply 6-7 is NOT Na5 sacrifice
+        fen = "r2q1rk1/1b2bppp/p1n1p3/1pnpP3/5P2/P1P2N2/1BBPQ1PP/R2N1RK1 b - - 0 1"
+        out = c3x.classify_sacrifice(
+            fen, "c6a5", pv=["c6a5", "d1f2", "a8c8", "d2d4", "c5e4", "f2e4", "d5e4"]
+        )
+        self.assertFalse(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "non_sacrifice")
+
+    def test_tb1_already_hanging_piece_is_left_en_prise(self) -> None:
+        # Real dogfood position XAI2027-TB1: Bd3 was already hanging before g6g7
+        fen = "4b3/p7/6P1/1P6/7K/3Bk3/8/8 w - - 0 1"
+        out = c3x.classify_sacrifice(fen, "g6g7", pv=["g6g7", "e8f7"])
+        self.assertFalse(out["is_sacrifice"])
+        self.assertIsNone(out["newly_exposed_other"])
+        self.assertEqual(out["left_en_prise_other"]["square"], "d3")
+
+    def test_newly_exposed_other_piece_accepted(self) -> None:
+        # Moving rook a1->a2 leaves knight? Better: queen moves off guarding e4 rook -> Rxe4
+        fen = "4r1k1/8/8/8/4R3/8/4Q3/6K1 w - - 0 1"
+        out = c3x.classify_sacrifice(fen, "e2h2", pv=["e2h2", "e8e4"])
+        self.assertFalse(out["is_capture"])
+        self.assertTrue(out["is_sacrifice"])
+        self.assertEqual(out["kind"], "newly_exposed_sacrifice")
+        self.assertEqual(out["newly_exposed_other"]["square"], "e4")
+        self.assertEqual(out["newly_exposed_other"]["see_delta"], -5)
+        self.assertEqual(out["pv_status"], "accepted")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

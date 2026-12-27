@@ -511,6 +511,9 @@ class BrilliantConditions:
     is_sacrifice: bool
     capture_preference_split: bool
     unique_by_truth: bool | None
+    is_capture: bool | None = None
+    sacrifice_kind: str = "unclassified"
+    see_net_delta: int | None = None
 
 
 def _rt3_triggers(cond: BrilliantConditions) -> list[str]:
@@ -571,6 +574,9 @@ def rt3_brilliant_guard(cond: BrilliantConditions) -> dict[str, Any]:
         "already_winning": cond.already_winning,
         "capture_preference_split": cond.capture_preference_split,
         "is_sacrifice": cond.is_sacrifice,
+        "is_capture": cond.is_capture,
+        "sacrifice_kind": cond.sacrifice_kind,
+        "see_net_delta": cond.see_net_delta,
         "unique_by_truth": cond.unique_by_truth,
     }
     triggers = _rt3_triggers(cond)
@@ -999,6 +1005,208 @@ def axis_semantic_grounding(position: dict[str, Any], seed_text: str = "",
 #  RT context evaluation and the dogfood runner
 # --------------------------------------------------------------------------- #
 
+PIECE_VALUES: dict[int, int] = (
+    {
+        chess.PAWN: 1,
+        chess.KNIGHT: 3,
+        chess.BISHOP: 3,
+        chess.ROOK: 5,
+        chess.QUEEN: 9,
+        chess.KING: 0,
+    }
+    if chess is not None
+    else {}
+)
+
+
+def _material_balance(board: Any, color: Any) -> int:
+    """Private: standard-value material balance (mover minus opponent)."""
+    score = 0
+    for pt, val in PIECE_VALUES.items():
+        if val == 0:
+            continue
+        score += val * len(board.pieces(pt, color))
+        score -= val * len(board.pieces(pt, not color))
+    return score
+
+
+def _see_square_delta(board: Any, target_sq: int, mover: Any) -> int:
+    """Private: legal-capture SEE on target_sq with stand-pat allowed for both sides.
+
+    Returns mover's net material delta relative to `board`. Uses full legal move generation
+    so pins, checks, promotions and en passant are respected without hand-rolled masks.
+    """
+    side = board.turn
+    caps = [m for m in board.legal_moves if m.to_square == target_sq and board.is_capture(m)]
+    if not caps:
+        return 0
+
+    def _order(m: Any) -> tuple[int, int]:
+        attacker = board.piece_at(m.from_square)
+        victim = board.piece_at(m.to_square)
+        a_val = PIECE_VALUES[attacker.piece_type] if attacker else 99
+        v_val = PIECE_VALUES[victim.piece_type] if victim else 1
+        p_val = PIECE_VALUES[m.promotion] - 1 if m.promotion else 0
+        return (a_val, -(v_val + p_val))
+
+    caps.sort(key=_order)
+    best_move = caps[0]
+    m0 = _material_balance(board, mover)
+    nxt = board.copy(stack=False)
+    nxt.push(best_move)
+    immediate = _material_balance(nxt, mover) - m0
+    after_best = immediate + _see_square_delta(nxt, target_sq, mover)
+    return max(0, after_best) if side == mover else min(0, after_best)
+
+
+def _square_exposures(board: Any, mover: Any, exclude_sq: int | None = None) -> dict[int, int]:
+    """Private: net material loss (<0) for each square opponent can legally capture right now."""
+    if board.turn == mover or board.is_checkmate():
+        return {}
+    targets = {
+        m.to_square
+        for m in board.legal_moves
+        if board.is_capture(m) and m.to_square != exclude_sq
+    }
+    out: dict[int, int] = {}
+    for sq in sorted(targets):
+        delta = _see_square_delta(board, sq, mover)
+        if delta < 0:
+            out[sq] = delta
+    return out
+
+
+def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = None) -> dict[str, Any]:
+    """Classify whether a move itself is a material sacrifice using legal-capture SEE.
+
+    Keeps `is_capture` strictly separate from `is_sacrifice`. Only the move's own
+    destination exchange (ply 1 -> SEE recaptures on `to_sq`) and immediate ply-2 PV
+    acceptance decide `is_sacrifice`, so unrelated trades deeper in a PV never trigger
+    false positives. Pieces left hanging on other squares are reported separately as
+    `newly_exposed_other` vs `left_en_prise_other`.
+    """
+    if chess is None or not uci:
+        return {
+            "uci": uci,
+            "is_capture": None,
+            "is_check": None,
+            "is_checkmate": None,
+            "immediate_delta": None,
+            "see_reply_delta": None,
+            "see_net_delta": None,
+            "is_sacrifice": False,
+            "kind": "unclassified_no_chess",
+            "pv_status": "unverified_no_pv",
+            "newly_exposed_other": None,
+            "left_en_prise_other": None,
+        }
+    board = chess.Board(fen)
+    move = chess.Move.from_uci(uci)
+    if move not in board.legal_moves:
+        return {
+            "uci": uci,
+            "is_capture": None,
+            "is_check": None,
+            "is_checkmate": None,
+            "immediate_delta": None,
+            "see_reply_delta": None,
+            "see_net_delta": None,
+            "is_sacrifice": False,
+            "kind": "illegal_move",
+            "pv_status": "unverified_illegal",
+            "newly_exposed_other": None,
+            "left_en_prise_other": None,
+        }
+    mover = board.turn
+    is_cap = bool(board.is_capture(move))
+    is_check = bool(board.gives_check(move))
+    m0 = _material_balance(board, mover)
+
+    # Compare hanging pieces before move (only valid when mover is not in check)
+    before_exp: dict[int, int] = {}
+    if not board.is_check():
+        bn = board.copy(stack=False)
+        bn.push(chess.Move.null())
+        before_exp = _square_exposures(bn, mover, exclude_sq=move.from_square)
+
+    after = board.copy(stack=False)
+    after.push(move)
+    is_mate = bool(after.is_checkmate())
+    immediate_delta = _material_balance(after, mover) - m0
+    see_reply = 0 if is_mate else _see_square_delta(after, move.to_square, mover)
+    see_net_delta = immediate_delta + see_reply
+    static_dest_sac = (not is_mate) and (see_net_delta < 0)
+
+    after_exp = {} if is_mate else _square_exposures(after, mover, exclude_sq=move.to_square)
+    newly_exposed: list[tuple[str, int]] = []
+    left_en_prise: list[tuple[str, int]] = []
+    for sq, delta in after_exp.items():
+        prev = before_exp.get(sq, 0)
+        sq_name = chess.square_name(sq)
+        if delta < prev:
+            newly_exposed.append((sq_name, delta))
+        else:
+            left_en_prise.append((sq_name, delta))
+    newly_exposed.sort(key=lambda pair: (pair[1], pair[0]))
+    left_en_prise.sort(key=lambda pair: (pair[1], pair[0]))
+    top_new = {"square": newly_exposed[0][0], "see_delta": newly_exposed[0][1]} if newly_exposed else None
+    top_left = {"square": left_en_prise[0][0], "see_delta": left_en_prise[0][1]} if left_en_prise else None
+
+    # Immediate ply-2 PV acceptance check (strictly tied to move.to_square or newly exposed sq)
+    pv_status = "unverified_no_pv"
+    if pv and len(pv) >= 2:
+        try:
+            reply_move = chess.Move.from_uci(pv[1])
+        except ValueError:
+            reply_move = None
+        if reply_move is not None and reply_move in after.legal_moves and after.is_capture(reply_move):
+            watched = {move.to_square}
+            if top_new is not None:
+                watched.add(chess.parse_square(top_new["square"]))
+            if reply_move.to_square in watched:
+                b_reply = after.copy(stack=False)
+                b_reply.push(reply_move)
+                settled = (_material_balance(b_reply, mover) - m0) + _see_square_delta(
+                    b_reply, reply_move.to_square, mover
+                )
+                pv_status = "accepted" if settled < 0 else "equal_or_recovered"
+            else:
+                pv_status = "declined" if static_dest_sac else "other_capture"
+        else:
+            pv_status = "declined" if static_dest_sac else "not_captured_on_ply2"
+
+    if is_mate:
+        kind = "checkmate"
+    elif static_dest_sac and not is_cap:
+        kind = "quiet_destination_sacrifice"
+    elif static_dest_sac and is_cap:
+        kind = "capture_sacrifice"
+    elif top_new is not None and pv_status == "accepted":
+        kind = "newly_exposed_sacrifice"
+    elif see_net_delta == 0 and is_cap:
+        kind = "equal_trade"
+    elif see_net_delta > 0:
+        kind = "material_gain"
+    else:
+        kind = "non_sacrifice"
+
+    is_sac = static_dest_sac or (top_new is not None and pv_status == "accepted")
+    return {
+        "uci": uci,
+        "is_capture": is_cap,
+        "is_check": is_check,
+        "is_checkmate": is_mate,
+        "immediate_delta": immediate_delta,
+        "see_reply_delta": see_reply,
+        "see_net_delta": see_net_delta,
+        "is_sacrifice": bool(is_sac),
+        "kind": kind,
+        "pv_status": pv_status,
+        "newly_exposed_other": top_new,
+        "left_en_prise_other": top_left,
+    }
+
+
 def _is_capture(position: dict[str, Any], uci: str | None) -> bool | None:
     """Private: whether a UCI move is a capture on this board (None when python-chess absent)."""
     if chess is None or not uci:
@@ -1039,7 +1247,14 @@ def _rt3_for_context(ctx: PositionContext) -> dict[str, Any]:
     counter_values = ctx.counter["values"]
     consensus = values["consensus_bestmove"]
     engine_ids = [eng for eng in STRONG_ENGINE_IDS if eng in ctx.strong_rows]
-    share, capture_split, is_sacrifice = _candidate_metrics(ctx, consensus, engine_ids)
+    share, capture_split, is_capture = _candidate_metrics(ctx, consensus, engine_ids)
+    consensus_pv: list[str] | None = None
+    for eng in engine_ids:
+        row = ctx.strong_rows[eng]
+        if row["bestmove"] == consensus and row.get("lines"):
+            consensus_pv = row["lines"][0]["pv"].split()
+            break
+    sacrifice = classify_sacrifice(ctx.position["Fen"], consensus, pv=consensus_pv)
     win_median = _median([line_win_percent(ctx.strong_rows[eng]["lines"][0]) for eng in engine_ids])
     tags = set(ctx.semantic["values"]["concept_tags"])
     unique_by_truth: bool | None = None
@@ -1054,13 +1269,21 @@ def _rt3_for_context(ctx: PositionContext) -> dict[str, Any]:
         maia_support_rate=float(human_values["tier_support_rate"] or 0.0),
         tie_present=bool(counter_values["tie_engines"]),
         already_winning=win_median is not None and win_median >= ALREADY_WINNING_WIN_PCT,
-        is_sacrifice=is_sacrifice,
+        is_sacrifice=bool(sacrifice["is_sacrifice"]),
         capture_preference_split=capture_split,
         unique_by_truth=unique_by_truth,
+        is_capture=is_capture,
+        sacrifice_kind=str(sacrifice["kind"]),
+        see_net_delta=sacrifice["see_net_delta"],
     )
     out = rt3_brilliant_guard(cond)
-    out["evidence"] = {"candidate": consensus, "win_percent_median": round(win_median, 2) if win_median is not None else None,
-                       "capture_move": is_sacrifice, "capture_preference_split": capture_split}
+    out["evidence"] = {
+        "candidate": consensus,
+        "win_percent_median": round(win_median, 2) if win_median is not None else None,
+        "capture_move": is_capture,
+        "capture_preference_split": capture_split,
+        "sacrifice_analysis": sacrifice,
+    }
     return out
 
 
