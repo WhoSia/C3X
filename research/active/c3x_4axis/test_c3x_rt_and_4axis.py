@@ -409,6 +409,12 @@ class TestSelftest(unittest.TestCase):
 class TestSacrificeClassifier(unittest.TestCase):
     """RT-3: real legal-capture SEE sacrifice detection separate from is_capture."""
 
+    def test_dearer_attacker_can_be_the_right_one(self) -> None:
+        """9...g5 gives a pawn: Nxg5 wins it, Bxg5 (cheapest attacker first) does not."""
+        fen = "r2qk2r/1bppbppp/n3pB2/p7/1p1P4/2PQ1NP1/PP2PPBP/RN3RK1 b kq - 0 9"
+        out = c3x.classify_sacrifice(fen, "g7g5")
+        self.assertEqual((out["see_net_delta"], out["kind"]), (-1, "quiet_destination_sacrifice"))
+
     def test_greek_gift_capture_sacrifice(self) -> None:
         # Classic Bxh7+ where Kxh7 wins the bishop for a pawn (net -2)
         fen = "r1bq1rk1/pppn1ppp/4p3/3pP3/3P4/3B1N2/PPP2PPP/R1BQ1RK1 w - - 0 1"

@@ -1035,28 +1035,15 @@ def _see_square_delta(board: Any, target_sq: int, mover: Any) -> int:
 
     Returns mover's net material delta relative to `board`. Uses full legal move generation
     so pins, checks, promotions and en passant are respected without hand-rolled masks.
+    Every capture is tried: the cheapest attacker is not always the right one, because
+    another capture can pin or unpin the next recapturer.
     """
-    side = board.turn
-    caps = [m for m in board.legal_moves if m.to_square == target_sq and board.is_capture(m)]
-    if not caps:
-        return 0
-
-    def _order(m: Any) -> tuple[int, int]:
-        attacker = board.piece_at(m.from_square)
-        victim = board.piece_at(m.to_square)
-        a_val = PIECE_VALUES[attacker.piece_type] if attacker else 99
-        v_val = PIECE_VALUES[victim.piece_type] if victim else 1
-        p_val = PIECE_VALUES[m.promotion] - 1 if m.promotion else 0
-        return (a_val, -(v_val + p_val))
-
-    caps.sort(key=_order)
-    best_move = caps[0]
-    m0 = _material_balance(board, mover)
-    nxt = board.copy(stack=False)
-    nxt.push(best_move)
-    immediate = _material_balance(nxt, mover) - m0
-    after_best = immediate + _see_square_delta(nxt, target_sq, mover)
-    return max(0, after_best) if side == mover else min(0, after_best)
+    base, results = _material_balance(board, mover), [0]
+    for move in [m for m in board.legal_moves if m.to_square == target_sq and board.is_capture(m)]:
+        nxt = board.copy(stack=False)
+        nxt.push(move)
+        results.append(_material_balance(nxt, mover) - base + _see_square_delta(nxt, target_sq, mover))
+    return max(results) if board.turn == mover else min(results)
 
 
 def _square_exposures(board: Any, mover: Any, exclude_sq: int | None = None) -> dict[int, int]:

@@ -48,6 +48,7 @@ def verify(args):
     run("Refutation words tests", light("research/active/dynamics", "test_refutation_words.py"))
     run("Silent refutations tests", light("research/active/dynamics", "test_silent_refutations.py"))
     run("Sharded runner tests", light("research/active/sharded_runner", "test_c3x_shard_*.py"))
+    run("4-axis and regression checks", light("research/active/c3x_4axis", "test_c3x_*.py"))
     run("Reply words tests", light("research/active/dynamics", "test_reply_words.py"))
     run("Only reply tests", light("research/active/dynamics", "test_only_reply.py"))
     run("Half right tests", light("research/active/dynamics", "test_half_right.py"))
