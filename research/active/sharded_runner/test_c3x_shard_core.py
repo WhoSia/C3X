@@ -134,16 +134,16 @@ class CoreUnitTests(unittest.TestCase):
 
     def test_g1_gate_requires_both_bench_pins_and_sha_pins(self):
         specs = [C.EngineSpec("sf16", "SF16-patched", "a", [], "b" * 64, 2593605),
-                 C.EngineSpec("sf17", "SF17.1-patched", "b", [], "c" * 64, 2015154)]
+                 C.EngineSpec("sf17", "SF17.1-patched", "b", [], "c" * 64, 2030154)]
         good = [probe("sf16", "SF16-patched", "Stockfish 16", 2593605, "b" * 64),
-                probe("sf17", "SF17.1-patched", "Stockfish 17.1", 2015154, "c" * 64)]
+                probe("sf17", "SF17.1-patched", "Stockfish 17.1", 2030154, "c" * 64)]
         self.assertEqual(C.check_gate(C.MODE_G1, good, specs), [])
         bad_bench = [dict(good[0], bench=123), good[1]]
         self.assertTrue(any("BENCH_MISMATCH" in p for p in C.check_gate(C.MODE_G1, bad_bench, specs)))
         bad_sha = [good[0], dict(good[1], sha256="d" * 64)]
         self.assertTrue(any("SHA256_MISMATCH" in p for p in C.check_gate(C.MODE_G1, bad_sha, specs)))
         norequired = [C.EngineSpec("sf16", "SF16-patched", "a", [], "b" * 64, 2593605),
-                      C.EngineSpec("sf17", "SF17.1-patched", "b", [], "", 2015154)]
+                      C.EngineSpec("sf17", "SF17.1-patched", "b", [], "", 2030154)]
         self.assertTrue(any("SHA256_PIN_REQUIRED" in p for p in C.check_gate(C.MODE_G1, good, norequired)))
         missing_probe = [good[0]]
         self.assertTrue(any("ENGINE_NOT_CONFIGURED" in p for p in C.check_gate(C.MODE_G1, missing_probe, specs)))
@@ -180,12 +180,12 @@ class CoreUnitTests(unittest.TestCase):
         self.assertEqual(row["engines"]["primary"]["bench"], 111)
         g1_spec = C.RunSpec(mode=C.MODE_G1, pgn=Path("x.pgn"))
         prow = [probe("sf16", "SF16-patched", "Stockfish 16", 2593605, "b" * 64),
-                probe("sf17", "SF17.1-patched", "Stockfish 17.1", 2015154, "c" * 64)]
+                probe("sf17", "SF17.1-patched", "Stockfish 17.1", 2030154, "c" * 64)]
         grow = C.base_row(game, g1_spec, selection)
         C.stamp_row(grow, C.MODE_G1, prow, g1_spec)
         self.assertEqual(grow["mode"], "g1_strict")
         self.assertEqual(grow["depth"], 20)
-        self.assertEqual(grow["engines"]["sf17"]["bench"], 2015154)
+        self.assertEqual(grow["engines"]["sf17"]["bench"], 2030154)
         self.assertEqual(grow["depths"], [18, 19, 20])
 
     def test_exploratory_kind_thresholds(self):

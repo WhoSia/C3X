@@ -140,7 +140,7 @@ class ManifestTemplateTests(unittest.TestCase):
     def test_engine_pins_are_recorded_with_the_17_unconfirmed_gap(self):
         pins = self.doc["pins"]
         self.assertEqual(pins["sf16"]["bench"], 2593605)
-        self.assertEqual(pins["sf17"]["bench"], 2015154)
+        self.assertEqual(pins["sf17"]["bench"], 2030154)
         self.assertEqual(len(pins["sf16"]["patched_binary_sha256_recorded"].split()[0]), 64)
         self.assertIsNone(pins["sf17"]["patched_binary_sha256_recorded"])
         self.assertIn("build_castling_engine.py", pins["sf16"]["builder"])

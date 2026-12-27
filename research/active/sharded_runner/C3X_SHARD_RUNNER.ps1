@@ -10,7 +10,7 @@ Modes:
   exploratory  (row tag exploratory_unpatched) unpatched engines under
                $env:LOCALAPPDATA\Programs\LucasChessR\bin\OS\win32\Engines
   g1_strict    patched Stockfish 16 (bench 2,593,605) + patched Stockfish 17.1
-               (bench 2,015,154); any bench/SHA-256 pin mismatch stops before game 1
+               (bench 2,030,154); any bench/SHA-256 pin mismatch stops before game 1
 Results: research/active/sharded_runner/results/<stem>.jsonl and <stem>_summary.json
          (small files). -PublishResults commits and pushes those two files to main.
          -Cleanup removes the gitignored tmp/shard_runner folder and __pycache__.

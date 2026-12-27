@@ -7,7 +7,7 @@ Called by C3X_SHARD_RUNNER.ps1 (Windows PowerShell 5.1) or run directly:
 
 Modes
     g1_strict              patched Stockfish 16 (bench 2,593,605) and patched Stockfish 17.1
-                           (bench 2,015,154) only. Any bench or SHA-256 pin mismatch fails
+                           (bench 2,030,154) only. Any bench or SHA-256 pin mismatch fails
                            closed before the first game (G1_PREREGISTRATION section 2).
                            One refutation per game: refutation_words.refutation, .ask with
                            the patched SF16, then the SF17.1 re-ask of silent rows only.
@@ -57,7 +57,7 @@ MODE_ALIASES = {
     "exploratory_unpatched": MODE_EXPLORATORY,
 }
 
-G1_BENCH = {"sf16": 2593605, "sf17": 2015154}
+G1_BENCH = {"sf16": 2593605, "sf17": 2030154}
 G1_BINARY_SHA256 = {"sf16": "320769e0d1d29e95200fb8d0d295a9241de1377fd9e8d08dd4e3a755fdea9fee", "sf17": None}
 G1_DEPTHS = [18, 19, 20]
 G1_BLOCK_SIZE = 60

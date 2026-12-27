@@ -23,7 +23,7 @@ def exp_row(game_id, engine_id, fen, bestmove, loss_cp, kind="MISTAKE"):
             "bestmove": bestmove, "loss_cp": loss_cp, "kind_exploratory": kind, "block": 1}
 
 
-def g1_row(game_id, block, silent=False, status="ok", bench16=2593605, bench17=2015154):
+def g1_row(game_id, block, silent=False, status="ok", bench16=2593605, bench17=2030154):
     """One g1_strict shard row with valid pins and PGN metadata."""
     return {"schema": "c3x-shard-row-v1", "mode": "g1_strict", "game_id": game_id,
             "engine_id": "SF16-patched", "uci_name": "Stockfish 16", "sha256": "b" * 64,

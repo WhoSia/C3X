@@ -15,7 +15,7 @@ cloud side reads a summary instead of a raw log. The checkout is the only instal
 ## Modes
 
 - `g1_strict` (`-Mode g1_strict`): patched Stockfish 16 (bench 2,593,605) and patched Stockfish 17.1
-  (bench 2,015,154) only, SHA-256 pinned. Any bench or hash mismatch stops before game 1 with exit 2
+  (bench 2,030,154) only, SHA-256 pinned. Any bench or hash mismatch stops before game 1 with exit 2
   and writes no row. One refutation per game through `refutation_words.refutation`, `.ask` on the
   patched SF16, then `c3x_game_story.deepen` + `c3x_reply_purpose.purpose` on SF17.1 for silent rows.
 - `exploratory` (row tag `exploratory_unpatched`): unpatched engines from

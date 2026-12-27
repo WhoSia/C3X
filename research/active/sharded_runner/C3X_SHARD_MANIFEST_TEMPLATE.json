@@ -123,7 +123,8 @@
     },
     "sf17": {
       "role": "sf17",
-      "bench": 2015154,
+      "bench": 2030154,
+      "bench_source": "official-stockfish/Stockfish sf_17.1 03e27488f3d21d8ff4dbf3065603afa21dbd0ef3 commit message: Bench: 2030154 (corrected from the 2015154 typo, 2026-12-27)",
       "builder": "research/active/rule_state/build_reason_engine_171.py",
       "upstream_source": "Stockfish sf_17.1 03e27488f3d21d8ff4dbf3065603afa21dbd0ef3",
       "patched_binary_sha256_recorded": null,
