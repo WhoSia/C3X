@@ -32,6 +32,15 @@ the same result; >= 500 cases left per kind and band.
 Descriptive: HIT shares in SF17.1 and in both engines together.
 Known before: the searched PAIR rows of the first study (HIT 51 to 54%) and every static
 value; no APART or ALIKE case has been searched.
+
+Addition, registered 2026-12-28 after the result above and before any search of these
+cases: --bands MANY. In MID the network alone gave the colour of the squares 4 to 7 cp
+and the search 39 cp. The clause was withdrawn with 25 men and more because the network
+alone gave it nothing there (-2 cp). That reason may be too weak: the search was asked
+about real pairs with MANY men (+24, +26 cp) but never about its control. Same kinds,
+order, numbers and gates, band MANY.
+  COLOUR: the clause returns with 25 men and more, i.e. PAIR_MEN is dropped.
+  NO_COLOUR or OPEN: it stays away there. PLACE is computed but decides nothing.
 """
 import argparse
 import hashlib
@@ -51,9 +60,9 @@ def interval(x):
     return [float(v) for v in np.percentile(x, [.5, 99.5])]
 
 
-def analyze(rows, gates, draws=DRAWS):
+def analyze(rows, gates, draws=DRAWS, bands=BANDS):
     ok, out = all(gates.values()), {}
-    for i, b in enumerate(BANDS):
+    for i, b in enumerate(bands):
         v = {k: {e: np.array([r["search"][e] for r in rows if r["band"] == b and r["kind"] == k and None not in r["search"].values()], float) for e in P.BENCH} for k in KINDS}
         n = [len(v[k]["sf16"]) for k in KINDS]
         if not ok or min(n) < LEAST:
@@ -78,13 +87,14 @@ def main():
     p.add_argument("rows", type=Path, help="result file of bishop_pair_men.py")
     p.add_argument("--sf16", type=Path, required=True)
     p.add_argument("--sf171", type=Path, required=True)
+    p.add_argument("--bands", nargs="+", choices=P.BANDS, default=list(BANDS))
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     raw = a.rows.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == ROWS, "ROWS_SHA")
     everything = [r for mine in json.loads(raw)["rows"].values() for r in mine]
     rows = []
-    for b in BANDS:
+    for b in a.bands:
         for k in KINDS:
             mine = [r for r in everything if r["band"] == b and r["kind"] == k]
             rows += sorted(mine, key=lambda r: P.sha("place", r["game"], k))[:MOST]
@@ -95,7 +105,7 @@ def main():
         gates[name + "_bench"] = P.bench(path) == P.BENCH[name]
         print(name, gates, flush=True)
     keep = [{**{x: r[x] for x in ("game", "kind", "band", "men", "real", "x", "y", "cp")}, "search": {e: got[e][i]["cp"] for e in got}, "scores": {e: got[e][i]["scores"] for e in got}} for i, r in enumerate(rows)]
-    result = {"schema": "c3x-pair-in-place-v1", "gates": gates, "bands": analyze(keep, gates)}
+    result = {"schema": "c3x-pair-in-place-v1", "gates": gates, "bands": analyze(keep, gates, bands=a.bands)}
     text = json.dumps({**result, "rows": keep})
     with a.output.open("x", encoding="utf-8") as f:
         f.write(text)
