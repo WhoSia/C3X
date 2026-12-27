@@ -20,7 +20,7 @@ in the gitignored `tmp/shard_runner/` folder on the laptop and are deleted by `-
 
 | | `g1_strict` | `exploratory_unpatched` |
 | --- | --- | --- |
-| Engine | patched Stockfish 16 (bench 2,593,605) + patched Stockfish 17.1 (bench 2,015,154), both SHA-256 pinned | unpatched engines from LucasChessR: `SF19`, `SF-dev-20261226`, `Komodo-Dragon`, `Lc0-dnnl` |
+| Engine | patched Stockfish 16 (bench 2,593,605) + patched Stockfish 17.1 (bench 2,015,154; historical typo, official sf_17.1 bench is 2,030,154), both SHA-256 pinned | unpatched engines from LucasChessR: `SF19`, `SF-dev-20261226`, `Komodo-Dragon`, `Lc0-dnnl` |
 | Gate | bench or hash mismatch stops before game 1, exit 2, no row written | engine bench equal to a G1 pin is refused (keeps patched engines out of this mode) |
 | Per-game work | `refutation_words.refutation` + `.ask` on patched SF16; silent rows re-asked with `c3x_game_story.deepen` + `c3x_reply_purpose.purpose` on patched SF17.1 | one candidate position per game (`refutation_words.candidates`, first by hash), deep comparison at `-MaxDepth` with `-MovetimeMs` cap, single-depth label |
 | Row tag | `mode: "g1_strict"` | `mode: "exploratory_unpatched"`, plus actual `uci_name`, `sha256`, `bench` on every row |

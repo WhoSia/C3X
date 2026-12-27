@@ -31,7 +31,7 @@ the repository's own code:
   network `nn-5af11540bbfe.nnue`, bench 2,593,605, capability probe pass;
   second engine Stockfish `sf_17.1` 03e27488 with
   [build_reason_engine_171.py](../../research/active/rule_state/build_reason_engine_171.py),
-  bench 2,015,154, capability probe pass. The machine had no gcc or make, so
+  bench 2,015,154 (historical typo; official sf_17.1 bench is 2,030,154), capability probe pass. The machine had no gcc or make, so
   both were compiled with zig c++ 22.1.8 and the bench numbers confirm the
   build;
 - rows: `refutation_words.py` functions called unchanged from a temporary

@@ -11,7 +11,8 @@ This module reads two stored files and counts, without any search:
                                     public Corus 2004-2010 games with the
                                     patched Stockfish 16 (bench 2,593,605);
   silent_refutations_20261226.json  the 42 silent rows asked again in the
-                                    patched Stockfish 17.1 (bench 2,015,154).
+                                    patched Stockfish 17.1 (bench 2,015,154;
+                                    historical typo — official sf_17.1 bench is 2,030,154).
 
 Rules fixed before the counts:
   AFTER READING  drop the refutations that are themselves recaptures; a row is
