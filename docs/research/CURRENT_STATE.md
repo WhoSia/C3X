@@ -41,7 +41,7 @@ learner is recruited (user, 2026-12-23): human games are the human side.
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-26 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). The 42 silent: 18 quiet piece moves, 14 captures, 6 pawns, 3 king, 1 check; 17 end without queens, 7 trade; SF17.1 names 11 and keeps a pawn for 3 more, 28 stay silent ([test](SILENT_REFUTATIONS_20261226.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | A preregistered fresh-series test of the 11 words and 3 pawns. Prevention: the better move stops the explaining reply in 77%, no more than other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
 | Search and planning | 2026-12-25 | A single early move explains 51% of separated pairs in the two largest samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims and reply plus follow-up fail | The two smaller samples not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
-| Human transfer | 2026-12-28 | Right square, wrong piece: 39 of 1815 mistakes, SF17.1 32 of 36, told in `story`; right piece, wrong square fits unplayed moves as often and is not told ([test](HALF_RIGHT_20261228.md)). After 45% of mistakes one single reply punishes; opponents found it 81% of the time, no worse if it is quiet, 74% if the engine needs more than depth 6 ([test](ONLY_REPLY_20261225.md)). `ideas`: full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; "worried about the wrong thing", a form of the guide not tested yet |
+| Human transfer | 2026-12-28 | Right square, wrong piece: 39 of 1815 mistakes, SF17.1 32 of 36, told in `story`; right piece, wrong square fits unplayed moves as often and is not told ([test](HALF_RIGHT_20261228.md)). After 45% of mistakes one single reply punishes; opponents found it 81% of the time, no worse if it is quiet, 74% if the engine needs more than depth 6 ([test](ONLY_REPLY_20261225.md)). `ideas`: full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; plans over several moves later |
 | Product | 2026-12-24 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. The older `/review` page uses the sampled comparison. Reasons for quiet errors in `story`: HOLD, 30 scenes, controls too often right ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason, mostly positional; retire `/review` |
 
 ## Unit log
@@ -50,7 +50,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-23 | [Relative pin and channel swaps](RELATIVE_PIN_INTERACTION_20261223.md) | Circuits | pin | no verified pin-specific channels; a queen behind a piece is not an absolute king pin |
 | 2026-12-23 | [Doubled pawn interaction](PAWN_PAIR_INTERACTION_20261223.md) | Mechanistic features | pawn structure | no isolated new doubling price; a non-doubling control is positive |
 | 2026-12-24 | [Pawn neighbours](PAWN_NEIGHBOURS_20261224.md) | Mechanistic features | pawn structure | "doubled pawns cost about a quarter of a pawn, more in endings; a neighbour helps most when one protects the other" |
 | 2026-12-24 | [Fresh silences](FRESH_SILENCES_20261224.md) | Search and planning | reasons | "not the next move but the opponent's second one explains it", or "after Qb3 there are two good answers, c5 and a5" |
@@ -72,9 +71,11 @@ Older units are in the ledger of the paper.
 | 2026-12-26 | [Silent refutations](SILENT_REFUTATIONS_20261226.md) | Chess concepts | refutation words | a wordless refutation is usually a quiet piece move; SF17.1 names 11 of the 42 |
 | 2026-12-27 | [Sharded runner](C3X_HYBRID_SHARDED_RUNNER_20261227.md) | Product | sharded runner | none yet; laptop shards push small result files for G1 or exploratory runs |
 | 2026-12-28 | [Half right](HALF_RIGHT_20261228.md) | Human transfer | human ideas | "taking on e5 is right, but with the knight, not the bishop" |
+| 2026-12-28 | [Wrong worry](WRONG_WORRY_20261228.md) | Human transfer | human ideas | none; "you stopped something that was nothing" is too rare to be told |
 
 ## Closed or parked
 
+- "Worried about the wrong thing": 31 of 1815 mistakes, 7 visible on the board ([count](WRONG_WORRY_20261228.md)).
 - Castling as an explanation source: 1 of 80 separated comparisons. Closed;
   the check stays. The e4, d4, b4 question is open for the user's position.
 - Forbidding whole aims: 65 of 73 "explained", but 33 by equal bans elsewhere.
