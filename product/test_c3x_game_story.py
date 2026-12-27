@@ -47,16 +47,12 @@ class FactTests(unittest.TestCase):
         opened = chess.Board("4k3/3p3p/8/8/8/8/3P3P/R3K3 w - - 0 1")
         self.assertEqual((F.shape_words(shut, opened, True), F.shape_words(opened, shut, False)), ([], []))
 
-    def test_the_bishop_pair_counts_only_on_an_emptier_board(self):
-        def ends(pawns):
-            rest = f"/{pawns}/8/8/8/8/{pawns.upper()}/"
-            return [chess.Board(f"r1bqk2r{rest}{white} w - - 0 1") for white in ("R1BQK1N1", "R1BQKB2")]
-        for pawns, men, said in (("ppppppp1", 24, True), ("pppppppp", 26, False)):
-            knight, pair = ends(pawns)
-            self.assertEqual(len(knight.piece_map()), men)
-            self.assertEqual(F.shape_words(knight, pair, True), ["백이 비숍 쌍을 잃습니다"] if said else [])
+    def test_the_bishop_pair_is_a_difference_on_a_full_and_on_an_empty_board(self):
+        for rest in ("/pppppppp/8/8/8/8/PPPPPPPP/", "/p7/8/8/8/8/P7/"):
+            knight, pair = (chess.Board(f"4k3{rest}{white} w - - 0 1") for white in ("2B1K1N1", "2B1KB2"))
+            self.assertEqual(F.shape_words(knight, pair, True), ["백이 비숍 쌍을 잃습니다"])
             self.assertEqual(F.shape_words(knight, pair, False), [])
-            self.assertEqual(F.shape_words(pair, knight, False), ["백이 비숍 쌍을 유지합니다"] if said else [])
+            self.assertEqual(F.shape_words(pair, knight, False), ["백이 비숍 쌍을 유지합니다"])
 
     def test_particles(self):
         self.assertEqual([F.with_(w, "을", "를") for w in ("룩", "나이트", "폰 하나", "퀸")], ["룩을", "나이트를", "폰 하나를", "퀸을"])

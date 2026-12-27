@@ -11,7 +11,6 @@ NAMES = {chess.PAWN: "폰", chess.KNIGHT: "나이트", chess.BISHOP: "비숍", c
 WORTH = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}
 HOME = {chess.KNIGHT: ("b1", "g1"), chess.BISHOP: ("c1", "f1"), chess.ROOK: ("a1", "h1"), chess.QUEEN: ("d1",)}
 SIDE = {True: "백", False: "흑"}
-PAIR_MEN = 24
 
 
 def with_(word, closed, open_):
@@ -135,9 +134,8 @@ def shape(board, colour):
     Only features confirmed there are used. They are named as differences
     between two positions, never as the cause of a score. Rooks on open files
     were removed when the price did not survive moving one pawn
-    (PAIR_AND_FILE_20261224). The bishop pair is named only with at most PAIR_MEN
-    men on the board: with more, two bishops of one colour bring the network as
-    much as a pair, so it is not the pair that counts (BISHOP_PAIR_MEN_20261228).
+    (PAIR_AND_FILE_20261224). The bishop pair holds on average in two engines, more
+    so on an emptier board (BISHOP_PAIR_MEN_20261228); no check says it of one position.
     """
     pawns, files = board.pieces(chess.PAWN, colour), [chess.square_file(p) for p in board.pieces(chess.PAWN, colour)]
     k = board.king(colour)
@@ -156,10 +154,9 @@ def shape_words(own, other, colour):
         out.append(f"{me}에게 겹친 폰이 생깁니다")
     if a["isolated"] > b["isolated"]:
         out.append(f"{me}에게 외톨이 폰이 {a['isolated'] - b['isolated']}개 더 생깁니다")
-    few = len(own.piece_map()) <= PAIR_MEN
-    if few and a["pair"] < b["pair"]:
+    if a["pair"] < b["pair"]:
         out.append(f"{me}이 비숍 쌍을 잃습니다")
-    if few and x["pair"] > y["pair"]:
+    if x["pair"] > y["pair"]:
         out.append(f"{you}이 비숍 쌍을 유지합니다")
     if None not in (a["shield"], b["shield"]) and a["shield"] < b["shield"]:
         out.append(f"{me} 킹 앞의 폰이 {b['shield'] - a['shield']}개 적습니다")
