@@ -29,9 +29,12 @@ tool cannot yet say, count how often it matters, test it so that it can fail,
 turn it into a sentence. Percentages are checks, never the result; a report
 opens with the new sentence and a real position.
 
-The paper ([workflow](docs/reference/PAPER_MAINLINE_WORKFLOW.md)) is **paused** in
-favour of experiments; return to it when they give it something to say. Leave
-the author's Notion draft alone. No learner study without his approval.
+The paper ([workflow](docs/reference/PAPER_MAINLINE_WORKFLOW.md)) is **active**
+(user decision, 2026-12-28; replaces "paused in favour of experiments" of
+2026-12-24). It runs as the dual track in AGENTS.md: writing and experiments go
+on together, every revision round carries one follow-up experiment or a stated
+scope reduction, and commentary experiments stay the research track that feeds
+it. Leave the author's Notion draft alone. No learner study without his approval.
 
 **Commit often.** Push each finished step (rules, runner, result, sentence) as
 its own small verified commit instead of one large one at the end.
