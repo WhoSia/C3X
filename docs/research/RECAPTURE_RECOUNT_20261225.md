@@ -1,6 +1,6 @@
 # How many differences have a reason once recaptures no longer count — 2026-12-25
 
-Preregistered 2026-12-25 in 203ce9f1 ([recapture_recount.py](../../research/active/rule_state/recapture_recount.py)) before this rerun; base main c5a683f8.
+Preregistered 2026-12-25 in 203ce9f1 ([recapture_recount.py](../../research/active/rule_state/recapture_recount.py)) before this rerun; parent commit 4e4c4ba7 (rerun recorded on main c5a683f8).
 Target: Search and planning. It corrects a published number: one checked move
 explained 57 to 68% of separated comparisons, 59% over four samples, and 6 to 16% of
 those reasons were recaptures, true but empty ([count](BETTER_MOVE_20261224.md)).
