@@ -59,6 +59,7 @@
 | Half right | [Right square, wrong piece: one mistake in fifty, confirmed and told in `story`; right piece, wrong square is not told](research/HALF_RIGHT_20261228.md) |
 | Wrong worry | [Stopping something that was nothing: 1.7% of mistakes, 0.4% visible on the board; closed](research/WRONG_WORRY_20261228.md) |
 | Bishop pair | [Worth more as the board empties, in two engines with a control; no check can say it of one position](research/BISHOP_PAIR_MEN_20261228.md) |
+| Let in or there before | [How a mistake let the reply in is told in `story`; "the threat stood already" missed its control](research/OLD_THREAT_20261228.md) |
 | State before the 2026-12-23 rewrite | [Long CURRENT_STATE at 3980bf44](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md) |
 
 [Full pre-reorganization research chronology](https://github.com/WhoSia/C3X/blob/b6a43cd1522d56d9ee3326ff466a669d8b3ad22e/README.md). Historical reports remain pinned. New reports belong under docs/research, not a growing README.
