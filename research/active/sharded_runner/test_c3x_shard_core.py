@@ -41,11 +41,11 @@ def make_pgn_text(games):
 SHUFFLE = ["g1f3", "g8f6", "f3g1", "f6g8"] * 9  # 36 plies, legal forever
 
 
-def probe(role="primary", engine_id="SF19", uci_name="Stockfish 19", bench=None, sha="a" * 64, ok=True):
+def probe(role="primary", engine_id="SF19", uci_name="Stockfish 19", bench=None, sha="a" * 64, ok=True, can_forbid=True):
     """A probe dict in the shape probe_engine returns."""
     return {"role": role, "engine_id": engine_id, "path": "<USER_HOME>\\engines\\sf.exe", "args": [],
             "exists": ok, "sha256": sha, "bytes": 10, "uci_name": uci_name if ok else "", "uci_author": "x",
-            "bench": bench, "probe_ok": ok, "error": "" if ok else "ENGINE_MISSING"}
+            "bench": bench, "probe_ok": ok, "can_forbid": can_forbid, "error": "" if ok else "ENGINE_MISSING"}
 
 
 class CoreUnitTests(unittest.TestCase):
@@ -147,6 +147,16 @@ class CoreUnitTests(unittest.TestCase):
         self.assertTrue(any("SHA256_PIN_REQUIRED" in p for p in C.check_gate(C.MODE_G1, good, norequired)))
         missing_probe = [good[0]]
         self.assertTrue(any("ENGINE_NOT_CONFIGURED" in p for p in C.check_gate(C.MODE_G1, missing_probe, specs)))
+
+    def test_g1_gate_refuses_an_engine_that_cannot_forbid(self):
+        # A stock build has the same bench as the patched one: the block is silent when unset.
+        specs = [C.EngineSpec("sf16", "SF16", "a", [], "b" * 64, 2593605),
+                 C.EngineSpec("sf17", "SF17.1-patched", "b", [], "c" * 64, 2030154)]
+        sf17 = probe("sf17", "SF17.1-patched", "Stockfish 17.1", 2030154, "c" * 64)
+        for answer in (False, None):
+            stock = probe("sf16", "SF16", "Stockfish 16", 2593605, "b" * 64, can_forbid=answer)
+            self.assertEqual(C.check_gate(C.MODE_G1, [stock, sf17], specs),
+                             ["sf16: CANNOT_FORBID (the move block is not in this binary)"])
 
     def test_exploratory_gate_refuses_a_g1_patched_engine(self):
         specs = [C.EngineSpec("primary", "X", "a")]

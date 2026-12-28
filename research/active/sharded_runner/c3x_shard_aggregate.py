@@ -204,13 +204,14 @@ def missing_summary(rows: list, mode: str) -> dict:
 
 
 def _g1_bench_ok(row: dict) -> bool:
-    """True when a G1 ok row carries both pinned bench numbers and 64-hex SHA-256 stamps."""
+    """True when a G1 ok row carries both pins: bench, 64-hex SHA-256 and a passed move-block probe."""
     engines = row.get("engines") or {}
     sf16 = engines.get("sf16") or {}
     sf17 = engines.get("sf17") or {}
     stamps = (row.get("sha256"), sf16.get("sha256"), sf17.get("sha256"))
     return (sf16.get("bench") == G1_BENCH["sf16"] and sf17.get("bench") == G1_BENCH["sf17"]
-            and row.get("bench") == G1_BENCH["sf16"] and all(len(str(s)) == 64 for s in stamps))
+            and row.get("bench") == G1_BENCH["sf16"] and all(len(str(s)) == 64 for s in stamps)
+            and sf16.get("can_forbid") is True and sf17.get("can_forbid") is True)
 
 
 def _g1_block_check(rows: list, games: int) -> tuple:

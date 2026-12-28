@@ -18,6 +18,9 @@ cloud side reads a summary instead of a raw log. The checkout is the only instal
   (bench 2,030,154) only, SHA-256 pinned. Any bench or hash mismatch stops before game 1 with exit 2
   and writes no row. One refutation per game through `refutation_words.refutation`, `.ask` on the
   patched SF16, then `c3x_game_story.deepen` + `c3x_reply_purpose.purpose` on SF17.1 for silent rows.
+  Bench alone cannot tell a patched build from a stock one (the block is silent when unset: stock
+  Stockfish 16 also benches 2,593,605), so both binaries must also pass the move-block probe
+  `c3x_reason_check.capability`; otherwise the run stops with `CANNOT_FORBID`.
 - `exploratory` (row tag `exploratory_unpatched`): unpatched engines from
   `$env:LOCALAPPDATA\Programs\LucasChessR\bin\OS\win32\Engines` (`SF19`, `SF-dev-20261226`,
   `Komodo-Dragon`, `Lc0-dnnl`). Each row stamps the actual UCI name, binary SHA-256 and bench. An

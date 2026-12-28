@@ -30,8 +30,8 @@ def g1_row(game_id, block, silent=False, status="ok", bench16=2593605, bench17=2
             "bench": bench16, "depth": 20, "status": status, "block": block,
             "event": "Test Open 2015", "round": "1", "white": "A", "black": "B", "result": "1-0",
             "fen": FEN_TMPL.format(n=1), "ply": 30, "silent": silent,
-            "engines": {"sf16": {"bench": bench16, "sha256": "b" * 64},
-                        "sf17": {"bench": bench17, "sha256": "c" * 64}}}
+            "engines": {"sf16": {"bench": bench16, "sha256": "b" * 64, "can_forbid": True},
+                        "sf17": {"bench": bench17, "sha256": "c" * 64, "can_forbid": True}}}
 
 
 def write_shard(directory, stem, rows, mode):
@@ -170,6 +170,15 @@ class AggregateTests(unittest.TestCase):
         self.assertNotIn("sample_size", g1)
         self.assertIn("WITHHELD", g1["efficacy_look"])
         self.assertNotIn("silent", brief.lower())
+
+    def test_g1_rows_from_an_engine_not_shown_to_forbid_fail_integrity(self):
+        rows = self._g1_rows()
+        del rows[7]["engines"]["sf16"]["can_forbid"]
+        with tempfile.TemporaryDirectory() as tmp:
+            write_shard(tmp, "g1_strict_blocks_01-06", rows, "g1_strict")
+            code, report = A.build_report(Path(tmp), [], [], 5)
+        self.assertEqual((code, report["status"]), (1, "HOLD_INTEGRITY"))
+        self.assertEqual([c["name"] for c in report["g1"]["checks"] if not c["ok"]], ["engine_bench_pin"])
 
     def test_g1_interim_bench_mismatch_and_duplicates_fail_integrity(self):
         rows = self._g1_rows()

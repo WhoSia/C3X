@@ -357,7 +357,19 @@ def probe_engine(cfg: EngineSpec) -> dict:
         return info
     if "stockfish" in info["uci_name"].lower():
         info["bench"] = _run_bench(command + ["bench"])
+    if info["bench"] in G1_BENCH.values():
+        info["can_forbid"] = _can_forbid(path)
     return info
+
+
+def _can_forbid(path: Path) -> bool:
+    """True when the binary removes blocked moves; bench cannot tell, the block is silent when unset."""
+    import c3x_reason_check as R
+
+    try:
+        return R.capability(path.resolve())["pass"]
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 def _run_bench(command: list) -> int | None:
@@ -403,6 +415,8 @@ def _g1_pin_problem(role: str, probe: dict | None, cfg: EngineSpec | None) -> st
         return f"{role}: SHA256_PIN_REQUIRED"
     if probe["sha256"] != want_sha:
         return f"{role}: SHA256_MISMATCH got={probe['sha256']} want={want_sha}"
+    if probe.get("can_forbid") is not True:
+        return f"{role}: CANNOT_FORBID (the move block is not in this binary)"
     return ""
 
 
@@ -415,6 +429,7 @@ def engine_stamp(probe: dict) -> dict:
         "uci_author": probe["uci_author"],
         "sha256": probe["sha256"],
         "bench": probe["bench"],
+        "can_forbid": probe.get("can_forbid"),
         "path": probe["path"],
         "args": probe["args"],
     }
