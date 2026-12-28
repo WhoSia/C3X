@@ -50,8 +50,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-24 | [Fresh silences](FRESH_SILENCES_20261224.md) | Search and planning | reasons | "not the next move but the opponent's second one explains it", or "after Qb3 there are two good answers, c5 and a5" |
-| 2026-12-24 | [Second pass in SF17.1](FRESH_SILENCES_20261224.md) | Search and planning | engines | the same sentences; a second engine agrees in about three of four |
 | 2026-12-24 | [Pair and file](PAIR_AND_FILE_20261224.md) | Mechanistic features | piece features | "the rook takes the open file" is no longer told as a priced difference; the bishop pair rests on comparison only |
 | 2026-12-24 | [Why strong](WHY_STRONG_20261224.md) | Chess concepts | purpose of a move | "if nothing is done about Nb6, Nxd5 follows, for example, taking an undefended bishop" |
 | 2026-12-24 | [Purposes in SF17.1](WHY_STRONG_20261224.md) | Chess concepts | engines | the same sentences; a second engine agrees in five of six |
@@ -72,6 +70,7 @@ Older units are in the ledger of the paper.
 | 2026-12-28 | [Wrong worry](WRONG_WORRY_20261228.md) | Human transfer | human ideas | none; "you stopped something that was nothing" is too rare to be told |
 | 2026-12-28 | [Bishop pair and men](BISHOP_PAIR_MEN_20261228.md) | Mechanistic features | piece features | "two bishops are worth more than twice one, most of all with few men on the board" |
 | 2026-12-28 | [Pair in place](BISHOP_PAIR_MEN_20261228.md) | Product | piece features | not "the pair counts here": a search says it nearly as often without a pair |
+| 2026-12-28 | [LLM reasons](LLM_REASONS_20261228.md) | Search and planning | grading model commentary | "the commentary says because ...Bxh3; forbid it and the advantage goes, so the reason holds" |
 
 ## Closed or parked
 

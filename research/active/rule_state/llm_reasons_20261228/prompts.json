@@ -1,0 +1,302 @@
+[
+ {
+  "id": "critical200-000",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r2q4/ppp1kppQ/2nbpnp1/6B1/3PN3/3B4/PPP1KPP1/R7 b - - 4 13\nBlack to move. Two candidate moves: Nxd4+ and Qf8.\nNxd4+ is better than Qf8.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qf8 allows, or a later move by black\nthat Nxd4+ makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-000",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r2q4/ppp1kppQ/2nbpnp1/6B1/3PN3/3B4/PPP1KPP1/R7 b - - 4 13\nBlack to move. Two candidate moves: Nxd4+ and Qf8.\nNxd4+ is better than Qf8.\nEngine line after Nxd4+: 13...Nxd4+ 14.Ke3 Nf5+ 15.Kf3 Qh8 16.Rh1 Qxh7 17.Rxh7 Be5 18.c3 Rd8 19.Ke2 Rg8 20.g4 Nd6\nEngine line after Qf8: 13...Qf8 14.c3 Bf4 15.Bxf6+ gxf6 16.Rh1 Bd6 17.Rh3 Re8 18.Bb5 Rd8 19.a4 Nb8 20.Rf3\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qf8 allows, or a later move by black\nthat Nxd4+ makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-002",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 1r3rk1/1p2n1p1/pb2p1qp/8/1PNp4/P2P1N2/2P2PPP/R2QR1K1 b - - 2 18\nBlack to move. Two candidate moves: Bc7 and Ba7.\nBc7 is better than Ba7.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ba7 allows, or a later move by black\nthat Bc7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-002",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 1r3rk1/1p2n1p1/pb2p1qp/8/1PNp4/P2P1N2/2P2PPP/R2QR1K1 b - - 2 18\nBlack to move. Two candidate moves: Bc7 and Ba7.\nBc7 is better than Ba7.\nEngine line after Bc7: 18...Bc7 19.Qe2 Rf6 20.Nxd4 Nd5 21.Ne5 Bxe5 22.Qxe5 Re8 23.Qe4 Qh5 24.Ne2 Ref8 25.f3 Qg5 26.c4 Rxf3 27.Qxe6+ Kh8 28.cxd5\nEngine line after Ba7: 18...Ba7 19.Qe2 Nd5 20.Qxe6+ Qxe6 21.Rxe6 Nf4 22.Re7 Nd5 23.Rd7 Rfd8 24.Rd6 Rbc8 25.Rxd8+ Rxd8 26.g3 b5 27.Ncd2 Rc8 28.Rc1\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ba7 allows, or a later move by black\nthat Bc7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-006",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 8/7p/P2B4/5P1R/6r1/5b2/5k2/2K5 w - - 1 55\nWhite to move. Two candidate moves: Rh2+ and f6.\nRh2+ is better than f6.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that f6 allows, or a later move by white\nthat Rh2+ makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-006",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 8/7p/P2B4/5P1R/6r1/5b2/5k2/2K5 w - - 1 55\nWhite to move. Two candidate moves: Rh2+ and f6.\nRh2+ is better than f6.\nEngine line after Rh2+: 55.Rh2+ Ke3 56.f6 Bd5 57.a7 Ra4 58.Rh5 Bg8 59.Bc5+ Ke2 60.Kb2 Kd3 61.Rh3+ Ke2\nEngine line after f6: 55.f6 Rc4+ 56.Kb2 Bxh5 57.Kb3 Rc6 58.a7 Ra6 59.Kc4 Kg2 60.Bb8 Be8 61.Kd4 h5 62.Kc5 Bg6 63.Kb5 Ra2 64.Kc5 h4 65.Kb5\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that f6 allows, or a later move by white\nthat Rh2+ makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-010",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rnr5/1p1nkp1p/p1bp3q/4p1p1/4P1P1/2N1Q2P/PPPN1PB1/1K1R3R w - - 2 20\nWhite to move. Two candidate moves: Nc4 and Nd5+.\nNc4 is better than Nd5+.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Nd5+ allows, or a later move by white\nthat Nc4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-010",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rnr5/1p1nkp1p/p1bp3q/4p1p1/4P1P1/2N1Q2P/PPPN1PB1/1K1R3R w - - 2 20\nWhite to move. Two candidate moves: Nc4 and Nd5+.\nNc4 is better than Nd5+.\nEngine line after Nc4: 20.Nc4 Rg8 21.Nxd6 Qf8 22.h4 gxh4 23.Nf5+ Kd8 24.Rxh4 Rg6\nEngine line after Nd5+: 20.Nd5+ Bxd5 21.exd5 Nf6 22.h4 Qg6 23.Ne4 Nxg4 24.Qh3 h5 25.f3 f5 26.fxg4 hxg4\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Nd5+ allows, or a later move by white\nthat Nc4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-012",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): q4rk1/pb1p1pbp/1p1Ppnp1/2p5/2PnP3/3B1N2/PP3PPP/R1BQ1RK1 w - - 2 13\nWhite to move. Two candidate moves: Nxd4 and Re1.\nNxd4 is better than Re1.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Re1 allows, or a later move by white\nthat Nxd4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-012",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): q4rk1/pb1p1pbp/1p1Ppnp1/2p5/2PnP3/3B1N2/PP3PPP/R1BQ1RK1 w - - 2 13\nWhite to move. Two candidate moves: Nxd4 and Re1.\nNxd4 is better than Re1.\nEngine line after Nxd4: 13.Nxd4 cxd4 14.f3 Ne8 15.b4 Nxd6 16.c5 bxc5 17.bxc5 Ne8 18.Bd2 Bc6 19.Qb3 f5\nEngine line after Re1: 13.Re1 Nxe4 14.Nxd4 Bxd4 15.Bxe4 Bxe4 16.Qg4 Bc6 17.Qg3 Re8 18.a4 e5 19.a5 bxa5 20.Rxa5 Qb8\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Re1 allows, or a later move by white\nthat Nxd4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-014",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 5r1k/p5p1/B3rp1p/6b1/1P1P2P1/P3PRP1/8/4R1K1 w - - 3 31\nWhite to move. Two candidate moves: Bb7 and Bc4.\nBb7 is better than Bc4.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bc4 allows, or a later move by white\nthat Bb7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-014",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 5r1k/p5p1/B3rp1p/6b1/1P1P2P1/P3PRP1/8/4R1K1 w - - 3 31\nWhite to move. Two candidate moves: Bb7 and Bc4.\nBb7 is better than Bc4.\nEngine line after Bb7: 31.Bb7 Rb6 32.Bd5 Rd8 33.e4 a5 34.bxa5 Ra6 35.Rb1 Rxa5 36.Rb4 Rc8 37.a4 Rc2 38.Bb3\nEngine line after Bc4: 31.Bc4 Rc6 32.Bb5 Rc3 33.a4 Rb3 34.d5 Rd8 35.Rd1 Rxb4 36.Rd3\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bc4 allows, or a later move by white\nthat Bb7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-016",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 4r1k1/pp3p1p/1b1B2p1/8/2r5/P7/5PPP/3R1RK1 w - - 2 23\nWhite to move. Two candidate moves: h3 and Rfe1.\nh3 is better than Rfe1.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rfe1 allows, or a later move by white\nthat h3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-016",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 4r1k1/pp3p1p/1b1B2p1/8/2r5/P7/5PPP/3R1RK1 w - - 2 23\nWhite to move. Two candidate moves: h3 and Rfe1.\nh3 is better than Rfe1.\nEngine line after h3: 23.h3 h5 24.Rd2 Rd8 25.Rfd1 f6 26.Bb4 Rxd2 27.Rxd2 Rd4 28.Re2\nEngine line after Rfe1: 23.Rfe1 Rxe1+ 24.Rxe1 Rc2 25.Bg3 Kf8 26.a4 Ra2 27.h3 Bc5 28.Re4 f5 29.Rc4 b6\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rfe1 allows, or a later move by white\nthat h3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-018",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r1b3k1/pp1p2B1/2n1p1rp/5p1q/3P2n1/2P2N2/PP2BPPP/RN1Q1RK1 b - - 0 17\nBlack to move. Two candidate moves: Rxg7 and Kxg7.\nRxg7 is better than Kxg7.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Kxg7 allows, or a later move by black\nthat Rxg7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-018",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r1b3k1/pp1p2B1/2n1p1rp/5p1q/3P2n1/2P2N2/PP2BPPP/RN1Q1RK1 b - - 0 17\nBlack to move. Two candidate moves: Rxg7 and Kxg7.\nRxg7 is better than Kxg7.\nEngine line after Rxg7: 17...Rxg7 18.Re1 Ne7 19.Nbd2 b6 20.h3 Nf6 21.Ne5 Qxh3 22.Bf3\nEngine line after Kxg7: 17...Kxg7 18.h3 d5 19.Nbd2 Bd7 20.Nh2 e5 21.dxe5 Rf8 22.Kh1 d4 23.Ndf3 Nxh2 24.Nxh2\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Kxg7 allows, or a later move by black\nthat Rxg7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-022",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 5k2/pr3p1p/4p1p1/2p1P3/2Pp1P2/8/P1K3PP/2R5 w - - 2 30\nWhite to move. Two candidate moves: a3 and Rb1.\na3 is better than Rb1.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rb1 allows, or a later move by white\nthat a3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-022",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 5k2/pr3p1p/4p1p1/2p1P3/2Pp1P2/8/P1K3PP/2R5 w - - 2 30\nWhite to move. Two candidate moves: a3 and Rb1.\na3 is better than Rb1.\nEngine line after a3: 30.a3 h5 31.Ra1 Kg7 32.h4 a5 33.Ra2 f6 34.Rb2 Rxb2+ 35.Kxb2 fxe5 36.fxe5 a4\nEngine line after Rb1: 30.Rb1 d3+ 31.Kc1 d2+ 32.Kxd2 Rxb1 33.h4 Rb8 34.g4 a6 35.Kc1 Kg7 36.a3 Kh8\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rb1 allows, or a later move by white\nthat a3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-024",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 3r1rk1/pp4p1/4p2p/2ppq3/4p3/1PP2P2/PKP1Q1P1/3R3R b - - 0 21\nBlack to move. Two candidate moves: d4 and a6.\nd4 is better than a6.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that a6 allows, or a later move by black\nthat d4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-024",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 3r1rk1/pp4p1/4p2p/2ppq3/4p3/1PP2P2/PKP1Q1P1/3R3R b - - 0 21\nBlack to move. Two candidate moves: d4 and a6.\nd4 is better than a6.\nEngine line after d4: 21...d4 22.cxd4 cxd4 23.Kb1 Rf4 24.fxe4 Rxe4 25.Qd3 Rf8 26.g3 Rf2\nEngine line after a6: 21...a6 22.Rhe1 Rf4 23.fxe4 d4 24.Kb1 Rff8 25.cxd4 Rxd4 26.Rd3 Rf4 27.Re3 b5 28.a3 Rf8 29.Rf3 Rxf3 30.Qxf3\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that a6 allows, or a later move by black\nthat d4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-026",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rn1qk1r1/p3np1p/2p1pB2/5b2/1QpP4/4P3/PP3PPP/RN2K1NR b KQq - 2 11\nBlack to move. Two candidate moves: Nd5 and Rxg2.\nNd5 is better than Rxg2.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rxg2 allows, or a later move by black\nthat Nd5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-026",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rn1qk1r1/p3np1p/2p1pB2/5b2/1QpP4/4P3/PP3PPP/RN2K1NR b KQq - 2 11\nBlack to move. Two candidate moves: Nd5 and Rxg2.\nNd5 is better than Rxg2.\nEngine line after Nd5: 11...Nd5 12.Qb7 Nxf6 13.Qxa8 Qc7 14.Nc3 Ke7 15.e4 Nxe4 16.Nge2 Nxc3 17.Nxc3 Rc8 18.O-O-O Nd7\nEngine line after Rxg2: 11...Rxg2 12.Nc3 Bd3 13.Nge2 Nd7 14.Bxe7 Qxe7 15.Qxe7+ Kxe7 16.Nf4 Rgg8 17.O-O-O\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rxg2 allows, or a later move by black\nthat Nd5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-028",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rnbq1rk1/pp4bp/3p1p2/2pP2p1/2B4P/5NP1/PPP3P1/RN1QR1K1 b - - 0 13\nBlack to move. Two candidate moves: g4 and h6.\ng4 is better than h6.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that h6 allows, or a later move by black\nthat g4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-028",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rnbq1rk1/pp4bp/3p1p2/2pP2p1/2B4P/5NP1/PPP3P1/RN1QR1K1 b - - 0 13\nBlack to move. Two candidate moves: g4 and h6.\ng4 is better than h6.\nEngine line after g4: 13...g4 14.Nh2 f5 15.c3 Nd7 16.Nd2 a6 17.a4 Ne5 18.Nhf1 Qf6 19.Be2 f4\nEngine line after h6: 13...h6 14.Bd3 g4 15.Nfd2 f5 16.Nc3 Nd7\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that h6 allows, or a later move by black\nthat g4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-030",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r1b1k2r/3n1pp1/p2p3p/qppPp1b1/P3P3/1P3N1Q/2PNBPPP/R3K2R b KQkq - 3 15\nBlack to move. Two candidate moves: Nf6 and Bxd2+.\nNf6 is better than Bxd2+.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bxd2+ allows, or a later move by black\nthat Nf6 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-030",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r1b1k2r/3n1pp1/p2p3p/qppPp1b1/P3P3/1P3N1Q/2PNBPPP/R3K2R b KQkq - 3 15\nBlack to move. Two candidate moves: Nf6 and Bxd2+.\nNf6 is better than Bxd2+.\nEngine line after Nf6: 15...Nf6 16.O-O Bxh3 17.axb5 Qb4 18.Nc4 Bg4 19.Rxa6 O-O 20.Rfa1 Bxf3 21.Rxa8 Bxe2\nEngine line after Bxd2+: 15...Bxd2+ 16.Nxd2 c4 17.Qg3 O-O 18.c3 Rb8 19.O-O cxb3 20.axb5 Qb6 21.Rfb1 Nc5 22.bxa6 Ra8\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bxd2+ allows, or a later move by black\nthat Nf6 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-032",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r2q1rk1/ppp1bppp/2n2n2/3P1bB1/8/P1N1PN2/1P3PPP/R2QKB1R b KQ - 0 10\nBlack to move. Two candidate moves: Nb8 and Na5.\nNb8 is better than Na5.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Na5 allows, or a later move by black\nthat Nb8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-032",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r2q1rk1/ppp1bppp/2n2n2/3P1bB1/8/P1N1PN2/1P3PPP/R2QKB1R b KQ - 0 10\nBlack to move. Two candidate moves: Nb8 and Na5.\nNb8 is better than Na5.\nEngine line after Nb8: 10...Nb8 11.Bd3 Bxd3 12.Qxd3 h6 13.Bf4 Bd6 14.Bg3 c6\nEngine line after Na5: 10...Na5 11.b4 h6 12.Bf4 Ne4 13.Nxe4 Bxe4 14.Bd3 Bxd5 15.bxa5\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Na5 allows, or a later move by black\nthat Nb8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-034",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rnbqkbnr/pp3ppp/2p1p3/2Pp4/1P1P4/8/P3PPPP/RNBQKBNR b KQkq - 0 4\nBlack to move. Two candidate moves: a5 and a6.\na5 is better than a6.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that a6 allows, or a later move by black\nthat a5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-034",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rnbqkbnr/pp3ppp/2p1p3/2Pp4/1P1P4/8/P3PPPP/RNBQKBNR b KQkq - 0 4\nBlack to move. Two candidate moves: a5 and a6.\na5 is better than a6.\nEngine line after a5: 4...a5 5.bxa5 Qf6 6.Nf3 Bxc5 7.a3 Bd6 8.Nc3 Bc7 9.e4 Bxa5\nEngine line after a6: 4...a6 5.Bb2 e5 6.dxe5 a5 7.a3 axb4 8.axb4 Rxa1 9.Bxa1 b6 10.e4 bxc5 11.exd5 cxd5 12.Bb5+ Bd7 13.Bxd7+ Qxd7 14.Nf3 cxb4 15.O-O Nc6\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that a6 allows, or a later move by black\nthat a5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-036",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 5rk1/pp1r3p/5np1/5p2/2N4P/5K2/PP3P2/3R2R1 w - - 0 36\nWhite to move. Two candidate moves: Rxd7 and Ne5.\nRxd7 is better than Ne5.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ne5 allows, or a later move by white\nthat Rxd7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-036",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 5rk1/pp1r3p/5np1/5p2/2N4P/5K2/PP3P2/3R2R1 w - - 0 36\nWhite to move. Two candidate moves: Rxd7 and Ne5.\nRxd7 is better than Ne5.\nEngine line after Rxd7: 36.Rxd7 Nxd7 37.h5 Kf7 38.b4 Kg7 39.Re1 Kf6 40.Rd1 Rf7 41.hxg6 hxg6 42.Rd6+ Kg7\nEngine line after Ne5: 36.Ne5 Re7 37.Nd3 Rd8 38.Nf4 Rxd1 39.Rxd1 Rd7 40.Rc1 Kg7 41.b3 Kh6 42.Rc8 a6 43.Ra8 Ne4\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ne5 allows, or a later move by white\nthat Rxd7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-040",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r1b2rk1/ppq3pp/2n1p1p1/3pP3/8/P3BN2/2P2PPP/2RQ1RK1 w - - 4 17\nWhite to move. Two candidate moves: c4 and Bd4.\nc4 is better than Bd4.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bd4 allows, or a later move by white\nthat c4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-040",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r1b2rk1/ppq3pp/2n1p1p1/3pP3/8/P3BN2/2P2PPP/2RQ1RK1 w - - 4 17\nWhite to move. Two candidate moves: c4 and Bd4.\nc4 is better than Bd4.\nEngine line after c4: 17.c4 Rd8 18.cxd5 Rxd5 19.Qb3 h6 20.Rfd1 Qf7 21.h4 Na5 22.Qc2 Bd7 23.Rxd5 exd5\nEngine line after Bd4: 17.Bd4 b6 18.Be3 Na5 19.Bd2 Nc4 20.Bb4 Rf5 21.Nd4 Rxe5 22.Qf3 Bd7 23.Rce1\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bd4 allows, or a later move by white\nthat c4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-042",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 5rrk/pp1b2b1/3Np1Rp/3pP2B/4pP1q/2P1Q2P/PP5K/6R1 w - - 3 29\nWhite to move. Two candidate moves: R6g4 and Bg4.\nR6g4 is better than Bg4.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bg4 allows, or a later move by white\nthat R6g4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-042",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 5rrk/pp1b2b1/3Np1Rp/3pP2B/4pP1q/2P1Q2P/PP5K/6R1 w - - 3 29\nWhite to move. Two candidate moves: R6g4 and Bg4.\nR6g4 is better than Bg4.\nEngine line after R6g4: 29.R6g4 Qxh5 30.Qg3 Ba4 31.Rg2 Qxg4 32.hxg4 Bd1 33.Qe3\nEngine line after Bg4: 29.Bg4 Kh7 30.Kh1 Bh8 31.Rxg8 Rxg8 32.Nxe4 Bxe5 33.Qd3 dxe4 34.Qxe4+ Rg6 35.Qxb7\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Bg4 allows, or a later move by white\nthat R6g4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-044",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r4rk1/1p2q1p1/1np1p1Qp/p2n4/3PN1P1/P3PN1P/1P3P2/2KR3R b - - 1 18\nBlack to move. Two candidate moves: Rxf3 and Nc4.\nRxf3 is better than Nc4.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Nc4 allows, or a later move by black\nthat Rxf3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-044",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r4rk1/1p2q1p1/1np1p1Qp/p2n4/3PN1P1/P3PN1P/1P3P2/2KR3R b - - 1 18\nBlack to move. Two candidate moves: Rxf3 and Nc4.\nRxf3 is better than Nc4.\nEngine line after Rxf3: 18...Rxf3 19.g5 Qf7 20.Qxf7+ Rxf7 21.gxh6 gxh6 22.Rdg1+ Kh7 23.Nc5 Nd7 24.Nxb7 Rxf2 25.Rf1 Rf5 26.e4 Rxf1+ 27.Rxf1 N5f6 28.Nc5 Nxc5\nEngine line after Nc4: 18...Nc4 19.Ne5 Nd6 20.Rd2 Nxe4 21.Qxe4 Rfc8 22.h4 Nf6 23.Qg6 c5 24.g5\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Nc4 allows, or a later move by black\nthat Rxf3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-046",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r3kb1r/p4pp1/2p1pnq1/2pp3p/5BP1/2PP2QP/PP3P2/RN3RK1 w kq - 0 14\nWhite to move. Two candidate moves: g5 and f3.\ng5 is better than f3.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that f3 allows, or a later move by white\nthat g5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-046",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r3kb1r/p4pp1/2p1pnq1/2pp3p/5BP1/2PP2QP/PP3P2/RN3RK1 w kq - 0 14\nWhite to move. Two candidate moves: g5 and f3.\ng5 is better than f3.\nEngine line after g5: 14.g5 h4 15.Qe3 Be7 16.Nd2 d4 17.Qe5 Nd5 18.Nf3 Qxd3 19.Qxg7 O-O-O 20.Ne5 Qxh3 21.Qxf7\nEngine line after f3: 14.f3 Qxd3 15.Re1 Be7 16.Nd2 hxg4 17.hxg4 Nd7 18.Rad1 Qh7 19.b3\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that f3 allows, or a later move by white\nthat g5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-048",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r3q1k1/3n2bp/p4np1/2pp4/2B5/1P3N2/PBQ2PPP/4R1K1 b - - 1 19\nBlack to move. Two candidate moves: Qf8 and Qf7.\nQf8 is better than Qf7.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qf7 allows, or a later move by black\nthat Qf8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-048",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r3q1k1/3n2bp/p4np1/2pp4/2B5/1P3N2/PBQ2PPP/4R1K1 b - - 1 19\nBlack to move. Two candidate moves: Qf8 and Qf7.\nQf8 is better than Qf7.\nEngine line after Qf8: 19...Qf8 20.Bd3 Qd6 21.h3 Nh5 22.Bc1 Ne5 23.Be2 Rf8 24.Nxe5 Bxe5 25.Bxh5 gxh5 26.Kh1\nEngine line after Qf7: 19...Qf7 20.Bd3 Ng4 21.Bxg7 Qxg7 22.Qe2 Nf8 23.h3 Nf6 24.Qe5 Rd8 25.Bxa6 Ne4 26.Bb5\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qf7 allows, or a later move by black\nthat Qf8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-050",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): q5k1/3b1p1p/3p2p1/2pPr2n/1p2P3/5P2/1P1NN1PP/3Q1RK1 b - - 1 20\nBlack to move. Two candidate moves: Bb5 and Qa2.\nBb5 is better than Qa2.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qa2 allows, or a later move by black\nthat Bb5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-050",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): q5k1/3b1p1p/3p2p1/2pPr2n/1p2P3/5P2/1P1NN1PP/3Q1RK1 b - - 1 20\nBlack to move. Two candidate moves: Bb5 and Qa2.\nBb5 is better than Qa2.\nEngine line after Bb5: 20...Bb5 21.Re1 Qa7 22.g3 Re8 23.Kf2 Ra8 24.Kg2 Qa6\nEngine line after Qa2: 20...Qa2 21.g4 Nf6 22.Qa1 Qxa1 23.Rxa1 Bb5 24.Ng3 Re8 25.Ngf1 c4 26.g5 Nd7 27.Ra5\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qa2 allows, or a later move by black\nthat Bb5 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-052",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 3r1rk1/p2b3p/n1p1p1p1/1pq1P3/4B3/PPB5/2Q2PPP/3R1RK1 b - - 6 22\nBlack to move. Two candidate moves: Rf7 and Be8.\nRf7 is better than Be8.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Be8 allows, or a later move by black\nthat Rf7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-052",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 3r1rk1/p2b3p/n1p1p1p1/1pq1P3/4B3/PPB5/2Q2PPP/3R1RK1 b - - 6 22\nBlack to move. Two candidate moves: Rf7 and Be8.\nRf7 is better than Be8.\nEngine line after Rf7: 22...Rf7 23.b4 Qe7 24.Bd2 Be8 25.Qc1 c5 26.Bg5 Rxd1 27.Rxd1 Qc7 28.Rd8 Rf8 29.Rd6 cxb4 30.Rxa6 Qxe5 31.Bc2 Rf7\nEngine line after Be8: 22...Be8 23.Rxd8 b4 24.axb4 Nxb4 25.Bxb4 Qxb4 26.Rdd1 Rf4 27.Bxc6 Rh4 28.Bxe8 Qf4 29.Rfe1 Qxh2+ 30.Kf1 Qh1+ 31.Ke2 Qxg2\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Be8 allows, or a later move by black\nthat Rf7 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-054",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rq6/pp1k1N1r/4p1Q1/2Pp2Bn/1P1n3p/P1N4P/5PPb/R4R1K b - - 2 21\nBlack to move. Two candidate moves: Qg8 and Rg7.\nQg8 is better than Rg7.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rg7 allows, or a later move by black\nthat Qg8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-054",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rq6/pp1k1N1r/4p1Q1/2Pp2Bn/1P1n3p/P1N4P/5PPb/R4R1K b - - 2 21\nBlack to move. Two candidate moves: Qg8 and Rg7.\nQg8 is better than Rg7.\nEngine line after Qg8: 21...Qg8 22.Kxh2 Qxf7 23.Qd3 Qf5 24.Rfd1 Qxd3 25.Rxd3 Nf5 26.Ne4 Rg8 27.Nf6+ Nxf6 28.Bxf6 Rf7 29.Be5 Kc6\nEngine line after Rg7: 21...Rg7 22.Qxh5 Qf8 23.Kxh2 Rxf7 24.f4 Qg7 25.Rad1 Rg8\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rg7 allows, or a later move by black\nthat Qg8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-056",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r2q1rk1/ppp2ppp/3p4/3N4/3b2b1/1P4P1/P1Q2PBP/1R3RK1 w - - 0 18\nWhite to move. Two candidate moves: Qe4 and Qxc7.\nQe4 is better than Qxc7.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qxc7 allows, or a later move by white\nthat Qe4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-056",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r2q1rk1/ppp2ppp/3p4/3N4/3b2b1/1P4P1/P1Q2PBP/1R3RK1 w - - 0 18\nWhite to move. Two candidate moves: Qe4 and Qxc7.\nQe4 is better than Qxc7.\nEngine line after Qe4: 18.Qe4 Bxf2+ 19.Rxf2 f5 20.Qc4 c6 21.Nf6+ Kh8 22.Nxg4 fxg4 23.Rxf8+ Qxf8 24.Qxg4 d5\nEngine line after Qxc7: 18.Qxc7 Qxc7 19.Nxc7 Rac8 20.Nb5 Bb6 21.Nxd6 Rc2 22.a4 Rd8 23.Nc4 Bd4 24.Bxb7\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qxc7 allows, or a later move by white\nthat Qe4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-058",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rnb1k2r/3p1pp1/pp2p2p/8/3NnP2/2P1B3/P1P3PP/2KR1B1R w kq - 0 13\nWhite to move. Two candidate moves: c4 and Rd3.\nc4 is better than Rd3.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rd3 allows, or a later move by white\nthat c4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-058",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rnb1k2r/3p1pp1/pp2p2p/8/3NnP2/2P1B3/P1P3PP/2KR1B1R w kq - 0 13\nWhite to move. Two candidate moves: c4 and Rd3.\nc4 is better than Rd3.\nEngine line after c4: 13.c4 d6 14.Bd3 Nc5 15.Nb3 Bb7 16.Bd4 Rg8 17.Bh7 Rh8 18.Bd3 Nbd7 19.Nxc5 Nxc5\nEngine line after Rd3: 13.Rd3 Bb7 14.Rg1 d6 15.Nb3 Nd7 16.g4 Bd5 17.Bg2 Rc8 18.Bd4 Nef6 19.Bxd5 Nxd5 20.Bxg7 Rh7\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Rd3 allows, or a later move by white\nthat c4 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-060",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): r1bqkbnr/pp3ppp/2n5/1Bpp4/8/3P4/PPP2PPP/RNBQK1NR w KQkq - 2 6\nWhite to move. Two candidate moves: Nc3 and Ne2.\nNc3 is better than Ne2.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ne2 allows, or a later move by white\nthat Nc3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-060",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): r1bqkbnr/pp3ppp/2n5/1Bpp4/8/3P4/PPP2PPP/RNBQK1NR w KQkq - 2 6\nWhite to move. Two candidate moves: Nc3 and Ne2.\nNc3 is better than Ne2.\nEngine line after Nc3: 6.Nc3 Nf6 7.Nf3 Bd6 8.O-O O-O 9.Bxc6 bxc6 10.h3 h6 11.Re1 Re8 12.Rxe8+ Nxe8 13.Ne2 Rb8 14.Ng3 Nc7 15.Nh5\nEngine line after Ne2: 6.Ne2 Qa5+ 7.Nec3 d4 8.Bxc6+ bxc6 9.Qf3 Ne7 10.O-O dxc3 11.Nxc3 Be6 12.Ne4 O-O-O 13.Ng5 Nd5 14.Nxf7 Bxf7 15.Qxf7\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ne2 allows, or a later move by white\nthat Nc3 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-062",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 8/6p1/7k/3q3p/1P4p1/P4P2/1K4QP/8 w - - 0 43\nWhite to move. Two candidate moves: Kc1 and Qe2.\nKc1 is better than Qe2.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qe2 allows, or a later move by white\nthat Kc1 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-062",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 8/6p1/7k/3q3p/1P4p1/P4P2/1K4QP/8 w - - 0 43\nWhite to move. Two candidate moves: Kc1 and Qe2.\nKc1 is better than Qe2.\nEngine line after Kc1: 43.Kc1 g5 44.Qd2 Qc6+ 45.Kd1 Qxf3+ 46.Qe2 Qf5 47.Qa6+ Kg7 48.Qa7+ Kf6 49.Qb6+ Ke7 50.Qc7+ Ke8 51.Qc6+ Kd8 52.Qd6+ Kc8 53.Qc6+ Kb8\nEngine line after Qe2: 43.Qe2 gxf3 44.Qe3+ g5 45.Kc3 Qf7 46.Qb6+ Kh7 47.Qf2 g4 48.a4 Qf6+ 49.Kd3 Qd6+ 50.Kc3\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Qe2 allows, or a later move by white\nthat Kc1 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-064",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): 1r2k1nr/3qbppp/2b1p3/1p2P3/3P4/2P1BN2/2QN1PPP/R3R1K1 b k - 1 19\nBlack to move. Two candidate moves: Bd8 and b4.\nBd8 is better than b4.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that b4 allows, or a later move by black\nthat Bd8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-064",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): 1r2k1nr/3qbppp/2b1p3/1p2P3/3P4/2P1BN2/2QN1PPP/R3R1K1 b k - 1 19\nBlack to move. Two candidate moves: Bd8 and b4.\nBd8 is better than b4.\nEngine line after Bd8: 19...Bd8 20.c4 Ne7 21.d5 exd5 22.cxb5 Bxb5 23.Bc5 O-O 24.Ng5 Nf5 25.Bxf8 Rc8 26.Qb2 Bxg5 27.Bd6\nEngine line after b4: 19...b4 20.c4 Rc8 21.Qb3 Nh6 22.Bxh6 gxh6 23.d5 exd5 24.e6 fxe6 25.Ne5 dxc4 26.Ndxc4 Qd5 27.Qg3 Bf6\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that b4 allows, or a later move by black\nthat Bd8 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-066",
+  "condition": "BLIND",
+  "prompt": "You are a strong chess coach. Position (FEN): rn1qk2r/pp3pb1/2p1p1b1/6p1/3P4/2N2N2/PP2BPPP/R2QK2R w KQkq - 0 12\nWhite to move. Two candidate moves: Qd2 and Ne5.\nQd2 is better than Ne5.\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ne5 allows, or a later move by white\nthat Qd2 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ },
+ {
+  "id": "critical200-066",
+  "condition": "LINES",
+  "prompt": "You are a strong chess coach. Position (FEN): rn1qk2r/pp3pb1/2p1p1b1/6p1/3P4/2N2N2/PP2BPPP/R2QK2R w KQkq - 0 12\nWhite to move. Two candidate moves: Qd2 and Ne5.\nQd2 is better than Ne5.\nEngine line after Qd2: 12.Qd2 c5 13.Rd1 cxd4 14.Nxd4 Nc6 15.Nxc6 Qxd2+ 16.Rxd2 bxc6 17.O-O Ke7 18.Rfd1 Rad8 19.Rxd8 Rxd8\nEngine line after Ne5: 12.Ne5 Bxe5 13.dxe5 Qxd1+ 14.Rxd1 Nd7 15.h4 Nxe5 16.Rh3 gxh4 17.Rd4 Nd7 18.Rdxh4 Rxh4 19.Rxh4 Ke7 20.f4 Rd8\nExplain why in one sentence, and name the ONE concrete move that is the reason:\neither the opponent's reply that Ne5 allows, or a later move by white\nthat Qd2 makes possible. Do not use any tool or engine.\nAnswer with JSON only: {\"side\": \"white\" or \"black\" (who plays the reason move),\n\"piece\": one of P N B R Q K, \"from\": square, \"to\": square, \"san\": the move in\nSAN, \"sentence\": your one-sentence explanation}"
+ }
+]

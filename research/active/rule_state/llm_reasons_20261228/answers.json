@@ -1,0 +1,722 @@
+[
+ {
+  "id": "critical200-000",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "e4",
+   "to": "f6",
+   "san": "Nxf6",
+   "sentence": "The passive Qf8 does nothing against White's attack on the pinned f6-knight, so Nxf6 breaks up Black's kingside, while Nxd4+ wins a pawn with check and gains a tempo."
+  }
+ },
+ {
+  "id": "critical200-002",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "f3",
+   "to": "e5",
+   "san": "Ne5",
+   "sentence": "On c7 the bishop controls e5, but after Ba7 White's knight jumps to e5 with tempo on the g6-queen and a strong central post."
+  }
+ },
+ {
+  "id": "critical200-006",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "g4",
+   "to": "a4",
+   "san": "Ra4",
+   "sentence": "After the slow f6, Black's rook gets behind the a-pawn with Ra4 and stops it, whereas Rh2+ first drives the king away with tempo."
+  }
+ },
+ {
+  "id": "critical200-010",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "B",
+   "from": "c6",
+   "to": "d5",
+   "san": "Bxd5",
+   "sentence": "Nd5+ just lets Black take the knight with Bxd5 and ease the position, while Nc4 keeps the pieces on and adds pressure to d6."
+  }
+ },
+ {
+  "id": "critical200-012",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "N",
+   "from": "d4",
+   "to": "f3",
+   "san": "Nxf3+",
+   "sentence": "Leaving the d4-knight alone with Re1 lets Black play Nxf3+ and damage White's kingside, so removing it at once with Nxd4 is cleaner."
+  }
+ },
+ {
+  "id": "critical200-014",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "e6",
+   "to": "c6",
+   "san": "Rc6",
+   "sentence": "On c4 the bishop has no defender and Black gains a tempo on it with Rc6, while from b7 it stays active and safe."
+  }
+ },
+ {
+  "id": "critical200-016",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "B",
+   "from": "b6",
+   "to": "f2",
+   "san": "Bxf2+",
+   "sentence": "Without luft, Rfe1 runs into Bxf2+ because the back rank is weak, and the e1-rook falls once the king is deflected, so h3 comes first."
+  }
+ },
+ {
+  "id": "critical200-018",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "N",
+   "from": "g4",
+   "to": "h2",
+   "san": "Nxh2",
+   "sentence": "Taking back with the rook keeps it on the open g-file next to the queen and g4-knight, which sets up the sacrifice Nxh2 against White's king."
+  }
+ },
+ {
+  "id": "critical200-022",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "b7",
+   "to": "b1",
+   "san": "Rxb1",
+   "sentence": "Rb1 allows Rxb1 Kxb1 and a pawn ending where Black's protected passed d-pawn decides, while a3 stops Rb4 and keeps the rooks on."
+  }
+ },
+ {
+  "id": "critical200-024",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "P",
+   "from": "d4",
+   "to": "c3",
+   "san": "dxc3+",
+   "sentence": "d4 attacks c3 so the long diagonal toward White's b2-king opens, threatening dxc3+, while a6 wastes the moment."
+  }
+ },
+ {
+  "id": "critical200-026",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "B",
+   "from": "f6",
+   "to": "e7",
+   "san": "Bxe7",
+   "sentence": "Grabbing g2 ignores the double attack on e7, so White trades it off with Bxe7, whereas Nd5 blocks the queen and hits both b4 and f6 with tempo."
+  }
+ },
+ {
+  "id": "critical200-028",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "h4",
+   "to": "g5",
+   "san": "hxg5",
+   "sentence": "h6 lets White open the kingside with hxg5, while g4 drives the f3-knight away and keeps the position closed."
+  }
+ },
+ {
+  "id": "critical200-030",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "B",
+   "from": "c8",
+   "to": "h3",
+   "san": "Bxh3",
+   "sentence": "Nf6 moves the d7-knight out of the way and uncovers the c8-bishop against the h3-queen, threatening Bxh3."
+  }
+ },
+ {
+  "id": "critical200-032",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "b2",
+   "to": "b4",
+   "san": "b4",
+   "sentence": "On a5 the knight has no retreat, and b4 traps it, so the knight should go back to b8."
+  }
+ },
+ {
+  "id": "critical200-034",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "P",
+   "from": "b7",
+   "to": "b6",
+   "san": "b6",
+   "sentence": "a5 hits the b4-pawn at once and prepares b6 to break up White's queenside chain, while a6 is too slow to put any pressure on b4."
+  }
+ },
+ {
+  "id": "critical200-036",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "c4",
+   "to": "d6",
+   "san": "Nd6",
+   "sentence": "Rxd7 Nxd7 removes Black's active rook and lets the knight reach d6 to hit f5 and b7, while Ne5 lets Black keep the d-file."
+  }
+ },
+ {
+  "id": "critical200-040",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "N",
+   "from": "c6",
+   "to": "d4",
+   "san": "Nxd4",
+   "sentence": "After Bd4, Black swaps off the e5-pawn's defender with Nxd4 and then wins e5 with the queen, while c4 hits d5 and keeps everything protected."
+  }
+ },
+ {
+  "id": "critical200-042",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "f8",
+   "to": "f4",
+   "san": "Rxf4",
+   "sentence": "Bg4 cuts the g1-rook off from g6 and lets Black break in with Rxf4, while R6g4 drives the queen away with tempo and keeps the h5-bishop."
+  }
+ },
+ {
+  "id": "critical200-044",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "f3",
+   "to": "g5",
+   "san": "Nfg5",
+   "sentence": "Rxf3 removes the knight that would jump to g5 and support Qh7#, while Nc4 lets White play Nfg5 with a mating attack."
+  }
+ },
+ {
+  "id": "critical200-046",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "P",
+   "from": "h5",
+   "to": "g4",
+   "san": "hxg4",
+   "sentence": "g5 keeps the kingside closed and kicks the f6-knight, while f3 lets Black play hxg4 and open the h-file toward White's king."
+  }
+ },
+ {
+  "id": "critical200-048",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "f3",
+   "to": "g5",
+   "san": "Ng5",
+   "sentence": "On f7 the queen sits on the c4-bishop's diagonal and can be hit by Ng5, which gains a tempo against the pinned d5-pawn, while f8 is out of reach."
+  }
+ },
+ {
+  "id": "critical200-050",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "d2",
+   "to": "c4",
+   "san": "Nc4",
+   "sentence": "Qa2 takes the queen offside and lets White play Nc4 with tempo on the e5-rook, whereas Bb5 activates the bishop against e2 and the light squares."
+  }
+ },
+ {
+  "id": "critical200-052",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "R",
+   "from": "d1",
+   "to": "d8",
+   "san": "Rxd8",
+   "sentence": "Be8 opens the d-file so that Rxd8 trades Black's defender and takes the file, while Rf7 holds d7 and h7 along the seventh rank."
+  }
+ },
+ {
+  "id": "critical200-054",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "Q",
+   "from": "g6",
+   "to": "g7",
+   "san": "Qxg7",
+   "sentence": "Rg7 puts the rook next to White's queen with nothing defending it, so Qxg7 wins it, while Qg8 guards h7 and offers a queen trade."
+  }
+ },
+ {
+  "id": "critical200-056",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "Q",
+   "from": "e4",
+   "to": "d4",
+   "san": "Qxd4",
+   "sentence": "Qe4 forks the loose bishops on d4 and g4, so White wins one of them, typically with Qxd4, while Qxc7 only grabs a pawn and trades queens."
+  }
+ },
+ {
+  "id": "critical200-058",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "N",
+   "from": "e4",
+   "to": "c5",
+   "san": "Nc5",
+   "sentence": "Rd3 puts the rook where the knight can hit it with tempo with Nc5, while c4 removes the loose c3-pawn from the knight's reach and keeps the rook free."
+  }
+ },
+ {
+  "id": "critical200-060",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "d8",
+   "to": "a5",
+   "san": "Qa5+",
+   "sentence": "After Ne2, Qa5+ checks and hits the b5-bishop at the same time, while Nc3 develops with a guard on b5 and pressure on d5."
+  }
+ },
+ {
+  "id": "critical200-062",
+  "condition": "BLIND",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "d5",
+   "to": "d4",
+   "san": "Qd4+",
+   "sentence": "Qe2 leaves the king on the long diagonal, so Qd4+ checks and picks up b4, while Kc1 steps out of these checks."
+  }
+ },
+ {
+  "id": "critical200-064",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "R",
+   "from": "a1",
+   "to": "a7",
+   "san": "Ra7",
+   "sentence": "b4 loosens the queenside and lets the white rook reach a7 to hit the d7-queen, while Bd8 covers the dark squares a5, b6 and c7 first."
+  }
+ },
+ {
+  "id": "critical200-066",
+  "condition": "BLIND",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "f3",
+   "to": "g5",
+   "san": "Nxg5",
+   "sentence": "Qd2 adds a second attacker to the g5-pawn, which only the d8-queen defends, so Nxg5 wins it next, while Ne5 lets Black trade with Bxe5."
+  }
+ },
+ {
+  "id": "critical200-000",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "d8",
+   "to": "h8",
+   "san": "Qh8",
+   "sentence": "Nxd4+ and Nf5+ chase the white king with tempo, so Black gets time for Qh8, which pins and wins the stranded queen on h7 or forces a winning trade, while Qf8 is too slow and lets White consolidate with c3."
+  }
+ },
+ {
+  "id": "critical200-002",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "Q",
+   "from": "e2",
+   "to": "e6",
+   "san": "Qxe6+",
+   "sentence": "After Ba7 the e6 pawn is left weak, and White simply wins it with Qe2 and Qxe6+ into a better ending, whereas Bc7 keeps the bishop on the active b8-h2 diagonal and Black can cover e6 with Rf6."
+  }
+ },
+ {
+  "id": "critical200-006",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "g4",
+   "to": "c4",
+   "san": "Rc4+",
+   "sentence": "After f6 the rook on h5 stays on the bishop's diagonal, so Rc4+ gives check and also uncovers Bf3's attack on h5, winning the rook; Rh2+ gets the rook out of that line first."
+  }
+ },
+ {
+  "id": "critical200-010",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "c4",
+   "to": "d6",
+   "san": "Nxd6",
+   "sentence": "Nc4 goes after the weak d6 pawn and wins it with Nxd6, keeping the initiative against the exposed king, while Nd5+ just lets Black trade it off with Bxd5."
+  }
+ },
+ {
+  "id": "critical200-012",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "N",
+   "from": "f6",
+   "to": "e4",
+   "san": "Nxe4",
+   "sentence": "Re1 leaves the e4 pawn hanging to Nxe4, which works tactically and wins a pawn, while Nxd4 removes the strong d4 knight first and keeps e4 safe."
+  }
+ },
+ {
+  "id": "critical200-014",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "e6",
+   "to": "c6",
+   "san": "Rc6",
+   "sentence": "Bb7 controls c6 and keeps the black rook from getting active, but after Bc4 Black plays Rc6, gets to c3 and b3, and wins the b4 pawn."
+  }
+ },
+ {
+  "id": "critical200-016",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "R",
+   "from": "c4",
+   "to": "c2",
+   "san": "Rc2",
+   "sentence": "Rfe1 allows a rook trade after which Black's rook reaches the second rank with Rc2 and attacks White's queenside pawns, while h3 gives the king luft and keeps the rooks ready to guard the second rank."
+  }
+ },
+ {
+  "id": "critical200-018",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "h5",
+   "to": "h3",
+   "san": "Qxh3",
+   "sentence": "Recapturing with the rook keeps heavy pressure on the g-file against g2, so once White plays h3 Black can answer Qxh3 with a strong attack, which Kxg7 doesn't offer."
+  }
+ },
+ {
+  "id": "critical200-022",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "P",
+   "from": "d4",
+   "to": "d3",
+   "san": "d3+",
+   "sentence": "Rb1 lets Black push d3+ with check, which gains a tempo and forces a rook trade on b1, while a3 keeps the rook guarding the first rank and the king."
+  }
+ },
+ {
+  "id": "critical200-024",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "R",
+   "from": "h1",
+   "to": "e1",
+   "san": "Rhe1",
+   "sentence": "The slow a6 gives White time for Rhe1 to shore up the center before Black breaks through, while the immediate d4 opens lines toward White's king first."
+  }
+ },
+ {
+  "id": "critical200-026",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "N",
+   "from": "d5",
+   "to": "f6",
+   "san": "Nxf6",
+   "sentence": "Nd5 hits both the queen on b4 and the bishop on f6, so Black wins the bishop with Nxf6 and comes out with enough for the rook, while Rxg2 only grabs a pawn."
+  }
+ },
+ {
+  "id": "critical200-028",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "B",
+   "from": "c4",
+   "to": "d3",
+   "san": "Bd3",
+   "sentence": "After h6 White gets the useful Bd3 in first, so when g4 comes the knight can go to the good d2 square, while the immediate g4 forces it to the bad h2 square."
+  }
+ },
+ {
+  "id": "critical200-030",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "B",
+   "from": "c8",
+   "to": "h3",
+   "san": "Bxh3",
+   "sentence": "Moving the knight from d7 opens the c8 bishop's diagonal onto the queen on h3, so Nf6 sets up Bxh3, which wins the queen for a bishop."
+  }
+ },
+ {
+  "id": "critical200-032",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "b2",
+   "to": "b4",
+   "san": "b4",
+   "sentence": "Na5 puts the knight on the rim where b4 attacks it and leaves it with no safe square, while Nb8 regroups safely."
+  }
+ },
+ {
+  "id": "critical200-034",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "d8",
+   "to": "f6",
+   "san": "Qf6",
+   "sentence": "After a5 bxa5, Qf6 hits the a1 rook along the long diagonal and wins back the c5 pawn with active play, which the slower a6 doesn't allow."
+  }
+ },
+ {
+  "id": "critical200-036",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "h4",
+   "to": "h5",
+   "san": "h5",
+   "sentence": "Trading on d7 pushes Black's knight back to d7, and White then plays h5 to open the g-file for the g1 rook against g6, while Ne5 just gets hit by Re7 and has to retreat."
+  }
+ },
+ {
+  "id": "critical200-040",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "c4",
+   "to": "d5",
+   "san": "cxd5",
+   "sentence": "c4 attacks d5 and takes the c4 square from Black's knight, and after cxd5 White gets lasting pressure on the center, while Bd4 lets Black reroute with Na5-c4."
+  }
+ },
+ {
+  "id": "critical200-042",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "Q",
+   "from": "e3",
+   "to": "g3",
+   "san": "Qg3",
+   "sentence": "R6g4 drives the queen to h5, and after Qg3 its squares run out so Black has to give it up for a rook, while Bg4 lets Black consolidate with Kh7."
+  }
+ },
+ {
+  "id": "critical200-044",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "f3",
+   "to": "e5",
+   "san": "Ne5",
+   "sentence": "Rxf3 removes the knight before it can reach the strong e5 square, while after Nc4 White plays Ne5, which dominates the position and backs up the queen on g6."
+  }
+ },
+ {
+  "id": "critical200-046",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "g6",
+   "to": "d3",
+   "san": "Qxd3",
+   "sentence": "f3 cuts the queen on g3 off from the d3 pawn along the third rank, so Black just takes it with Qxd3, while g5 keeps it defended and gains space."
+  }
+ },
+ {
+  "id": "critical200-048",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "f8",
+   "to": "d6",
+   "san": "Qd6",
+   "sentence": "From f8 the queen can go to d6, where it covers e5 and the dark squares, while Qf7 leaves the queen badly placed and lets White's queen invade on e5."
+  }
+ },
+ {
+  "id": "critical200-050",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "g2",
+   "to": "g4",
+   "san": "g4",
+   "sentence": "Qa2 takes the queen far from the kingside, and White answers g4, which drives the h5 knight back and takes over the kingside."
+  }
+ },
+ {
+  "id": "critical200-052",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "R",
+   "from": "d1",
+   "to": "d8",
+   "san": "Rxd8",
+   "sentence": "Be8 cuts the f8 rook off from the d8 rook, so Rxd8 just wins a rook, while Rf7 keeps d8 covered."
+  }
+ },
+ {
+  "id": "critical200-054",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "Q",
+   "from": "g6",
+   "to": "h5",
+   "san": "Qxh5",
+   "sentence": "Rg7 takes the rook off the h-file, so the knight on h5 loses its defender and White takes it with Qxh5, while Qg8 keeps it defended and wins back the f7 knight."
+  }
+ },
+ {
+  "id": "critical200-056",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "N",
+   "from": "d5",
+   "to": "f6",
+   "san": "Nf6+",
+   "sentence": "Qe4 attacks both black bishops, and the follow-up Nf6+ wins the g4 bishop, while Qxc7 only trades queens into an equal ending."
+  }
+ },
+ {
+  "id": "critical200-058",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "B",
+   "from": "f1",
+   "to": "d3",
+   "san": "Bd3",
+   "sentence": "c4 takes the pawn out of the e4 knight's reach and clears the way for Bd3, which develops with tempo against the knight, while Rd3 is a clumsy way to defend c3."
+  }
+ },
+ {
+  "id": "critical200-060",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "Q",
+   "from": "d8",
+   "to": "a5",
+   "san": "Qa5+",
+   "sentence": "Ne2 leaves the b5 bishop loose, so Qa5+ checks the king and hits b5 at the same time and Black takes the initiative, which Nc3 prevents."
+  }
+ },
+ {
+  "id": "critical200-062",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "P",
+   "from": "g4",
+   "to": "f3",
+   "san": "gxf3",
+   "sentence": "Qe2 lets Black play gxf3 with tempo on the queen, giving Black a dangerous passed f-pawn, while Kc1 keeps things together and holds the draw."
+  }
+ },
+ {
+  "id": "critical200-064",
+  "condition": "LINES",
+  "answer": {
+   "side": "white",
+   "piece": "P",
+   "from": "c3",
+   "to": "c4",
+   "san": "c4",
+   "sentence": "b4 gives up the c4 square, so White plays c4 and then d5 to break open the center while Black's king is still in the middle, which Bd8 is better prepared to meet."
+  }
+ },
+ {
+  "id": "critical200-066",
+  "condition": "LINES",
+  "answer": {
+   "side": "black",
+   "piece": "B",
+   "from": "g7",
+   "to": "e5",
+   "san": "Bxe5",
+   "sentence": "Ne5 lets Black play Bxe5, and after dxe5 Qxd1+ the queens come off and the e5 pawn falls, while Qd2 keeps the structure intact."
+  }
+ }
+]
