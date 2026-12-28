@@ -1030,20 +1030,30 @@ def _material_balance(board: Any, color: Any) -> int:
     return score
 
 
-def _see_square_delta(board: Any, target_sq: int, mover: Any) -> int:
+def _see_square_delta(board: Any, target_sq: int, mover: Any, _memo: dict | None = None) -> int:
     """Private: legal-capture SEE on target_sq with stand-pat allowed for both sides.
 
     Returns mover's net material delta relative to `board`. Uses full legal move generation
     so pins, checks, promotions and en passant are respected without hand-rolled masks.
     Every capture is tried: the cheapest attacker is not always the right one, because
-    another capture can pin or unpin the next recapturer.
+    another capture can pin or unpin the next recapturer. A per-call transposition memo
+    collapses capture orders that reach the same position, so a piled-up square cannot
+    grow the tree factorially.
     """
+    if _memo is None:
+        _memo = {}
+    key = (board._transposition_key(), target_sq, mover)
+    if key in _memo:
+        return _memo[key]
     base, results = _material_balance(board, mover), [0]
     for move in [m for m in board.legal_moves if m.to_square == target_sq and board.is_capture(m)]:
         nxt = board.copy(stack=False)
         nxt.push(move)
-        results.append(_material_balance(nxt, mover) - base + _see_square_delta(nxt, target_sq, mover))
-    return max(results) if board.turn == mover else min(results)
+        results.append(_material_balance(nxt, mover) - base
+                       + _see_square_delta(nxt, target_sq, mover, _memo))
+    value = max(results) if board.turn == mover else min(results)
+    _memo[key] = value
+    return value
 
 
 def _square_exposures(board: Any, mover: Any, exclude_sq: int | None = None) -> dict[int, int]:
@@ -1109,12 +1119,16 @@ def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = Non
     is_check = bool(board.gives_check(move))
     m0 = _material_balance(board, mover)
 
-    # Compare hanging pieces before move (only valid when mover is not in check)
-    before_exp: dict[int, int] = {}
-    if not board.is_check():
-        bn = board.copy(stack=False)
+    # Compare hanging pieces before move. Nothing may pass while in check, so there the
+    # same static scan is taken with the side to move flipped (opponent's captures only).
+    bn = board.copy(stack=False)
+    if board.is_check():
+        bn.turn = not bn.turn
+        bn.ep_square = None  # a null move clears it too
+    else:
         bn.push(chess.Move.null())
-        before_exp = _square_exposures(bn, mover, exclude_sq=move.from_square)
+    before_exp = _square_exposures(bn, mover, exclude_sq=move.from_square)
+    piece_before = min(0, _see_square_delta(bn, move.from_square, mover))
 
     after = board.copy(stack=False)
     after.push(move)
@@ -1122,7 +1136,10 @@ def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = Non
     immediate_delta = _material_balance(after, mover) - m0
     see_reply = 0 if is_mate else _see_square_delta(after, move.to_square, mover)
     see_net_delta = immediate_delta + see_reply
-    static_dest_sac = (not is_mate) and (see_net_delta < 0)
+    # A capture must lose more than leaving the moving piece where it stood: a
+    # desperado that was already lost (piece_before < 0) gives back less by taking.
+    # Quiet moves keep the plain zero line (9...g5 in the unit test stays a sacrifice).
+    static_dest_sac = (not is_mate) and (see_net_delta < (piece_before if is_cap else 0))
 
     after_exp = {} if is_mate else _square_exposures(after, mover, exclude_sq=move.to_square)
     newly_exposed: list[tuple[str, int]] = []
@@ -1141,15 +1158,15 @@ def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = Non
 
     # Immediate ply-2 PV acceptance check (strictly tied to move.to_square or newly exposed sq)
     pv_status = "unverified_no_pv"
-    if pv and len(pv) >= 2:
+    if pv and len(pv) >= 2 and pv[0] != uci:
+        pv_status = "rejected_pv_mismatch"
+    elif pv and len(pv) >= 2:
         try:
             reply_move = chess.Move.from_uci(pv[1])
         except ValueError:
             reply_move = None
         if reply_move is not None and reply_move in after.legal_moves and after.is_capture(reply_move):
-            watched = {move.to_square}
-            if top_new is not None:
-                watched.add(chess.parse_square(top_new["square"]))
+            watched = {move.to_square} | {chess.parse_square(sq) for sq, _ in newly_exposed}
             if reply_move.to_square in watched:
                 b_reply = after.copy(stack=False)
                 b_reply.push(reply_move)
@@ -1168,7 +1185,7 @@ def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = Non
         kind = "quiet_destination_sacrifice"
     elif static_dest_sac and is_cap:
         kind = "capture_sacrifice"
-    elif top_new is not None and pv_status == "accepted":
+    elif newly_exposed and pv_status == "accepted":
         kind = "newly_exposed_sacrifice"
     elif see_net_delta == 0 and is_cap:
         kind = "equal_trade"
@@ -1177,7 +1194,7 @@ def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = Non
     else:
         kind = "non_sacrifice"
 
-    is_sac = static_dest_sac or (top_new is not None and pv_status == "accepted")
+    is_sac = static_dest_sac or (bool(newly_exposed) and pv_status == "accepted")
     return {
         "uci": uci,
         "is_capture": is_cap,
@@ -1186,6 +1203,7 @@ def classify_sacrifice(fen: str, uci: str | None, pv: Sequence[str] | None = Non
         "immediate_delta": immediate_delta,
         "see_reply_delta": see_reply,
         "see_net_delta": see_net_delta,
+        "pre_move_piece_delta": piece_before,
         "is_sacrifice": bool(is_sac),
         "kind": kind,
         "pv_status": pv_status,
