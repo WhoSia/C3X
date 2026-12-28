@@ -73,6 +73,8 @@ out of `story`. All gates pass: both `bench` numbers, three mistakes repeated id
   made after the result and would need new games and a better control.
 - "Guarded" is a fact of the board plus one search after a pass. It is not shown that leaving
   the guard is the only reason for the loss.
+- The counts in the table come from the code of 962d45a1; the guard check was added afterwards, so a
+  rerun with the present code gives fewer NEW.
 - Depths 14 to 16, one engine family, no history, rated players. Corus 2007 is inside the file and was
   read before for another question. Nobody but the author has read the sentences.
 - The preregistration let the sentence follow "the very reply that the scene has named". Reading that
