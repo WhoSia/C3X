@@ -145,6 +145,39 @@ class TestRT2DepthInversion(unittest.TestCase):
         self.assertEqual(out["evidence"]["archive"]["archived_gap_median_cp"], 101.5)
 
 
+class TestMateAndCpGapsStayApart(unittest.TestCase):
+    """Mate distances are not centipawns, and uniqueness needs a measured margin."""
+
+    def test_winning_mate_over_losing_mate_is_a_positive_gap(self) -> None:
+        self.assertGreater(c3x.line_gap(_row("SF19", "a2a3", [3, -2], score_type="mate"))["value"], 0)
+
+    def test_uniqueness_is_not_claimed_from_negative_or_mate_gaps(self) -> None:
+        # XAI2027-KPK1: four engines mate by either line, two rank the second line higher.
+        rows = {e: _row(e, "c2c4", [1, 2], score_type="mate") for e in c3x.STRONG_ENGINE_IDS[:4]}
+        rows.update({e: _row(e, "c2c4", [1810, 9876]) for e in c3x.STRONG_ENGINE_IDS[4:]})
+        out = c3x.axis_counterfactual_uniqueness(rows, rows, [])["values"]
+        self.assertEqual(out["uniqueness_verdict"], "CP_GAP_NOT_ESTABLISHED")
+
+    def test_uniqueness_needs_a_positive_cp_gap_in_every_engine(self) -> None:
+        rows = {e: _row(e, "c2c4", [90, 10]) for e in c3x.STRONG_ENGINE_IDS}
+        self.assertEqual(c3x.axis_counterfactual_uniqueness(rows, rows, [])["values"]["uniqueness_verdict"],
+                         "UNIQUE_BY_CP_GAP")
+        rows[c3x.STRONG_ENGINE_IDS[0]] = _row(c3x.STRONG_ENGINE_IDS[0], "c2c4", [9, 12], score_type="mate")
+        self.assertEqual(c3x.axis_counterfactual_uniqueness(rows, rows, [])["values"]["uniqueness_verdict"],
+                         "CP_GAP_NOT_ESTABLISHED")
+
+    def test_archive_ratio_ignores_mate_distances(self) -> None:
+        rows = {e: _row(e, "h2h3", [90, 10]) for e in c3x.STRONG_ENGINE_IDS[:3]}
+        rows.update({e: _row(e, "h2h3", [3, 4], score_type="mate") for e in c3x.STRONG_ENGINE_IDS[3:]})
+        arch = c3x.rt2_late_discovery("XAI2027-FIG1", rows)["evidence"]["archive"]
+        self.assertEqual(arch["current_gap_median_cp"], 80.0)
+
+    def test_short_mate_distance_is_not_a_near_tie_in_centipawns(self) -> None:
+        rows = {"SF19": _row("SF19", "a2a3", [3, 5], score_type="mate"),
+                "SF-dev-20261226": _row("SF-dev-20261226", "b2b3", [4, 9], score_type="mate")}
+        self.assertEqual(c3x.rt2_late_discovery("x", rows)["triggered"], ["depth_inversion_split:stockfish"])
+
+
 class TestRT3BrilliantGuard(unittest.TestCase):
     """RT-3: brilliant label from separate conditions, not sacrifice alone."""
 

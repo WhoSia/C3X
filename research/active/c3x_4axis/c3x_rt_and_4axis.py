@@ -307,8 +307,8 @@ def line_gap(row: dict[str, Any]) -> dict[str, Any]:
             gap = float(vb - va)
         elif va < 0 and vb < 0:
             gap = float(abs(va) - abs(vb))
-        else:
-            gap = float(vb - va)
+        else:  # one line wins, the other loses: positive when the first is the winning one
+            gap = float(va - vb)
         return {"kind": "mate", "value": gap, "tie": gap == 0.0}
     return {"kind": "mixed", "value": None, "tie": False}
 
@@ -431,10 +431,10 @@ def _family_depth_inversion(family: str, engine_ids: tuple[str, ...],
     depths = {present[0]: a.get("depth"), present[1]: b.get("depth")}
     if a.get("bestmove") == b.get("bestmove"):
         return {"family": family, "comparable": True, "agree": True, "depths": depths, "triggers": []}
-    gaps = [line_gap(a)["value"], line_gap(b)["value"]]
-    numeric = [float(g) for g in gaps if g is not None]
-    exact_tie = bool(numeric) and min(numeric) == 0.0
-    tie_like = bool(numeric) and min(numeric) <= TIE_TOLERANCE_CP
+    measured = [line_gap(a), line_gap(b)]
+    gaps = [g["value"] for g in measured]
+    exact_tie = any(g["tie"] for g in measured)
+    tie_like = exact_tie or any(g["kind"] == "cp" and abs(g["value"]) <= TIE_TOLERANCE_CP for g in measured)
     if exact_tie:
         code = "depth_inversion_tie:" + family
     elif tie_like:
@@ -451,8 +451,8 @@ def _archive_depth_check(archive: dict[str, Any], strong_rows: dict[str, dict[st
     triggers: list[str] = []
     depths = archive["depths"]
     archived_median = _median(archive["gap_cp"]) or 0.0
-    current_gaps = [line_gap(row)["value"] for row in strong_rows.values()]
-    current_median = _median([g for g in current_gaps if g is not None])
+    current_gaps = [line_gap(row) for row in strong_rows.values()]
+    current_median = _median([g["value"] for g in current_gaps if g["kind"] == "cp"])
     ratio = None if not current_median or archived_median == 0.0 else current_median / archived_median
     if max(depths) < depth_floor:
         triggers.append("archived_depth_below_floor")
@@ -796,7 +796,7 @@ def _lc0_dispersion(row_by_engine: dict[str, dict[str, Any]]) -> dict[str, Any]:
     if cpu["score_type"] == "cp" and gpu["score_type"] == "cp":
         cp_diff = abs(float(cpu["score_value"]) - float(gpu["score_value"]))
     gap_diff = None
-    if gap_cpu["value"] is not None and gap_gpu["value"] is not None:
+    if gap_cpu["kind"] == gap_gpu["kind"] == "cp":
         gap_diff = abs(float(gap_cpu["value"]) - float(gap_gpu["value"]))
     level = "LOW"
     if not agree or (cp_diff is not None and cp_diff >= 300) or (gap_diff is not None and gap_diff >= 150):
@@ -854,8 +854,13 @@ def _collect_gaps(strong_rows: dict[str, dict[str, Any]]) -> tuple[dict[str, Any
     return gaps, tie_engines, cp_gaps, bestmoves
 
 
-def _uniqueness_verdict(tie_engines: Sequence[str], bestmoves: set[str], tags: set[str]) -> str:
-    """Private: uniqueness verdict label from ties, split votes, tablebase truth and cp gaps."""
+def _uniqueness_verdict(tie_engines: Sequence[str], bestmoves: set[str], tags: set[str],
+                        margin_everywhere: bool) -> str:
+    """Private: uniqueness verdict label from ties, split votes, tablebase truth and cp gaps.
+
+    margin_everywhere: every strong-engine row has a positive centipawn gap. A mate distance
+    or a second line scored above the first does not show that the first move stands alone.
+    """
     if tie_engines:
         return "TIE_PRESENT"
     if len(bestmoves) > 1:
@@ -864,7 +869,7 @@ def _uniqueness_verdict(tie_engines: Sequence[str], bestmoves: set[str], tags: s
         return "TABLEBASE_NON_ALONE"
     if "only_winning_move_claim" in tags:
         return "UNIQUE_BY_TRUTH_ONLY_WINNING"
-    return "UNIQUE_BY_CP_GAP"
+    return "UNIQUE_BY_CP_GAP" if margin_everywhere else "CP_GAP_NOT_ESTABLISHED"
 
 
 def axis_counterfactual_uniqueness(strong_rows: dict[str, dict[str, Any]],
@@ -879,7 +884,8 @@ def axis_counterfactual_uniqueness(strong_rows: dict[str, dict[str, Any]],
     tb_conflict = "tablebase_non_alone" in tags and cp_median is not None and cp_median > 20.0
     if tb_conflict:
         warnings.append("TABLEBASE_NON_ALONE_CP_GAP_CONFLICT")
-    verdict = _uniqueness_verdict(tie_engines, bestmoves, tags)
+    margin_everywhere = bool(gaps) and all(g["kind"] == "cp" and g["value"] > 0 for g in gaps.values())
+    verdict = _uniqueness_verdict(tie_engines, bestmoves, tags, margin_everywhere)
     mate_engines = [eng for eng, item in gaps.items() if item["kind"] == "mate"]
     return {
         "axis_id": "counterfactual_uniqueness",
