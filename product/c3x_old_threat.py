@@ -15,6 +15,12 @@ told() asks more, because reading 61 sentences of development games found two em
 A good move is no threat merely because a pass is slow (Be2, Kf8): X must take, give
 check, or prepare something worth another 100 cp (c3x_reply_purpose.threat). And "B lets
 it in" is told only where the board shows how: B's piece opened the way or left a guard.
+Reading 77 such sentences of the test found 6 guards in name only (the pawn on g7 "guards"
+h6, but taking there loses): the guard must also be a good answer to X after the pass.
+
+Only NEW goes into a text (OLD_THREAT_20261228). STOOD holds in a second engine too, but
+the harmless reply to the better move was a threat before almost half as often, and the
+rule fixed in advance asked for less than half.
 
 A pass is not a legal chess move; it is how people ask what the opponent wants. That a
 threat stood says nothing about whether the player saw it.
@@ -26,7 +32,7 @@ import c3x_scene_facts as F
 import c3x_only_reply as O
 from c3x_reply_purpose import passed, threat
 
-FLOOR = O.LOSS
+FLOOR, NEAR = O.LOSS, 50
 TOLD = ("STOOD", "NEW")
 
 
@@ -55,6 +61,8 @@ def judge(engine, board, b, x, best, lost):
     own, _ = O.scores(engine, idle, [x])
     status = verdict(best, own, lost)
     sign = how(board, b, x) if status == "NEW" else force(engine, idle, x) if status == "STOOD" else None
+    if sign == "UNGUARDED" and not guards(engine, idle, b, x):
+        sign = None
     return {"status": status, "idle_cp": own, "legal": True, "sign": sign}
 
 
@@ -65,6 +73,17 @@ def force(engine, idle, x):
     if idle.gives_check(x):
         return "CHECKS"
     return "PREPARES" if threat(engine, idle, x) else None
+
+
+def guards(engine, idle, b, x):
+    """After the pass and x: is taking with b's piece as good as the best answer, within NEAR?"""
+    at = idle.copy(stack=False)
+    at.push(x)
+    takes = [m for m in at.legal_moves if (m.from_square, m.to_square) == (b.from_square, x.to_square)]
+    if not takes:
+        return False
+    best, own = O.scores(engine, at, list(at.legal_moves))[0], O.scores(engine, at, takes)[0]
+    return None not in (*best, *own) and all(p - q <= NEAR for p, q in zip(best, own))
 
 
 def told(got, status=None):
@@ -88,15 +107,14 @@ def how(board, b, x):
 
 def words(card, got):
     """One sentence about the reply of an only_reply card, or None."""
-    if not told(got) or card.get("status") not in ("ONLY", "SEVERAL"):
+    if not told(got, "NEW") or card.get("status") not in ("ONLY", "SEVERAL"):
         return None
     board, b, x = chess.Board(card["fen"]), chess.Move.from_uci(card["move"]), chess.Move.from_uci(card["reply"])
-    san, own = card["reply_san"], card["san"]
-    if got["status"] == "STOOD":
-        return f"{M.josa(san, '은', '는')} 이 수를 두기 전부터 위협이었는데, {M.josa(own, '은', '는')} 그 위협을 막지 못합니다"
+    san = card["reply_san"]
     piece, to = F.NAMES[board.piece_type_at(b.from_square)], chess.square_name(x.to_square)
     why = {"OPENED": f"{F.with_(piece, '이', '가')} 비키면서 길이 열렸습니다", "UNGUARDED": f"{chess.square_name(b.from_square)}의 {F.with_(piece, '이', '가')} {M.josa(to, '을', '를')} 지키고 있었습니다"}[got["sign"]]
-    return f"이 수를 두기 전에는 {M.josa(san, '이', '가')} 위협이 아니었습니다. {why}"
+    before = f"{M.josa(san, '이', '가')} 통하지 않았습니다" if got["legal"] else f"{M.josa(san, '을', '를')} 둘 수 없었습니다"
+    return f"이 수를 두기 전에는 {before}. {why}"
 
 
 def measure(engine, board, b, x=None):

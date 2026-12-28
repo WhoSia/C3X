@@ -193,6 +193,13 @@ class TellingTests(unittest.TestCase):
         self.assertLess(text.index(only), text.index("였다면") if "였다면" in text else text.index("이었다면"))
         self.assertNotIn("받아야 합니다", self.scene(only=None))
 
+    def test_what_let_the_reply_in_is_said_after_its_name_and_before_the_only_reply(self):
+        old, only = "이 수를 두기 전에는 Rg5가 통하지 않았습니다. b3의 나이트가 g5를 지키고 있었습니다", "상대는 바로 Rg5로 받아야 합니다"
+        text = self.scene(let_in=old, only=only)
+        self.assertLess(text.index("있습니다."), text.index(old))
+        self.assertLess(text.index(old), text.index(only))
+        self.assertNotIn("통하지 않았", self.scene(let_in=None))
+
     def test_what_was_right_is_said_before_the_better_move(self):
         half = "c3에서 잡는 것은 맞지만 폰이 아니라 퀸이어야 합니다"
         text = self.scene(half=half)

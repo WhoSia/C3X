@@ -19,6 +19,7 @@ import chess.pgn
 import c3x_better_move as V
 import c3x_half_right as H
 import c3x_move_idea as M
+import c3x_old_threat as T
 import c3x_only_reply as O
 import c3x_reply_purpose as P
 import c3x_scene_facts as F
@@ -256,16 +257,23 @@ def scene(make, board, r, following, answer=None):
     if s.get("oversight") and r["kind"] in ERRORS and recapture(board, s["line"], s["oversight"]["ply"]):
         s["oversight"] = None
     # What it runs into, and how the better move stops that (BETTER_MOVE_20261224).
-    s["runs_into"], first = None, s["line"][1] if s.get("oversight") and s["oversight"]["ply"] == 1 else None
+    s["runs_into"], first, by = None, s["line"][1] if s.get("oversight") and s["oversight"]["ply"] == 1 else None, []
     if r["kind"] in ERRORS and not s.get("oversight") and not s["outcome"]["mate_by"]:
         card = V.explain(make, board.fen(), r["best_other"], r["move"])
         s["runs_into"] = V.words({**card, "serves": V.serves(make, card)})
         first = card["reason"]["uci"] if s["runs_into"] else None
-    # Is that the only reply that punishes the move (ONLY_REPLY_20261225)?
-    s["only"] = None
-    if r["kind"] in ERRORS and not s["outcome"]["mate_by"] and not s["other_way"] and not disagree(s["value_cp"], s["end_cp"]):
+        by = (card["reason"]["how"] or {}).get("squares", []) if first else []
+    s["only"] = s["let_in"] = None
+    if r["kind"] in ERRORS and not s["outcome"]["mate_by"] and not disagree(s["value_cp"], s["end_cp"]):
         with make() as (engine, _):
-            s["only"] = O.words(O.measure(engine, board, move), first)
+            card = O.measure(engine, board, move)
+            # Is that the only reply that punishes the move (ONLY_REPLY_20261225)?
+            s["only"] = None if s["other_way"] else O.words(card, first)
+            # Did the move let in the reply told here, by opening a line or leaving a guard
+            # (OLD_THREAT_20261228)? Not if the text has just named that guard.
+            x = first or (s["line"][1] if len(s["line"]) > 1 else None)
+            if x and x == card.get("reply") and card["status"] in ("ONLY", "SEVERAL") and chess.square_name(move.from_square) not in by:
+                s["let_in"] = T.words(card, T.judge(engine, board, move, chess.Move.from_uci(x), card["best_cp"], card["loss_cp"]))
     # Was the square or the piece right (HALF_RIGHT_20261228)? Only about the better move told here.
     s["half"] = None
     if r["kind"] in ERRORS and not s["outcome"]["mate_by"] and not contradicts_itself(s):
@@ -375,6 +383,7 @@ def tell_mistake(s, fresh):
         return p + half + shapes(s)
     else:
         p.append(f"한 수에 무너지는 것은 아니지만 {s['line_san']}까지 가면 {result_words(s, 'own')}.")
+    p += [s["let_in"] + "."] if s.get("let_in") else []
     p += [s["only"] + "."] if s.get("only") else []
     p += half
     p.append(f"{M.josa(s['best_other_san'], '이었다면', '였다면')} {s['other_san']}까지 이어져 {result_words(s, 'other')}." +
