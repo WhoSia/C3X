@@ -359,14 +359,14 @@ def measure():
                               loss_events=loss_deltas(b)))
     sym = [symmetry_witness(r['board']) for r in measurement_positions()]
     g = transition_graph(Board.parse(SPARSE))
-    coverage = dict(fen_rows=len(fen_suite()),
-                    masks_covered={r['mask'] for r in fen_suite() if r['tag'] == 'mask'},
+    suite = fen_suite()
+    coverage = dict(fen_rows=len(suite),
+                    masks_covered=sum(r['id'].startswith('mask-') for r in suite),
                     clearing_lines=sum(1 for m in range(16) if reachability(m)),
                     hypercube_single_bit_edges=len(hypercube_edges()),
                     symmetry_positions=len(sym), symmetry_moves=sum(s['moves'] for s in sym),
                     symmetry_failures=sum(not s['ok'] for s in sym),
                     sparse_graph_nodes=len(g['nodes']), sparse_graph_edges=len(g['edges']))
-    coverage['masks_covered'] = len(coverage['masks_covered'])
     return dict(schema='c3x-castling-sixteen-v1',
                 scope=('pure-Python synthetic static baseline (material + placement + hand-set '
                        'rights term); no Stockfish, no NNUE weights, no search, no game history'),
