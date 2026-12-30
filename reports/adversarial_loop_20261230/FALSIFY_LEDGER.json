@@ -33,7 +33,7 @@
    ],
    "location": "XAI2027_DRAFT9_REV2_LNCS_ANON.tex:289,294,303; L249",
    "claim": "\"Stockfish 17.1 retains 99 of 114 named reasons (86.8% [79.4, 91.9])\"",
-   "why_wrong": "The 114 is conditional on Stockfish 17.1 preferring the same move (192 of 250); 133 pairs were named by the ban on the 250, so 19 named pairs fall in the 58 pairs where 17.1 sees no clear difference and are dropped from the denominator, and no random-move retention is measured on this sample (0 of 61 is from the earlier tuning sample).",
+   "why_wrong": "The 114 is conditional on Stockfish 17.1 preferring the same move (192 of 250); 133 pairs were named by the ban on the 250, so 19 named pairs fall in the 58 pairs where 17.1 sees no clear difference and are dropped from the denominator, and no random-move retention is measured on this sample (0 of 61 is from an earlier sample).",
    "falsifier": "Recount retention over all 133 named pairs with 17.1-unseparated pairs counted as not retained (99 of 133 = 74.4% [66.4, 81.1] if all 19 fail) and add a random-move retention row on the same 250 pairs."
   },
   {
@@ -44,7 +44,7 @@
    ],
    "location": "XAI2027_DRAFT9_REV2_LNCS_ANON.tex:414",
    "claim": "\"71 of the 1,008 carry the sentence (90 as registered, 8.9% [7.3, 10.8])\"",
-   "why_wrong": "71 of 1,008 is 7.0% [5.6, 8.8]; the printed 8.9% [7.3, 10.8] is exactly 90 of 1,008, so the sentence attaches the registered count's share to the post-review count, and the 50-centipawn review rule that produced 71 was applied after the results.",
+   "why_wrong": "71 of 1,008 is 7.0% [5.6, 8.8]; the printed 8.9% [7.3, 10.8] is exactly 90 of 1,008, so the sentence attaches the registered count's share to the post-review count, and the 50-centipawn review rule that produced 71 has no stated date relative to the results.",
    "falsifier": "Print both counts with their own Wilson intervals, state the review rule's commit date, and recompute 66 of 66 against the 71."
   },
   {
