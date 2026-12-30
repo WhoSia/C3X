@@ -1,0 +1,3883 @@
+{
+ "BLIND": {
+  "confirmed": 19,
+  "confirmed_ci": [
+   22.9,
+   47.0
+  ],
+  "n": 56,
+  "recapture": 8,
+  "refuted": 33,
+  "refuted_ci": [
+   45.9,
+   70.8
+  ],
+  "same_move": 8,
+  "statuses": {
+   "CONTRIBUTES": 4,
+   "EXPLAINS": 19,
+   "NO_RESOLVED_EFFECT": 33
+  },
+  "ungraded": 0,
+  "wrong_piece": 1
+ },
+ "CONTROL": {
+  "ci": [
+   0.0,
+   6.4
+  ],
+  "explains": 0,
+  "n": 56
+ },
+ "LINES": {
+  "confirmed": 27,
+  "confirmed_ci": [
+   35.7,
+   61.0
+  ],
+  "n": 56,
+  "recapture": 5,
+  "refuted": 18,
+  "refuted_ci": [
+   21.4,
+   45.2
+  ],
+  "same_move": 17,
+  "statuses": {
+   "CONTRIBUTES": 11,
+   "EXPLAINS": 27,
+   "NO_RESOLVED_EFFECT": 18
+  },
+  "ungraded": 0,
+  "wrong_piece": 4
+ },
+ "LINES_minus_BLIND": {
+  "blind_only": 2,
+  "both": 17,
+  "ci": [
+   3.6,
+   26.8
+  ],
+  "lines_only": 10,
+  "mcnemar_p": 0.038574,
+  "neither": 27,
+  "points": 14.3
+ },
+ "data_sha256": "81b5f990f82a3811fa3a4dcc065747f7ac961e462f57e8fc2d7a70cd8c8b4577",
+ "engine_sha256": "320769e0d1d29e95200fb8d0d295a9241de1377fd9e8d08dd4e3a755fdea9fee",
+ "gates": {
+  "G1": {
+   "bench": 2593605,
+   "pass": true
+  },
+  "G2": {
+   "expected": {
+    "blocked": 1799,
+    "free": 1840,
+    "root": 43
+   },
+   "got": {
+    "blocked": 1799,
+    "free": 1840,
+    "root": 43
+   },
+   "pass": true
+  },
+  "G3": {
+   "pass": true
+  }
+ },
+ "pooled_v1_v2": {
+  "blind_only": 4,
+  "label": "exploratory: v1 is exposed",
+  "lines_only": 18,
+  "mcnemar_p": 0.004344,
+  "n": 86,
+  "points": 16.3
+ },
+ "reading": {
+  "control_ok": true,
+  "lines": "helps",
+  "usable": true
+ },
+ "rows": [
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d5",
+     "piece": "N",
+     "san": "Ne7+",
+     "sentence": "After c6 the d5 knight is kicked but jumps in with tempo by Ne7+, invading next to the king supported by the f6 pawn, whereas Nb6 challenges the d5 knight and the c4 bishop at once.",
+     "side": "white",
+     "to": "e7"
+    },
+    "blocked_cp": [
+     -1,
+     -28,
+     -40,
+     1
+    ],
+    "code": "wNd5e7",
+    "kept": -0.03887935963407661,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     358,
+     348,
+     376,
+     412
+    ],
+    "code": "wBh6f8",
+    "kept": 0.8542024013722127,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d5",
+     "piece": "N",
+     "san": "Ne7+",
+     "sentence": "After c6 the d5 knight jumps in with Ne7+, forcing Bxe7 fxe7 and leaving a monster pawn on e7 supported by Bh6, while Nb6 removes the knight first.",
+     "side": "white",
+     "to": "e7"
+    },
+    "blocked_cp": [
+     -1,
+     -28,
+     -40,
+     1
+    ],
+    "code": "wNd5e7",
+    "kept": -0.03887935963407661,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wNd5e7"
+    ],
+    "san": "Ne7+"
+   },
+   "fen": "r1b1r1k1/pppn1p1p/3b1PpB/3Np3/2B1P3/8/PPP3PP/3R1RK1 b - - 4 17",
+   "id": "critical200-068",
+   "san": [
+    "Nb6",
+    "c6"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e4",
+     "piece": "B",
+     "san": "Bxg2",
+     "sentence": "Ke2 leaves the h1 rook and g2 pawn where they are while the d5 bishop stays tied up, so Black grabs the pawn with Bxg2 hitting rook and knight, whereas Rd1 reinforces the d-file and gets the rook off the long diagonal.",
+     "side": "black",
+     "to": "g2"
+    },
+    "blocked_cp": [
+     52,
+     59,
+     60,
+     74
+    ],
+    "code": "bBe4g2",
+    "kept": 1.206896551724138,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     56,
+     59,
+     57,
+     42
+    ],
+    "code": "bBe4c2",
+    "kept": 1.0541871921182266,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d8",
+     "piece": "R",
+     "san": "Rxd5",
+     "sentence": "Ke2 abandons the d-file so Rxd5 wins the bishop while hitting the a5 rook, whereas after Rd1 the capture just leads to rook trades and White regains material with Nxe5.",
+     "side": "black",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     -69,
+     -38,
+     -9,
+     -33
+    ],
+    "code": "bRd8d5",
+    "kept": -0.7339901477832512,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bRd8d5"
+    ],
+    "san": "Rxd5"
+   },
+   "fen": "3r1k1r/p4ppp/8/R2Bp3/4b3/4PN2/3K1PPP/7R w - - 3 20",
+   "id": "critical200-070",
+   "san": [
+    "Rd1",
+    "Ke2"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "h1",
+     "piece": "R",
+     "san": "Rxh3",
+     "sentence": "Bxh3 is answered by Rxh3, after which the g2 knight is stranded and falls to Kxg2, while Ne3+ forks king and queen and gets the knight out with gain.",
+     "side": "white",
+     "to": "h3"
+    },
+    "blocked_cp": [
+     39,
+     80,
+     43,
+     45
+    ],
+    "code": "wRh1h3",
+    "kept": 0.13901947615849564,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     334,
+     340,
+     387,
+     378
+    ],
+    "code": "wBd2e1",
+    "kept": 0.9664204163868368,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "h1",
+     "piece": "R",
+     "san": "Rxh3",
+     "sentence": "Bxh3 only grabs a pawn and after Kg1 White wins the bishop back with Rxh3, while Ne3+ forks king and queen and forces Bxe3 dxe3 with a strong passed pawn.",
+     "side": "white",
+     "to": "h3"
+    },
+    "blocked_cp": [
+     39,
+     80,
+     43,
+     45
+    ],
+    "code": "wRh1h3",
+    "kept": 0.13901947615849564,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wKf1g1"
+    ],
+    "san": "Kg1"
+   },
+   "fen": "r4rk1/pp1q2pp/3pb3/4p3/1PPp4/P2P2PP/3BBPn1/R2Q1K1R b - - 2 16",
+   "id": "critical200-072",
+   "san": [
+    "Ne3+",
+    "Bxh3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e4",
+     "piece": "P",
+     "san": "e5",
+     "sentence": "After d5 White pushes e5, hitting the f6 knight and gaining a big central wedge, whereas e5 by Black fixes the center and blocks that push for good.",
+     "side": "white",
+     "to": "e5"
+    },
+    "blocked_cp": [
+     -76,
+     -56,
+     -42,
+     -53
+    ],
+    "code": "wPe4e5",
+    "kept": -0.454,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     128,
+     122,
+     98,
+     110
+    ],
+    "code": "wKg1f2",
+    "kept": 0.916,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e4",
+     "piece": "P",
+     "san": "e5",
+     "sentence": "d5 lets White push e5, kicking the f6 knight back to g8 and seizing space, while e5 locks the center first.",
+     "side": "white",
+     "to": "e5"
+    },
+    "blocked_cp": [
+     -76,
+     -56,
+     -42,
+     -53
+    ],
+    "code": "wPe4e5",
+    "kept": -0.454,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wPe4e5"
+    ],
+    "san": "e5"
+   },
+   "fen": "2r2r2/4bppk/1q1ppn1p/p4P2/1p1pP3/1P1P2NP/1P1Q2PN/1R3RK1 b - - 0 21",
+   "id": "critical200-074",
+   "san": [
+    "e5",
+    "d5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e3",
+     "piece": "B",
+     "san": "Bd4",
+     "sentence": "Qxb2 takes the queen off f6, and Bd4 then hits the queen on b2 with tempo while aiming at g7 and the weakened kingside, so the pawn grab costs too much time.",
+     "side": "white",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     403,
+     433,
+     422,
+     441
+    ],
+    "code": "wBe3d4",
+    "kept": 1.0954223081882657,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     319,
+     313,
+     364,
+     377
+    ],
+    "code": "wBe3g5",
+    "kept": 0.8852353320438426,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "a1",
+     "piece": "R",
+     "san": "Rab1",
+     "sentence": "After Qxb2 the rook comes to b1 with tempo on the queen and then takes the b7 bishop, so the pawn grab costs a piece.",
+     "side": "white",
+     "to": "b1"
+    },
+    "blocked_cp": [
+     -5,
+     -5,
+     -22,
+     -43
+    ],
+    "code": "wRa1b1",
+    "kept": -0.048355899419729204,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wRa1b1"
+    ],
+    "san": "Rab1"
+   },
+   "fen": "r4rk1/pb2bppp/2p1pq2/5P2/8/3BB3/PPPQ2PP/R4RK1 b - - 0 14",
+   "id": "critical200-076",
+   "san": [
+    "c5",
+    "Qxb2"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c6",
+     "piece": "N",
+     "san": "Na5",
+     "sentence": "Qb3 puts the queen on a square where Na5 hits it and the c4 bishop at once, gaining a tempo and the bishop pair, while Nb3 keeps everything protected.",
+     "side": "black",
+     "to": "a5"
+    },
+    "blocked_cp": [
+     115,
+     107,
+     104,
+     102
+    ],
+    "code": "bNc6a5",
+    "kept": 1.1662125340599454,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     118,
+     100,
+     100,
+     110
+    ],
+    "code": "bRd8e8",
+    "kept": 1.1662125340599454,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d5",
+     "piece": "N",
+     "san": "Nb6",
+     "sentence": "Qb3 lets Black play Nb6 hitting the c4 bishop and winning the bishop pair, while Nb3 keeps everything protected.",
+     "side": "black",
+     "to": "b6"
+    },
+    "blocked_cp": [
+     65,
+     74,
+     103,
+     45
+    ],
+    "code": "bNd5b6",
+    "kept": 0.782016348773842,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "2kr3r/1pp1qpb1/p1n1p2p/2NnP1p1/2BP4/P4PB1/1PQ2P1P/2KR3R w - - 5 17",
+   "id": "critical200-078",
+   "san": [
+    "Nb3",
+    "Qb3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g3",
+     "piece": "P",
+     "san": "g4",
+     "sentence": "Nf5 puts the knight on a square that White can hit with g4, attacking it and h5 at once, whereas d5 gains central space and kicks the e4 knight.",
+     "side": "white",
+     "to": "g4"
+    },
+    "blocked_cp": [
+     50,
+     101,
+     100,
+     63
+    ],
+    "code": "wPg3g4",
+    "kept": 1.0363036303630364,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     51,
+     79,
+     61,
+     68
+    ],
+    "code": "wKf2g1",
+    "kept": 0.8547854785478548,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "h1",
+     "piece": "R",
+     "san": "Rhe1",
+     "sentence": "Nf5 leaves the center unresolved so White plays Rhe1 and opens the e-file against the uncastled king and e7 queen, while d5 closes the center at once.",
+     "side": "white",
+     "to": "e1"
+    },
+    "blocked_cp": [
+     27,
+     50,
+     63,
+     62
+    ],
+    "code": "wRh1e1",
+    "kept": 0.6666666666666666,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "BREAK",
+    "moves": [
+     "wPd4d5"
+    ],
+    "san": "d5"
+   },
+   "fen": "rnb1k2r/ppppqpb1/4p1pn/4P1Np/3PNP2/3BB1P1/PPPQ1K1P/R6R b q - 16 13",
+   "id": "critical200-080",
+   "san": [
+    "d5",
+    "Nf5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f3",
+     "piece": "N",
+     "san": "Ne5+",
+     "sentence": "Kf7 walks into Ne5+ with check, so White develops with tempo against an exposed king, whereas d5 develops naturally and keeps the king safe.",
+     "side": "white",
+     "to": "e5"
+    },
+    "blocked_cp": [
+     84,
+     83,
+     100,
+     121
+    ],
+    "code": "wNf3e5",
+    "kept": 0.9580246913580247,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     81,
+     114,
+     129,
+     122
+    ],
+    "code": "wPg3g4",
+    "kept": 1.1012345679012345,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d4",
+     "piece": "P",
+     "san": "d5",
+     "sentence": "Kf7 leaves the d5 square free so White plays d5 and dxe6 with check, opening lines against the exposed king, while ...d5 blocks the center and the g2 bishop.",
+     "side": "white",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     100,
+     135,
+     125,
+     103
+    ],
+    "code": "wPd4d5",
+    "kept": 1.14320987654321,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rnbqkbnr/ppppp1pp/5p2/8/3P4/5NP1/PPP1PPBP/RNBQK2R b KQkq - 1 4",
+   "id": "critical200-082",
+   "san": [
+    "d5",
+    "Kf7"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g6",
+     "piece": "K",
+     "san": "Kxg5",
+     "sentence": "Rxg5+ is a double check but the rook on g5 is unprotected, so the king simply takes it with Kxg5 and White loses a rook, while Nxd7 wins a pawn and keeps the discovered-check threat.",
+     "side": "black",
+     "to": "g5"
+    },
+    "blocked_cp": [
+     499,
+     553,
+     580,
+     620
+    ],
+    "code": "bKg6g5",
+    "kept": 1.0053571428571428,
+    "recapture": true,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     539,
+     597,
+     573,
+     589
+    ],
+    "code": "bKg6h6",
+    "kept": 1.0258928571428572,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f5",
+     "piece": "R",
+     "san": "Rxf7+",
+     "sentence": "Nxd7 clears the f-file so the doubled rooks crash in with Rxf7+ against the black king, whereas Rxg5+ just gives up material.",
+     "side": "white",
+     "to": "f7"
+    },
+    "blocked_cp": [
+     446,
+     444,
+     522,
+     507
+    ],
+    "code": "wRf5f7",
+    "kept": 0.8566964285714286,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "2r4r/pb1p1p2/1p3Nk1/4PRp1/1p6/1P1B4/P1P3PP/5RK1 w - - 4 25",
+   "id": "critical200-084",
+   "san": [
+    "Nxd7",
+    "Rxg5+"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e6",
+     "piece": "P",
+     "san": "e5",
+     "sentence": "Nc6 develops and supports the break e5 against d4, whereas g4 is a loose pawn push that weakens Black's own king and does nothing for development.",
+     "side": "black",
+     "to": "e5"
+    },
+    "blocked_cp": [
+     125,
+     112,
+     106,
+     89
+    ],
+    "code": "bPe6e5",
+    "kept": 0.7686832740213523,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     152,
+     145,
+     131,
+     115
+    ],
+    "code": "wPf2f4",
+    "kept": 0.9661921708185054,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e3",
+     "piece": "P",
+     "san": "e4",
+     "sentence": "g4 leaves f5 without pawn support so White strikes with e4, opening the center while Black's king and pieces are undeveloped.",
+     "side": "white",
+     "to": "e4"
+    },
+    "blocked_cp": [
+     150,
+     188,
+     106,
+     82
+    ],
+    "code": "wPe3e4",
+    "kept": 0.9359430604982206,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rnb2kn1/pppp3r/4pq2/5pp1/3P4/4P1P1/PPP1BPKP/RNBQ1R2 b - - 4 12",
+   "id": "critical200-086",
+   "san": [
+    "Nc6",
+    "g4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e7",
+     "piece": "B",
+     "san": "Bf6",
+     "sentence": "b3 opens the long diagonal so Bf6 hits the a1 rook, while castling first keeps the structure intact and gets the king safe.",
+     "side": "black",
+     "to": "f6"
+    },
+    "blocked_cp": [
+     -17,
+     -44,
+     -34,
+     -25
+    ],
+    "code": "bBe7f6",
+    "kept": -0.46511627906976744,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     60,
+     96,
+     81,
+     67
+    ],
+    "code": "bPa6a5",
+    "kept": 1.178294573643411,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e7",
+     "piece": "B",
+     "san": "Bf6",
+     "sentence": "b3 opens the long diagonal so Bf6 hits the a1 rook and gains time for Black's kingside pawn storm, while after O-O White gets c4 and Bxc6+ play.",
+     "side": "black",
+     "to": "f6"
+    },
+    "blocked_cp": [
+     -17,
+     -44,
+     -34,
+     -25
+    ],
+    "code": "bBe7f6",
+    "kept": -0.46511627906976744,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bBe7f6"
+    ],
+    "san": "Bf6"
+   },
+   "fen": "rnbqk1nr/4b2p/pppp4/5pp1/8/4PNP1/PPP2PBP/RNBQK2R w KQkq - 0 10",
+   "id": "critical200-088",
+   "san": [
+    "O-O",
+    "b3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c2",
+     "piece": "B",
+     "san": "Bxe4",
+     "sentence": "Ne4 lets White take it with Bxe4, and after dxe4 the d5 strongpoint is gone and the e4 pawn is weak, while Qb6 pressures b2 and d4 without giving anything up.",
+     "side": "white",
+     "to": "e4"
+    },
+    "blocked_cp": [
+     22,
+     30,
+     32,
+     40
+    ],
+    "code": "wBc2e4",
+    "kept": 0.4460431654676259,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     122,
+     100,
+     128,
+     106
+    ],
+    "code": "wPg2g3",
+    "kept": 1.6402877697841727,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f4",
+     "piece": "P",
+     "san": "f5",
+     "sentence": "Ne4 trades off the f6 knight that guards the kingside, so White follows with f5 to tear open g6, while Qb6 keeps the defender and pressures b2.",
+     "side": "white",
+     "to": "f5"
+    },
+    "blocked_cp": [
+     57,
+     63,
+     73,
+     61
+    ],
+    "code": "wPf4f5",
+    "kept": 0.9136690647482014,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wNe5c4"
+    ],
+    "san": "Nxc4"
+   },
+   "fen": "r1bq1rk1/pp2bp1p/2n2np1/3pN3/2pP1P2/2P1B3/PPB3PP/RN1Q1RK1 b - - 1 11",
+   "id": "critical200-090",
+   "san": [
+    "Qb6",
+    "Ne4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d2",
+     "piece": "N",
+     "san": "Nxe4",
+     "sentence": "fxe4 lets the knight recapture with Nxe4, landing on a superb central square hitting c5 and g5, whereas f4 keeps the position closed and the e4 square under control.",
+     "side": "white",
+     "to": "e4"
+    },
+    "blocked_cp": [
+     -66,
+     -73,
+     -102,
+     -98
+    ],
+    "code": "wNd2e4",
+    "kept": -0.4507978723404255,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     218,
+     208,
+     201,
+     210
+    ],
+    "code": "wPh3h4",
+    "kept": 1.113031914893617,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d2",
+     "piece": "N",
+     "san": "Nxe4",
+     "sentence": "fxe4 opens the position and gives White a superb centralized knight on e4, while f4 keeps the center closed and gains space.",
+     "side": "white",
+     "to": "e4"
+    },
+    "blocked_cp": [
+     -66,
+     -73,
+     -102,
+     -98
+    ],
+    "code": "wNd2e4",
+    "kept": -0.4507978723404255,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "bNa5c6"
+    ],
+    "san": "Nc6"
+   },
+   "fen": "r3kb1r/pp1b3p/7n/n1p1ppp1/2PpP3/PP1P2PP/3N1P1N/1RB1KB1R b Kkq - 1 15",
+   "id": "critical200-092",
+   "san": [
+    "f4",
+    "fxe4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d7",
+     "piece": "P",
+     "san": "d5",
+     "sentence": "Re4 puts the rook where d5 kicks it with tempo and frees Black's game, while a4 attacks the b5 pawn and opens the a-file.",
+     "side": "black",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     173,
+     153,
+     150,
+     145
+    ],
+    "code": "bPd7d5",
+    "kept": 0.8324396782841823,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     147,
+     157,
+     139,
+     148
+    ],
+    "code": "bNc6e7",
+    "kept": 0.792225201072386,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f7",
+     "piece": "P",
+     "san": "f6",
+     "sentence": "Re4 takes the e4 retreat square from the g5 knight, so f6 traps it and White has to sacrifice it on e6.",
+     "side": "black",
+     "to": "f6"
+    },
+    "blocked_cp": [
+     96,
+     52,
+     42,
+     52
+    ],
+    "code": "bPf7f6",
+    "kept": 0.32439678284182305,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r4rk1/3p1p2/p1n1p1p1/1p4N1/6p1/2PB4/P4P1P/R3R1K1 w - - 0 23",
+   "id": "critical200-094",
+   "san": [
+    "a4",
+    "Re4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f3",
+     "piece": "B",
+     "san": "Bxe4",
+     "sentence": "d3 leaves the e4 knight resting only on the queen, so Bxe4 wins material along the f3-d5 diagonal, whereas f5 solidly supports the knight.",
+     "side": "white",
+     "to": "e4"
+    },
+    "blocked_cp": [
+     119,
+     120,
+     124,
+     98
+    ],
+    "code": "wBf3e4",
+    "kept": 0.3696872493985565,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     313,
+     272,
+     337,
+     314
+    ],
+    "code": "wBb4e7",
+    "kept": 0.9911788291900562,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d1",
+     "piece": "R",
+     "san": "Rxd3",
+     "sentence": "d3 just drops the pawn to Rxd3 with tempo on the d5 queen, while f5 shores up the pinned e4 knight and keeps d4 alive.",
+     "side": "white",
+     "to": "d3"
+    },
+    "blocked_cp": [
+     -57,
+     -68,
+     -65,
+     -64
+    ],
+    "code": "wRd1d3",
+    "kept": -0.2036888532477947,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wRd1d3"
+    ],
+    "san": "Rxd3"
+   },
+   "fen": "r3r1k1/1p3ppp/p1n5/3qb3/1B1pn2N/P3PBPb/1PQ2P1P/1NRR2K1 b - - 7 20",
+   "id": "critical200-096",
+   "san": [
+    "f5",
+    "d3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f5",
+     "piece": "Q",
+     "san": "Qh3",
+     "sentence": "Be4 gives up the g2 bishop's guard of the light squares, letting the queen jump to h3 next to the king, whereas e4 kicks the queen with a pawn and grabs the center.",
+     "side": "black",
+     "to": "h3"
+    },
+    "blocked_cp": [
+     173,
+     157,
+     171,
+     166
+    ],
+    "code": "bQf5h3",
+    "kept": 1.1210084033613446,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     182,
+     141,
+     146,
+     142
+    ],
+    "code": "bBf8d6",
+    "kept": 1.026890756302521,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e4",
+     "piece": "P",
+     "san": "e5",
+     "sentence": "e4 gains time on the queen and prepares e5, kicking it again and grabbing space, whereas Be4 loses time as the bishop just goes back to g2.",
+     "side": "white",
+     "to": "e5"
+    },
+    "blocked_cp": [
+     110,
+     118,
+     95,
+     90
+    ],
+    "code": "wPe4e5",
+    "kept": 0.6941176470588235,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": true
+   },
+   "engine_reason": null,
+   "fen": "rnb1kbnr/pppp1ppp/4p3/5q2/2PP4/1PNNP1P1/P2B1PBP/R2Q1RK1 w kq - 3 13",
+   "id": "critical200-098",
+   "san": [
+    "e4",
+    "Be4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f7",
+     "piece": "P",
+     "san": "f5",
+     "sentence": "Be4 puts the bishop where f5 hits it again with tempo, whereas Bb3 is a safe diagonal square no pawn can attack.",
+     "side": "black",
+     "to": "f5"
+    },
+    "blocked_cp": [
+     132,
+     130,
+     151,
+     164
+    ],
+    "code": "bPf7f5",
+    "kept": 0.7958620689655173,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     188,
+     126,
+     149,
+     140
+    ],
+    "code": "bPf7f6",
+    "kept": 0.8317241379310345,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "g8",
+     "piece": "N",
+     "san": "Nf6",
+     "sentence": "Be4 lets Black develop with Nf6 hitting the bishop and trading it off, while Bb3 keeps the strong bishop.",
+     "side": "black",
+     "to": "f6"
+    },
+    "blocked_cp": [
+     65,
+     115,
+     103,
+     83
+    ],
+    "code": "bNg8f6",
+    "kept": 0.5048275862068966,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rn1qk1nr/p3bppp/1pp5/3B4/8/5N2/PPP2PPP/R1BQ1RK1 w kq - 0 11",
+   "id": "critical200-100",
+   "san": [
+    "Bb3",
+    "Be4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "h5",
+     "piece": "Q",
+     "san": "Qxf5+",
+     "sentence": "Nxf5 lets White recapture with the queen with check, Qxf5+, activating it against f6 and the king, whereas Rh8 hits the queen and keeps the knight trade on Black's terms.",
+     "side": "white",
+     "to": "f5"
+    },
+    "blocked_cp": [
+     8,
+     6,
+     26,
+     12
+    ],
+    "code": "wQh5f5",
+    "kept": 0.08150470219435736,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     133,
+     146,
+     180,
+     192
+    ],
+    "code": "wQh5d1",
+    "kept": 1.0203761755485894,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "h5",
+     "piece": "Q",
+     "san": "Qxf5+",
+     "sentence": "Nxf5 lets White recapture Qxf5+ with check on the exposed king and follow with Nd5+, while Rh8 first chases the queen away.",
+     "side": "white",
+     "to": "f5"
+    },
+    "blocked_cp": [
+     8,
+     6,
+     26,
+     12
+    ],
+    "code": "wQh5f5",
+    "kept": 0.08150470219435736,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "5rr1/pp1kn3/2np1p2/q1p1pN1Q/4P3/2NP2P1/PPP2P2/R4RK1 b - - 1 16",
+   "id": "critical200-102",
+   "san": [
+    "Rh8",
+    "Nxf5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e5",
+     "piece": "P",
+     "san": "e6",
+     "sentence": "d5 abandons control of e6 and lets White strike with e6 against f7 and the uncastled king, while Qd7 guards c6 and keeps e6 covered.",
+     "side": "white",
+     "to": "e6"
+    },
+    "blocked_cp": [
+     41,
+     67,
+     69,
+     76
+    ],
+    "code": "wPe5e6",
+    "kept": 1.0905172413793103,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     56,
+     66,
+     84,
+     78
+    ],
+    "code": "wQf3d3",
+    "kept": 1.2241379310344827,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f3",
+     "piece": "Q",
+     "san": "Qg3",
+     "sentence": "After d5 the queen swings to g3 hitting g7 and forcing Kf8, so Black can never castle, whereas Qd7 guards c6 and lets Black castle.",
+     "side": "white",
+     "to": "g3"
+    },
+    "blocked_cp": [
+     78,
+     71,
+     61,
+     74
+    ],
+    "code": "wQf3g3",
+    "kept": 1.2241379310344827,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r2qk1nr/p1p1bppp/2pp4/4P3/3p4/5Q1P/PPP2PP1/RNB2RK1 b kq - 0 9",
+   "id": "critical200-104",
+   "san": [
+    "Qd7",
+    "d5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c6",
+     "piece": "N",
+     "san": "Nxd4",
+     "sentence": "Nxd4 is met by Nxd4, opening the d-file for Black's queen and rook against Bd2 and Qd1, whereas Qa4 pins the c6 knight and keeps pressure.",
+     "side": "black",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     -26,
+     -26,
+     -56,
+     -54
+    ],
+    "code": "bNc6d4",
+    "kept": -0.4764705882352941,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     88,
+     115,
+     70,
+     79
+    ],
+    "code": "bPh7h5",
+    "kept": 1.035294117647059,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e2",
+     "piece": "N",
+     "san": "Nxd4",
+     "sentence": "Qa4 pins the c6 knight so White can later take on d4 with the knight without allowing ...Nxd4, winning the pawn cleanly.",
+     "side": "white",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     -49,
+     -100,
+     -84,
+     -108
+    ],
+    "code": "wNe2d4",
+    "kept": -1.0029411764705882,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "wNe2d4"
+    ],
+    "san": "Nxd4"
+   },
+   "fen": "3rkbnr/pp3ppp/2nq4/5b2/1P1p4/2P3P1/P2BNPBP/RN1Q1RK1 w k - 0 12",
+   "id": "critical200-108",
+   "san": [
+    "Qa4",
+    "Nxd4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f3",
+     "piece": "B",
+     "san": "Bg4+",
+     "sentence": "After Nxd4 the bishop leaves f3 with check by Bg4+, uncovering the f1 rook on the f6 queen and winning it, whereas Qxd4+ takes with check and keeps the queen safe.",
+     "side": "white",
+     "to": "g4"
+    },
+    "blocked_cp": [
+     241,
+     243,
+     241,
+     223
+    ],
+    "code": "wBf3g4",
+    "kept": 0.44548872180451127,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     577,
+     513,
+     519,
+     524
+    ],
+    "code": "wQd1d3",
+    "kept": 1.0023496240601504,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f3",
+     "piece": "B",
+     "san": "Bg4+",
+     "sentence": "Nxd4 allows Bg4+, forcing Ne6 so that Rxf6 wins the queen, whereas Qxd4+ trades queens first.",
+     "side": "white",
+     "to": "g4"
+    },
+    "blocked_cp": [
+     241,
+     243,
+     241,
+     223
+    ],
+    "code": "wBf3g4",
+    "kept": 0.44548872180451127,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wBf3g4"
+    ],
+    "san": "Bg4+"
+   },
+   "fen": "2kr1bnr/ppp2ppp/2np1q2/8/3PP3/5BB1/PPP3PP/RN1Q1RK1 b - - 4 9",
+   "id": "critical200-112",
+   "san": [
+    "Qxd4+",
+    "Nxd4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e4",
+     "piece": "P",
+     "san": "e5",
+     "sentence": "Nd4 leaves the e4 pawn alive so e5 forks the d6 bishop and f6 knight, whereas dxe4 removes that pawn.",
+     "side": "white",
+     "to": "e5"
+    },
+    "blocked_cp": [
+     63,
+     62,
+     58,
+     75
+    ],
+    "code": "wPe4e5",
+    "kept": 1.1217391304347826,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     36,
+     58,
+     69,
+     64
+    ],
+    "code": "wBc1h6",
+    "kept": 0.9869565217391304,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e4",
+     "piece": "P",
+     "san": "exd5",
+     "sentence": "Nd4 leaves the d5 pawn hanging so White just plays exd5 and wins a central pawn.",
+     "side": "white",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     6,
+     26,
+     7,
+     1
+    ],
+    "code": "wPe4d5",
+    "kept": 0.17391304347826086,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wPe4d5"
+    ],
+    "san": "exd5"
+   },
+   "fen": "r2q1rk1/pp3ppp/2nb1n2/2pp4/4P3/3P1BPP/PPP2QK1/R1BN3R b - - 0 17",
+   "id": "critical200-114",
+   "san": [
+    "dxe4",
+    "Nd4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g1",
+     "piece": "K",
+     "san": "Kxh2",
+     "sentence": "Bxh2+ is a sacrifice with no follow-up, so Kxh2 simply wins the bishop, while Rfe8 develops and keeps the pieces.",
+     "side": "white",
+     "to": "h2"
+    },
+    "blocked_cp": [
+     215,
+     243,
+     336,
+     349
+    ],
+    "code": "wKg1h2",
+    "kept": 0.892271662763466,
+    "recapture": true,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     345,
+     316,
+     290,
+     339
+    ],
+    "code": "wKg1h1",
+    "kept": 1.0070257611241218,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "g1",
+     "piece": "K",
+     "san": "Kxh2",
+     "sentence": "White simply accepts with Kxh2 and the follow-up Ng4+ leads nowhere, so Black is a piece down, while Rfe8 keeps the material and activity.",
+     "side": "white",
+     "to": "h2"
+    },
+    "blocked_cp": [
+     215,
+     243,
+     336,
+     349
+    ],
+    "code": "wKg1h2",
+    "kept": 0.892271662763466,
+    "recapture": true,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r4rk1/pQp1qppp/3b1n2/2p5/8/2N1P3/PP3PPP/R1B2RK1 b - - 0 15",
+   "id": "critical200-116",
+   "san": [
+    "Rfe8",
+    "Bxh2+"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e7",
+     "piece": "Q",
+     "san": "Qe1+",
+     "sentence": "After Nc3 Black plays Qe1+ with a back-rank attack along the e-file, whereas Bxa6 eyes f1 so the bishop can drop back to block.",
+     "side": "black",
+     "to": "e1"
+    },
+    "blocked_cp": [
+     327,
+     329,
+     337,
+     360
+    ],
+    "code": "bQe7e1",
+    "kept": 1.2861216730038023,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     234,
+     208,
+     202,
+     207
+    ],
+    "code": "bRe8d8",
+    "kept": 0.80893536121673,
+    "status": "CONTRIBUTES"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e7",
+     "piece": "Q",
+     "san": "Qxb7",
+     "sentence": "Nc3 leaves the b7 bishop en prise to Qxb7, while Bxa6 saves it by grabbing a pawn.",
+     "side": "black",
+     "to": "b7"
+    },
+    "blocked_cp": [
+     14,
+     17,
+     -8,
+     20
+    ],
+    "code": "bQe7b7",
+    "kept": 0.0408745247148289,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bQe7b7"
+    ],
+    "san": "Qxb7"
+   },
+   "fen": "4rrk1/1B2qp1p/p5p1/5b2/2Q2p2/8/PPP2PPP/RN4K1 w - - 1 20",
+   "id": "critical200-118",
+   "san": [
+    "Bxa6",
+    "Nc3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e7",
+     "piece": "B",
+     "san": "Bb4+",
+     "sentence": "e5 hits the f4 bishop, and if it takes on e5 then Bb4+ uncovers the e8 rook on it and wins the bishop, while Bd6 just offers a trade.",
+     "side": "black",
+     "to": "b4"
+    },
+    "blocked_cp": [
+     189,
+     147,
+     151,
+     140
+    ],
+    "code": "bBe7b4",
+    "kept": 0.908695652173913,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     184,
+     158,
+     155,
+     174
+    ],
+    "code": "wQd1d2",
+    "kept": 0.972463768115942,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f4",
+     "piece": "B",
+     "san": "Bxd6",
+     "sentence": "Bd6 lets White trade off Black's good bishop with Bxd6, while e5 gains time on the f4 bishop and grabs the center.",
+     "side": "white",
+     "to": "d6"
+    },
+    "blocked_cp": [
+     72,
+     97,
+     61,
+     42
+    ],
+    "code": "wBf4d6",
+    "kept": 0.39420289855072466,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r1bqr1k1/p3bpp1/4pn1p/2pp4/5B2/3P4/PPP2PPP/RN1QK1NR b KQ - 1 12",
+   "id": "critical200-122",
+   "san": [
+    "e5",
+    "Bd6"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "b5",
+     "piece": "N",
+     "san": "Nd4",
+     "sentence": "a4 kicks the knight to d4, where it threatens Nf3+ forking king and queen, whereas Be4 hits the queen and covers f3.",
+     "side": "black",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     64,
+     56,
+     -2,
+     22
+    ],
+    "code": "bNb5d4",
+    "kept": 0.4046242774566474,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     86,
+     81,
+     48,
+     17
+    ],
+    "code": "bPc6c5",
+    "kept": 0.6705202312138728,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "a8",
+     "piece": "R",
+     "san": "Rad8",
+     "sentence": "a4 wastes time and lets Black take the d-file with tempo on the d2 queen via Rad8 followed by Nd4, while Be4 hits the queen and seizes the initiative.",
+     "side": "black",
+     "to": "d8"
+    },
+    "blocked_cp": [
+     56,
+     66,
+     76,
+     81
+    ],
+    "code": "bRa8d8",
+    "kept": 0.8063583815028902,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r3r1k1/pp4p1/2p5/1n2Pq1p/5P2/6Pb/PP1Q1P1P/2R1R1KB w - - 1 24",
+   "id": "critical200-124",
+   "san": [
+    "Be4",
+    "a4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c8",
+     "piece": "R",
+     "san": "Rcd8",
+     "sentence": "Qxb7 takes the queen off the fourth rank and leaves the d4 knight loose, so Rcd8 attacks it, whereas Qh4 still guards d4 and eyes the dark squares near the king.",
+     "side": "black",
+     "to": "d8"
+    },
+    "blocked_cp": [
+     471,
+     480,
+     501,
+     541
+    ],
+    "code": "bRc8d8",
+    "kept": 1.069206008583691,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     468,
+     494,
+     447,
+     498
+    ],
+    "code": "bRc8c5",
+    "kept": 1.023068669527897,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "c8",
+     "piece": "R",
+     "san": "Rb8",
+     "sentence": "Qxb7 lets Black play Rb8, harassing the queen with back-rank threats until White must give it up for a rook.",
+     "side": "black",
+     "to": "b8"
+    },
+    "blocked_cp": [
+     -79,
+     -57,
+     -75,
+     -46
+    ],
+    "code": "bRc8b8",
+    "kept": -0.1378755364806867,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bRc8b8"
+    ],
+    "san": "Rb8"
+   },
+   "fen": "2r1r1k1/1p3p1p/6p1/8/3NQ3/P6P/2P2PP1/5K2 w - - 1 23",
+   "id": "critical200-128",
+   "san": [
+    "Qh4",
+    "Qxb7"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f3",
+     "piece": "N",
+     "san": "Ng5",
+     "sentence": "Be6 allows Ng5, hitting the bishop and uncovering the g2 bishop on the d5 queen, whereas f4 gains space and drives the e3 bishop back.",
+     "side": "white",
+     "to": "g5"
+    },
+    "blocked_cp": [
+     127,
+     117,
+     87,
+     74
+    ],
+    "code": "wNf3g5",
+    "kept": 0.8980044345898004,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     62,
+     80,
+     81,
+     96
+    ],
+    "code": "wBg2h1",
+    "kept": 0.7073170731707317,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f4",
+     "piece": "P",
+     "san": "fxg3",
+     "sentence": "f4 hits the e3 bishop with tempo and then fxg3 opens the f-file against White's king, which Be6 does not achieve.",
+     "side": "black",
+     "to": "g3"
+    },
+    "blocked_cp": [
+     92,
+     104,
+     59,
+     130
+    ],
+    "code": "bPf4g3",
+    "kept": 0.8536585365853658,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": true
+   },
+   "engine_reason": null,
+   "fen": "r1b2rk1/pp2b1pp/2n5/2pqpp2/8/1P1PBNP1/P3PPBP/R2Q1RK1 b - - 0 11",
+   "id": "critical200-130",
+   "san": [
+    "f4",
+    "Be6"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d2",
+     "piece": "P",
+     "san": "d4",
+     "sentence": "e4 takes the center and prepares d4 with free development, while Kf2 blocks the bishop, gives up castling and achieves nothing.",
+     "side": "white",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     104,
+     93,
+     104,
+     112
+    ],
+    "code": "wPd2d4",
+    "kept": 1.0222772277227723,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     95,
+     115,
+     102,
+     102
+    ],
+    "code": "bNg8h6",
+    "kept": 1.0247524752475248,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d7",
+     "piece": "P",
+     "san": "d5",
+     "sentence": "Kf2 wastes a tempo and blocks development, letting Black take the center with d5, while e4 grabs the center for White.",
+     "side": "black",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     94,
+     97,
+     92,
+     79
+    ],
+    "code": "bPd7d5",
+    "kept": 0.8960396039603961,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rnbqkbnr/pp1ppppp/8/2p5/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2",
+   "id": "critical200-134",
+   "san": [
+    "e4",
+    "Kf2"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "b4",
+     "piece": "P",
+     "san": "bxc5",
+     "sentence": "exd5 leaves the c5 knight hanging to bxc5, whereas Nce4 moves the attacked knight to a strong central square.",
+     "side": "white",
+     "to": "c5"
+    },
+    "blocked_cp": [
+     -211,
+     -228,
+     -252,
+     -246
+    ],
+    "code": "wPb4c5",
+    "kept": -1.348201438848921,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     185,
+     189,
+     196,
+     141
+    ],
+    "code": "wQd1a4",
+    "kept": 1.023021582733813,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "b4",
+     "piece": "P",
+     "san": "bxc5",
+     "sentence": "exd5 leaves the c5 knight attacked by the b4 pawn, so bxc5 wins a piece for pawns, while Nce4 moves it to safety first.",
+     "side": "white",
+     "to": "c5"
+    },
+    "blocked_cp": [
+     -211,
+     -228,
+     -252,
+     -246
+    ],
+    "code": "wPb4c5",
+    "kept": -1.348201438848921,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wPb4c5"
+    ],
+    "san": "bxc5"
+   },
+   "fen": "r2q1rk1/pbp2ppp/1p1bpn2/2nP4/1PB5/P1N1PN1P/5PP1/R1BQ1RK1 b - - 0 11",
+   "id": "critical200-136",
+   "san": [
+    "Nce4",
+    "exd5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d8",
+     "piece": "Q",
+     "san": "Qxd5",
+     "sentence": "Qd5+ steps onto the open d-file where the d8 queen takes it, and after Nxd5 Bxd3 Black comes out a piece up, whereas Bxf5 trades off the bishop cleanly.",
+     "side": "black",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     203,
+     264,
+     260,
+     231
+    ],
+    "code": "bQd8d5",
+    "kept": 1.0936073059360731,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     262,
+     239,
+     261,
+     256
+    ],
+    "code": "bKg8h8",
+    "kept": 1.1621004566210045,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f3",
+     "piece": "Q",
+     "san": "Qxb7",
+     "sentence": "After Bxf5 Rxf5 the queen takes b7 attacking the a8 rook, winning material, while Qd5+ just trades queens.",
+     "side": "white",
+     "to": "b7"
+    },
+    "blocked_cp": [
+     241,
+     206,
+     209,
+     219
+    ],
+    "code": "wQf3b7",
+    "kept": 0.9988584474885844,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r2q1rk1/pp2p2p/6p1/2p1bb2/8/2NB1Q1P/PPP2PP1/R4RK1 w - - 0 15",
+   "id": "critical200-138",
+   "san": [
+    "Bxf5",
+    "Qd5+"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e5",
+     "piece": "P",
+     "san": "exd4",
+     "sentence": "exd4 is met by exd4, opening the e-file against White's uncastled king and leaving an isolated d-pawn, while Nf3 develops and keeps the tension.",
+     "side": "black",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     -50,
+     -63,
+     -85,
+     -84
+    ],
+    "code": "bPe5d4",
+    "kept": -0.8785046728971962,
+    "recapture": true,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     69,
+     100,
+     44,
+     70
+    ],
+    "code": "bBc8g4",
+    "kept": 0.881619937694704,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d8",
+     "piece": "Q",
+     "san": "Qd5",
+     "sentence": "exd4 opens the d-file so Qd5 hits g2 and the center while White is undeveloped, whereas Nf3 develops and protects g2 territory.",
+     "side": "black",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     -33,
+     7,
+     -6,
+     12
+    ],
+    "code": "bQd8d5",
+    "kept": -0.06230529595015576,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bQd8d5"
+    ],
+    "san": "Qd5"
+   },
+   "fen": "r1bq1rk1/4bppp/p1n2n2/1p2p3/3p4/2PBP3/PPQ2PPP/RNB1K1NR w KQ - 0 14",
+   "id": "critical200-140",
+   "san": [
+    "Nf3",
+    "exd4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "a5",
+     "piece": "N",
+     "san": "Nc4",
+     "sentence": "Qxa7 leaves the a5 knight alive and sends the queen to the edge, so Nc4 jumps in toward b2 and e3, whereas bxa5 just wins a whole piece.",
+     "side": "black",
+     "to": "c4"
+    },
+    "blocked_cp": [
+     259,
+     230,
+     276,
+     261
+    ],
+    "code": "bNa5c4",
+    "kept": 1.0,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     260,
+     262,
+     252,
+     254
+    ],
+    "code": "bPh6h5",
+    "kept": 1.0019493177387915,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "a5",
+     "piece": "N",
+     "san": "Nb7",
+     "sentence": "Qxa7 lets the a5 knight escape to b7, while bxa5 simply wins the knight.",
+     "side": "black",
+     "to": "b7"
+    },
+    "blocked_cp": [
+     -34,
+     17,
+     31,
+     30
+    ],
+    "code": "bNa5b7",
+    "kept": 0.042884990253411304,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bNa5b7"
+    ],
+    "san": "Nb7"
+   },
+   "fen": "2kr3r/p4pp1/2pp1q1p/np6/1P2PPP1/2pPQ3/P1P3P1/1K1R3R w - - 2 18",
+   "id": "critical200-142",
+   "san": [
+    "bxa5",
+    "Qxa7"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f7",
+     "piece": "R",
+     "san": "Rf8#",
+     "sentence": "Qg5+ takes the queen off d8 where it guards f8, so after the check is parried Rf8 is mate, whereas Nc6 keeps the back rank covered.",
+     "side": "white",
+     "to": "f8"
+    },
+    "blocked_cp": [
+     196,
+     221,
+     237,
+     221
+    ],
+    "code": "wRf7f8",
+    "kept": 0.8612204724409449,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     259,
+     289,
+     271,
+     284
+    ],
+    "code": "wRf7f4",
+    "kept": 1.0856299212598426,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "b3",
+     "piece": "Q",
+     "san": "Qd5",
+     "sentence": "Without a knight on c6 the long diagonal is open, so Qd5 attacks the loose a8 rook and wins material.",
+     "side": "white",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     337,
+     337,
+     390,
+     431
+    ],
+    "code": "wQb3d5",
+    "kept": 1.4714566929133859,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rn1q3k/5Rpp/p7/1pp1P3/4P3/1QB5/PP4PP/2K5 b - - 1 27",
+   "id": "critical200-144",
+   "san": [
+    "Nc6",
+    "Qg5+"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d4",
+     "piece": "N",
+     "san": "Nxe6",
+     "sentence": "Qg4 leaves the e6 rook to be taken by Nxe6, whereas Re7+ moves the rook out with check and keeps the initiative.",
+     "side": "black",
+     "to": "e6"
+    },
+    "blocked_cp": [
+     127,
+     97,
+     103,
+     73
+    ],
+    "code": "bNd4e6",
+    "kept": 0.16286644951140064,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     514,
+     572,
+     629,
+     582
+    ],
+    "code": "bRa8e8",
+    "kept": 0.9352605863192183,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d4",
+     "piece": "N",
+     "san": "Nxe6",
+     "sentence": "Qg4 leaves the e6 rook en prise to the d4 knight, while Re7+ moves it with check.",
+     "side": "black",
+     "to": "e6"
+    },
+    "blocked_cp": [
+     127,
+     97,
+     103,
+     73
+    ],
+    "code": "bNd4e6",
+    "kept": 0.16286644951140064,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bNd4e6"
+    ],
+    "san": "Nxe6"
+   },
+   "fen": "r6q/ppbk3p/4Rp2/3N4/1Ppn4/8/P2PQPPP/1R4K1 w - - 8 28",
+   "id": "critical200-146",
+   "san": [
+    "Re7+",
+    "Qg4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d1",
+     "piece": "Q",
+     "san": "Qd4",
+     "sentence": "Ne4 lets White play Qd4, hitting the knight and the g7 point at once, whereas Re8 builds pressure on the e-file against the uncastled king.",
+     "side": "white",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     214,
+     223,
+     214,
+     158
+    ],
+    "code": "wQd1d4",
+    "kept": 1.0214646464646464,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     183,
+     166,
+     193,
+     181
+    ],
+    "code": "wQd1d5",
+    "kept": 0.9128787878787878,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d1",
+     "piece": "Q",
+     "san": "Qd4",
+     "sentence": "Ne4 lets White centralize with Qd4 attacking the knight and gaining time, while Re8 first targets e3.",
+     "side": "white",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     214,
+     223,
+     214,
+     158
+    ],
+    "code": "wQd1d4",
+    "kept": 1.0214646464646464,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r1b2rk1/5ppp/p1p2n2/q7/8/2N1P3/PPP3PP/R2QK1NR b KQ - 0 13",
+   "id": "critical200-148",
+   "san": [
+    "Re8",
+    "Ne4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "b2",
+     "piece": "B",
+     "san": "Bxa1",
+     "sentence": "Bxb2 wins a pawn and then Bxa1 wins the rook too, which is far more than castling achieves.",
+     "side": "black",
+     "to": "a1"
+    },
+    "blocked_cp": [
+     -183,
+     -191,
+     -227,
+     -214
+    ],
+    "code": "bBb2a1",
+    "kept": -2.2701949860724233,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": true
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     54,
+     67,
+     122,
+     106
+    ],
+    "code": "wNb1c3",
+    "kept": 0.9721448467966574,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "c2",
+     "piece": "P",
+     "san": "c3",
+     "sentence": "After O-O White plays c3 and shuts the g7 bishop out, while Bxb2 grabs the pawn while it is free.",
+     "side": "white",
+     "to": "c3"
+    },
+    "blocked_cp": [
+     53,
+     43,
+     65,
+     71
+    ],
+    "code": "wPc2c3",
+    "kept": 0.6462395543175488,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rnbqk2r/pp2npbp/2p3p1/3p2B1/8/1B1P1N2/PPP2PPP/RN1Q1RK1 b kq - 3 8",
+   "id": "critical200-150",
+   "san": [
+    "Bxb2",
+    "O-O"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g6",
+     "piece": "P",
+     "san": "g7+",
+     "sentence": "Qh5 lines the queen up behind the g6 pawn, so g7+ gives discovered check and then promotes on h8, which is much more than taking on h7 at once.",
+     "side": "white",
+     "to": "g7"
+    },
+    "blocked_cp": [
+     -30,
+     -5,
+     42,
+     42
+    ],
+    "code": "wPg6g7",
+    "kept": 0.028840494408475574,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     256,
+     360,
+     358,
+     436
+    ],
+    "code": "bPb7b6",
+    "kept": 0.8298999411418482,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "g6",
+     "piece": "P",
+     "san": "g7",
+     "sentence": "Qh5 keeps the g6 pawn alive so it can advance to g7, forking the h8 rook and f8 and winning material.",
+     "side": "white",
+     "to": "g7"
+    },
+    "blocked_cp": [
+     -30,
+     -5,
+     42,
+     42
+    ],
+    "code": "wPg6g7",
+    "kept": 0.028840494408475574,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "wQh5h6"
+    ],
+    "san": "Qh6+"
+   },
+   "fen": "r2qk2r/1p1nb2p/p1p3P1/2Pp4/3Pp3/P1N1P1P1/1P6/R2QKB1R w KQkq - 0 18",
+   "id": "critical200-152",
+   "san": [
+    "Qh5",
+    "gxh7"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g5",
+     "piece": "K",
+     "san": "Kg6",
+     "sentence": "Rxc3 lets the king go to g6, threatening Rb8 mate, whereas Rg1+ checks the king and keeps it away.",
+     "side": "white",
+     "to": "g6"
+    },
+    "blocked_cp": [
+     261,
+     240,
+     247,
+     273
+    ],
+    "code": "wKg5g6",
+    "kept": 0.776425855513308,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     380,
+     378,
+     403,
+     387
+    ],
+    "code": "wPb4b5",
+    "kept": 1.1771863117870722,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "g5",
+     "piece": "K",
+     "san": "Kg6",
+     "sentence": "Rxc3 lets White's king walk to g6 next to Black's king, winning the e6 and g7 pawns, while Rg1+ pushes the king back first.",
+     "side": "white",
+     "to": "g6"
+    },
+    "blocked_cp": [
+     261,
+     240,
+     247,
+     273
+    ],
+    "code": "wKg5g6",
+    "kept": 0.776425855513308,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "6k1/6p1/1R2p3/3p1pKP/1P3P2/2P1P3/8/2r5 b - - 3 50",
+   "id": "critical200-154",
+   "san": [
+    "Rg1+",
+    "Rxc3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f5",
+     "piece": "B",
+     "san": "Bd7",
+     "sentence": "After Nxb5 Black plays Bd7, pinning the knight to the a4 queen so the pawn on a6 can win it, whereas Bxb5+ takes with check.",
+     "side": "black",
+     "to": "d7"
+    },
+    "blocked_cp": [
+     230,
+     245,
+     223,
+     253
+    ],
+    "code": "bBf5d7",
+    "kept": 0.4881930184804928,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     455,
+     448,
+     522,
+     532
+    ],
+    "code": "bBf5g6",
+    "kept": 1.0046201232032854,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "c3",
+     "piece": "N",
+     "san": "Nxd5",
+     "sentence": "Bxb5+ trades bishops and then Nxd5 wins the d5 pawn, while Nxb5 lets Black hit back with ...Bd7 and ...axb5.",
+     "side": "white",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     228,
+     327,
+     258,
+     286
+    ],
+    "code": "wNc3d5",
+    "kept": 0.5641683778234087,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rn1qkbnr/4pppp/p7/1p1p1b2/Q2P4/P1N1P3/1P3PPP/R1B1KBNR w KQkq - 0 8",
+   "id": "critical200-156",
+   "san": [
+    "Bxb5+",
+    "Nxb5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "a4",
+     "piece": "K",
+     "san": "Kb5",
+     "sentence": "Kc3 lets the black king reach b5, where it guards the a6 pawn, whereas Kc5 heads straight for b6 to win it.",
+     "side": "black",
+     "to": "b5"
+    },
+    "blocked_cp": [
+     2,
+     14,
+     7,
+     -3
+    ],
+    "code": "bKa4b5",
+    "kept": 0.009900990099009901,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     306,
+     257,
+     257,
+     172
+    ],
+    "code": "bPa6a5",
+    "kept": 0.4910891089108911,
+    "status": "CONTRIBUTES"
+   },
+   "LINES": {
+    "answer": {
+     "from": "a4",
+     "piece": "K",
+     "san": "Kb5",
+     "sentence": "Kc3 gives up the opposition so Black's king reaches b5 and outflanks, while Kc5 keeps it out and holds the draw.",
+     "side": "black",
+     "to": "b5"
+    },
+    "blocked_cp": [
+     2,
+     14,
+     7,
+     -3
+    ],
+    "code": "bKa4b5",
+    "kept": 0.009900990099009901,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "bKa4b5"
+    ],
+    "san": "Kb5"
+   },
+   "fen": "8/8/p7/7p/k1K4P/8/8/8 w - - 1 51",
+   "id": "critical200-158",
+   "san": [
+    "Kc5",
+    "Kc3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g7",
+     "piece": "B",
+     "san": "Bxb2",
+     "sentence": "Bg5 takes away the c1 bishop's guard of b2, so the g7 bishop grabs it with Bxb2, whereas d4 shuts the long diagonal and takes the center.",
+     "side": "black",
+     "to": "b2"
+    },
+    "blocked_cp": [
+     54,
+     82,
+     69,
+     78
+    ],
+    "code": "bBg7b2",
+    "kept": 0.3753315649867374,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     185,
+     174,
+     188,
+     175
+    ],
+    "code": "bPc7c6",
+    "kept": 0.9575596816976127,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "g7",
+     "piece": "B",
+     "san": "Bxb2",
+     "sentence": "Bg5 leaves b2 undefended so after ...d5 opens the diagonal Black plays Bxb2, while d4 blocks the g7 bishop.",
+     "side": "black",
+     "to": "b2"
+    },
+    "blocked_cp": [
+     54,
+     82,
+     69,
+     78
+    ],
+    "code": "bBg7b2",
+    "kept": 0.3753315649867374,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rnbqk2r/ppppnpbp/4p1p1/8/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 3 5",
+   "id": "critical200-160",
+   "san": [
+    "d4",
+    "Bg5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e7",
+     "piece": "N",
+     "san": "Nf5",
+     "sentence": "Qxd4 puts the queen where Nf5 hits it with tempo and covers g7, whereas exd4 keeps a solid center and the queen safe.",
+     "side": "black",
+     "to": "f5"
+    },
+    "blocked_cp": [
+     148,
+     163,
+     159,
+     165
+    ],
+    "code": "bNe7f5",
+    "kept": 1.0461285008237233,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     146,
+     117,
+     126,
+     132
+    ],
+    "code": "bNe7c6",
+    "kept": 0.8583196046128501,
+    "status": "CONTRIBUTES"
+   },
+   "LINES": {
+    "answer": {
+     "from": "a1",
+     "piece": "R",
+     "san": "Rae1",
+     "sentence": "exd4 opens the e-file so Rae1 piles up against the e7 knight and the king, while Qxd4 lets Black consolidate.",
+     "side": "white",
+     "to": "e1"
+    },
+    "blocked_cp": [
+     108,
+     109,
+     172,
+     143
+    ],
+    "code": "wRa1e1",
+    "kept": 0.8764415156507414,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "rn2k2r/pq2nppp/1p6/8/2Pp4/3QPN2/P2B1PPP/R4RK1 w kq - 0 16",
+   "id": "critical200-162",
+   "san": [
+    "exd4",
+    "Qxd4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c2",
+     "piece": "Q",
+     "san": "Qxg6+",
+     "sentence": "Bxg6 smashes the king cover, and after fxg6 the queen comes in with Qxg6+, whereas g3 just kicks the queen and weakens the light squares.",
+     "side": "white",
+     "to": "g6"
+    },
+    "blocked_cp": [
+     -72,
+     -95,
+     -82,
+     -88
+    ],
+    "code": "wQc2g6",
+    "kept": -0.576068376068376,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     152,
+     152,
+     146,
+     147
+    ],
+    "code": "bQh4g3",
+    "kept": 1.0205128205128204,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "c2",
+     "piece": "Q",
+     "san": "Qxg6+",
+     "sentence": "Bxg6 smashes the king's cover and after fxg6 Qxg6+ starts a winning attack, while g3 is passive.",
+     "side": "white",
+     "to": "g6"
+    },
+    "blocked_cp": [
+     -72,
+     -95,
+     -82,
+     -88
+    ],
+    "code": "wQc2g6",
+    "kept": -0.576068376068376,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r1b2rk1/pp2bp2/2p1p1pp/2P1N3/3PB2q/8/PPQ2PPP/3R1RK1 w - - 2 16",
+   "id": "critical200-166",
+   "san": [
+    "Bxg6",
+    "g3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e5",
+     "piece": "P",
+     "san": "e4",
+     "sentence": "Nf6 covers e4, so the push e4 forks the d3 queen and f3 knight, whereas dxe3 gives up the central d4 wedge.",
+     "side": "black",
+     "to": "e4"
+    },
+    "blocked_cp": [
+     -26,
+     -19,
+     -17,
+     -16
+    ],
+    "code": "bPe5e4",
+    "kept": -0.26262626262626265,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     19,
+     66,
+     108,
+     87
+    ],
+    "code": "wKe1e2",
+    "kept": 0.9427609427609428,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "c1",
+     "piece": "B",
+     "san": "Bxe3",
+     "sentence": "dxe3 lets White recapture with Bxe3, developing with ease, while Nf6 keeps the d4 pawn and gains space with ...e4.",
+     "side": "white",
+     "to": "e3"
+    },
+    "blocked_cp": [
+     2,
+     23,
+     54,
+     62
+    ],
+    "code": "wBc1e3",
+    "kept": 0.47474747474747475,
+    "recapture": true,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "bPe5e4"
+    ],
+    "san": "e4"
+   },
+   "fen": "r1bqkbnr/pp1p1ppp/2n5/4p3/2Pp4/3QPN2/PP3PPP/RNB1KB1R b KQkq - 0 5",
+   "id": "critical200-168",
+   "san": [
+    "Nf6",
+    "dxe3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g4",
+     "piece": "P",
+     "san": "g5",
+     "sentence": "Ne5 lets White trade it off and push g5, opening lines against the king, whereas b5 starts Black's own queenside attack.",
+     "side": "white",
+     "to": "g5"
+    },
+    "blocked_cp": [
+     355,
+     311,
+     311,
+     310
+    ],
+    "code": "wPg4g5",
+    "kept": 1.2580645161290323,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     270,
+     276,
+     285,
+     273
+    ],
+    "code": "wNf3e1",
+    "kept": 1.0791788856304985,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "h4",
+     "piece": "B",
+     "san": "Bd8",
+     "sentence": "Ne5 allows Nxe5 dxe5 opening the line to d8, where Bd8 attacks the queen and pushes Black back, while b5 starts counterplay.",
+     "side": "white",
+     "to": "d8"
+    },
+    "blocked_cp": [
+     128,
+     110,
+     119,
+     135
+    ],
+    "code": "wBh4d8",
+    "kept": 0.4809384164222874,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wNf3e5"
+    ],
+    "san": "Nxe5"
+   },
+   "fen": "r1b1nrk1/1pqn1pp1/p2pp2p/2b5/2P3PB/2NBPN1P/PPQ2P2/2KR3R b - - 0 14",
+   "id": "critical200-172",
+   "san": [
+    "b5",
+    "Ne5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f1",
+     "piece": "R",
+     "san": "Rxf7",
+     "sentence": "Qb6+ takes the queen far away from the kingside, so White hits f7 with Rxf7 against the g6 knight and the king, whereas dxe4 opens the d-file and keeps the defenders home.",
+     "side": "white",
+     "to": "f7"
+    },
+    "blocked_cp": [
+     94,
+     93,
+     81,
+     99
+    ],
+    "code": "wRf1f7",
+    "kept": 1.0027322404371584,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     67,
+     75,
+     63,
+     93
+    ],
+    "code": "wNe2d4",
+    "kept": 0.8142076502732241,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "g3",
+     "piece": "Q",
+     "san": "Qf2",
+     "sentence": "Qb6+ lets White block with Qf2 offering trades and then play exd5 with a better center, while dxe4 first removes the e4 pawn.",
+     "side": "white",
+     "to": "f2"
+    },
+    "blocked_cp": [
+     73,
+     115,
+     76,
+     87
+    ],
+    "code": "wQg3f2",
+    "kept": 0.9590163934426229,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "bQd8b6"
+    ],
+    "san": "Qb6+"
+   },
+   "fen": "r2q1rk1/1p3pp1/p3p1np/3p4/4P3/2N3Q1/PPP1N1PP/R4RK1 b - - 2 17",
+   "id": "critical200-174",
+   "san": [
+    "dxe4",
+    "Qb6+"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e5",
+     "piece": "N",
+     "san": "Ng6",
+     "sentence": "Qe7 walks into Ng6, forking the queen and the f8 rook, whereas Nxd4 removes a central pawn and keeps the queen safe.",
+     "side": "white",
+     "to": "g6"
+    },
+    "blocked_cp": [
+     83,
+     124,
+     142,
+     127
+    ],
+    "code": "wNe5g6",
+    "kept": 0.5118279569892473,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     248,
+     222,
+     242,
+     211
+    ],
+    "code": "wNc3d5",
+    "kept": 0.9924731182795699,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e5",
+     "piece": "N",
+     "san": "Ng6",
+     "sentence": "Qe7 puts the queen on a square forked by Ng6 together with the f8 rook, losing the exchange.",
+     "side": "white",
+     "to": "g6"
+    },
+    "blocked_cp": [
+     83,
+     124,
+     142,
+     127
+    ],
+    "code": "wNe5g6",
+    "kept": 0.5118279569892473,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "bQd8c7"
+    ],
+    "san": "Qc7"
+   },
+   "fen": "r2q1rk1/1b4p1/p1n1pn1p/1p1pN3/3P4/2N3RQ/PP3PPP/1B3RK1 b - - 3 20",
+   "id": "critical200-176",
+   "san": [
+    "Nxd4",
+    "Qe7"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c3",
+     "piece": "N",
+     "san": "Na4",
+     "sentence": "a6 allows Na4, hitting the b6 queen and the c5 bishop at once, whereas Bb4 pins the c3 knight so it cannot jump there.",
+     "side": "white",
+     "to": "a4"
+    },
+    "blocked_cp": [
+     118,
+     105,
+     104,
+     87
+    ],
+    "code": "wNc3a4",
+    "kept": 1.06426735218509,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     104,
+     99,
+     93,
+     94
+    ],
+    "code": "wBg3e5",
+    "kept": 1.0025706940874035,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "b2",
+     "piece": "P",
+     "san": "b4",
+     "sentence": "a6 is slow and lets White expand with a3 and b4 gaining time on the c5 bishop, while Bb4 activates it first.",
+     "side": "white",
+     "to": "b4"
+    },
+    "blocked_cp": [
+     45,
+     70,
+     57,
+     36
+    ],
+    "code": "wPb2b4",
+    "kept": 0.5347043701799485,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wPa2a3"
+    ],
+    "san": "a3"
+   },
+   "fen": "r1b2rk1/pp1n1pp1/1q1ppn1p/2b5/2P5/2N1PNB1/PPQ2PPP/R3KB1R b KQ - 2 11",
+   "id": "critical200-178",
+   "san": [
+    "Bb4",
+    "a6"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "e5",
+     "piece": "P",
+     "san": "e6",
+     "sentence": "Ng4 leaves e6 open for the pawn break e6, wrecking Black's structure and opening lines to the king, whereas Bxf3 removes a defender and lets the knight move later.",
+     "side": "white",
+     "to": "e6"
+    },
+    "blocked_cp": [
+     58,
+     26,
+     68,
+     96
+    ],
+    "code": "wPe5e6",
+    "kept": 0.43356643356643354,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     193,
+     177,
+     148,
+     172
+    ],
+    "code": "wQd1d2",
+    "kept": 1.2062937062937062,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "e5",
+     "piece": "P",
+     "san": "e6",
+     "sentence": "Ng4 lets White play e6, ruining Black's pawns and exposing the king, while Bxf3 then Nxe5 just wins a pawn.",
+     "side": "white",
+     "to": "e6"
+    },
+    "blocked_cp": [
+     58,
+     26,
+     68,
+     96
+    ],
+    "code": "wPe5e6",
+    "kept": 0.43356643356643354,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "bNd7e5"
+    ],
+    "san": "Nxe5"
+   },
+   "fen": "r2qkb1r/pbpnpppp/1p3n2/4P3/8/3B1N2/PPP2PPP/RNBQ1RK1 b kq - 0 7",
+   "id": "critical200-180",
+   "san": [
+    "Bxf3",
+    "Ng4"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "g4",
+     "piece": "B",
+     "san": "Bxf3",
+     "sentence": "h3 invites Bxf3, and after Qxf3 the a4 knight loses the queen's protection and drops to Qa5, whereas Nc3 brings the knight back and pressures d5.",
+     "side": "black",
+     "to": "f3"
+    },
+    "blocked_cp": [
+     55,
+     81,
+     51,
+     53
+    ],
+    "code": "bBg4f3",
+    "kept": 0.5161290322580645,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     93,
+     95,
+     99,
+     88
+    ],
+    "code": "bBg4d7",
+    "kept": 0.8064516129032258,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d5",
+     "piece": "P",
+     "san": "d4",
+     "sentence": "h3 lets Black trade on f3 and then advance d4, freeing the isolated pawn, while Nc3 immediately attacks d5.",
+     "side": "black",
+     "to": "d4"
+    },
+    "blocked_cp": [
+     19,
+     24,
+     14,
+     1
+    ],
+    "code": "bPd5d4",
+    "kept": 0.12473118279569892,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "wNc3d5"
+    ],
+    "san": "Nxd5"
+   },
+   "fen": "r2q1rk1/b4ppp/p7/3p4/N5b1/4PN2/PP4PP/R2QR1K1 w - - 0 17",
+   "id": "critical200-182",
+   "san": [
+    "Nc3",
+    "h3"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f6",
+     "piece": "Q",
+     "san": "Qxb2",
+     "sentence": "dxc5 opens the f6-b2 diagonal so the queen takes Qxb2, whereas c3 keeps it closed and solidly supports d4.",
+     "side": "black",
+     "to": "b2"
+    },
+    "blocked_cp": [
+     13,
+     26,
+     26,
+     42
+    ],
+    "code": "bQf6b2",
+    "kept": 0.28232189973614774,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     63,
+     53,
+     95,
+     113
+    ],
+    "code": "bRc8c7",
+    "kept": 0.8548812664907651,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f6",
+     "piece": "Q",
+     "san": "Qxb2",
+     "sentence": "dxc5 opens the long diagonal so after Bxc5 the queen takes b2, while c3 keeps the d4 pawn blocking it.",
+     "side": "black",
+     "to": "b2"
+    },
+    "blocked_cp": [
+     13,
+     26,
+     26,
+     42
+    ],
+    "code": "bQf6b2",
+    "kept": 0.28232189973614774,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "CASTLING",
+    "moves": [
+     "bKe8h8"
+    ],
+    "san": "O-O"
+   },
+   "fen": "2r1kb1r/pp4pp/4pq2/2pp1n2/3P4/5N2/PPP2PPP/RN1Q1RK1 w k - 0 12",
+   "id": "critical200-184",
+   "san": [
+    "c3",
+    "dxc5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "a2",
+     "piece": "Q",
+     "san": "Qa1+",
+     "sentence": "Qc5+ takes the queen off the b-file where it guards b2, so Qa1+ starts a mating attack on b2 and the king, whereas Bc5+ checks with the bishop and keeps the queen defending.",
+     "side": "black",
+     "to": "a1"
+    },
+    "blocked_cp": [
+     561,
+     609,
+     584,
+     1072
+    ],
+    "code": "bQa2a1",
+    "kept": 1.6761565836298933,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     315,
+     473,
+     424,
+     455
+    ],
+    "code": "bKe7f6",
+    "kept": 0.9887307236061684,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d4",
+     "piece": "B",
+     "san": "Bxg7",
+     "sentence": "Bc5+ drives the king and the bishop reaches d4 with check, then Bxg7 wins the g7 bishop and the h8 rook.",
+     "side": "white",
+     "to": "g7"
+    },
+    "blocked_cp": [
+     -44,
+     -25,
+     -24,
+     -18
+    ],
+    "code": "wBd4g7",
+    "kept": -0.06583629893238434,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": true
+   },
+   "engine_reason": {
+    "family": "FOLLOW_UP",
+    "moves": [
+     "wBc5d4"
+    ],
+    "san": "Bd4+"
+   },
+   "fen": "r1b4r/pp2kpbp/4p1p1/1Q6/8/4BP2/qPP3PP/2KR3R w - - 2 15",
+   "id": "critical200-190",
+   "san": [
+    "Bc5+",
+    "Qc5+"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "c3",
+     "piece": "N",
+     "san": "Nd5",
+     "sentence": "Qc7 lets White jump to Nd5 with tempo on the queen, whereas b5 gains space and prepares b4 to kick the c3 knight.",
+     "side": "white",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     27,
+     35,
+     27,
+     30
+    ],
+    "code": "wNc3d5",
+    "kept": 0.4666666666666667,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     5,
+     22,
+     37,
+     43
+    ],
+    "code": "wPh2h4",
+    "kept": 0.4196078431372549,
+    "status": "CONTRIBUTES"
+   },
+   "LINES": {
+    "answer": {
+     "from": "b5",
+     "piece": "P",
+     "san": "b4",
+     "sentence": "b5 starts the queenside storm so b4 can hit the c3 knight quickly, while Qc7 is too slow against White's g4.",
+     "side": "black",
+     "to": "b4"
+    },
+    "blocked_cp": [
+     -5,
+     -18,
+     -26,
+     -8
+    ],
+    "code": "bPb5b4",
+    "kept": -0.2235294117647059,
+    "recapture": false,
+    "same_move": false,
+    "status": "EXPLAINS",
+    "wrong_piece": true
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wPg3g4",
+     "wPg2g4"
+    ],
+    "san": "g4"
+   },
+   "fen": "r2qk2r/1p1bbppp/p2ppn2/8/3BP3/2N2P2/PPPQB1PP/2KR3R b kq - 2 11",
+   "id": "critical200-192",
+   "san": [
+    "b5",
+    "Qc7"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "f4",
+     "piece": "N",
+     "san": "Nh5",
+     "sentence": "g5 takes the g6 pawn away from guarding h5, so Nh5 hits the f6 queen and strikes at the king, whereas Rac8 brings a rook into play without weakening anything.",
+     "side": "white",
+     "to": "h5"
+    },
+    "blocked_cp": [
+     329,
+     275,
+     299,
+     322
+    ],
+    "code": "wNf4h5",
+    "kept": 1.0642919200695047,
+    "recapture": false,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     263,
+     265,
+     264,
+     283
+    ],
+    "code": "wRc1c7",
+    "kept": 0.9339704604691572,
+    "status": "NO_RESOLVED_EFFECT"
+   },
+   "LINES": {
+    "answer": {
+     "from": "f4",
+     "piece": "N",
+     "san": "Nd5",
+     "sentence": "g5 lets the f4 knight jump to d5 hitting the queen, and White's knights flood f5 and h6, while Rac8 trades rooks.",
+     "side": "white",
+     "to": "d5"
+    },
+    "blocked_cp": [
+     90,
+     107,
+     98,
+     65
+    ],
+    "code": "wNf4d5",
+    "kept": 0.31277150304083406,
+    "recapture": false,
+    "same_move": true,
+    "status": "EXPLAINS",
+    "wrong_piece": false
+   },
+   "engine_reason": {
+    "family": "REPLY",
+    "moves": [
+     "wNf4d5"
+    ],
+    "san": "Nd5"
+   },
+   "fen": "r4rk1/1p3ppn/p4qp1/4n3/3N1N1P/P3PP2/1P3QP1/2RR2K1 b - - 2 24",
+   "id": "critical200-194",
+   "san": [
+    "Rac8",
+    "g5"
+   ]
+  },
+  {
+   "BLIND": {
+    "answer": {
+     "from": "d7",
+     "piece": "N",
+     "san": "Nxc5",
+     "sentence": "dxc5 lets the knight recapture with Nxc5, hitting the b3 queen with tempo and taking a great square, whereas d5 opens lines while keeping the knight out.",
+     "side": "black",
+     "to": "c5"
+    },
+    "blocked_cp": [
+     101,
+     147,
+     134,
+     106
+    ],
+    "code": "bNd7c5",
+    "kept": 1.0041152263374487,
+    "recapture": true,
+    "same_move": false,
+    "status": "NO_RESOLVED_EFFECT",
+    "wrong_piece": false
+   },
+   "CONTROL": {
+    "blocked_cp": [
+     98,
+     105,
+     89,
+     91
+    ],
+    "code": "bNd7b8",
+    "kept": 0.7880658436213992,
+    "status": "CONTRIBUTES"
+   },
+   "LINES": {
+    "answer": {
+     "from": "d8",
+     "piece": "Q",
+     "san": "Qd3",
+     "sentence": "dxc5 opens the d-file so Black's queen invades on d3 and takes control, while d5 opens the center for White's pieces.",
+     "side": "black",
+     "to": "d3"
+    },
+    "blocked_cp": [
+     83,
+     67,
+     72,
+     85
+    ],
+    "code": "bQd8d3",
+    "kept": 0.6316872427983539,
+    "recapture": false,
+    "same_move": false,
+    "status": "CONTRIBUTES",
+    "wrong_piece": false
+   },
+   "engine_reason": null,
+   "fen": "r2q1rk1/p2nbpp1/1p2p1p1/2p1P3/3P4/1Q3N2/PP3PPP/R1B1R1K1 w - - 2 17",
+   "id": "critical200-196",
+   "san": [
+    "d5",
+    "dxc5"
+   ]
+  }
+ ],
+ "schema": "c3x-llm-reasons-v2-grade-v1"
+}
