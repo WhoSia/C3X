@@ -11,7 +11,7 @@ brings anything. Now it can be said with support:
 > board."**
 
 **Answer.** Two engines agree, after a control. Above what two bishops on squares of *one* colour
-bring, the pair is worth about 15 to 18 cp with 25 men or more, 39 cp with 17 to 24, and 62 to
+bring, the pair is worth about 14 to 18 cp with 25 men or more, 39 cp with 17 to 24, and 62 to
 68 cp with at most 16. It is an average: a search cannot say of one position whether the pair
 counts there. `story` keeps the clause as a bare difference and does not say "here".
 

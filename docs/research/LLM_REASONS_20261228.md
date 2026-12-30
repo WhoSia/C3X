@@ -54,9 +54,9 @@ None of the confirmed reasons is a recapture. The engine's own families explaine
 - Given the lines, the model mostly picked a move from them (12 of 16 confirmed are the
   engine's own option); it still named a move that does not carry the gap in 13 of 30.
   Reading the line was not enough to find the reason, which is the paper's title.
-- Without lines the model found three reasons outside the engine's line families
-  (critical200-022 ...Rxb1, -024 ...dxc3+, -056 Qxd4), so a refuted share is not "the
-  model is wrong about chess": it is wrong about this engine's gap.
+- Without lines the model found five reasons outside the engine's line families
+  (critical200-022 ...Rxb1, -024 ...dxc3+, -042 ...Rxf4, -056 Qxd4, -066 Nxg5), so a
+  refuted share is not "the model is wrong about chess": it is wrong about this engine's gap.
 
 ## Limits
 
