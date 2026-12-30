@@ -47,6 +47,8 @@
   ],
   "approved_new_paths": [
     "docs/RESEARCH_INDEX.md",
-    "docs/README.md"
+    "docs/README.md",
+    "crates/c3x-rule-oracle/Cargo.toml",
+    "crates/c3x-rule-oracle/src/main.rs"
   ]
 }
