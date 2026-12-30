@@ -1,15 +1,22 @@
-"""Does "needed now" imply "needed at all" in a game with two outcomes?
+"""Does "needed now" imply "needed at all" in a two-outcome game?
 
 Exact computation, written after a proof (2026-12-24, Claude); no engine, no
 hypothesis test. Target: Search and planning. Learner sentence: "because of
 ...Nb6" can be true although ...Nb6 may also come a move later.
 
-Random finite games with cycles. White wants to reach a won node; every other
-play is not a win. Two moves A and B of the mover, A good and B bad. A label is
-struck out either once, where the line plays it (LOCAL reason), or everywhere
-(PERSISTENT reason). It is a reason if A and B then have the same result.
-Claim: if striking out never takes a side's last move, LOCAL implies PERSISTENT;
-the converse fails. Without that condition the claim must fail too (control).
+Random finite two-outcome games with cycles. White wants to reach a won node;
+every other play is not a win. Two moves A and B of the mover, A good and B bad.
+A label is struck out either once, where the line plays it (LOCAL reason), or
+everywhere (PERSISTENT reason). It is a reason if A and B then have the same
+result.
+Claim (two-outcome games only): if striking out never takes a side's last move,
+LOCAL implies PERSISTENT; the converse fails. Without that condition the claim
+must fail too (control). The two-outcome qualifier is load-bearing: a 2026-12-30
+boundary probe (DSP-088 K-4) found counterexamples at three outcome values (68
+of 28,101 cases) and four (81 of 31,264), none at two (21,226 cases). This
+script's own 600,000-game run gives 5,164 cases: 1,040 local, all persistent,
+399 persistent and not local, gap > 0 in exactly the 1,040 local cases. Do not
+read the claim over many-valued (centipawn) values.
 """
 import random
 import sys
@@ -30,7 +37,7 @@ def solve(succ, white, won, ban=None):
 
 
 def trial(rng, strip):
-    """(kind, local, persistent) of one random game, or None if it does not apply."""
+    """(kind, local, persistent) of one random two-outcome game, or None if it does not apply."""
     n = rng.randint(4, 12)
     white = [rng.random() < .5 for _ in range(n)]
     ends = set(rng.sample(range(n), rng.randint(1, max(1, n // 3))))
