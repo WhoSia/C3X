@@ -276,5 +276,44 @@ class MeasurementTests(unittest.TestCase):
             self.assertNotEqual(second.returncode, 0)
 
 
+class DocClaimTests(unittest.TestCase):
+    """The memo's numbers must agree with measure(): recompute, then compare."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = (ROOT / 'docs' / 'research' / 'CASTLING_SIXTEEN_20261231.md').read_text(encoding='utf-8')
+        cls.m = S.measure()
+        cls.a = cls.m['aggregate']
+
+    def test_coverage_and_baseline_lines_are_the_measured_ones(self):
+        e = S.factorial(Board.parse(S.SPARSE))['effects']
+        anchored = ', '.join(f'{k} {v}' for k, v in e['anchored_terms'].items() if v)
+        self.assertEqual(anchored, 'K 18, Q 18, KQ -6, k -18, q -18, kq 6')
+        self.assertIn(anchored, self.doc)
+        self.assertIn(f"| Coverage | {self.m['positions_measured']} positions measured", self.doc)
+        self.assertIn(f"| {self.m['positions_measured']} positions measured", self.doc)
+
+    def test_aggregate_tables_match(self):
+        a, bk = self.a, self.a['by_kind']
+        self.assertIn(f"| Loss events | {a['loss_events']}: `ROOK_MOVE` {bk['ROOK_MOVE']['n']}, "
+                      f"`KING_MOVE` {bk['KING_MOVE']['n']}, `CASTLING` {bk['CASTLING']['n']}, "
+                      f"`ROOK_MOVE+ROOK_CAPTURE` {bk['ROOK_MOVE+ROOK_CAPTURE']['n']} |", self.doc)
+        marg = ', '.join(f"`{k}` {v['mean']:+.3f} ({v['n']})" for k, v in a['marginal_effect_mean'].items())
+        anch = ', '.join(f"`{k}` {v['mean']:+.3f}" for k, v in a['anchored_term_mean'].items())
+        self.assertIn(f'| Mean marginal effect (n) | {marg} |', self.doc)
+        self.assertIn(f'| Mean anchored term | {anch} |', self.doc)
+        for kind, v in bk.items():
+            self.assertIn(f"| `{kind}` | {v['n']} | {v['delta'] / v['n']:+.2f} | "
+                          f"{v['rights_delta'] / v['n']:+.2f} | {v['rights_counterfactual'] / v['n']:+.2f} |", self.doc)
+        lost = ', '.join(f"`{k}` {v['n']}" for k, v in sorted(a['by_lost'].items(), key=lambda kv: -kv[1]['n']))
+        self.assertIn(f'Loss events by lost flag set: {lost}.', self.doc)
+
+    def test_counterfactual_agreement_count(self):
+        rows = [e for p in self.m['positions'] for e in p['loss_events']]
+        eq = sum(e['rights_delta'] == e['rights_counterfactual'] for e in rows)
+        self.assertEqual((eq, len(rows)), (92, 100))
+        self.assertIn('| `rights_delta` equals the before-position counterfactual | 92 of 100', self.doc)
+
+
 if __name__ == '__main__':
     unittest.main()
