@@ -1,12 +1,21 @@
-"""Sixteen castling-rights worlds (4-bit KQkq): validity, symmetry and the
-rights-loss transition graph over legal FEN positions.
+"""Sixteen castling-rights worlds (4-bit KQkq): validity, symmetry, the
+rights-loss transition graph and a pure-Python static-evaluation baseline.
 
-No Stockfish binary, no NNUE weights and no search are used.
+No Stockfish binary, no NNUE weights and no search are used. Every score from
+this module is a hand-set deterministic baseline, not an engine or learned
+evaluation. The rights term reads the mask and the currently legal castling
+moves; material and placement never read the rights field.
 """
+import argparse
 from dataclasses import replace
+import json
+from pathlib import Path
+import sys
 
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT), str(ROOT / 'product')]
 from harness.c3x_rule_oracle import Board, START, legal, push, parse_move, uci, idx
-from product.c3x_rights_factorial import rights
+from product.c3x_rights_factorial import effects, rights
 
 RIGHTS = 'KQkq'
 HOME = {'K': ('e1', 'h1', 'R'), 'Q': ('e1', 'a1', 'R'),
@@ -213,3 +222,168 @@ def hypercube_edges():
                 if a != after and bin(a ^ after).count('1') == 1:
                     out.add((color_swap_mask(a), color_swap_mask(after)) if flip else (a, after))
     return out
+
+
+# --- pure-Python synthetic static baseline (hand-set coefficients, cp) ---
+MATERIAL = {'P': 100, 'N': 320, 'B': 330, 'R': 500, 'Q': 900, 'K': 0}
+WING = (0, 12, 18)      # one right / both rights of one side; 18 < 2*12
+CASTLE_NOW = 6          # per castling move legal for a side right now
+
+
+def centrality(i):
+    return (14 - abs(2 * (i % 8) - 7) - abs(2 * (i // 8) - 7)) // 2
+
+
+def placement(board):
+    total = 0
+    for i, p in enumerate(board.b):
+        if p == '.':
+            continue
+        k, c = p.lower(), 1 if p.isupper() else -1
+        if k == 'p':
+            adv = i // 8 if c == 1 else 7 - i // 8
+            v = 5 * max(0, adv - 1)
+        else:
+            v = {'n': 4, 'b': 2, 'r': 1, 'q': 1, 'k': 0}[k] * centrality(i)
+        total += c * v
+    return total
+
+
+def castling_now(board, side):
+    pool = legal(board if board.turn == side else replace(board, turn=side))
+    king = 'K' if side == 1 else 'k'
+    return sum(1 for m in pool if board.b[m[0]] == king and abs(m[0] - m[1]) == 2)
+
+
+def rights_term(board):
+    m = mask(board.rights or '-')
+    wing = WING[bin(m & 3).count('1')] - WING[bin(m >> 2).count('1')]
+    return wing + CASTLE_NOW * (castling_now(board, 1) - castling_now(board, -1))
+
+
+def static_eval(board):
+    mat = sum((1 if p.isupper() else -1) * MATERIAL[p.upper()] for p in board.b if p != '.')
+    pla, rig = placement(board), rights_term(board)
+    return dict(material=mat, placement=pla, rights=rig, white_cp=mat + pla + rig)
+
+
+def factorial(board):
+    """16-world table (unavailable bits collapse) and its exact Mobius effects."""
+    avail = available(board)
+    table = [static_eval(board_world(board, m & avail))['white_cp'] for m in range(16)]
+    return dict(available=world(avail), table=table, effects=effects(table))
+
+
+def loss_deltas(board):
+    """Mover-POV static deltas of every legal move that clears at least one right."""
+    before = mask(board.rights or '-')
+    ev0 = static_eval(board)
+    t, rows = board.turn, []
+    for mv in legal(board):
+        child = push(board, mv)
+        lost = before & ~mask(child.rights or '-')
+        if not lost:
+            continue
+        ev1 = static_eval(child)
+        dmat = (ev1['material'] - ev0['material']) * t
+        dpla = (ev1['placement'] - ev0['placement']) * t
+        drig = (ev1['rights'] - ev0['rights']) * t
+        cf = (static_eval(board_world(board, before & ~lost))['rights'] - ev0['rights']) * t
+        rows.append(dict(move=uci(mv), kind=move_kind(board, mv, lost), lost=world(lost),
+                         delta=dmat + dpla + drig, material=dmat, placement=dpla,
+                         rights_delta=drig, rights_counterfactual=cf))
+    return rows
+
+
+def measurement_positions():
+    rows = [dict(id='sparse', source='synthetic sparse home position', ply=0, fen=SPARSE)]
+    for name, line in LINES.items():
+        b = Board.parse(START)
+        for i, u in enumerate(line.split(), 1):
+            mv = parse_move(u)
+            if mv not in legal(b):
+                raise ValueError('CASTLING_LINE_ILLEGAL')
+            b = push(b, mv)
+            rows.append(dict(id=f'{name}-{i:02d}', source=name, ply=i, fen=b.fen()))
+    return [dict(meta, board=Board.parse(meta['fen'])) for meta in rows]
+
+
+def symmetry_witness(board):
+    """Colour-swap equivariance of legal moves, successors and static eval."""
+    sb, moves = color_swap(board), legal(board)
+    ok = (mask(sb.rights or '-') == color_swap_mask(mask(board.rights or '-'))
+          and set(legal(sb)) == {flip_move(m) for m in moves}
+          and static_eval(sb)['white_cp'] == -static_eval(board)['white_cp'])
+    for m in moves:
+        a, b = color_swap(push(board, m)), push(sb, flip_move(m))
+        ok = ok and (a.b, a.turn, a.rights, a.ep, a.half) == (b.b, b.turn, b.rights, b.ep, b.half)
+    return dict(moves=len(moves), ok=ok)
+
+
+def aggregate(positions):
+    by_kind, by_lost, marg, anch = {}, {}, {}, {}
+    for p in positions:
+        for e in p['loss_events']:
+            for table, key in ((by_kind, e['kind']), (by_lost, e['lost'])):
+                a = table.setdefault(key, dict(n=0, delta=0, rights_delta=0, rights_counterfactual=0))
+                a['n'] += 1
+                for k in ('delta', 'rights_delta', 'rights_counterfactual'):
+                    a[k] += e[k]
+        for k, v in p['marginal_effects'].items():
+            if k in p['available']:
+                marg.setdefault(k, []).append(v)
+        for k, v in p['anchored_terms'].items():
+            if all(c in p['available'] for c in k):
+                anch.setdefault(k, []).append(v)
+    mean = lambda d: {k: dict(n=len(v), mean=sum(v) / len(v)) for k, v in sorted(d.items())}
+    return dict(positions=len(positions), loss_events=sum(len(p['loss_events']) for p in positions),
+                by_kind=by_kind, by_lost=by_lost,
+                marginal_effect_mean=mean(marg), anchored_term_mean=mean(anch))
+
+
+def measure():
+    positions, skipped = [], 0
+    for row in measurement_positions():
+        b, val = row['board'], validity(row['board'])
+        if val['available'] == '-':
+            skipped += 1
+            continue
+        e = factorial(b)['effects']
+        positions.append(dict(id=row['id'], source=row['source'], fen=row['fen'],
+                              asserted=val['asserted'], available=val['available'],
+                              valid=val['valid'], legal_worlds=len(val['legal_worlds']),
+                              baseline=e['baseline'], full_minus_none=e['full_minus_none'],
+                              marginal_effects={k: v['numerator'] / v['denominator']
+                                                for k, v in e['marginal_effects'].items()},
+                              anchored_terms={k: v for k, v in e['anchored_terms'].items() if v},
+                              loss_events=loss_deltas(b)))
+    sym = [symmetry_witness(r['board']) for r in measurement_positions()]
+    g = transition_graph(Board.parse(SPARSE))
+    coverage = dict(fen_rows=len(fen_suite()),
+                    masks_covered={r['mask'] for r in fen_suite() if r['tag'] == 'mask'},
+                    clearing_lines=sum(1 for m in range(16) if reachability(m)),
+                    hypercube_single_bit_edges=len(hypercube_edges()),
+                    symmetry_positions=len(sym), symmetry_moves=sum(s['moves'] for s in sym),
+                    symmetry_failures=sum(not s['ok'] for s in sym),
+                    sparse_graph_nodes=len(g['nodes']), sparse_graph_edges=len(g['edges']))
+    coverage['masks_covered'] = len(coverage['masks_covered'])
+    return dict(schema='c3x-castling-sixteen-v1',
+                scope=('pure-Python synthetic static baseline (material + placement + hand-set '
+                       'rights term); no Stockfish, no NNUE weights, no search, no game history'),
+                coefficients=dict(material=MATERIAL, wing=list(WING), castle_now=CASTLE_NOW),
+                coverage=coverage, positions_measured=len(positions),
+                positions_skipped_no_rights=skipped, aggregate=aggregate(positions),
+                positions=positions)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--output', required=True)
+    a = p.parse_args()
+    with Path(a.output).open('x', encoding='utf-8') as f:
+        json.dump(measure(), f, sort_keys=True, indent=1)
+        f.write('\n')
+
+
+if __name__ == '__main__':
+    main()
