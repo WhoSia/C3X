@@ -1,0 +1,16 @@
+[package]
+name = "c3x-rule-oracle"
+version = "0.1.0"
+edition = "2021"
+description = "Rust accelerator for the C3X independent orthodox chess rule oracle (harness/c3x_rule_oracle.py)"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "c3x-rule-oracle"
+path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
