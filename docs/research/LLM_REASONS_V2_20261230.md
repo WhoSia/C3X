@@ -68,12 +68,12 @@ interval contained it.
 
 "On 56 further pairs the model confirmed 27 reasons with the engine's two lines and 19 without
 them (exact McNemar p = 0.039; +14.3 points, game-cluster 95% interval [3.4, 26.2]). Seven of the
-10 gains are the engine's own first explaining option, read from the lines: confirmed reasons
+10 gains are the engine's own first explaining option, read from the lines; confirmed reasons
 that are not the engine's option did not increase (11 without the lines, 10 with; p = 1.0), and
 one flipped pair moves p to 0.065. The lines raise naming of the engine's candidate (8 of 19 to
-17 of 27); the number of confirmed reasons outside it stays at 11 and 10. The v1 sentence "no measurable difference"
-stays as the first-sample result." The earlier draft sentence ("the engine's lines raised the
-share of model reasons the ban confirms from 19 to 27") is withdrawn as a positive claim.
+17 of 27). The v1 sentence "no measurable difference" stays as the first-sample result." The
+earlier draft sentence ("the engine's lines raised the share of model reasons the ban confirms
+from 19 to 27") is withdrawn as a positive claim.
 
 ## Limits
 
