@@ -1,0 +1,186 @@
+{
+ "schema": "adversarial.loop_state/v1",
+ "loop_id": "DSP-088-R1",
+ "lab": "C3X",
+ "round": 1,
+ "max_rounds": 3,
+ "status": "EXPERIMENT",
+ "open_fatal": 0,
+ "open_major": 10,
+ "open_minor": 8,
+ "paper_sha256": "cea175de644485316bbcb32c11113072cbc1d46baab53881473402d393ae29ee",
+ "repo_ref": "WhoSia/C3X@73a8755d9c80c30523c9037d8c1861a91eb52407",
+ "updated_at": "2026-12-30T13:30:00Z",
+ "defects": [
+  {
+   "id": "F-01",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-02",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-03",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-04",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-05",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-06",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-07",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-08",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-09",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-10",
+   "severity": "MAJOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-11",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-12",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-13",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-14",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-15",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-16",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-17",
+   "severity": "MINOR",
+   "status": "OPEN"
+  },
+  {
+   "id": "F-18",
+   "severity": "MINOR",
+   "status": "OPEN"
+  }
+ ],
+ "experiments": [
+  {
+   "id": "E-01",
+   "defect_ids": [
+    "F-01"
+   ],
+   "status": "QUEUED"
+  },
+  {
+   "id": "E-02",
+   "defect_ids": [
+    "F-02"
+   ],
+   "status": "BLOCKED_OWNER"
+  },
+  {
+   "id": "E-03",
+   "defect_ids": [
+    "F-03"
+   ],
+   "status": "QUEUED"
+  },
+  {
+   "id": "E-04",
+   "defect_ids": [
+    "F-04"
+   ],
+   "status": "BLOCKED_OWNER"
+  },
+  {
+   "id": "E-05",
+   "defect_ids": [
+    "F-05"
+   ],
+   "status": "BLOCKED_OWNER"
+  },
+  {
+   "id": "E-06",
+   "defect_ids": [
+    "F-06"
+   ],
+   "status": "BLOCKED_OWNER"
+  },
+  {
+   "id": "E-07",
+   "defect_ids": [
+    "F-07"
+   ],
+   "status": "QUEUED"
+  },
+  {
+   "id": "E-08",
+   "defect_ids": [
+    "F-08"
+   ],
+   "status": "QUEUED"
+  },
+  {
+   "id": "E-09",
+   "defect_ids": [
+    "F-09"
+   ],
+   "status": "BLOCKED_OWNER"
+  },
+  {
+   "id": "E-10",
+   "defect_ids": [
+    "F-10"
+   ],
+   "status": "BLOCKED_OWNER"
+  }
+ ],
+ "history": [
+  {
+   "round": 1,
+   "status": "EXPERIMENT",
+   "open_fatal": 0,
+   "open_major": 10
+  }
+ ]
+}
