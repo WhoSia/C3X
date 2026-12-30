@@ -1,0 +1,136 @@
+{
+ "schema": "adversarial.experiment_queue/v1",
+ "loop_id": "DSP-088-R1",
+ "experiments": [
+  {
+   "id": "E-01",
+   "defect_ids": [
+    "F-01"
+   ],
+   "procedure": "Rescore the 205 named moves with an independent solver of Definitions 1-2 without engine exemptions; compare precision with the 134/294 baseline.",
+   "inputs": "kpk.json 0a5359aecb7d0e51f6645450d99e06c000fd7736cc54d57b377c0c1af07e3c37",
+   "if_defect_true": "precision drops below 99% or falls within 5 points of the baseline",
+   "if_paper_right": "stays at or above 99%",
+   "cost": "1 CPU-hour",
+   "status": "QUEUED",
+   "owner_requirement": "needs Drive result files (not reachable from Actions)"
+  },
+  {
+   "id": "E-02",
+   "defect_ids": [
+    "F-02"
+   ],
+   "procedure": "k matched random candidates per pair on the 998 Bundesliga+national pairs; share of pairs where any control passes.",
+   "inputs": "the ten manifest result files (owner maps the Bundesliga and national rows); patched SF16 binary sha256 320769e0d1d29e95200fb8d0d295a9241de1377fd9e8d08dd4e3a755fdea9fee",
+   "if_defect_true": "any-control rate above 20%, headline net rate falls",
+   "if_paper_right": "any-control rate under 5%",
+   "cost": "hours of engine time",
+   "status": "BLOCKED_OWNER",
+   "owner_requirement": "owner: files or engine not reachable from Actions"
+  },
+  {
+   "id": "E-03",
+   "defect_ids": [
+    "F-03"
+   ],
+   "procedure": "Recount retention over all 133 named pairs with 17.1-unseparated counted as lost; add random-move retention on the 250.",
+   "inputs": "second.json 69c440c77a1f6f28c5296f863f4bb2d0b03093b9e01e497e3207a9715e3dde17; second_pass.json dda063789eec21f6232ab2213e99079bf9b3e09eb43c5ae7bae741a400ccdbcc",
+   "if_defect_true": "retention near 74% and not above two-line retention by a measurable margin",
+   "if_paper_right": "86.8% holds with both denominators",
+   "cost": "no engine, minutes",
+   "status": "QUEUED",
+   "owner_requirement": "needs Drive result files (not reachable from Actions)"
+  },
+  {
+   "id": "E-04",
+   "defect_ids": [
+    "F-04"
+   ],
+   "procedure": "Print 71/1,008 and 90/1,008 with Wilson intervals and the review-rule commit date.",
+   "inputs": "mistake-run file not in manifest (owner names it)",
+   "if_defect_true": "8.9% stays attached to 71",
+   "if_paper_right": "caption rewritten to 7.0% [5.6, 8.8] for 71",
+   "cost": "minutes; owner file",
+   "status": "BLOCKED_OWNER",
+   "owner_requirement": "owner: files or engine not reachable from Actions"
+  },
+  {
+   "id": "E-05",
+   "defect_ids": [
+    "F-05"
+   ],
+   "procedure": "Five-offset repeat of the ban test on the 998 pairs; per-pair flip rate and majority-vote headline.",
+   "inputs": "aim.json 2a4b0916895c377fa004517598cc8b309753a62f11d025d332c7ff4f1f42062b; reason.json 7b9a7c47729bd33c6840fd41e269be95eb0342f874ff27d05368b00299033618; patched SF16",
+   "if_defect_true": "flip rate near 12%, headline moves more than 2 points",
+   "if_paper_right": "flips cancel in the headline",
+   "cost": "hours of engine time",
+   "status": "BLOCKED_OWNER",
+   "owner_requirement": "owner: files or engine not reachable from Actions"
+  },
+  {
+   "id": "E-06",
+   "defect_ids": [
+    "F-06"
+   ],
+   "procedure": "Disclose model, prompt, temperature; release 60 answers; two blind annotators label 30 claims.",
+   "inputs": "answers file (owner)",
+   "if_defect_true": "grader-human agreement under 80%",
+   "if_paper_right": "at or above 90%",
+   "cost": "owner + 2 annotators",
+   "status": "BLOCKED_OWNER",
+   "owner_requirement": "owner: files or engine not reachable from Actions"
+  },
+  {
+   "id": "E-07",
+   "defect_ids": [
+    "F-07"
+   ],
+   "procedure": "Key all result files by game id and FEN; cross-sample overlap table; event/player cluster bootstrap for the headline intervals.",
+   "inputs": "the ten manifest files",
+   "if_defect_true": "overlap above 5% of pairs or cluster interval wider than Wilson by over 20%",
+   "if_paper_right": "overlap 0 and widths equal",
+   "cost": "no engine, minutes",
+   "status": "QUEUED",
+   "owner_requirement": "needs Drive result files (not reachable from Actions)"
+  },
+  {
+   "id": "E-08",
+   "defect_ids": [
+    "F-08"
+   ],
+   "procedure": "Recompute Table 4 difference on controls with strength ratio in [0.8, 1.25] and by ratio tercile.",
+   "inputs": "strong_control_result_20261224.json (SHA-256 in evidence/SHA256SUMS, owner supplies)",
+   "if_defect_true": "difference under 15 points in the matched-strength subset",
+   "if_paper_right": "above 25 points",
+   "cost": "no engine, minutes",
+   "status": "QUEUED",
+   "owner_requirement": "needs Drive result files (not reachable from Actions)"
+  },
+  {
+   "id": "E-09",
+   "defect_ids": [
+    "F-09"
+   ],
+   "procedure": "Equal-node comparison of ban and two-line rule on the 250 pairs.",
+   "inputs": "two_lines.json 42b57a3af8c0776a372b8778aef35d9b918eeacaf542dc3295bb17a2f79f3c42; patched SF16",
+   "if_defect_true": "agreement and coverage gap close at equal budget",
+   "if_paper_right": "gap persists",
+   "cost": "hours of engine time",
+   "status": "BLOCKED_OWNER",
+   "owner_requirement": "owner: files or engine not reachable from Actions"
+  },
+  {
+   "id": "E-10",
+   "defect_ids": [
+    "F-10"
+   ],
+   "procedure": "G-01 rerun per REV3_1_UPGRADE_PLAN.md (depths 12-15, clocks 0-7, ...Ng4 and b2b3 bans).",
+   "inputs": "FEN r4rk1/3bppbp/1q1p1np1/1p1P4/1Q2PN2/2N3P1/PP3PBP/R2R2K1 w - - 0 17; patched SF16",
+   "if_defect_true": "any depth where the ban fails half-gap or b3 fails at depths 13-15",
+   "if_paper_right": "Table 1 reproduces",
+   "cost": "~1 engine-hour",
+   "status": "BLOCKED_OWNER",
+   "owner_requirement": "owner: files or engine not reachable from Actions"
+  }
+ ]
+}
