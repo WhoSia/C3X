@@ -26,7 +26,9 @@ Threads 1, hash 64 MiB, a new game for every search (manifest "search").
 Disclosure: this is a reproduction of an archived measurement, not a new test, so
 there is no decision rule to freeze; the outcome is "same as archived" or not. The
 script was run once before this commit, on a Linux build whose binary SHA-256 equals
-the manifest pin (table1_rerun_20261231.json, 2026-12-31). That first run is kept.
+the manifest pin (2026-12-31). Result files are kept out of this public repository
+(author's decision, 2026-12-31): the first run is stored with the paper in Drive,
+SHA-256 1ce5d006f3e1aff07da975d044cd8ca3d59595ae4316b5d03882dc8c19a2ed09.
 """
 import argparse
 import hashlib
