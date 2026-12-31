@@ -29,6 +29,30 @@ def _opposed(board):
     return same_line and chess.square_distance(a, b) % 2 == 0 and not chess.between(a, b) & board.occupied
 
 
+def _catches(king, pawn, mover):
+    """Timing of K against P (own king ignored): can the king capture or block along the file?"""
+    file, rank, t = chess.square_file(pawn), chess.square_rank(pawn), 1
+    rank = rank if mover else 7 - rank
+    while rank < 7:
+        for q in (rank, rank + 1):
+            if chess.square_distance(king, chess.square(file, q if mover else 7 - q)) <= t:
+                return True
+        rank, t = (3 if rank == 1 and t == 1 else rank + 1), t + 1
+    return False
+
+
+def _backward(board, pawn, owner):
+    """Operational: no own pawn level or behind on a neighbour file, stop square hit by an enemy pawn."""
+    step = 1 if owner else -1
+    file, rank = chess.square_file(pawn), chess.square_rank(pawn)
+    if not 0 <= rank + step <= 7:
+        return False
+    if any(abs(chess.square_file(q) - file) == 1 and (chess.square_rank(q) - rank) * step <= 0
+           for q in board.pieces(chess.PAWN, owner)):
+        return False
+    return bool(board.attackers(not owner, chess.square(file, rank + step)) & board.pawns)
+
+
 def facts(board, move):
     """Deterministic one-ply facts of a legal move; no engine, no history."""
     after, mover = board.copy(), board.turn
@@ -50,12 +74,8 @@ def facts(board, move):
     enemy_king = after.king(not mover)
     if not after.occupied_co[not mover] & ~after.kings & ~after.pawns:
         for name in own_passed_pawns(after, mover):
-            pawn = chess.parse_square(name)
-            rank = chess.square_rank(pawn) if mover else 7 - chess.square_rank(pawn)
-            steps = 5 if rank == 1 else 7 - rank
-            goal = chess.square(chess.square_file(pawn), 7 if mover else 0)
-            if chess.square_distance(enemy_king, goal) > steps:
-                out["promotion_facts"].append("passed_pawn_outside_enemy_king_square")
+            side = "inside" if _catches(enemy_king, chess.parse_square(name), mover) else "outside"
+            out["promotion_facts"].append("passed_pawn_%s_enemy_king_square" % side)
     foes = after.pieces(chess.PAWN, not mover)
     files = [chess.square_file(q) for q in foes]
     for sq in after.attacks(move.to_square) & foes:
@@ -64,6 +84,8 @@ def facts(board, move):
             out["weakness_facts"].append("attacks_isolated_pawn")
         if files.count(f) > 1:
             out["weakness_facts"].append("attacks_doubled_pawn")
+        if _backward(after, sq, not mover):
+            out["weakness_facts"].append("attacks_backward_pawn")
     if board.piece_type_at(move.from_square) == chess.PAWN and not board.is_capture(move) \
             and after.attacks(move.to_square) & foes:
         out["pawn_lever_facts"].append("creates_pawn_lever")
