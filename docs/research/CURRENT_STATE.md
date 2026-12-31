@@ -2,8 +2,7 @@
 
 Updated 2027-01-01 KST, commentary first ([guide](../reference/COMMENTARY_GUIDE.md)). A handoff,
 not a history: the [previous long version](https://github.com/WhoSia/C3X/blob/3980bf44e22cdd9e157754b37a669a913356416f/docs/research/CURRENT_STATE.md)
-and the [evidence index](../RESEARCH_INDEX.md) keep the detail. Size and focus
-are enforced by `scripts/check_breadth.py`.
+and the [evidence index](../RESEARCH_INDEX.md) keep the detail. `scripts/check_breadth.py` enforces size and focus.
 [Intent](../reference/RESEARCH_INTENT.md) · [Targets](PROGRAM_TARGETS.md) · [Rules](../../CLAUDE.md)
 
 ## What we are doing
@@ -11,7 +10,7 @@ are enforced by `scripts/check_breadth.py`.
 The founding question: *why is this move good, and why slightly better than
 that one*, for people who cannot learn from engine lines. Everything else serves it: reading the engine exactly, turning distinctions into checked sentences.
 
-**Recounted 2026-12-25:** without recaptures one checked move explains 510 of 998 separated comparisons in the two largest samples, 51% ([recount](RECAPTURE_RECOUNT_20261225.md)); was 57 to 68% ([count](BETTER_MOVE_20261224.md)).
+**Recounted 2026-12-25:** without recaptures one checked move explains 510 of 998 separated comparisons in both large samples, 51% ([recount](RECAPTURE_RECOUNT_20261225.md)); was 57–68% ([count](BETTER_MOVE_20261224.md)).
 
 On ordinary decisions, 45 to 50% of comparisons do not differ
 beyond search noise. When they do, a second pass over later moves and reply pairs adds 106 of 225 silences ([test](FRESH_SILENCES_20261224.md)).
@@ -34,13 +33,13 @@ learner is recruited (user 12-23): human games are the human side.
 
 | Target | Last | State | Next candidate |
 |---|---|---|---|
-| Exact computation | 2026-12-28 | SF16 rebuilt bit-exactly, 1061/1061 native traces; root-child static evals frozen at iteration 1 | None needed for the product; reuse as a tool |
-| Mechanistic features | 2026-12-28 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file not shown ([test](PAIR_AND_FILE_20261224.md)). Bishop pair, in the search of two engines: 14 to 18 cp on a full board, 39 with 17 to 24 men, 62 to 68 with fewer ([test](BISHOP_PAIR_MEN_20261228.md)) | Ask the search, with a control, about the open file: the network alone missed the pair |
+| Exact computation | 2026-12-28 | SF16 rebuilt bit-exactly, 1061/1061 native traces; root-child static evals frozen at iteration 1 | None for the product; reuse as a tool |
+| Mechanistic features | 2026-12-28 | 15 of 24 concepts priced by comparison ([screen](CONCEPT_PRICES_20261223.md)); as interventions: pawn attacks knight 67 cp, doubled pawn 27 (few pieces 42, else 16), neighbour pawn 17 ([test](PAWN_NEIGHBOURS_20261224.md)), defender 10, blocked pawn 7, king pawn against the queen not shown ([panel](CONCEPT_UNITS_20261223.md)); open file not shown ([test](PAIR_AND_FILE_20261224.md)). Bishop pair in two engines' searches: 14 to 18 cp on a full board, 39 with 17 to 24 men, 62 to 68 with fewer ([test](BISHOP_PAIR_MEN_20261228.md)) | Ask the search with a control about the open file: the network alone missed the pair |
 | Circuits | 2026-12-23 | One defender moved: 11 cp for an attacked piece; 32 of 1536 units carry 56% of the net effect, 35% of the positive part ([test](LOOSE_DEFENDER_20261223.md)) | [Pin swaps](PIN_MICROSTRUCTURE_20261223.md): immobile/mobile top32 overlap 12; cross-transfer; [relative pin](RELATIVE_PIN_INTERACTION_20261223.md) reverses mean sign. Rotate to third attack or fresh matched concepts |
 | Chess concepts | 2026-12-26 | What a refutation at depth 20 does: a tactic for 18 of 113, a confirmed threat or needed second move for 53 of the other 95; SF17.1 84% ([test](REFUTATION_WORDS_20261224.md)). The 42 silent: 18 quiet piece moves, 14 captures, 6 pawns, 3 king, 1 check; 17 end without queens, 7 trade; SF17.1 names 11 and keeps a pawn for 3 more, 28 stay silent ([test](SILENT_REFUTATIONS_20261226.md)). What a named move does: wins material 31%, threatens 29%, stops 15% (held back: two solved cases) of 252; SF17.1 confirms 83% and 82% of the first two ([test](WHY_STRONG_20261224.md)). Priced concepts serve as vocabulary for position differences; bishop colour is weak and unused | A preregistered fresh-series test of the 11 words and 3 pawns. Prevention: the better move stops the explaining reply in 77%, no more than other replies ([test](PREVENTED_REPLY_20261223.md)). Reasons tested against exact pawn endings |
-| Search and planning | 2026-12-30 | Given Stockfish's two lines a model confirms 27 of 56 reasons against 19 without, but 7 of the 10 gains copy the engine's own option; without it 11 against 10, p = 1.0 ([v2](LLM_REASONS_V2_20261230.md)). A single early move explains 51% of separated pairs in the two largest samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims and reply plus follow-up fail | The two smaller samples not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) is paused (XAI 2027, due 02-01) |
+| Search and planning | 2026-12-30 | Given Stockfish's two lines a model confirms 27 of 56 reasons against 19 without, but 7 of the 10 gains copy the engine's own option; without it 11 against 10, p = 1.0 ([v2](LLM_REASONS_V2_20261230.md)). A single early move explains 51% of separated pairs in both large samples without recaptures, 57–68% before ([recount](RECAPTURE_RECOUNT_20261225.md)); 84% hold in SF17.1; a later move or two replies together explain 47% of the rest, random bans 13%, 77% and 72% hold in SF17.1 ([test](FRESH_SILENCES_20261224.md)). Whole aims and reply plus follow-up fail | The two smaller samples not recounted yet. [Draft 2](PAPER_DRAFT2_KO_20261224.md) paused (XAI 2027, due 02-01) |
 | Human transfer | 2026-12-28 | Right square, wrong piece: 39 of 1815 mistakes, SF17.1 32 of 36, told in `story`; right piece, wrong square fits unplayed moves as often and is not told ([test](HALF_RIGHT_20261228.md)). After 45% of mistakes one single reply punishes; opponents found it 81% of the time, no worse if it is quiet, 74% if the engine needs more than depth 6 ([test](ONLY_REPLY_20261225.md)). `ideas`: full story for 26–29% of mistakes, replicated. Threat or trap alone is not evidence of intent | [Human reason corpus](HUMAN_REASON_CORPUS_20261224.md): get the source, then match reasons blind; plans over several moves later |
-| Product | 2027-01-01 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. `story` says how a mistake let the reply in: a guard left or a line opened, 71 of 1008 mistakes, SF17.1 66 of 66. "The threat stood already" fits 27% but missed its control, not told ([test](OLD_THREAT_20261228.md)). The older `/review` page uses the sampled comparison. Reasons for quiet errors: HOLD ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason; retire `/review`. No "good moves all meet the threat" test: a move within 50 cp of best cannot lose 80 cp to any reply, so it holds by definition and is no control for the standing threat |
+| Product | 2027-01-01 | `story` and `why` behind the shared application: CLI, web `/story`, MCP. `story` says how a mistake let the reply in: a guard left or a line opened, 71 of 1008 mistakes, SF17.1 66 of 66. "The threat stood already" fits 27% but missed its control, not told ([test](OLD_THREAT_20261228.md)). The older `/review` page uses the sampled comparison. Reasons for quiet errors: HOLD ([test](STORY_REASONS_20261224.md)) | The 41 of 114 mistakes without any reply as reason; retire `/review`. No "good moves all meet the threat" test: a move within 50 cp of best cannot lose 80 cp to any reply, so it holds by definition, no control for the standing threat |
 
 ## Unit log
 
@@ -48,7 +47,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-24 | [Better move](BETTER_MOVE_20261224.md) | Product | commentary | "25.Rb1 runs into ...Nxd3; after 25.Bf1 the bishop has left and cannot be taken" |
 | 2026-12-24 | [Refutation words](REFUTATION_WORDS_20261224.md) | Chess concepts | purpose of a move | "33.Rxb7 runs into ...Qf2, which threatens ...Qg2+, a fork of king and rook" |
 | 2026-12-24 | [Reply words](REFUTATION_WORDS_20261224.md#the-same-words-for-small-mistakes) | Product | purpose of a move | "Nf3 runs into ...e4, which threatens ...exf3; after Qd3 the queen guards e4 and takes there" |
 | 2026-12-25 | [Only reply](ONLY_REPLY_20261225.md) | Human transfer | difficulty | "after 13...Qd5 White must answer 14.Rh4 at once; any other move gives half of the gain away" |
@@ -68,6 +66,7 @@ Older units are in the ledger of the paper.
 | 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal is still not a model error |
 | 2027-01-01 | [Phase cells](PHASE_CELLS_TRIAGE_20270101.md) | Product | idea coverage | none; counts same (mid 1/8, end 3/8); 12 misses: 5 over-declared, 3 too narrow, 2 plumbing, 2 HOLD |
 | 2027-01-01 | [Hangs gate](BLUNDER_HANGS_GATE_20270101.md) | Product | tool defect | none; Rc7 hangs -500cp; gated mid 0/8 |
+| 2027-01-01 | [Rejected alt, frequency](REJECTED_ALTERNATIVE_RIVAL_FREQUENCY_20270101.md) | Product | idea coverage | none; E1 Kd4 gives up opposition; 2 of 357 moves hang, both positive |
 
 ## Closed or parked
 
@@ -76,7 +75,7 @@ Older units are in the ledger of the paper.
   the check stays. The e4, d4, b4 question is open for the user's position.
 - Forbidding whole aims: 65 of 73 "explained", but 33 by equal bans elsewhere.
 - Reply and follow-up forbidden together: 48 of 225, its controls 36. Not offered.
-- Missed material as a reason: 2 of 76 mistakes, reversed control 2. Playing on at low depth: 6 falls, control 6. Tried by hand.
+- Missed material as a reason: 2 of 76 mistakes, reversed control 2. Low-depth play on: 6 falls, control 6. Tried by hand.
 - Pawn breaks as a separate source: no coverage beyond reply and follow-up.
 - Quality loss from refreshed static evals: not replicated on 2400 roots.
 - Odd RBF, kernel and sparse probes on exposed B/C: negative; no retuning without a new hypothesis.
@@ -88,7 +87,7 @@ Older units are in the ledger of the paper.
   moves when all root children move, 7% when one does. Measure per harness.
 - Compare CP only at equal reported depth and width. MultiPV rows
   not updated in an iteration are printed with old scores.
-- A channel intervention that reaches search only through the output equals a
+- A channel intervention reaching search only through the output equals a
   scalar shift of the same size. Pair controls by dose.
 - Exact Shapley and swap arithmetic describe the network's number, not a
   mechanism, a search result or advice.
