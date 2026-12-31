@@ -20,11 +20,12 @@ GENERIC_TOOL = re.compile(r"^(?:pdfTeX|LuaTeX|XeTeX|TeX|LaTeX(?: with hyperref)?
                           r"GPL Ghostscript|Ghostscript|Microsoft Word|LibreOffice|"
                           r"Adobe Acrobat|ReportLab)(?:\s+\d[\d.()-]*)?$", re.I)
 AI = r"(?:generative\s+AI|AI(?:[- ](?:assisted|based))?|artificial intelligence|(?:large )?language models?|LLMs?|ChatGPT)"
-NEGATIVE = re.compile(rf"\b(?:no\s+{AI}\b|{AI}\s+(?:was|were|is)\s+not\s+used|"
-                      rf"did not use\s+{AI}|without (?:the use of )?{AI})", re.I)
-POSITIVE = re.compile(rf"(?:{AI}\s+(?:was|were)\s+(?:used|employed)|"
-                      rf"(?:used|employed|assisted by|assistance from)\s+(?:an?\s+)?{AI}|"
-                      rf"{AI}\s+assistance\s+(?:was|were)\s+(?:used|provided))", re.I)
+AI_TOOL = r"(?:\s+(?:assistants?|tools?))?"
+NEGATIVE = re.compile(rf"\b(?:no\s+{AI}{AI_TOOL}\b|{AI}{AI_TOOL}\s+(?:was|were|is)\s+not\s+used|"
+                      rf"did not use\s+{AI}{AI_TOOL}|without (?:the use of )?{AI}{AI_TOOL})", re.I)
+POSITIVE = re.compile(rf"(?:{AI}{AI_TOOL}\s+(?:was|were)\s+(?:used|employed)|"
+                      rf"(?:used|employed|assisted by|assistance from)\s+(?:an?\s+)?{AI}{AI_TOOL}|"
+                      rf"{AI}{AI_TOOL}\s+assistance\s+(?:was|were)\s+(?:used|provided))", re.I)
 P_VALUE = re.compile(r"(?<![\w])p\s*=\s*(0?\.\d+)(?!\d|\.\d)", re.I)
 OVERCLAIM = re.compile(r"\b(?:prov(?:e[sd]?|ing)|confirm(?:s|ed|ing)?|demonstrat(?:e[sd]?|ing)|conclusive(?:ly)?)\b", re.I)
 
