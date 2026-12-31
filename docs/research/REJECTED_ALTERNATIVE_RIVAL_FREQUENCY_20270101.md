@@ -44,3 +44,25 @@ bad candidate move each (ACT-Eval). 357 moves over 257 positions, all legal.
 | only_reply_endgame | 37 | 7 | 1 | 1 | 1 | 1 |
 | critical200_best | 100 | 15 | 11 | 6 | 0 | 0 |
 | critical200_bad | 100 | 19 | 10 | 4 | 0 | 1 |
+
+## Hang overlap (false-positive coverage risk)
+
+- 188 of 357 moves (52.7%) carry an activity fact (`piece_activity_facts`) or a weakness fact (`attacks_isolated_pawn`, `attacks_doubled_pawn`, `attacks_backward_pawn`, `attacks_undefended_pawn`): the facts the audit would count COVERED.
+- `blunder_hangs` fires on 2 of 357 (0.6%); both also carry such a positive fact, 2 of 2 (Wilson 34.2-100.0), and 2 of the 188 positive moves hang (1.1%, Wilson 0.3-3.8).
+  - only_reply_endgame `R7/7k/P5r1/5K2/8/8/8/8 b - - 43 71`: 71...Rf6+ `g6f6` hangs -500 (Kxf6), attacks_isolated_pawn a6.
+  - critical200_bad `2r4r/pb1p1p2/1p3Nk1/4PRp1/1p6/1P1B4/P1P3PP/5RK1 w - - 4 25`: 25.Rxg5+ `f5g5` hangs -400 (Kxg5), moved_piece_attack_mobility_increased.
+- Same drop band: at most -100: 11 moves, -200: 4, -300: 2, -400: 2, -500: 1.
+- With 2 hangs the share is no rate. It reads: in this sample every move whose moved piece hangs for 300 cp or more would also have been COVERED by an activity or weakness fact.
+
+## Limits
+
+- The files are annotated errors and engine candidates, not a random move sample; the shares describe these 357 moves only.
+- `promotion_race` is any phase-concept promotion fact (promotes_now, or a passed pawn with only kings and pawns left); it fires twice. `attacks_backward_pawn` fires on 21 real moves though on no fixture.
+- One ply, no engine, no history. `c3x/preseals/i10-p6-r3-candidate-manifest.json` (32 played moves) was left unread: its outcomes are sealed.
+- Reproduce: `python3 product/c3x_rejected_alternative.py`, `python3 product/c3x_rival_fact_frequency.py` (PYTHONPATH=product).
+
+## Checks (local, 2027-01-01)
+
+- `python3 -m unittest discover -s product -p "test_c3x_*.py"`: 667 tests, OK (15 skipped).
+- `python3 scripts/verify_local.py --mode smoke`: VERIFY PASS.
+- `scripts/check_breadth.py` BREADTH_PASS, `scripts/check_repository.py` LAYOUT_PASS, `scripts/check_commit_identity.py` IDENTITY_PASS.
