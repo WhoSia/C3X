@@ -184,3 +184,42 @@ def _entropy_bits(shares):
     return -sum(p * math.log2(p) for p in shares if p > 0)
 
 
+def book_context(board, rows):
+    """Position-level book view: in_book vs out_of_book plus the move distribution."""
+    key = chess.polyglot.zobrist_hash(board)
+    start, end = _key_range(rows, key)
+    if start == end:
+        return {"in_book": False, "entries": [], "total_weight": 0,
+                "entropy_bits": None, "top_share": None}
+    entries = []
+    for row in rows[start:end]:
+        move = decode_polyglot_move(row["move_raw"], board)
+        if move not in board.legal_moves:
+            raise BridgeError("BOOK_MOVE_ILLEGAL")
+        entries.append({"move": move.uci(), "san": board.san(move), "weight": row["weight"]})
+    entries.sort(key=lambda e: (-e["weight"], e["move"]))
+    shares, total = _shares([e["weight"] for e in entries])
+    for entry, share in zip(entries, shares):
+        entry.update({"share": round(share, 6), "source_track": BOOK_TRACK,
+                      "cp": None, "mate": None, "u": None,
+                      "delta_u": None, "delta_cp": None})
+    entropy = _entropy_bits(shares)
+    return {"in_book": True, "entries": entries, "total_weight": total,
+            "entropy_bits": round(entropy, 6), "top_share": round(shares[0], 6)}
+
+
+def record_source_track(record):
+    """Return (track, reason). ``source`` is canonical; ``source_track`` is an alias."""
+    if not isinstance(record, dict):
+        return None, "EVAL_RECORD_TYPE"
+    primary, alias = record.get("source"), record.get("source_track")
+    if primary is not None and alias is not None and primary != alias:
+        return None, "SOURCE_FIELD_CONFLICT"
+    track = primary if primary is not None else alias
+    if track is None:
+        return None, "SOURCE_TRACK_MISSING"
+    if track not in EVAL_SOURCES:
+        return None, "SOURCE_TRACK_UNKNOWN"
+    return track, None
+
+
