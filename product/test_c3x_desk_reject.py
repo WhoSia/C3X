@@ -68,6 +68,37 @@ class DeskRejectTests(unittest.TestCase):
         self.assertEqual(set(checks.values()), {"PASS"})
         self.assertEqual(set(gate.text_checks("No AI used.", False).values()), {"PASS"})
 
+    def test_ai_assistants_phrasing_is_disclosure(self):
+        for text in ("AI assistants were used as tools.", "AI assistant was used for editing.",
+                     "We used an AI assistant for the code.", "AI tools were used."):
+            with self.subTest(text=text):
+                got = gate.text_checks(text, True)
+                self.assertEqual(got["AI_DISCLOSURE"], "PASS")
+                self.assertEqual(got["AI_CONTRADICTION"], "PASS")
+        neg = gate.text_checks("AI assistants were not used for the analysis.", False)
+        self.assertEqual(neg["AI_DISCLOSURE"], "PASS")
+        self.assertEqual(neg["AI_CONTRADICTION"], "PASS")
+        self.assertEqual(gate.text_checks("AI assistants were not used for the analysis.", True)["AI_CONTRADICTION"], "FAIL")
+        self.assertEqual(gate.text_checks("AI assistants were used as tools.", False)["AI_CONTRADICTION"], "FAIL")
+
+    def test_borderline_p_negation_and_count_verdict_false_positives(self):
+        clean = ("p = 0.04 does not confirm the effect.",
+                 "The difference was not confirmed at p = 0.04.",
+                 "The data are not conclusive (p = 0.04).",
+                 "p = 0.04 is never demonstrated by this design.",
+                 "LINES confirmed 27 of 56 and BLIND 19 of 56; exact McNemar p = 0.039.",
+                 "a random reply confirms 0 of 30. A replication gives 19 and 27 of 56 (p = 0.039).")
+        for text in clean:
+            with self.subTest(text=text):
+                self.assertEqual(gate.text_checks(text, True)["BORDERLINE_P"], "PASS")
+        flagged = ("This confirms p = 0.04.",
+                   "p = 0.04 demonstrates the effect.",
+                   "The effect is confirmed (p = 0.04).",
+                   "p = 0.039 proved the difference between the arms.")
+        for text in flagged:
+            with self.subTest(text=text):
+                self.assertEqual(gate.text_checks(text, True)["BORDERLINE_P"], "FAIL")
+
     def test_boundaries_and_paths(self):
         for value in ("0.029", "0.050"):
             self.assertEqual(gate.text_checks(CLEAN.split(" p =")[0] + f" p = {value} proves.", True)["BORDERLINE_P"], "PASS")
