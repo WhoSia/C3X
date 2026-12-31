@@ -11,9 +11,7 @@ Limits: no engine report, no cloud/book record (no TRACK_CONFUSION possible),
 empty evidence (no taxonomy 'disagree').
 Sentences are judged at the ROOT, so REFUTED is read by hand before blaming. Learner sentence: none (tool audit).
 """
-import json
-import re
-import sys
+import json, re, sys  # noqa: E401
 from collections import Counter
 from pathlib import Path
 
