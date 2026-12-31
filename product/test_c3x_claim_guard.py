@@ -365,7 +365,8 @@ class ClaimGuardTests(unittest.TestCase):
                     roots.add(alias.name.split(".")[0])
             elif isinstance(node, ast.ImportFrom) and node.module:
                 roots.add(node.module.split(".")[0])
-        allowed = {"__future__", "hashlib", "json", "re", "datetime", "pathlib", "chess"}
+        allowed = {"__future__", "hashlib", "json", "re", "datetime", "pathlib", "chess",
+                   "c3x_claim_line"}  # first-party, imports only re and chess
         self.assertTrue(roots <= allowed, roots - allowed)
         for forbidden in ("requests", "urllib", "http", "socket", "subprocess", "ollama"):
             self.assertNotIn(forbidden, roots)
