@@ -268,3 +268,64 @@ class EvalRecordTests(unittest.TestCase):
         self.assertIn("MIXED_SOURCE_TRACKS", context["warnings"])
 
 
+class EvalRecordValidationTests(unittest.TestCase):
+    def test_record_validation_rejections(self):
+        bad_cases = [
+            (dict(_pinned_record(schema="polywdl.eval_shard.v0")), "EVAL_SCHEMA_MISMATCH"),
+            (dict(_pinned_record(key="XYZ")), "EVAL_KEY_INVALID"),
+            (dict(_pinned_record(fen=AFTER_E4_FEN)), "KEY_FEN_MISMATCH"),
+            (dict(_pinned_record(engine_name=None)), "ENGINE_FIELD_MISSING_ENGINE_NAME"),
+            (dict(_pinned_record(engine_sha256="abc")), "ENGINE_SHA256_INVALID"),
+            (dict(_pinned_record(depth=0)), "EVAL_DEPTH_INVALID"),
+            (dict(_pinned_record(multipv=0)), "EVAL_MULTIPV_INVALID"),
+            (dict(_pinned_record(multipv=2)), "EVAL_PV_COUNT_NE_MULTIPV"),
+            (dict(_pinned_record(pvs=[])), "EVAL_PVS_EMPTY"),
+            (dict(_pinned_record(pvs=[{"move": "e2e5", "cp": 1, "eval_wdl": [1, 1, 998]}])),
+             "EVAL_PV_MOVE_ILLEGAL"),
+            (dict(_pinned_record(pvs=[{"move": "e2e4", "cp": 1, "eval_wdl": [1, 1, 998]},
+                                      {"move": "e2e4", "cp": 2, "eval_wdl": [1, 1, 998]}])),
+             "EVAL_PV_MOVE_DUPLICATED"),
+            (dict(_pinned_record(pvs=[{"move": "e2e4", "cp": 1, "mate": 1,
+                                       "eval_wdl": [1, 1, 998]}])), "EVAL_PV_SCORE_AMBIGUOUS"),
+            (dict(_pinned_record(pvs=[{"move": "e2e4", "cp": 1, "eval_wdl": [1, 1, 1]}])),
+             "EVAL_PV_WDL_INVALID"),
+        ]
+        for record, reason in bad_cases:
+            context = bridge.build_context(START_FEN, eval_records=[record])
+            self.assertEqual(context["evidence_status"], "rejected", reason)
+            self.assertIn(reason, context["rejected"][0]["reasons"])
+            self.assertEqual(context["rejected"][0]["reason"], context["rejected"][0]["reasons"][0])
+
+    def test_single_pv_record_and_mate_score(self):
+        single = _pinned_record(multipv=1, pvs=[
+            {"move": "e2e4", "cp": 19, "eval_wdl": [300, 500, 200]}])
+        context = bridge.build_context(START_FEN, eval_records=[single])
+        self.assertEqual(context["near_alternatives"], 1)
+        self.assertEqual(context["entropy_bits"], 0.0)
+        self.assertFalse(context["eval"]["full_legal_coverage"])
+        mate = _pinned_record(multipv=2, pvs=[
+            {"move": "d2d4", "mate": 3, "eval_wdl": [990, 10, 0]},
+            {"move": "e2e4", "cp": 19, "eval_wdl": [300, 500, 200]}])
+        context2 = bridge.build_context(START_FEN, eval_records=[mate])
+        top = context2["eval"]["candidates"][0]
+        self.assertEqual(top["move"], "d2d4")
+        self.assertEqual(top["u"], 99.5)
+        self.assertIsNone(top["delta_cp"])
+        self.assertEqual(context2["eval"]["candidates"][1]["delta_cp"], None)
+
+    def test_highest_depth_record_selected(self):
+        shallow = _pinned_record(depth=18, multipv=1, pvs=[
+            {"move": "d2d4", "cp": 99, "eval_wdl": [400, 500, 100]}])
+        deep = _pinned_record(depth=22)
+        context = bridge.build_context(START_FEN, eval_records=[shallow, deep])
+        self.assertEqual(context["eval"]["depth"], 22)
+        self.assertEqual(context["eval"]["best_move"], "e2e4")
+
+    def test_jsonl_parsing_skips_blank_and_keeps_valid_after_bad_line(self):
+        payload = "\n{not json}\n" + json.dumps(_pinned_record()) + "\n\n"
+        context = bridge.build_context(START_FEN, eval_records=payload)
+        self.assertEqual(context["evidence_status"], "ok")
+        reasons = [r["reason"] for r in context["rejected"]]
+        self.assertEqual(reasons, ["JSON_DECODE_ERROR"])
+
+
