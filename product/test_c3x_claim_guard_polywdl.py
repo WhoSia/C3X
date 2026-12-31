@@ -310,3 +310,86 @@ class TrackConfusionTests(unittest.TestCase):
         self.assertEqual(claim2["reason"], "REJECTED_POLYWDL_EVIDENCE")
 
 
+class EndToEndAndCompatibilityTests(unittest.TestCase):
+    def test_mixed_sentence_document_with_book_and_eval_context(self):
+        ctx = _ctx(book=START_BOOK, eval_records=[_pinned_record()])
+        text = "Nf3는 이론상 정석입니다. e4는 유일한 수입니다. 엔진이 이 수를 지지합니다."
+        result = guard.guard_explanation(_report(), text, polywdl=ctx)
+        s = _sentences(result)
+        self.assertEqual([x["verdict"] for x in s], ["SUPPORTED", "REFUTED", "SUPPORTED"])
+        self.assertEqual(result["guarded_text"],
+                         "Nf3는 이론상 정석입니다.\n엔진이 이 수를 지지합니다.")
+        self.assertEqual(result["counts"], {"total": 3, "kept": 2, "stripped": 1,
+                                            "hedged": 0, "labeled": 0})
+
+    def test_book_only_document_mixes_supported_and_track_confusion(self):
+        text = "Nf3는 이론상 정석입니다. 엔진이 이 수를 지지합니다."
+        result = guard.guard_explanation(_report(), text, polywdl=BOOK_CTX)
+        s = _sentences(result)
+        self.assertEqual([x["verdict"] for x in s], ["SUPPORTED", "REFUTED"])
+        self.assertEqual(result["guarded_text"], "Nf3는 이론상 정석입니다.")
+        self.assertEqual(result["counts"], {"total": 2, "kept": 1, "stripped": 1,
+                                            "hedged": 0, "labeled": 0})
+
+    def test_book_and_eval_context_keeps_engine_track(self):
+        ctx = _ctx(book=START_BOOK, eval_records=[_pinned_record()])
+        self.assertEqual(ctx["primary_track"], "pinned_sf")
+        result = guard.guard_explanation(
+            _report(), "엔진이 이 수를 지지합니다. e4가 최선수입니다.", polywdl=ctx)
+        s = _sentences(result)
+        self.assertEqual(s[0]["verdict"], "SUPPORTED")
+        self.assertEqual(s[1]["verdict"], "OVERCLAIMED")
+        self.assertEqual(s[1]["output"], "e4가 유력한 후보입니다.")
+
+    def test_without_polywdl_legacy_behaviour_is_unchanged(self):
+        result = guard.guard_explanation(_report(), "e4가 최고의 수입니다.")
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "SUPPORTED")
+        self.assertEqual(s["action"], "keep")
+        self.assertFalse(any(c["kind"] in ("superlative_claim", "engine_backing")
+                             for c in s["claims"]))
+        self.assertNotIn("polywdl_context_sha256", result)
+
+    def test_cloud_eval_still_checks_counterexamples(self):
+        # lichess_cloud has u/cp evidence, so near-alternative checks still work.
+        result = guard.guard_explanation(_report(), "e4는 유일한 수입니다.", polywdl=CLOUD_CTX)
+        claim = next(c for c in result["sentences"][0]["claims"]
+                     if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["status"], "REFUTED")
+        self.assertEqual(claim["reason"], "NEAR_ALTERNATIVE_EXISTS")
+        self.assertEqual(claim["expected"]["source_track"], "lichess_cloud")
+
+    def test_deterministic_and_inputs_not_mutated(self):
+        report = _report()
+        ctx = copy.deepcopy(PINNED_CTX)
+        text = "e4가 최선수입니다. 엔진이 이 수를 지지합니다."
+        before_report = json.dumps(report, sort_keys=True, ensure_ascii=False)
+        before_ctx = json.dumps(ctx, sort_keys=True, ensure_ascii=False)
+        r1 = guard.guard_explanation(report, text, polywdl=ctx)
+        r2 = guard.guard_explanation(report, text, polywdl=ctx)
+        self.assertEqual(json.dumps(r1, sort_keys=True, ensure_ascii=False),
+                         json.dumps(r2, sort_keys=True, ensure_ascii=False))
+        self.assertEqual(json.dumps(report, sort_keys=True, ensure_ascii=False), before_report)
+        self.assertEqual(json.dumps(ctx, sort_keys=True, ensure_ascii=False), before_ctx)
+        self.assertEqual(r1["polywdl_context_sha256"], PINNED_CTX["context_sha256"])
+
+    def test_claims_keep_checked_predicates_scope(self):
+        result = guard.guard_explanation(_report(), "엔진이 이 수를 지지합니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(len(s["checked_predicates"]), 1)
+        self.assertEqual(s["checked_predicates"][0]["kind"], "engine_backing")
+        self.assertEqual(s["checked_predicates"][0]["status"], "SUPPORTED")
+
+    def test_invalid_polywdl_object_is_fail_closed(self):
+        result = guard.guard_explanation(_report(), "e4가 최선수입니다.", polywdl={"bad": 1})
+        s = result["sentences"][0]
+        # move_quality (report best) is SUPPORTED, the unjudgeable superlative
+        # claim is UNVERIFIABLE -> the sentence is kept with a label.
+        self.assertEqual(s["verdict"], "UNVERIFIABLE")
+        self.assertEqual(s["action"], "keep_labeled")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["reason"], "NO_POLYWDL_CONTEXT")
+
+
+if __name__ == "__main__":
+    unittest.main()
