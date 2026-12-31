@@ -7,10 +7,9 @@ these positions, so the context is build_context(fen) with no evidence; nothing
 is fabricated. The report given to the guard holds only the FEN.
 Measured per set/condition: guard sentence verdicts, claim reasons,
 TRACK_CONFUSION count, taxonomy tags (audit_commentary with empty evidence).
-Fixed limits: with no engine report, evaluation claims cannot be checked; with no
-cloud/book record TRACK_CONFUSION cannot occur; taxonomy cannot 'disagree'.
-Sentences are judged against the ROOT position, so every REFUTED must be read by
-hand before it is called a model error. Learner sentence: none (tool audit).
+Limits: no engine report, no cloud/book record (no TRACK_CONFUSION possible),
+empty evidence (no taxonomy 'disagree').
+Sentences are judged at the ROOT, so REFUTED is read by hand before blaming. Learner sentence: none (tool audit).
 """
 import json
 import re
@@ -27,7 +26,7 @@ from c3x_commentary_taxonomy import audit_commentary  # noqa: E402
 from c3x_polywdl_bridge import build_context  # noqa: E402
 
 SETS = ("llm_reasons_20261228", "llm_reasons_v2_20261230")
-VERDICTS = ("SUPPORTED", "REFUTED", "OVERCLAIMED", "UNVERIFIABLE")
+KEPT = ("SUPPORTED", "REFUTED", "OVERCLAIMED", "UNVERIFIABLE", "TRACK_CONFUSION", "guard_error")
 
 
 def load(name):
@@ -50,8 +49,7 @@ def replay():
                 continue
             out = guard_explanation({"fen": fen}, text, source="model_draft",
                                     polywdl=build_context(fen))
-            if out["error"]:
-                g["guard_error"] += 1
+            g["guard_error"] += bool(out["error"])
             for s in out["sentences"]:
                 g["sentences"] += 1
                 g[s["verdict"]] += 1
@@ -66,7 +64,7 @@ def replay():
             for tag in audit_commentary(text, {})["tags"]:
                 g["tag:" + tag["category"]] += 1
     for g in groups.values():
-        for key in VERDICTS + ("TRACK_CONFUSION", "guard_error"):
+        for key in KEPT:
             g.setdefault(key, 0)
     return {"schema": "c3x-polywdl-guard-replay-v1", "refuted_claims": refuted,
             "groups": {k: dict(sorted(v.items())) for k, v in sorted(groups.items())}}
