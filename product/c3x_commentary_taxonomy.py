@@ -170,3 +170,54 @@ def _check_book_exit(evidence):
     return ("agree", "LEAVES_BOOK") if in_book_after is False else ("disagree", "STILL_IN_BOOK")
 
 
+_CHECKERS = {
+    "material": _check_material,
+    "king_safety": _check_king_safety,
+    "development": lambda ev: _check_bool(ev, "develops", "MINOR_DEVELOPS", "NOT_A_DEVELOPING_MOVE", "MISSING_DEVELOPMENT_EVIDENCE"),
+    "center_control": lambda ev: _check_list(ev, "center_squares_attacked", "CENTER_SQUARES_ATTACKED", "NO_CENTER_ATTACK", "MISSING_CENTER_EVIDENCE"),
+    "pawn_structure": lambda ev: _check_list(ev, "pawn_structure_facts", "PAWN_STRUCTURE_FACT", "NO_PAWN_STRUCTURE_FACT", "MISSING_PAWN_STRUCTURE_EVIDENCE"),
+    "piece_activity": lambda ev: _check_list(ev, "piece_activity_facts", "PIECE_ACTIVITY_FACT", "NO_PIECE_ACTIVITY_FACT", "MISSING_ACTIVITY_EVIDENCE"),
+    "prophylaxis": lambda ev: _check_bool(ev, "is_prophylactic", "PROPHYLACTIC_MOVE", "NOT_PROPHYLACTIC", "MISSING_PROPHYLAXIS_EVIDENCE"),
+    "tactical_motif": lambda ev: _check_list(ev, "tactical_motifs", "TACTICAL_MOTIF_PRESENT", "NO_TACTICAL_MOTIF", "MISSING_TACTICAL_EVIDENCE"),
+    "book_exit_transition": _check_book_exit,
+}
+
+
+def classify_agreement(category, evidence):
+    """Compare one classical category tag with deterministic evidence."""
+    if category not in CATEGORY_INFO:
+        raise ValueError("TAXONOMY_UNKNOWN_CATEGORY")
+    if not isinstance(evidence, dict):
+        raise ValueError("TAXONOMY_EVIDENCE_TYPE")
+    status, reason = _CHECKERS[category](evidence)
+    info = CATEGORY_INFO[category]
+    return {
+        "category": category,
+        "status": status,
+        "reason": reason,
+        "label_ko": info["label_ko"],
+        "classical_concept": info["classical_concept"],
+        "why_ladder_tier": info["why_ladder_tier"],
+        "tier_is_evidence_level": False,
+    }
+
+
+def audit_commentary(text, evidence):
+    """Tag a commentary text and flag categories whose evidence disagrees."""
+    tags = detect_categories(text)
+    results = [dict(classify_agreement(tag["category"], evidence), span=tag["span"]) for tag in tags]
+    counts = {
+        "total": len(results),
+        "agree": sum(1 for r in results if r["status"] == "agree"),
+        "disagree": sum(1 for r in results if r["status"] == "disagree"),
+        "unverified": sum(1 for r in results if r["status"] == "unverified"),
+    }
+    return {
+        "schema": AUDIT_SCHEMA,
+        "taxonomy_version": TAXONOMY_VERSION,
+        "tags": tags,
+        "results": results,
+        "counts": counts,
+        "flagged": [r["category"] for r in results if r["status"] == "disagree"],
+        "tier_is_evidence_level": False,
+    }
