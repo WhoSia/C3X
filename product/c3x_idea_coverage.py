@@ -89,3 +89,43 @@ def _facts(board, move):
     # No prophylaxis or strategic necessity from one-ply geometry.
     return after, facts
 
+def _book_fixture(board, move):
+    """One in-memory invented frequency entry; contains no actual master data."""
+    raw = (move.from_square << 6) | move.to_square
+    return bridge.RECORD_STRUCT.pack(int(bridge.polyglot_key(board.fen()), 16), raw, 1, 0)
+
+def coverage():
+    rows = []
+    for case_id, phase, fen, san, demands in CASES:
+        board, move = _play(fen, san)
+        after, facts = _facts(board, move)
+        # Out-of-book means absent from this *synthetic* book only.
+        book = _book_fixture(board, move) if case_id == "O3" else None
+        context = bridge.build_context(after.fen(), book=book)
+        if book is not None and not context["rejected"]:
+            facts["in_book_after"] = context["book"]["in_book"]
+        results = {}
+        for concept in demands:
+            if concept not in taxonomy.TAXONOMY:
+                results[concept] = {"status": "UNCOVERED", "reason": "NO_TAXONOMY_CATEGORY"}
+            else:
+                verdict = taxonomy.classify_agreement(concept, facts)
+                results[concept] = {"status": "COVERED" if verdict["status"] == "agree" else "UNCOVERED",
+                                    "reason": verdict["reason"], "taxonomy_status": verdict["status"]}
+        rows.append({"id": case_id, "phase": phase, "fen": board.fen(), "move": move.uci(),
+                     "demands": results, "source_track": bridge.BOOK_TRACK if book is not None else None,
+                     "bridge_status": context["evidence_status"], "eval": context["eval"]})
+    per_phase = {}
+    for row in rows:
+        per_phase.setdefault(row["phase"], Counter()).update(v["status"] for v in row["demands"].values())
+    by_concept = {}
+    for row in rows:
+        for concept, verdict in row["demands"].items():
+            by_concept.setdefault(concept, Counter()).update([verdict["status"]])
+    return {"schema": "c3x-idea-coverage-v1", "synthetic": True,
+            "scope": "declared demand vs taxonomy/fact availability, not explanatory correctness",
+            "rows": rows, "per_phase": per_phase, "by_concept": by_concept,
+            "tracks": {track: sum(row["source_track"] == track for row in rows) for track in bridge.TRACKS}}
+
+if __name__ == "__main__":
+    print(json.dumps(coverage(), indent=2, sort_keys=True))
