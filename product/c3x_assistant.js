@@ -24,8 +24,8 @@ function focus(i){
  add(p,"h3","주 변형");replayLine(p,c.main);add(p,"p","직후 합법 응수 "+c.legal_replies+"개 중 "+c.replies.length+"개 조사","muted");
  for(const r of c.replies){add(p,"h3","상대 "+r.reply);replayLine(p,r.line)}
 }
-function render(d){report=d;$("result").classList.remove("hidden");$("welcome").classList.add("hidden");$("best").textContent=d.candidates[0].san;$("meta").textContent=d.engine_provenance.engine_name+" · "+d.engine_provenance.evaluation_mode+" · "+d.engine_calls+"회 탐색 · "+(d.policy_available?"Maia "+d.elo:"Maia 미설치")+" · "+d.language_status;
- const qa=d.question_answer; $("answer").textContent=(qa&&qa.text?"질문에 대한 기본 해설기 응답\n"+qa.text+"\n\n일반 분석\n":"")+d.explanation;$("modelSection").classList.toggle("hidden",!d.model_explanation);$("model").textContent=d.model_explanation||"";
+function render(d){report=d;$("result").classList.remove("hidden");$("welcome").classList.add("hidden");$("best").textContent=d.candidates[0].san;$("meta").textContent=d.engine_provenance.engine_name+" · "+d.engine_provenance.evaluation_mode+" · "+d.engine_calls+"회 탐색 · "+(d.policy_available?"Maia "+d.elo:"Maia 미설치")+" · "+d.language_status+(d.claim_guard?" · 가드 "+d.claim_guard.counts.stripped+"삭제/"+d.claim_guard.counts.hedged+"완화/"+d.claim_guard.counts.labeled+"라벨":"");
+ const qa=d.question_answer; $("answer").textContent=(qa&&qa.text?"질문에 대한 기본 해설기 응답\n"+qa.text+"\n\n일반 분석\n":"")+d.explanation;const g=d.claim_guard;$("modelSection").classList.toggle("hidden",!(d.model_explanation||d.guarded_explanation));$("model").textContent=(g&&d.guarded_explanation)||d.model_explanation||"";$("guardNotes").textContent=(g?g.sentences.filter(s=>s.label).map(s=>"["+s.label+"] "+s.output):[]).join(" / ");
  const p=$("candidates");p.replaceChildren();
  d.candidates.forEach((c,i)=>{const x=add(p,"div","","candidate row"),b=button(x,c.san,()=>focus(i));b.dataset.i=i;add(x,"span",score(c.score),"score");add(x,"span",c.labels.join(" / ")+(c.human_probability===null?"":" · Maia "+(100*c.human_probability).toFixed(1)+"%"),"tag")});
  focus(0);draw(d.fen);$("boardNote").textContent="분석 전 국면";
