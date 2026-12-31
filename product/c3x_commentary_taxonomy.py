@@ -81,3 +81,92 @@ CATEGORY_INFO = {
     },
 }
 
+KEYWORDS = {
+    "material": r"기물\s*(?:이득|손해|교환|값|가치|우위)|교환|\bmaterial\b|\bexchange\b",
+    "king_safety": r"킹\s*(?:안전|공격|노출|위험)|king\s*safety|king\s*attack",
+    "development": r"전개|개발|\bdevelopment\b|\bdevelops?\b",
+    "center_control": r"중앙\s*(?:장악|지배|통제|공격)|센터|cent(?:er|re)\s*control",
+    "pawn_structure": r"폰\s*구조|폰\s*(?:약화|고립|더블)|passed\s*pawn|pawn\s*structure",
+    "piece_activity": r"기물\s*활동|활동성|piece\s*activity|active\s*piece",
+    "prophylaxis": r"프로필락시스|예방|방지|prophyla(?:xis|ctic)",
+    "tactical_motif": r"포크|핀|스큐어|체크메이트|메이트|전술|포획|캡처|\bfork\b|\bpin\b|\bskewer\b|\bmate\b|\btactic",
+    "book_exit_transition": r"이론\s*이탈|북\s*이탈|오프닝\s*(?:이탈|종료)|정석\s*이탈|book\s*exit|out\s*of\s*book|leaves?\s*(?:the\s*)?book",
+}
+
+
+def detect_categories(text):
+    """Tag classical commentary categories by concept keyword (deterministic)."""
+    if not isinstance(text, str):
+        raise ValueError("TAXONOMY_TEXT_TYPE")
+    tags = []
+    for category in TAXONOMY:
+        match = re.search(KEYWORDS[category], text, re.I)
+        if match:
+            tags.append({"category": category, "span": match.group(0)[:64]})
+    return tags
+
+
+def why_ladder_tier_for(category):
+    """Explanation-order tier annotation for a category (never an evidence grade)."""
+    if category not in CATEGORY_INFO:
+        raise ValueError("TAXONOMY_UNKNOWN_CATEGORY")
+    return CATEGORY_INFO[category]["why_ladder_tier"]
+
+
+def category_schema():
+    """JSON-serialisable taxonomy definition."""
+    return {
+        "schema": SCHEMA,
+        "taxonomy_version": TAXONOMY_VERSION,
+        "categories": [dict({"category": c}, **CATEGORY_INFO[c]) for c in TAXONOMY],
+        "tier_is_evidence_level": False,
+        "note": "classical concept names only; clean-room checklist; no text quoted",
+    }
+
+
+def _check_material(evidence):
+    value = evidence.get("material_delta_cp")
+    if value is None:
+        return "unverified", "MISSING_MATERIAL_DELTA"
+    if value != 0:
+        return "agree", "MATERIAL_DELTA_NONZERO"
+    return "disagree", "MATERIAL_DELTA_ZERO"
+
+
+def _check_king_safety(evidence):
+    attackers = evidence.get("king_attackers")
+    in_check = evidence.get("king_in_check")
+    if attackers is None and in_check is None:
+        return "unverified", "MISSING_KING_SAFETY_EVIDENCE"
+    if in_check or (attackers or 0) > 0:
+        return "agree", "KING_UNDER_PRESSURE"
+    return "disagree", "NO_KING_ATTACK_EVIDENCE"
+
+
+def _check_bool(evidence, key, agree_reason, disagree_reason, missing_reason):
+    value = evidence.get(key)
+    if value is None:
+        return "unverified", missing_reason
+    if not isinstance(value, bool):
+        raise ValueError("TAXONOMY_EVIDENCE_TYPE")
+    return ("agree", agree_reason) if value else ("disagree", disagree_reason)
+
+
+def _check_list(evidence, key, agree_reason, disagree_reason, missing_reason):
+    value = evidence.get(key)
+    if value is None:
+        return "unverified", missing_reason
+    if not isinstance(value, (list, tuple)):
+        raise ValueError("TAXONOMY_EVIDENCE_TYPE")
+    return ("agree", agree_reason) if len(value) > 0 else ("disagree", disagree_reason)
+
+
+def _check_book_exit(evidence):
+    in_book_after = evidence.get("in_book_after")
+    if in_book_after is None:
+        return "unverified", "MISSING_BOOK_EVIDENCE"
+    if not isinstance(in_book_after, bool):
+        raise ValueError("TAXONOMY_EVIDENCE_TYPE")
+    return ("agree", "LEAVES_BOOK") if in_book_after is False else ("disagree", "STILL_IN_BOOK")
+
+
