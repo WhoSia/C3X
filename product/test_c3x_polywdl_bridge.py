@@ -329,3 +329,56 @@ class EvalRecordValidationTests(unittest.TestCase):
         self.assertEqual(reasons, ["JSON_DECODE_ERROR"])
 
 
+class ContextIntegrationTests(unittest.TestCase):
+    def test_book_and_eval_keep_tracks_separate(self):
+        context = bridge.build_context(START_FEN, book=START_BOOK,
+                                       eval_records=[_pinned_record()])
+        self.assertEqual(context["evidence_status"], "ok")
+        self.assertEqual(context["primary_track"], "pinned_sf")
+        self.assertEqual(context["tracks"], ["master_frequency", "pinned_sf"])
+        self.assertTrue(context["book"]["in_book"])
+        self.assertIsNotNone(context["eval"])
+        self.assertEqual(context["candidates"], context["eval"]["candidates"])
+        self.assertEqual(context["near_alternatives"], 3)
+
+    def test_out_of_book_plus_eval_is_still_ok(self):
+        key = bridge.polyglot_key(AFTER_E4_FEN)
+        record = _cloud_record(
+            key=key, fen=AFTER_E4_FEN, multipv=2,
+            pvs=[{"move": "e7e5", "cp": 22, "eval_wdl": None},
+                 {"move": "c7c5", "cp": 20, "eval_wdl": None}])
+        context = bridge.build_context(AFTER_E4_FEN, book=START_BOOK, eval_records=[record])
+        self.assertEqual(context["evidence_status"], "ok")
+        self.assertEqual(context["primary_track"], "lichess_cloud")
+        self.assertIn("OUT_OF_BOOK", context["warnings"])
+
+    def test_digest_is_stable_and_excludes_itself(self):
+        context = bridge.build_context(START_FEN, eval_records=[_pinned_record()])
+        body = copy.deepcopy(context)
+        digest = body.pop("context_sha256")
+        self.assertEqual(bridge._context_digest(body), digest)
+        tampered = copy.deepcopy(context)
+        tampered["eval"]["candidates"][0]["cp"] = 999
+        self.assertNotEqual(bridge._context_digest(tampered), digest)
+
+    def test_invalid_fen_raises(self):
+        with self.assertRaises(ValueError):
+            bridge.build_context("not a fen", book=START_BOOK)
+
+    def test_context_is_plain_json_and_does_not_mutate_inputs(self):
+        record = _pinned_record()
+        data = json.dumps(record, sort_keys=True)
+        context = bridge.build_context(START_FEN, book=START_BOOK,
+                                       eval_records=[record])
+        json.dumps(context, allow_nan=False)
+        self.assertEqual(json.dumps(record, sort_keys=True), data)
+        self.assertEqual(context["schema"], bridge.SCHEMA)
+        self.assertEqual(context["bridge_version"], bridge.BRIDGE_VERSION)
+        for key in ("fen", "polyglot_key", "evidence_status", "primary_track", "tracks",
+                    "book", "eval", "candidates", "near_alternatives", "entropy_bits",
+                    "warnings", "rejected", "context_sha256"):
+            self.assertIn(key, context)
+
+
+if __name__ == "__main__":
+    unittest.main()
