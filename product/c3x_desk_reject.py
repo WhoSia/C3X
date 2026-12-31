@@ -28,7 +28,6 @@ POSITIVE = re.compile(rf"(?:{AI}{AI_TOOL}\s+(?:was|were)\s+(?:used|employed)|"
                       rf"{AI}{AI_TOOL}\s+assistance\s+(?:was|were)\s+(?:used|provided))", re.I)
 P_VALUE = re.compile(r"(?<![\w])p\s*=\s*(0?\.\d+)(?!\d|\.\d)", re.I)
 OVERCLAIM = re.compile(r"\b(?:prov(?:e[sd]?|ing)|confirm(?:s|ed|ing)?|demonstrat(?:e[sd]?|ing)|conclusive(?:ly)?)\b", re.I)
-
 _NEGATION = re.compile(r"(?:\b(?:not|no|never|neither|nor|cannot|without|fail(?:s|ed)?\s+to|unable\s+to)\b|n't\b)", re.I)
 _COUNT_CONFIRM = re.compile(r"^\s*(?:in\s+)?\d+(?:\s+of\s+\d+)?\b", re.I)
 _AFTER_NEGATION = re.compile(r"\s*(?:is|was|are|were)?\s*(?:not|never)\b", re.I)
@@ -54,6 +53,27 @@ def _clause_bounds(text, pos):
         end += 1
     return start, end
 
+
+def _effective_overclaim(text, match):
+    """A verb in a negated clause or a count verdict ("confirmed 27 of 56") is no overclaim."""
+    cs, ce = _clause_bounds(text, match.start())
+    before = text[cs:match.start()]
+    after = text[match.end():ce]
+    if _NEGATION.search(before[-80:]) or _AFTER_NEGATION.match(after):
+        return False
+    if re.fullmatch(r"confirm(?:s|ed)?", match.group(0), re.I) and _COUNT_CONFIRM.match(after):
+        return False
+    return True
+
+
+def _borderline(text):
+    for m in P_VALUE.finditer(text):
+        if not 0.03 <= float(m[1]) <= 0.049:
+            continue
+        for o in OVERCLAIM.finditer(text, max(0, m.start() - 200), m.end() + 200):
+            if _effective_overclaim(text, o):
+                return True
+    return False
 
 def _state(bad):
     return "FAIL" if bad else "PASS"
@@ -85,9 +105,7 @@ def text_checks(text, ai_assisted, allowed_owners=()):
     plain = text.replace(r"\_", "_").replace(r"\textbackslash{}", "\\")
     paths = re.search(r"(?i)(?:/(?:home|Users)/|(?<![\w])[a-z]:[\\/]|file://)", plain)
     selfcite = re.search(r"\b(?:our\s+previous\s+work|we\s+previously|our\s+prior)\b", text, re.I)
-    borderline = any(0.03 <= float(m[1]) <= 0.049 and
-                     OVERCLAIM.search(text[max(0, m.start()-200):m.end()+200])
-                     for m in P_VALUE.finditer(text))
+    borderline = _borderline(text)
     disclosure = re.sub(r"(?m)(?<!\\)%[^\n]*", "", text)
     negative = bool(NEGATIVE.search(disclosure))
     positive = bool(POSITIVE.search(disclosure))
