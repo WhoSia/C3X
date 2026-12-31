@@ -73,3 +73,91 @@ class CategoryDetectionTests(unittest.TestCase):
         self.assertEqual(tax.detect_categories(""), [])
 
 
+class AgreementTests(unittest.TestCase):
+    def test_material(self):
+        self.assertEqual(tax.classify_agreement("material", {"material_delta_cp": 100})["status"], "agree")
+        self.assertEqual(tax.classify_agreement("material", {"material_delta_cp": 0})["status"], "disagree")
+        self.assertEqual(tax.classify_agreement("material", {})["status"], "unverified")
+
+    def test_king_safety(self):
+        self.assertEqual(tax.classify_agreement("king_safety", {"king_attackers": 2})["status"], "agree")
+        self.assertEqual(tax.classify_agreement("king_safety", {"king_in_check": True})["status"], "agree")
+        self.assertEqual(tax.classify_agreement(
+            "king_safety", {"king_attackers": 0, "king_in_check": False})["status"], "disagree")
+        self.assertEqual(tax.classify_agreement("king_safety", {})["status"], "unverified")
+
+    def test_bool_categories(self):
+        checks = [
+            ("development", "develops", True, False),
+            ("prophylaxis", "is_prophylactic", True, False),
+        ]
+        for category, key, yes, no in checks:
+            self.assertEqual(tax.classify_agreement(category, {key: yes})["status"], "agree")
+            self.assertEqual(tax.classify_agreement(category, {key: no})["status"], "disagree")
+            self.assertEqual(tax.classify_agreement(category, {})["status"], "unverified")
+
+    def test_list_categories(self):
+        checks = [
+            ("center_control", "center_squares_attacked", ["d4"]),
+            ("pawn_structure", "pawn_structure_facts", ["doubled_c_pawns"]),
+            ("piece_activity", "piece_activity_facts", ["rook_on_seventh"]),
+            ("tactical_motif", "tactical_motifs", ["fork"]),
+        ]
+        for category, key, value in checks:
+            self.assertEqual(tax.classify_agreement(category, {key: value})["status"], "agree")
+            self.assertEqual(tax.classify_agreement(category, {key: []})["status"], "disagree")
+            self.assertEqual(tax.classify_agreement(category, {})["status"], "unverified")
+
+    def test_book_exit_transition(self):
+        self.assertEqual(tax.classify_agreement(
+            "book_exit_transition", {"in_book_after": False})["status"], "agree")
+        self.assertEqual(tax.classify_agreement(
+            "book_exit_transition", {"in_book_after": True})["status"], "disagree")
+        self.assertEqual(tax.classify_agreement("book_exit_transition", {})["status"], "unverified")
+
+    def test_result_never_claims_evidence_level(self):
+        for category in tax.TAXONOMY:
+            result = tax.classify_agreement(category, {})
+            self.assertIs(result["tier_is_evidence_level"], False)
+            self.assertIn(result["status"], ("agree", "disagree", "unverified"))
+            self.assertEqual(result["why_ladder_tier"], tax.CATEGORY_INFO[category]["why_ladder_tier"])
+
+    def test_bad_evidence_types_raise(self):
+        with self.assertRaises(ValueError):
+            tax.classify_agreement("development", {"develops": "yes"})
+        with self.assertRaises(ValueError):
+            tax.classify_agreement("center_control", {"center_squares_attacked": "d4"})
+        with self.assertRaises(ValueError):
+            tax.classify_agreement("book_exit_transition", {"in_book_after": "no"})
+        with self.assertRaises(ValueError):
+            tax.classify_agreement("material", [])
+
+
+class AuditTests(unittest.TestCase):
+    def test_audit_flags_disagreeing_categories(self):
+        text = "기물 이득이 있습니다. 킹 안전이 위험합니다. 중앙 장악은 없습니다."
+        evidence = {"material_delta_cp": 100, "king_attackers": 0, "king_in_check": False,
+                    "center_squares_attacked": []}
+        audit = tax.audit_commentary(text, evidence)
+        json.dumps(audit, allow_nan=False)
+        self.assertEqual(audit["schema"], tax.AUDIT_SCHEMA)
+        self.assertEqual(audit["counts"], {"total": 3, "agree": 1, "disagree": 2, "unverified": 0})
+        self.assertEqual(audit["flagged"], ["king_safety", "center_control"])
+        self.assertIs(audit["tier_is_evidence_level"], False)
+        self.assertEqual([r["category"] for r in audit["results"]],
+                         ["material", "king_safety", "center_control"])
+
+    def test_audit_unverified_claim_is_not_flagged(self):
+        audit = tax.audit_commentary("기물 교환이 유리합니다.", {})
+        self.assertEqual(audit["counts"], {"total": 1, "agree": 0, "disagree": 0, "unverified": 1})
+        self.assertEqual(audit["flagged"], [])
+
+    def test_audit_without_tags(self):
+        audit = tax.audit_commentary("오늘 날씨가 맑습니다.", {"material_delta_cp": 100})
+        self.assertEqual(audit["counts"]["total"], 0)
+        self.assertEqual(audit["results"], [])
+        self.assertEqual(audit["flagged"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
