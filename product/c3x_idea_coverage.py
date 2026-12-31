@@ -3,6 +3,12 @@
 Only position/move facts are measured. Expected concepts are declared before
 measurement; missing categories and missing/negative evidence stay UNCOVERED.
 No engine search, source mixing, or inferred master frequency.
+
+The official per-phase counts are unchanged by the hangs quality gate: a row
+records `blunder_hangs` (one-ply board fact: the moved piece can be taken next
+ply for at least HANG_DROP_CP material), a COVERED cell on such a move carries
+the separate warning `COVERED_BUT_HANGS`, and the top-level `quality_gated`
+view recounts with those cells as GATED.
 """
 import json
 from collections import Counter
@@ -89,6 +95,39 @@ def _facts(board, move):
     }
     # No prophylaxis or strategic necessity from one-ply geometry.
     return after, facts
+
+HANG_DROP_CP = 300  # same threshold as the claim guard's blunder_cp
+
+
+def hang_facts(board, move):
+    """One-ply board fact: can the moved piece be captured next ply for >=300 cp?
+
+    After the move, try every legal opponent capture of the moved piece, then
+the mover's best immediate recapture on that square.  The worst resulting
+material change (mover's view) is reported.  No engine and no deeper line.
+    """
+    mover = board.turn
+    after = board.copy()
+    after.push(move)
+    base = material_balance_cp(board, mover)
+    worst, capture_san = 0, None
+    for reply in after.legal_moves:
+        if reply.to_square != move.to_square or not after.is_capture(reply):
+            continue
+        taken = after.copy()
+        taken.push(reply)
+        outcome = material_balance_cp(taken, mover)
+        for recapture in taken.legal_moves:
+            if recapture.to_square == move.to_square and taken.is_capture(recapture):
+                back = taken.copy()
+                back.push(recapture)
+                outcome = max(outcome, material_balance_cp(back, mover))
+        drop = outcome - base
+        if drop < worst:
+            worst, capture_san = drop, after.san(reply)
+    return {"blunder_hangs": worst <= -HANG_DROP_CP, "hang_drop_cp": worst,
+            "hang_capture": capture_san}
+
 
 def _book_fixture(board, move):
     """One in-memory invented frequency entry; contains no actual master data."""
