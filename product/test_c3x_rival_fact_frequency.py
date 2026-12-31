@@ -41,6 +41,25 @@ class RivalFactFrequencyTests(unittest.TestCase):
         self.assertTrue(hang["activity_or_weakness"])
         self.assertEqual(hang["hang_drop_cp"], -500)
 
+    def test_frequency_report_adds_up(self):
+        report = freq.frequency()
+        self.assertEqual(report["schema"], "c3x-rival-fact-frequency-v1")
+        self.assertEqual(report["moves"], 357)
+        self.assertIsNone(report["engine"])
+        self.assertEqual(sum(s["moves"] for s in report["by_sample"].values()), 357)
+        for fact in freq.FACTS:
+            n = sum(s[fact] for s in report["by_sample"].values())
+            self.assertEqual(report["per_move"][fact]["n"], n)
+            self.assertEqual(report["per_move"][fact]["share"], round(n / 357, 4))
+        overlap = report["hang_overlap"]
+        self.assertEqual(overlap["hangs"], report["per_move"]["blunder_hangs"]["n"])
+        self.assertLessEqual(overlap["hang_and_positive"], overlap["hangs"])
+        self.assertLessEqual(overlap["hangs"], overlap["activity_or_weakness"])
+        self.assertEqual(len(overlap["rows"]), overlap["hang_and_positive"])
+        self.assertEqual([r[3] for r in overlap["rows"]], [-500, -400])
+        bands = report["hang_bands"]
+        self.assertEqual([bands[k] for k in (-500, -400, -300, -200, -100)], [1, 2, 2, 4, 11])
+
 
 if __name__ == "__main__":
     unittest.main()
