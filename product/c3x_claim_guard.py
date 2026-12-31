@@ -1673,13 +1673,13 @@ def _hedge_sentence(sentence, claims, report):
     return out
 
 
-def _assemble_sentences(sentences, board, report):
+def _assemble_sentences(sentences, board, report, polywdl=None):
     results = []
     for idx, original in enumerate(sentences):
-        raw_claims = _extract_claims(original, board, report)
+        raw_claims = _extract_claims(original, board, report, polywdl)
         claims = []
         for k, raw in enumerate(raw_claims):
-            verified = _verify_claim(dict(raw), board, report)
+            verified = _verify_claim(dict(raw), board, report, polywdl)
             verified["id"] = f"s{idx}.c{k}"
             claims.append(verified)
         statuses = [c["status"] for c in claims]
@@ -1716,10 +1716,10 @@ def _assemble_sentences(sentences, board, report):
     return results
 
 
-def _guard(report, text, source, context):
+def _guard(report, text, source, context, polywdl=None):
     board = _board_from_report(report)
     sentences = split_sentences(text)
-    entries = _assemble_sentences(sentences, board, report)
+    entries = _assemble_sentences(sentences, board, report, polywdl)
 
     changed = any(e["action"] != "keep" for e in entries)
     if not changed:
@@ -1760,6 +1760,9 @@ def _guard(report, text, source, context):
     }
     if isinstance(context, dict):
         result["context"] = {k: context[k] for k in sorted(context)}
+    if polywdl is not None:
+        result["polywdl_context_sha256"] = (polywdl.get("context_sha256")
+                                            if isinstance(polywdl, dict) else None)
     return result
 
 
@@ -1818,7 +1821,7 @@ def _append_log(result, text, log_path, keep_text_in_log, context):
 
 
 def guard_explanation(report, text, *, source="model_draft", log_path=None,
-                      keep_text_in_log=False, context=None):
+                      keep_text_in_log=False, context=None, polywdl=None):
     """Guard a language draft before display; fail-open, never raises.
 
     Returns a ``c3x-claim-guard-v1`` dict. ``sentences`` keeps one entry per
@@ -1830,7 +1833,7 @@ def guard_explanation(report, text, *, source="model_draft", log_path=None,
     try:
         if not isinstance(text, str):
             raise TypeError("TEXT_NOT_A_STRING")
-        result = _guard(report, text, source, context)
+        result = _guard(report, text, source, context, polywdl)
     except Exception as exc:  # fail-open: the draft stays visible
         result = _fail_open(report, text, source, exc, context)
     if log_path:
