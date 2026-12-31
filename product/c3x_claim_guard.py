@@ -1302,7 +1302,7 @@ def _verify_claim(claim, board, report, polywdl=None):
 # --------------------------------------------------------------------------- #
 # claim extraction
 # --------------------------------------------------------------------------- #
-def _extract_claims(sentence, board, report):
+def _extract_claims(sentence, board, report, polywdl=None):
     claims = []
     tokens = _move_tokens(sentence, board)
     move_tok = next((t for t in tokens if t["legal"]), None)
@@ -1596,13 +1596,15 @@ def _extract_claims(sentence, board, report):
                            "legal": int(rc3.group("n")),
                            "evidence_path": "candidates[0].replies"})
 
-    # obligation / overclaim emphasis
+    # obligation / overclaim emphasis (in PolyWDL mode "only move" is judged there)
     ob = re.search(r"반드시|틀림없이|확실히|무조건|\bmust\b|유일한\s*수|\bonly\s+move\b", sentence, re.I)
     if ob:
-        reason = "ONLY_MOVE_WITHOUT_FORCED_EVIDENCE" if re.search(r"유일한\s*수|only\s+move", ob.group(0), re.I) else "MUST_WITHOUT_FORCED_EVIDENCE"
-        claims.append({"kind": "obligation", "span": ob.group(0),
-                       "predicate": "obligation_without_forced_evidence",
-                       "reason": reason, "evidence_path": None})
+        only = bool(re.search(r"유일한\s*수|only\s+move", ob.group(0), re.I))
+        if not (only and polywdl is not None):
+            reason = "ONLY_MOVE_WITHOUT_FORCED_EVIDENCE" if only else "MUST_WITHOUT_FORCED_EVIDENCE"
+            claims.append({"kind": "obligation", "span": ob.group(0),
+                           "predicate": "obligation_without_forced_evidence",
+                           "reason": reason, "evidence_path": None})
 
     # strategic intent (not deterministic evidence)
     si = re.search(r"의도|노린다|노립니다|동일한\s*기물|같은\s*기물|\bintent\b|\bplans?\s+to\b|\baims?\s+to\b", sentence, re.I)
@@ -1626,6 +1628,9 @@ def _extract_claims(sentence, board, report):
         if vague:
             claims.append({"kind": "vacuous", "span": vague.group(0),
                            "predicate": "no_checkable_predicate", "evidence_path": None})
+
+    if polywdl is not None:
+        claims.extend(_extract_polywdl_claims(sentence, board, report, polywdl))
 
     # dedupe identical (kind, span) pairs only
     seen, uniq = set(), []
