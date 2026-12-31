@@ -1,0 +1,11 @@
+{
+ "schema": "c3x-guard-before-after-v1", "sentences": 172, "status": "OK",
+ "holds": [],
+ "changed": {"REFUTED->SUPPORTED": 39, "REFUTED->UNVERIFIABLE": 18},
+ "groups": {
+  "llm_reasons_20261228:BLIND": {"after": {"OTHER": 9, "REFUTED": 5, "SUPPORTED": 15, "UNMEASURED": 1}, "before": {"OTHER": 6, "REFUTED": 21, "SUPPORTED": 3}},
+  "llm_reasons_20261228:LINES": {"after": {"OTHER": 13, "REFUTED": 5, "SUPPORTED": 9, "UNMEASURED": 3}, "before": {"OTHER": 8, "REFUTED": 19, "SUPPORTED": 2, "UNMEASURED": 1}},
+  "llm_reasons_v2_20261230:BLIND": {"after": {"OTHER": 19, "REFUTED": 11, "SUPPORTED": 24, "UNMEASURED": 2}, "before": {"OTHER": 17, "REFUTED": 23, "SUPPORTED": 14, "UNMEASURED": 2}},
+  "llm_reasons_v2_20261230:LINES": {"after": {"OTHER": 24, "OVERCLAIMED": 1, "REFUTED": 6, "SUPPORTED": 24, "UNMEASURED": 1}, "before": {"OTHER": 19, "OVERCLAIMED": 1, "REFUTED": 21, "SUPPORTED": 14, "UNMEASURED": 1}}
+ }
+}
