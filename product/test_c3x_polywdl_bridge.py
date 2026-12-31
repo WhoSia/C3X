@@ -201,3 +201,70 @@ class PolyglotBookTests(unittest.TestCase):
         self.assertNotEqual(first["context_sha256"], other["context_sha256"])
 
 
+class EvalRecordTests(unittest.TestCase):
+    def test_pinned_eval_context(self):
+        context = bridge.build_context(START_FEN, eval_records=[_pinned_record()])
+        self.assertEqual(context["evidence_status"], "ok")
+        self.assertEqual(context["primary_track"], bridge.ENGINE_TRACK)
+        view = context["eval"]
+        self.assertEqual(view["depth"], 22)
+        self.assertEqual(view["multipv"], 3)
+        self.assertEqual(view["source_track"], "pinned_sf")
+        self.assertEqual(view["pov"], "white")
+        self.assertEqual(view["best_move"], "e2e4")
+        self.assertEqual(context["near_alternatives"], 3)
+        self.assertAlmostEqual(context["entropy_bits"], 1.575547, places=4)
+        self.assertFalse(view["full_legal_coverage"])
+        self.assertEqual(view["legal_moves"], 20)
+        moves = [(c["move"], c["u"], c["delta_u"], c["delta_cp"]) for c in view["candidates"]]
+        self.assertEqual(moves[0], ("e2e4", 55.0, 0.0, 0))
+        self.assertEqual(moves[1], ("d2d4", 55.0, 0.0, 4))
+        self.assertEqual(moves[2], ("g1f3", 54.75, 0.25, 5))
+        self.assertEqual(context["candidates"], view["candidates"])
+
+    def test_cloud_eval_uses_cp_when_wdl_is_null(self):
+        context = bridge.build_context(START_FEN, eval_records=[_cloud_record()])
+        self.assertEqual(context["primary_track"], bridge.CLOUD_TRACK)
+        view = context["eval"]
+        self.assertEqual(view["best_move"], "e2e4")
+        by_move = {c["move"]: c for c in view["candidates"]}
+        self.assertEqual(by_move["e2e4"]["u_source"], "wdl_from_cp")
+        self.assertIsNone(by_move["e2e4"]["eval_wdl"])
+        self.assertEqual(by_move["g1f3"]["delta_cp"], 2)
+        self.assertEqual(by_move["d2d4"]["delta_cp"], 4)
+        self.assertEqual(context["near_alternatives"], 3)
+        self.assertTrue(all(c["source_track"] == "lichess_cloud" for c in view["candidates"]))
+
+    def test_source_track_alias_and_conflict(self):
+        aliased = _pinned_record()
+        aliased["source_track"] = aliased.pop("source")
+        context = bridge.build_context(START_FEN, eval_records=[aliased])
+        self.assertEqual(context["primary_track"], "pinned_sf")
+        conflict = _pinned_record(source_track="lichess_cloud")
+        context2 = bridge.build_context(START_FEN, eval_records=[conflict])
+        self.assertEqual(context2["evidence_status"], "rejected")
+        self.assertEqual(context2["rejected"][0]["reason"], "SOURCE_FIELD_CONFLICT")
+
+    def test_missing_and_unknown_source_track_rejected(self):
+        missing = _pinned_record()
+        missing.pop("source")
+        context = bridge.build_context(START_FEN, eval_records=[missing])
+        self.assertEqual(context["evidence_status"], "rejected")
+        self.assertIsNone(context["eval"])
+        self.assertEqual(context["rejected"][0]["reason"], "SOURCE_TRACK_MISSING")
+        self.assertIn("REJECTED:SOURCE_TRACK_MISSING", context["warnings"])
+        unknown = _pinned_record(source="engine_local")
+        context2 = bridge.build_context(START_FEN, eval_records=[unknown])
+        self.assertEqual(context2["rejected"][0]["reason"], "SOURCE_TRACK_UNKNOWN")
+
+    def test_mixed_source_tracks_for_same_position_rejected(self):
+        records = [json.dumps(_pinned_record()), json.dumps(_cloud_record())]
+        context = bridge.build_context(START_FEN, eval_records=records)
+        self.assertEqual(context["evidence_status"], "rejected")
+        self.assertIsNone(context["eval"])
+        reject = context["rejected"][0]
+        self.assertEqual(reject["reason"], "MIXED_SOURCE_TRACKS")
+        self.assertEqual(reject["source_tracks"], ["lichess_cloud", "pinned_sf"])
+        self.assertIn("MIXED_SOURCE_TRACKS", context["warnings"])
+
+
