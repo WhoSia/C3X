@@ -427,3 +427,61 @@ def _context_digest(context):
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
+def build_context(fen, *, book=None, eval_records=None, wdl_model=DEFAULT_WDL_MODEL):
+    """Build the read-only ``c3x-polywdl-bridge-v1`` context for one FEN."""
+    board = chess.Board(fen)
+    key_hex = f"{chess.polyglot.zobrist_hash(board):016x}"
+    warnings, rejected = [], []
+    book_view = None
+    if book is not None:
+        try:
+            book_view = book_context(board, parse_polyglot_book(book))
+        except BridgeError as exc:
+            rejected.append({"kind": "book", "reason": str(exc)})
+        except Exception:
+            rejected.append({"kind": "book", "reason": "BOOK_PARSE_ERROR"})
+    eval_view, track, tracks, mixed = None, None, [], []
+    if eval_records is not None:
+        accepted, parse_rejected = parse_eval_jsonl(eval_records)
+        for item in parse_rejected:
+            rejected.append(dict(item, kind="eval_record"))
+        eval_view, track, tracks, mixed = eval_context_for_fen(fen, accepted, wdl_model)
+        rejected.extend(mixed)
+    in_book = bool(book_view and book_view["in_book"])
+    if book_view is not None and not in_book:
+        warnings.append("OUT_OF_BOOK")
+    if mixed:
+        warnings.append("MIXED_SOURCE_TRACKS")
+    if in_book:
+        tracks = sorted(set(tracks) | {BOOK_TRACK})
+        if track is None:
+            track = BOOK_TRACK
+    if eval_view is not None or in_book:
+        status = "ok"
+    elif rejected:
+        status = "rejected"
+    else:
+        status = "empty"
+    for item in rejected:
+        warnings.append("REJECTED:" + str(item.get("reason")))
+    candidates = eval_view["candidates"] if eval_view is not None else (
+        book_view["entries"] if in_book else [])
+    context = {
+        "schema": SCHEMA,
+        "bridge_version": BRIDGE_VERSION,
+        "fen": board.fen(en_passant="fen"),
+        "polyglot_key": key_hex,
+        "evidence_status": status,
+        "primary_track": track,
+        "tracks": tracks,
+        "book": book_view,
+        "eval": eval_view,
+        "candidates": candidates,
+        "near_alternatives": eval_view["near_alternatives"] if eval_view is not None else None,
+        "entropy_bits": (eval_view["entropy_bits"] if eval_view is not None
+                         else (book_view["entropy_bits"] if in_book else None)),
+        "warnings": warnings,
+        "rejected": rejected,
+    }
+    context["context_sha256"] = _context_digest(context)
+    return context
