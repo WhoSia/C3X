@@ -153,9 +153,16 @@ def coverage():
                 verdict = (concepts.classify if concept in concepts.NEEDS else taxonomy.classify_agreement)(concept, facts)
                 results[concept] = {"status": "COVERED" if verdict["status"] == "agree" else "UNCOVERED",
                                     "reason": verdict["reason"], "taxonomy_status": verdict["status"]}
+        hang = hang_facts(board, move)
+        if hang["blunder_hangs"]:
+            for verdict in results.values():
+                if verdict["status"] == "COVERED":
+                    verdict["warning"] = "COVERED_BUT_HANGS"
         rows.append({"id": case_id, "phase": phase, "fen": board.fen(), "move": move.uci(),
                      "demands": results, "source_track": bridge.BOOK_TRACK if book is not None else None,
-                     "bridge_status": context["evidence_status"], "eval": context["eval"]})
+                     "bridge_status": context["evidence_status"], "eval": context["eval"],
+                     "blunder_hangs": hang["blunder_hangs"], "hang_drop_cp": hang["hang_drop_cp"],
+                     "hang_capture": hang["hang_capture"]})
     per_phase = {}
     for row in rows:
         per_phase.setdefault(row["phase"], Counter()).update(v["status"] for v in row["demands"].values())
@@ -166,7 +173,32 @@ def coverage():
     return {"schema": "c3x-idea-coverage-v1", "synthetic": True,
             "scope": "declared demand vs taxonomy/fact availability, not explanatory correctness",
             "rows": rows, "per_phase": per_phase, "by_concept": by_concept,
+            "quality_gated": quality_gated(rows),
             "tracks": {track: sum(row["source_track"] == track for row in rows) for track in bridge.TRACKS}}
+
+
+def quality_gated(rows):
+    """Separate view: COVERED cells on a blunder-hangs move count as GATED.
+
+    The official `coverage()` counts are not changed; this view only re-counts.
+    """
+    per_phase, by_concept, excluded = {}, {}, []
+    for row in rows:
+        statuses = {}
+        for concept, verdict in row["demands"].items():
+            status = verdict["status"]
+            if status == "COVERED" and verdict.get("warning") == "COVERED_BUT_HANGS":
+                status = "GATED"
+                excluded.append({"id": row["id"], "concept": concept,
+                                 "warning": "COVERED_BUT_HANGS",
+                                 "hang_capture": row["hang_capture"],
+                                 "hang_drop_cp": row["hang_drop_cp"]})
+            statuses[concept] = status
+            by_concept.setdefault(concept, Counter()).update([status])
+        per_phase.setdefault(row["phase"], Counter()).update(statuses.values())
+    return {"rule": "COVERED cells on a move whose moved piece can be captured next ply "
+                    "for at least %d cp are GATED (COVERED_BUT_HANGS); official counts unchanged" % HANG_DROP_CP,
+            "per_phase": per_phase, "by_concept": by_concept, "excluded": excluded}
 
 if __name__ == "__main__":
     print(json.dumps(coverage(), indent=2, sort_keys=True))
