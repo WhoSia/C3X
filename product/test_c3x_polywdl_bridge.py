@@ -74,3 +74,43 @@ def _cloud_record(**overrides):
     return record
 
 
+class WdlModelTests(unittest.TestCase):
+    def test_cp_100_is_exactly_fifty_percent_win(self):
+        for material in (17, 40, 58, 78, 99):
+            wdl = bridge.wdl_from_cp(100, material)
+            self.assertAlmostEqual(wdl["w"], 0.5, places=12)
+            self.assertAlmostEqual(wdl["w"] + wdl["d"] + wdl["l"], 1.0, places=12)
+
+    def test_sf19_start_material_table(self):
+        self.assertAlmostEqual(bridge.expected_u_from_cp(19, 78), 51.4796, places=4)
+        self.assertAlmostEqual(bridge.expected_u_from_cp(50, 78), 55.8864, places=4)
+        self.assertAlmostEqual(bridge.expected_u_from_cp(100, 78), 74.9825, places=4)
+
+    def test_symmetric_and_clamped(self):
+        pos = bridge.expected_u_from_cp(30, 78)
+        neg = bridge.expected_u_from_cp(-30, 78)
+        self.assertAlmostEqual(pos + neg, 100.0, places=9)
+        self.assertEqual(bridge.wdl_from_cp(0, 0), bridge.wdl_from_cp(0, 17))
+        self.assertEqual(bridge.wdl_from_cp(0, 200), bridge.wdl_from_cp(0, 78))
+
+    def test_eval_wdl_permille_conversion(self):
+        self.assertAlmostEqual(bridge.expected_u_from_wdl([300, 500, 200]), 55.0, places=9)
+        for bad in ([300, 500], [300, 500, 199], [300, 500, 200, 0], None, "300,500,200"):
+            with self.assertRaises(bridge.BridgeError):
+                bridge.expected_u_from_wdl(bad)
+
+    def test_material_count(self):
+        self.assertEqual(bridge.material_from_board(chess.Board(START_FEN)), 78)
+        self.assertEqual(bridge.material_from_board(chess.Board(AFTER_E4_FEN)), 78)
+        self.assertEqual(bridge.material_from_board(
+            chess.Board("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1")), 1)
+
+    def test_unknown_model_and_non_finite_cp_rejected(self):
+        with self.assertRaises(bridge.BridgeError):
+            bridge.wdl_from_cp(0, 78, "sf99")
+        with self.assertRaises(bridge.BridgeError):
+            bridge.wdl_from_cp(float("nan"), 78)
+        with self.assertRaises(bridge.BridgeError):
+            bridge.wdl_from_cp(float("inf"), 78)
+
+
