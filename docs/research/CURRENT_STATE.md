@@ -69,7 +69,6 @@ Older units are in the ledger of the paper.
 | 2026-12-30 | [LLM reasons v2](LLM_REASONS_V2_20261230.md) | Search and planning | grading model commentary | "with the lines the model mostly names the engine's own option; reasons outside it do not rise" |
 | 2026-12-31 | [Castling sixteen](CASTLING_SIXTEEN_20261231.md) | Exact computation | castling sixteen | none; 16 rights masks on a rule oracle, synthetic static baseline |
 | 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal is still not a model error |
-| 2026-12-31 | [Table 1 rerun](../../research/paper_mainline/table1_rerun.py) | Search and planning | paper | none; Table 1 and the b3 "88 of 111" reproduce exactly from a rebuilt engine whose SHA-256 equals the manifest pin |
 
 ## Closed or parked
 
