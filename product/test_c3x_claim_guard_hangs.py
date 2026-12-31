@@ -67,3 +67,33 @@ class HangsAbstainTests(unittest.TestCase):
     def test_false_best_move_claim_is_still_refuted_even_with_hangs_claim(self):
         _, s = _one(REP_HONEST, "추천수는 Rc7입니다.")
         self.assertEqual((s["verdict"], s["action"]), ("REFUTED", "strip"))
+
+    def test_english_attacks_pattern_is_symmetric_with_korean(self):
+        _, en = _one(REP_HONEST, "Rc7 attacks b7.")
+        _, ko = _one(REP_HONEST, "Rc7가 b7의 폰을 공격합니다.")
+        for got in (en, ko):
+            self.assertEqual((got["verdict"], got["action"]), ("SUPPORTED", "keep"))
+            self.assertEqual(got["claims"][0]["kind"], "piece_attacks")
+        _, en_piece = _one(REP_HONEST, "Rc7 attacks the b7 pawn.")
+        self.assertEqual(en_piece["verdict"], "SUPPORTED")
+        _, foil = _one(REP_HONEST, "Rc7 attacks h8.")
+        self.assertEqual((foil["verdict"], foil["action"]), ("REFUTED", "strip"))
+        self.assertEqual(foil["claims"][0]["reason"], "TARGET_SQUARE_NOT_ATTACKED")
+
+    def test_non_hanging_and_small_loss_controls_do_not_abstain(self):
+        _, quiet = _one(REP_START, "Nf3 looks natural.")
+        self.assertEqual((quiet["verdict"], quiet["label"]), ("UNVERIFIABLE", "UNVERIFIABLE_CLAIM"))
+        self.assertFalse(quiet["abstain"])
+        # Equal knight trade: 1.Nf3 Nxf3 2.gxf3 loses nothing.
+        trade_fen = "rnbqkb1r/pppp1ppp/8/4p3/3n4/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        _, trade = _one(_report("g1f3", [_cand("g1f3", "Nf3", 0)], fen=trade_fen),
+                        "Nf3 activates the knight.")
+        self.assertEqual(trade["verdict"], "UNVERIFIABLE")
+        self.assertNotEqual(trade["label"], "BLUNDER_HANGS_ABSTAIN")
+        # A pawn lost (-100 cp) is below the 300 cp blunder threshold.
+        _, pawn = _one(REP_PAWN_HANG, "e4 begins the plan.")
+        self.assertEqual(pawn["verdict"], "UNVERIFIABLE")
+        self.assertNotEqual(pawn["label"], "BLUNDER_HANGS_ABSTAIN")
+
+if __name__ == "__main__":
+    unittest.main()
