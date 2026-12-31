@@ -405,6 +405,60 @@ def _first_piece_word(s):
     return m.group(0) if m else None
 
 
+def _polywdl_ctx(polywdl):
+    if isinstance(polywdl, dict) and polywdl.get("schema") == POLYWDL_BRIDGE_SCHEMA:
+        return polywdl
+    return None
+
+
+def _resolve_subject_uci(board, token):
+    if token is None or board is None:
+        return None
+    move, _ = _resolve_move(board, token)
+    return move.uci() if move is not None else None
+
+
+def _commentary_domain(sentence, scope):
+    if scope == "theory":
+        return "opening_theory"
+    if _TACTIC_DOMAIN_RE.search(sentence):
+        return "middlegame_tactic"
+    if _STRATEGY_DOMAIN_RE.search(sentence):
+        return "middlegame_strategy"
+    return "general"
+
+
+def _extract_polywdl_claims(sentence, board, report, polywdl):
+    """Claims that are judged only against an explicit PolyWDL bridge context."""
+    claims = []
+    tokens = _move_tokens(sentence, board)
+    move_tok = next((t for t in tokens if t["legal"]), None)
+    if move_tok is None and tokens:
+        move_tok = tokens[0]
+    for scope, pattern in (("unique", _SUPERLATIVE_UNIQUE_RE),
+                           ("theory", _SUPERLATIVE_THEORY_RE),
+                           ("best", _SUPERLATIVE_BEST_RE)):
+        match = pattern.search(sentence)
+        if not match:
+            continue
+        claims.append({
+            "kind": "superlative_claim", "span": match.group(0),
+            "predicate": "polywdl_superlative_" + scope, "scope": scope,
+            "domain": _commentary_domain(sentence, scope),
+            "token": move_tok["token"] if move_tok else None,
+            "evidence_path": "polywdl." + ("book" if scope == "theory" else "eval"),
+        })
+    engine = _ENGINE_BACKING_RE.search(sentence)
+    if engine:
+        claims.append({
+            "kind": "engine_backing", "span": engine.group(0),
+            "predicate": "engine_backing_track_matches",
+            "token": move_tok["token"] if move_tok else None,
+            "evidence_path": "polywdl.track",
+        })
+    return claims
+
+
 def _verify_claim(claim, board, report):
     kind = claim["kind"]
     out = _base_claim(kind, claim.get("span", ""), claim.get("predicate"),
