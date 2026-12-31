@@ -1,0 +1,12 @@
+{"schema": "c3x-guard-label-check-v1", "baseline": "ff92d420",
+ "first_run": {"status": "HOLD", "changed": []},
+ "status": "PASS",
+ "changed": [["v2_20261230:BLIND", "critical200-070", 0, "UNVERIFIABLE", "REFUTED"]],
+ "refuted_by_label_before": {"AMBIGUOUS": 7, "GUARD_FALSE_POSITIVE": 19, "HALLUCINATION": 1},
+ "refuted_by_label_after": {"AMBIGUOUS": 7, "GUARD_FALSE_POSITIVE": 19, "HALLUCINATION": 1, "INVENTED": 1},
+ "groups": {
+  "llm_reasons_20261228:BLIND": {"after": {"OTHER": 9, "REFUTED": 5, "SUPPORTED": 15, "UNMEASURED": 1}, "before": {"OTHER": 9, "REFUTED": 5, "SUPPORTED": 15, "UNMEASURED": 1}},
+  "llm_reasons_20261228:LINES": {"after": {"OTHER": 13, "REFUTED": 5, "SUPPORTED": 9, "UNMEASURED": 3}, "before": {"OTHER": 13, "REFUTED": 5, "SUPPORTED": 9, "UNMEASURED": 3}},
+  "llm_reasons_v2_20261230:BLIND": {"after": {"OTHER": 18, "REFUTED": 12, "SUPPORTED": 24, "UNMEASURED": 2}, "before": {"OTHER": 19, "REFUTED": 11, "SUPPORTED": 24, "UNMEASURED": 2}},
+  "llm_reasons_v2_20261230:LINES": {"after": {"OTHER": 24, "OVERCLAIMED": 1, "REFUTED": 6, "SUPPORTED": 24, "UNMEASURED": 1}, "before": {"OTHER": 24, "OVERCLAIMED": 1, "REFUTED": 6, "SUPPORTED": 24, "UNMEASURED": 1}}
+ }}
