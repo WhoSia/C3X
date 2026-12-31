@@ -39,6 +39,7 @@ from pathlib import Path
 import chess
 
 from c3x_claim_line import bind, board_after
+from c3x_claim_pin import pin_target, relative_pin
 
 SCHEMA = "c3x-claim-guard-v1"
 LOG_SCHEMA = "c3x-claim-guard-log-v1"
@@ -993,6 +994,9 @@ def _verify_claim(claim, board, report, polywdl=None):
         ref = _board_ref(board, "pin", None, {"pinned": pinned, "square": claim["square"]})
         if pinned == asserted:
             return _set(out, "SUPPORTED", expected, observed, ref)
+        if asserted and relative_pin(board, sq):
+            return _set(out, "UNVERIFIABLE", expected, observed, ref,
+                        "RELATIVE_PIN", "UNVERIFIABLE_CLAIM")
         return _set(out, "REFUTED", expected, observed, ref, "PIN_MISMATCH")
     out["evidence_path"] = out["evidence_path"] or "board"
 
@@ -1477,12 +1481,11 @@ def _extract_claims(sentence, board, report, polywdl=None):
     pin_kw = re.search(r"핀\s*(?:되어|되어\s*있|에\s*걸려|에\s*걸리|됩|입니다|이다)|\bpinned\b|\bpin\b", sentence, re.I)
     if pin_kw:
         neg = re.search(r"핀\s*(?:되어\s*)?(?:있지\s*않|걸리지\s*않|아닙)|핀에\s*걸려\s*있지\s*않|not\s+pinned", sentence, re.I)
-        sq_m = re.search(r"([a-h][1-8])", sentence)
-        if sq_m:
-            piece_m = re.search(r"(?:" + _PIECE_NAMES + r")", sentence[:pin_kw.start()] or sentence, re.I)
-            claims.append({"kind": "pin", "span": sentence[sq_m.start():pin_kw.end()][:120],
-                           "predicate": "square_is_pinned", "square": sq_m.group(1),
-                           "piece": piece_m.group(0) if piece_m else None,
+        square, piece_word = pin_target(sentence, pin_kw.start(), pin_kw.end())
+        if square:
+            claims.append({"kind": "pin", "span": sentence[pin_kw.start():pin_kw.end() + 12][:120],
+                           "predicate": "square_is_pinned", "square": square,
+                           "piece": piece_word, "at": pin_kw.start(),
                            "asserted_pinned": not bool(neg), "evidence_path": "board"})
 
     # file opened
