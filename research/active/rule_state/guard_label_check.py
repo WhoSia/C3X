@@ -6,6 +6,9 @@ Baseline: product/ of ff92d420. Candidate: product/ of the working tree. Same
 Change under test: in a sentence's line, a capture by the side to move, onto a
 square the other side occupies, that no piece of that type can legally make, is
 REFUTED instead of UNVERIFIABLE (not after a contrast word).
+AMENDED after the first run (HOLD, 0 changes): "while the bishop stays tied up,
+so Black grabs ... Bxg2" counted as a contrast. A contrast followed by ", so"
+now continues the line. PASS criteria unchanged.
 PASS only if every changed sentence goes UNVERIFIABLE->REFUTED, each one is
 labelled INVENTED, and no other verdict moves. Otherwise HOLD.
 Limit: the rule was designed on the one invented capture in these sentences.
