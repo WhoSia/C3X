@@ -1140,6 +1140,10 @@ def _verify_claim(claim, board, report, polywdl=None):
                     "home_rank": home_rank, "develops_operational": develops}
         observed = {"claimed_develops": True, "claimed_piece": claimed_piece}
         ref = _board_ref(board, "square_geometry", move.uci(), expected)
+        # "Develops" for a rook has no board test here, so it is neither backed nor refuted.
+        if piece_ok and mover == chess.ROOK and chess.square_rank(move.from_square) == home_rank:
+            return _set(out, "UNVERIFIABLE", expected, observed, ref,
+                        "ROOK_DEVELOPMENT_UNTESTED", "UNVERIFIABLE_CLAIM")
         if develops and piece_ok:
             return _set(out, "SUPPORTED", expected, observed, ref)
         reason = "PIECE_TYPE_MISMATCH" if not piece_ok else "NOT_A_DEVELOPING_MOVE"

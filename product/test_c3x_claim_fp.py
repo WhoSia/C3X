@@ -54,5 +54,15 @@ class WrongMoveBindingTests(unittest.TestCase):
         self.assertIn("FILE_STILL_HAS_PAWNS", reasons(fen, "Kd2 opens the e-file."))
 
 
+class RookDevelopmentTests(unittest.TestCase):
+    FEN = "r4rk1/pQp1qppp/3b1n2/2p5/8/2N1P3/PP3PPP/R1B2RK1 b - - 0 15"
+
+    def test_back_rank_rook_move_is_unjudged(self):
+        self.assertEqual(reasons(self.FEN, "Rfe8 develops."), [])
+
+    def test_control_a_pawn_does_not_develop(self):
+        self.assertIn("NOT_A_DEVELOPING_MOVE", reasons(self.FEN, "c4 develops."))
+
+
 if __name__ == "__main__":
     unittest.main()
