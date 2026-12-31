@@ -1550,10 +1550,19 @@ def _extract_claims(sentence, board, report, polywdl=None):
 
     # piece attacks a square (move subject)
     if not fork_matched:
+        pa_en = re.search(r"(?P<tok>" + _MOVE_PAT + r")\s+(?:also\s+)?attacks?\s+(?:the\s+)?"
+                          r"(?P<sq>[a-h][1-8])\s*(?:'s|의)?\s*(?P<piece>" + _PIECE_NAMES + r")?",
+                          sentence, re.I)
         pa = re.search(r"(?P<tok>" + _MOVE_PAT + r")\s*(?:는|은|이|가)?\s*"
                        r"(?P<sq>[a-h][1-8])\s*(?:의\s*(?:상대\s*)?(?P<piece>" + _PIECE_NAMES + r"))?\s*"
                        r"(?:를|을|에|에게|칸을|칸에)?\s*(?:공격(?:합니다|한다|함|합)?|attacks?)", sentence, re.I)
-        if pa and not atk_t:
+        if pa_en and not atk_t:
+            claims.append({"kind": "piece_attacks", "span": pa_en.group(0),
+                           "predicate": "piece_attacks_square",
+                           "token": pa_en.group("tok"), "target_square": pa_en.group("sq"),
+                           "target_piece": pa_en.group("piece"),
+                           "evidence_path": "board"})
+        elif pa and not atk_t:
             claims.append({"kind": "piece_attacks", "span": pa.group(0),
                            "predicate": "piece_attacks_square",
                            "token": pa.group("tok"), "target_square": pa.group("sq"),
