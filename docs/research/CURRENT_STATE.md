@@ -68,7 +68,7 @@ Older units are in the ledger of the paper.
 | 2026-12-30 | [LLM reasons v2](LLM_REASONS_V2_20261230.md) | Search and planning | grading model commentary | "with the lines the model mostly names the engine's own option; reasons outside it do not rise" |
 | 2026-12-31 | [Castling sixteen](CASTLING_SIXTEEN_20261231.md) | Exact computation | castling sixteen | none; 16 rights masks on a rule oracle, synthetic static baseline |
 | 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal is still not a model error |
-| 2027-01-01 | [Phase concepts](PHASE_CONCEPTS_20270101.md) | Product | idea coverage | none; endgame 3/8 (was 2/8), middlegame 1/8: of 12 misses 8 are facts saying no, 4 need engine evidence |
+| 2027-01-01 | [Phase cells](PHASE_CELLS_TRIAGE_20270101.md) | Product | idea coverage | none; counts same (mid 1/8, end 3/8); 12 misses: 5 over-declared, 3 fact too narrow, 2 plumbing, 2 HOLD |
 
 ## Closed or parked
 
