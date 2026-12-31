@@ -71,3 +71,36 @@ rules were designed on these sentences, so the numbers are not held out.
 
 `polywdl_guard_replay.py` now gives the "after" verdicts; its stored result is
 the c333dbf0 run.
+
+## Follow-up 2: the 27 refuted sentences, read, and one illegal capture
+
+Labels by Claude, one pass, not independent
+([labels](../../research/active/rule_state/guard_refuted_labels_20261231.json)).
+
+| label of a REFUTED sentence | n |
+|---|---|
+| guard false positive | 19 |
+| ambiguous (half-open file called open, a plan stated as effect) | 7 |
+| hallucination (`Rhe1` "opens the e-file", two pawns stay) | 1 |
+
+False positives by cause: 9 read the idiom "takes" as a capture, 9 judged the
+claim on the wrong move or ply, 1 did not count a rook move as development.
+
+**Rule added.** `ILLEGAL_CAPTURE_IN_LINE`: the side to move "captures" a piece
+that no piece of that type can legally take. Threats by the other side, quiet moves
+and new alternatives are left UNVERIFIABLE.
+
+| 172 sentences | SUPPORTED | REFUTED | OVERCLAIMED | UNVERIFIABLE (unmeasured) |
+|---|---|---|---|---|
+| before (ff92d420) | 72 | 27 | 1 | 72 (7) |
+| after | 72 | 28 | 1 | 71 (7) |
+
+One sentence moved (`Ke2 ... Bxg2`). The 19 false positives are unchanged and
+none was added. The first run changed nothing (HOLD): the stored sentence has
+"while ..., so ...", which counted as a contrast; the condition was narrowed
+after seeing that, with the same PASS criteria
+([result](../../research/active/rule_state/guard_label_check_result.json)).
+
+**Limits.** The rule was designed on the only invented capture here, so it says
+nothing about how many it catches elsewhere. Invented quiet moves stay
+UNVERIFIABLE. No sentence has an engine evaluation.
