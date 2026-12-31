@@ -307,3 +307,45 @@ def validate_eval_record(record):
     return reasons
 
 
+def parse_eval_jsonl(payload):
+    """Parse JSONL text (or an iterable of lines/dicts) into accepted + rejected records."""
+    items = payload.splitlines() if isinstance(payload, str) else list(payload or [])
+    accepted, rejected = [], []
+    for index, item in enumerate(items):
+        if isinstance(item, str):
+            if not item.strip():
+                continue
+            try:
+                record = json.loads(item)
+            except Exception:
+                rejected.append({"index": index, "reason": "JSON_DECODE_ERROR"})
+                continue
+        else:
+            record = item
+        reasons = validate_eval_record(record)
+        track = record_source_track(record)[0] if isinstance(record, dict) else None
+        if reasons:
+            rejected.append({"index": index, "reason": reasons[0], "reasons": reasons,
+                             "key": record.get("key") if isinstance(record, dict) else None,
+                             "source_track": track})
+        else:
+            accepted.append({"index": index, "record": record, "source_track": track})
+    return accepted, rejected
+
+
+def _strength_key(candidate):
+    u = candidate["u"]
+    return (-(u if u is not None else -1e9), candidate["order"])
+
+
+def _wdl_u(pv, cp, mate, material, wdl_model):
+    wdl = pv.get("eval_wdl")
+    if isinstance(wdl, list) and len(wdl) == 3 and all(type(x) is int for x in wdl) and sum(wdl) == 1000:
+        return expected_u_from_wdl(wdl), "eval_wdl"
+    if cp is not None:
+        return expected_u_from_cp(cp, material, wdl_model), "wdl_from_cp"
+    if mate is not None:
+        return (100.0 if mate > 0 else 0.0), "mate_sign"
+    return None, None
+
+
