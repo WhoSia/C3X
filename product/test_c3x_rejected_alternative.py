@@ -35,6 +35,27 @@ class RejectedAlternativeTests(unittest.TestCase):
             self.assertEqual(rejected.rejected_alternative_facts(board, move)["facts"],
                              ["opposition_given_up"], board.san(move))
 
+    def test_view_marks_only_e1_and_leaves_official_counts(self):
+        official = audit.coverage()
+        got = {p: (c["COVERED"], sum(c.values())) for p, c in official["per_phase"].items()}
+        self.assertEqual(got, {"opening": (4, 5), "middlegame": (1, 8), "tactics": (4, 8), "endgame": (3, 8)})
+        view = rejected.rejected_alt_view()
+        self.assertTrue(view["diagnostic_only"])
+        self.assertEqual(view["official_per_phase"], official["per_phase"])
+        tagged = [(r["id"], r["rejected_alternative_fact"]["facts"]) for r in view["rows"]
+                  if r["rejected_alternative_fact"]["facts"]]
+        self.assertEqual(tagged, [("E1", ["opposition_given_up"])])
+        e1 = {r["id"]: r["demands"] for r in view["rows"]}["E1"]
+        self.assertEqual(e1, {"opposition": "DIAGNOSTIC_COVERED", "prophylaxis": "UNCOVERED"})
+        self.assertEqual(dict(view["per_phase"]["endgame"]),
+                         {"COVERED": 3, "DIAGNOSTIC_COVERED": 1, "UNCOVERED": 4})
+        official_rows = {r["id"]: r["demands"] for r in official["rows"]}
+        for row in view["rows"]:
+            for concept, status in row["demands"].items():
+                if row["id"] == "E1" and concept == "opposition":
+                    continue
+                self.assertEqual(status, official_rows[row["id"]][concept]["status"])
+
 
 if __name__ == "__main__":
     unittest.main()
