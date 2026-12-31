@@ -1308,6 +1308,18 @@ def _verify_claim(claim, board, report, polywdl=None):
 # --------------------------------------------------------------------------- #
 # claim extraction
 # --------------------------------------------------------------------------- #
+# "takes" that moves or gains something abstract is not a capture claim.
+_TAKES_IDIOM = re.compile(
+    r"takes\s+(?:over\b|(?:the\s+)?(?:initiative|cent(?:er|re))\b|the\s+[a-h][1-8]\s+(?:retreat\s+)?square\b"
+    r"|(?:the\s+)?(?:[a-h][1-8]\s+)?(?:queen|rook|bishop|knight|king|pawn)\s+"
+    r"(?:offside\b|away\b|far\b|out\s+of\b|off\b(?!\s+the\s+board)))", re.I)
+
+
+def _capture_keyword(sentence):
+    found = re.finditer(r"포획|캡처|\bcaptures?\b|\btakes\b", sentence, re.I)
+    return next((m for m in found if not _TAKES_IDIOM.match(sentence, m.start())), None)
+
+
 def _extract_claims(sentence, board, report, polywdl=None):
     claims = []
     tokens = _move_tokens(sentence, board)
@@ -1342,7 +1354,7 @@ def _extract_claims(sentence, board, report, polywdl=None):
         claims.append({"kind": "tactical_label", "span": fork_kw.group(0), "predicate": "tactical_term"})
 
     # capture
-    capture_kw = re.search(r"포획|캡처|\bcaptures?\b|\btakes\b", sentence, re.I)
+    capture_kw = _capture_keyword(sentence)
     san_x = next((t for t in tokens if "x" in t["token"].lower()), None)
     if capture_kw or san_x:
         tok = san_x or move_tok
