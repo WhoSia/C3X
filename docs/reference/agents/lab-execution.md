@@ -11,7 +11,7 @@ independent tracks rather than ending the session or fabricating acceptance.
 - Select a primary research/product objective and one or more compatible
   supporting objectives when feasible. Use existing executable contracts.
   Preserve all research tracks; do not force a token experiment in each.
-- Reuse the bounded [offline lab runner](scripts/lab_run.py) for reproducible
+- Reuse the bounded [offline lab runner](../../../scripts/lab_run.py) for reproducible
   archive arithmetic, FC1 recovery and probe controls when their results need
   recomputation. Its explicit input hashes, result/log files, per-stage
   execution states and exclusive output directory are a model for other
