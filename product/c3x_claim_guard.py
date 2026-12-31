@@ -90,6 +90,30 @@ _HEDGE_COMPILED = tuple((re.compile(p, re.I), r) for p, r in _HEDGE_RULES)
 _KO_ENDINGS = ("습니다", "입니다", "합니다", "됩니다", "아닙니다", "보입니다",
                "관측됩니다", "어렵습니다", "옵니다", "줍니다", "같습니다")
 
+# PolyWDL evidence bridge rules (gated on an explicit ``polywdl`` context).
+POLYWDL_BRIDGE_SCHEMA = "c3x-polywdl-bridge-v1"
+POLYWDL_ENGINE_TRACK = "pinned_sf"
+POLYWDL_BOOK_TRACK = "master_frequency"
+POLYWDL_UNIQUE_MAX_ENTROPY_BITS = 1.0
+_SUPERLATIVE_UNIQUE_RE = re.compile(
+    r"유일한\s*수|유일(?:하다|한|하게)|유일한\s*정답|only\s+move|\bunique\b", re.I)
+_SUPERLATIVE_THEORY_RE = re.compile(
+    r"이론상\s*정석|이론상|정석|이론(?:적)?\s*(?:라인|변화)|\btheor(?:y|etical)\b|main\s*line\s*theory", re.I)
+_SUPERLATIVE_BEST_RE = re.compile(
+    r"최선수|최선의\s*수|최고의\s*수|완벽한\s*수|최선(?:책|이다|입니다)|"
+    r"\bbest\s+move\b|\bperfect\s+move\b|\bstrongest\s+move\b", re.I)
+_ENGINE_BACKING_RE = re.compile(
+    r"엔진(?:이|은|는|의)?\s*(?:이\s*수를\s*)?(?:지지|추천|확인|뒷받침|보증|증명|보여)|"
+    r"(?:stockfish|스톡피시|스톡피쉬|sf)(?:가|는|이)?\s*(?:이\s*수를\s*)?"
+    r"(?:지지|추천|확인|뒷받침|보증|증명|보여)|"
+    r"\bengine\s+(?:supports?|confirms?|backs?|recommends?|proves?|shows?\s+support)", re.I)
+_TACTIC_DOMAIN_RE = re.compile(
+    r"포크|핀|스큐어|체크메이트|메이트|캡처|포획|위협|전술|\bfork\b|\bpin\b|\bskewer\b|"
+    r"\bmate\b|\btactic", re.I)
+_STRATEGY_DOMAIN_RE = re.compile(
+    r"전개|중앙|킹\s*안전|폰\s*구조|기물\s*활동|예방|프로필락시스|계획|전략|"
+    r"develop|center|centre|king\s*safety|pawn\s*structure|activity|prophylaxis|plan|strateg", re.I)
+
 
 # --------------------------------------------------------------------------- #
 # small utilities
