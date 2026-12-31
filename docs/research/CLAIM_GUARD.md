@@ -24,6 +24,7 @@ replayed main line) and applies one surface action per sentence:
 | `REFUTED` | `strip` | at least one claim contradicts the report/board; sentence removed |
 | `OVERCLAIMED` | `hedge` | fixed substitution table only; no new chess fact is added |
 | `UNVERIFIABLE` | `keep_labeled` | original sentence kept, explicit `label` attached (`UNVERIFIABLE_CLAIM`, `BOUNDED_SCORE`, `MISSING_EVIDENCE`, `VACUOUS_CLAIM`, `UNHEDGEABLE_OVERCLAIM`) |
+| `ABSTAIN` | `keep_labeled` | plan/activity sentence about a move whose moved piece hangs next ply for at least `blunder_cp = 300` cp; kept with `label = "BLUNDER_HANGS_ABSTAIN"` and `abstain: true` (no endorsement) |
 
 - `sentences[]` keeps one entry per original sentence. Deletion happens only as
   `action == "strip"`; there is no silent removal.
@@ -55,7 +56,7 @@ against the report board. Sentences that match no pattern are `UNVERIFIABLE`
 | `candidate_compare` | "Nf3가 e4보다 낫습니다." | `candidates[*].score` | order reversed / unbounded + missing candidate → labeled |
 | `material_change` | "기물값이 +1 바뀝니다." | `candidates[0].main.material_delta` | final delta differs / no gain |
 | `attack_target` | "d7의 폰에 새 공격선이 생깁니다." | `main.targets`, `shared_plans`, `recurring_targets`, `repeated` | target absent from the report |
-| `piece_attacks` | "Nf3는 d4를 공격합니다." | `board.attacks` after the move | square not attacked |
+| `piece_attacks` | "Nf3는 d4를 공격합니다.", "Rc7 attacks b7." | `board.attacks` after the move | square not attacked |
 | `fork` | "Nf3는 d4의 나이트와 e5의 폰을 동시에 공격합니다." | `board.attacks` after the move | not a double attack |
 | `pin` | "e2의 나이트는 핀되어 있습니다." | `board.is_pinned` | pin status differs |
 | `file_opened` | "exf5는 e-file을 엽니다." | pawns on the file after the move | file still has pawns |
@@ -67,7 +68,8 @@ against the report board. Sentences that match no pattern are `UNVERIFIABLE`
 | `turn_to_move` | "지금은 백의 차례입니다." | `board.turn` | wrong side |
 | `coverage_universal` | "모든 응수에서 Nf3가 등장합니다." | `candidates[0].replies` vs `legal_replies` | not in all sampled replies → `REFUTED`; sampled < legal → `OVERCLAIMED` (hedged) |
 | `reply_count` | "직후 합법 응수 20개 중 2개를 따로 분석했습니다." | `replies`, `legal_replies` | count mismatch |
-| `move_quality` | "Nf3는 최고의 수입니다.", "e4는 블런더입니다." | `best`, candidate scores (`blunder_cp = 300`) | not best / drop below threshold |
+| `move_quality` | "Nf3는 최고의 수입니다.", "e4는 블런더입니다." | `best`, candidate scores (`blunder_cp = 300`); board hang fact `_hang_info` | not best / drop below threshold and no >=300 cp board hang |
+| `move_hangs` | "Rc7 activates the rook on the seventh rank." | board one-ply fact `_hang_info` (opponent capture of the moved piece, best immediate recapture) | `ABSTAIN` when the moved piece hangs for >=300 cp; only added to sentences with no other deterministic claim |
 | `obligation` | "White must play Nf3.", "이 수는 반드시 두어야 합니다." | none (no forced-evidence field) | always `OVERCLAIMED`, hedged |
 | `strategic_intent` | "백의 의도는 킹사이드 공격입니다." | none | always `UNVERIFIABLE` (kept + labeled) |
 | `vacuous` | "이 수는 좋은 수입니다." | none | `VACUOUS` → kept with `VACUOUS_CLAIM` |
@@ -75,6 +77,14 @@ against the report board. Sentences that match no pattern are `UNVERIFIABLE`
 
 Thresholds are exposed as `THRESHOLDS` (not magic numbers): `equal_cp = 50`,
 `blunder_cp = 300`, `eval_tolerance_cp = 1`, `material_tolerance_cp = 1`.
+
+**Blunder hangs (2027-01-01).** A report that itself recommends a hanging move
+(gap 0) no longer gets the true sentence "Rc7 is a blunder." stripped: the
+`move_quality` negative check falls back to the engine-free board fact
+`_hang_info` (after 1.Rc7 ...Rxc7 loses the rook for nothing, -500 cp). The
+same fact adds `move_hangs` (`ABSTAIN`, `BLUNDER_HANGS_ABSTAIN`) to plan and
+activity sentences with no other deterministic claim; a pawn loss (-100 cp)
+stays below the 300 cp threshold. Tests: `product/test_c3x_claim_guard_hangs.py`.
 `move_legal`, `capture`, `check` overlap with the R4 symbolic atom vocabulary
 (`legal_move`, `move_is_capture`, `move_gives_check`).
 
