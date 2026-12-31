@@ -18,8 +18,6 @@ _CONTRAST = re.compile(r"\b(?:while|whereas|but)\b|반면|지만", re.I)
 # A bare square next to these words names a place, not a pawn move.
 _PLACE_BEFORE = re.compile(r"(?:\b(?:the|on|to|at|from|of|a|an)\s+)$", re.I)
 _PLACE_AFTER = re.compile(r"(?:-|\s*(?:" + _PIECES + r"|square|file|칸)|'s|의)", re.I)
-_VALUE = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5,
-          chess.QUEEN: 9, chess.KING: 100}
 
 
 def _resolve(board, token):
@@ -77,20 +75,3 @@ def board_after(rows, root, position):
             board = row["board"].copy()
             board.push(_resolve(board, row["token"]))
     return board
-
-
-def relative_pin(board, square):
-    """True when a slider pins the piece against a more valuable piece."""
-    piece = board.piece_at(square)
-    if piece is None:
-        return False
-    for attacker in board.attackers(not piece.color, square):
-        if board.piece_type_at(attacker) not in (chess.BISHOP, chess.ROOK, chess.QUEEN):
-            continue
-        lifted = board.copy()
-        lifted.remove_piece_at(square)
-        for behind in lifted.attacks(attacker) - board.attacks(attacker):
-            other = lifted.piece_at(behind)
-            if other and other.color == piece.color and _VALUE[other.piece_type] > _VALUE[piece.piece_type]:
-                return True
-    return False
