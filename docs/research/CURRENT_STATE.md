@@ -69,6 +69,7 @@ Older units are in the ledger of the paper.
 | 2026-12-28 | [G1 forbid gate](../../research/active/sharded_runner/README.md) | Search and planning | tool defect | none; a stock Stockfish 16 passed the G1 gate and would have made every move look unexplained |
 | 2026-12-30 | [LLM reasons v2](LLM_REASONS_V2_20261230.md) | Search and planning | grading model commentary | "with the lines the model mostly names the engine's own option; reasons outside it do not rise" |
 | 2026-12-31 | [Castling sixteen](CASTLING_SIXTEEN_20261231.md) | Exact computation | castling sixteen | none; 16 rights masks on a rule oracle, synthetic static baseline |
+| 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal may not yet be read as a model error: it judges later moves at the root |
 
 ## Closed or parked
 
