@@ -76,3 +76,81 @@ def text_checks(text, ai_assisted, allowed_owners=()):
 def _field(info, name):
     match = re.search(rf"^{name}:[ \t]*([^\r\n]*)", info, re.M)
     return match[1].strip() if match else ""
+
+def _xmp_bad(meta, raw):
+    # pdfinfo decodes embedded metadata streams; strings adds a raw fall-back
+    # for visible extra packets. Malformed packets fail closed.
+    for is_meta, source in ((True, meta), (False, raw)):
+        if not source.strip():
+            continue
+        packets = [m[0] for m in re.finditer(r"<((?:[\w.-]+:)?(?:xmpmeta|RDF))\b[\s\S]*?</\1>", source, re.I)]
+        if is_meta and not packets:
+            return True
+        for packet in packets:
+            try:
+                root = ET.fromstring(packet)
+            except ET.ParseError:
+                return True
+            for node in root.iter():
+                name = node.tag.rsplit("}", 1)[-1].lower()
+                values = [(name, " ".join(node.itertext()).strip())]
+                values += [(k.rsplit("}", 1)[-1].lower(), v) for k, v in node.attrib.items()]
+                for key, value in values:
+                    if key in {"creator", "author", "creatortool", "producer"} and not _anonymous(
+                            value, tool=key in {"creatortool", "producer"}):
+                        return True
+    return False
+
+def pdf_checks(info, meta, raw, max_pages=20):
+    """None denotes a failed or unavailable command, never absence of data."""
+    out = dict.fromkeys(PDF_CHECKS, "SKIPPED")
+    if info is not None:
+        for name in ("Author", "Creator", "Producer"):
+            out["PDF_" + name.upper()] = _state(not _anonymous(_field(info, name), tool=name != "Author"))
+        pages = _field(info, "Pages")
+        if pages.isdigit() and int(pages) > 0:
+            out["PDF_PAGES"] = _state(int(pages) > max_pages)
+    if meta is not None and raw is not None:
+        out["PDF_XMP"] = _state(_xmp_bad(meta, raw))
+    return out
+
+def _command(tool, *args):
+    executable = shutil.which(tool)
+    if not executable:
+        return None
+    try:
+        proc = subprocess.run([executable, *args], capture_output=True, text=True,
+                              errors="replace", timeout=30, check=False)
+        return proc.stdout if proc.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+def inspect(path, ai_assisted, allowed_owners=()):
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("INPUT_NOT_FILE")
+    if path.suffix.lower() == ".pdf":
+        return pdf_checks(_command("pdfinfo", str(path.resolve())),
+                          _command("pdfinfo", "-meta", str(path.resolve())),
+                          _command("strings", str(path.resolve())))
+    if path.suffix.lower() not in {".txt", ".tex", ".md", ".markdown"}:
+        raise ValueError("UNSUPPORTED_INPUT")
+    return text_checks(path.read_text(encoding="utf-8-sig"), ai_assisted, allowed_owners)
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file")
+    parser.add_argument("--ai-assisted", choices=("true", "false"), required=True)
+    parser.add_argument("--allow-github-owner", action="append", default=[])
+    args = parser.parse_args(argv)
+    try:
+        checks = inspect(args.file, args.ai_assisted == "true", args.allow_github_owner)
+    except (OSError, UnicodeError, ValueError):
+        print(json.dumps({"status": "ERROR", "reason": "UNREADABLE_OR_UNSUPPORTED_INPUT"}))
+        return 2
+    status = "FAIL" if "FAIL" in checks.values() else "SKIPPED" if "SKIPPED" in checks.values() else "PASS"
+    print(json.dumps({"status": status, "checks": checks}, sort_keys=True))
+    return {"PASS": 0, "FAIL": 1, "SKIPPED": 2}[status]
+
+if __name__ == "__main__":
+    sys.exit(main())
