@@ -26,6 +26,7 @@ from c3x_study_plan import plan_request,study_plan
 from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
 from c3x_claim_guard import guard_explanation
+from c3x_polywdl_bridge import SCHEMA as POLYWDL_SCHEMA, polyglot_key
 from c3x_assistant_questions import answer_question
 from c3x_focused_probe import probe_request, execute_probe
 from c3x_focused_comparison import comparison_request,compare_moves
@@ -104,8 +105,12 @@ class Route:
 
 class AnalysisApplication:
     """Use cases receive validated inputs and depend only on the session port."""
-    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None, reason_engine=None, claim_guard_log=None):
+    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None, reason_engine=None, claim_guard_log=None, polywdl_context=None):
         depth_profile(analysis_profile)
+        if polywdl_context is not None and (not isinstance(polywdl_context,dict)
+                or polywdl_context.get("schema")!=POLYWDL_SCHEMA):
+            raise ValueError("POLYWDL_CONTEXT_SCHEMA")
+        self._polywdl_context=polywdl_context
         self._sessions=sessions
         self._analysis_profile=analysis_profile
         self._human_policy=human_policy
@@ -299,9 +304,16 @@ class AnalysisApplication:
                 if not isinstance(answer,str) or not answer.strip():raise ValueError("ASSISTANT_LLM_EMPTY")
                 report["model_explanation"]=answer
                 report["language_status"]="MODEL_DRAFT_UNVERIFIED"
-                guard=guard_explanation(report,answer,source="model_draft",
+                bridge,status={},None
+                if self._polywdl_context is not None:
+                    # The guard does not compare positions, so this caller must.
+                    same=self._polywdl_context.get("polyglot_key")==polyglot_key(report["fen"])
+                    status="APPLIED" if same else "IGNORED_POSITION_MISMATCH"
+                    if same:bridge["polywdl"]=self._polywdl_context
+                guard=guard_explanation(report,answer,source="model_draft",**bridge,
                                         log_path=self._claim_guard_log,
                                         context={"model":str((report.get("engine_provenance") or {}).get("engine_name"))})
+                if status:report["polywdl_context_status"]=status
                 report["claim_guard"]=guard
                 report["guarded_explanation"]=guard["guarded_text"]
             except (OSError,RuntimeError,ValueError,TimeoutError):
