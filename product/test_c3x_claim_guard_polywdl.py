@@ -93,3 +93,98 @@ def _cloud_record(**overrides):
     return record
 
 
+def _ctx(**kwargs):
+    return bridge.build_context(START_FEN, **kwargs)
+
+
+PINNED_CTX = _ctx(eval_records=[_pinned_record()])
+CLOUD_CTX = _ctx(eval_records=[_cloud_record()])
+BOOK_CTX = _ctx(book=START_BOOK)
+MIXED_CTX = _ctx(eval_records=[_pinned_record(), _cloud_record()])
+
+
+def _sentences(result):
+    return result["sentences"]
+
+
+class SuperlativeCounterexampleTests(unittest.TestCase):
+    def test_best_claim_hedged_when_near_alternative_exists(self):
+        report = _report()
+        result = guard.guard_explanation(
+            report, "e4가 최선수입니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "OVERCLAIMED")
+        self.assertEqual(s["action"], "hedge")
+        self.assertEqual(s["output"], "e4가 유력한 후보입니다.")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["status"], "OVERCLAIMED")
+        self.assertEqual(claim["reason"], "NEAR_ALTERNATIVE_EXISTS")
+        self.assertEqual(claim["scope"], "best")
+        self.assertEqual(claim["expected"]["near_alternatives"], 3)
+        self.assertEqual(result["polywdl_context_sha256"], PINNED_CTX["context_sha256"])
+
+    def test_perfect_move_overclaimed_and_hedged(self):
+        result = guard.guard_explanation(_report(), "e4는 완벽한 수입니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "OVERCLAIMED")
+        self.assertEqual(s["output"], "e4는 추천 후보입니다.")
+
+    def test_unique_claim_refuted_when_near_alternative_exists(self):
+        result = guard.guard_explanation(_report(), "e4는 유일한 수입니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "REFUTED")
+        self.assertEqual(s["action"], "strip")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["scope"], "unique")
+        self.assertEqual(claim["status"], "REFUTED")
+        self.assertEqual(claim["reason"], "NEAR_ALTERNATIVE_EXISTS")
+        self.assertEqual(claim["domain"], "general")
+        self.assertEqual(s["checked_predicates"], [])
+
+    def test_subject_not_top_candidate_refuted(self):
+        result = guard.guard_explanation(_report(), "Nf3가 최선수입니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "REFUTED")
+        reasons = {c["reason"] for c in s["claims"] if c["kind"] == "superlative_claim"}
+        self.assertIn("NOT_TOP_CANDIDATE", reasons)
+
+    def test_unique_without_full_legal_coverage_is_hedged(self):
+        single = _pinned_record(multipv=1, pvs=[
+            {"move": "e2e4", "cp": 19, "eval_wdl": [300, 500, 200]}])
+        ctx = _ctx(eval_records=[single])
+        result = guard.guard_explanation(_report(), "e4는 유일한 수입니다.", polywdl=ctx)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "OVERCLAIMED")
+        self.assertEqual(s["action"], "hedge")
+        self.assertEqual(s["output"], "e4는 추천수입니다.")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["reason"], "UNIQUENESS_NOT_ESTABLISHED")
+
+    def test_unique_supported_only_with_full_legal_coverage(self):
+        legal = sorted(m.uci() for m in chess.Board(START_FEN).legal_moves)
+        legal.remove("e2e4")
+        pvs = [{"move": "e2e4", "cp": 300, "eval_wdl": [900, 100, 0]}]
+        pvs += [{"move": mv, "cp": -200, "eval_wdl": [100, 800, 100]} for mv in legal]
+        record = _pinned_record(multipv=len(pvs), pvs=pvs)
+        ctx = _ctx(eval_records=[record])
+        self.assertEqual(ctx["near_alternatives"], 1)
+        self.assertTrue(ctx["eval"]["full_legal_coverage"])
+        result = guard.guard_explanation(_report(), "e4는 유일한 수입니다.", polywdl=ctx)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "SUPPORTED")
+        self.assertEqual(s["action"], "keep")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["status"], "SUPPORTED")
+
+    def test_high_entropy_blocks_unique_claim(self):
+        ctx = copy.deepcopy(PINNED_CTX)
+        ctx["near_alternatives"] = 1
+        ctx["entropy_bits"] = 1.5
+        result = guard.guard_explanation(_report(), "e4는 유일한 수입니다.", polywdl=ctx)
+        claim = next(c for c in result["sentences"][0]["claims"]
+                     if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["status"], "REFUTED")
+        self.assertEqual(claim["reason"], "HIGH_ENTROPY_ALTERNATIVE")
+        self.assertEqual(claim["expected"]["entropy_bits"], 1.5)
+
+
