@@ -459,6 +459,86 @@ def _extract_polywdl_claims(sentence, board, report, polywdl):
     return claims
 
 
+def _verify_superlative(claim, board, report, polywdl):
+    out = _base_claim(claim["kind"], claim.get("span", ""), claim.get("predicate"),
+                      claim.get("evidence_path"))
+    out["scope"] = claim.get("scope")
+    out["domain"] = claim.get("domain")
+    out["subject_move"] = claim.get("token")
+    scope = claim.get("scope")
+    ctx = _polywdl_ctx(polywdl)
+    if ctx is None:
+        return _set(out, "UNVERIFIABLE", {"polywdl_context": False}, {"scope": scope},
+                    None, "NO_POLYWDL_CONTEXT", "MISSING_EVIDENCE")
+    if ctx.get("evidence_status") == "rejected":
+        return _set(out, "REFUTED", {"evidence_status": "ok"},
+                    {"evidence_status": "rejected", "rejected": ctx.get("rejected")},
+                    {"kind": "polywdl", "rejected": ctx.get("rejected")},
+                    "REJECTED_POLYWDL_EVIDENCE")
+    ref = {"kind": "polywdl", "context_sha256": ctx.get("context_sha256"),
+           "source_track": ctx.get("primary_track"), "scope": scope}
+    subject = _resolve_subject_uci(board, claim.get("token"))
+    if scope == "theory":
+        book = ctx.get("book")
+        if not isinstance(book, dict):
+            return _set(out, "UNVERIFIABLE", {"book_evidence": None},
+                        {"scope": "theory", "subject": claim.get("token")}, ref,
+                        "THEORY_CLAIM_WITHOUT_BOOK", "UNVERIFIABLE_CLAIM")
+        if not book.get("in_book"):
+            return _set(out, "REFUTED", {"in_book": True}, {"in_book": False}, ref,
+                        "OUT_OF_BOOK_THEORY")
+        entries = [e for e in (book.get("entries") or []) if isinstance(e, dict)]
+        moves = {e.get("move"): e for e in entries}
+        if subject is None:
+            return _set(out, "UNVERIFIABLE", {"book_moves": sorted(moves)},
+                        {"scope": "theory", "subject": None}, ref,
+                        "NO_MOVE_SUBJECT", "UNVERIFIABLE_CLAIM")
+        if subject not in moves:
+            return _set(out, "REFUTED", {"book_moves": sorted(moves)},
+                        {"scope": "theory", "subject": subject}, ref, "MOVE_NOT_IN_BOOK")
+        return _set(out, "SUPPORTED",
+                    {"in_book": True, "book_moves": sorted(moves),
+                     "book_share": moves[subject].get("share")},
+                    {"scope": "theory", "subject": subject}, ref)
+    ev = ctx.get("eval")
+    if not isinstance(ev, dict) or not ev.get("candidates"):
+        return _set(out, "UNVERIFIABLE", {"eval_candidates": None},
+                    {"scope": scope, "subject": claim.get("token")}, ref,
+                    "NO_ENGINE_EVAL_EVIDENCE", "MISSING_EVIDENCE")
+    candidates = [c for c in (ev.get("candidates") or []) if isinstance(c, dict)]
+    top = candidates[0]
+    near = ctx.get("near_alternatives")
+    entropy = ctx.get("entropy_bits")
+    high_entropy = entropy is not None and entropy > POLYWDL_UNIQUE_MAX_ENTROPY_BITS
+    expected = {"scope": scope, "near_alternatives": near,
+                "near_alt_thresholds": {"delta_u": 5.0, "delta_cp": 150},
+                "entropy_bits": entropy, "top_move": top.get("move"),
+                "full_legal_coverage": bool(ev.get("full_legal_coverage")),
+                "source_track": ctx.get("primary_track")}
+    observed = {"scope": scope, "subject": subject}
+    if subject is not None:
+        subject_cand = next((c for c in candidates if c.get("move") == subject), None)
+        if subject_cand is None:
+            if ev.get("full_legal_coverage"):
+                return _set(out, "REFUTED", expected, observed, ref,
+                            "CLAIMED_MOVE_NOT_IN_EVIDENCE")
+            return _set(out, "UNVERIFIABLE", expected, observed, ref,
+                        "SUBJECT_NOT_EVALUATED", "MISSING_EVIDENCE")
+        if subject_cand is not top:
+            return _set(out, "REFUTED", expected, observed, ref, "NOT_TOP_CANDIDATE")
+    if scope == "unique":
+        near_exists = isinstance(near, int) and near >= 2
+        if near_exists or high_entropy:
+            reason = "NEAR_ALTERNATIVE_EXISTS" if near_exists else "HIGH_ENTROPY_ALTERNATIVE"
+            return _set(out, "REFUTED", expected, observed, ref, reason)
+        if ev.get("full_legal_coverage") and near == 1:
+            return _set(out, "SUPPORTED", expected, observed, ref)
+        return _set(out, "OVERCLAIMED", expected, observed, ref, "UNIQUENESS_NOT_ESTABLISHED")
+    if isinstance(near, int) and near >= 2:
+        return _set(out, "OVERCLAIMED", expected, observed, ref, "NEAR_ALTERNATIVE_EXISTS")
+    return _set(out, "SUPPORTED", expected, observed, ref)
+
+
 def _verify_claim(claim, board, report):
     kind = claim["kind"]
     out = _base_claim(kind, claim.get("span", ""), claim.get("predicate"),
