@@ -25,7 +25,7 @@ class IdeaCoverageTests(unittest.TestCase):
         report = audit.coverage()
         rows = {r["id"]: r["demands"] for r in report["rows"]}
         self.assertEqual(rows["M1"]["piece_activity"]["status"], "COVERED")
-        self.assertEqual(rows["M1"]["multi_move_plan"]["reason"], "NO_TAXONOMY_CATEGORY")
+        self.assertEqual(rows["M1"]["multi_move_plan"]["reason"], "MISSING_PINNED_SF_PLAN")
         self.assertEqual(rows["M3"]["prophylaxis"]["taxonomy_status"], "unverified")
         self.assertEqual(rows["T2"]["tactical_motif"]["status"], "COVERED")
         self.assertEqual(rows["T3"]["tactical_motif"]["status"], "UNCOVERED")
@@ -33,6 +33,17 @@ class IdeaCoverageTests(unittest.TestCase):
         self.assertEqual(rows["O3"]["book_exit_transition"]["status"], "COVERED")
         self.assertEqual(report["tracks"], {bridge.BOOK_TRACK: 1, bridge.ENGINE_TRACK: 0, bridge.CLOUD_TRACK: 0})
         self.assertEqual(report, audit.coverage())
+
+    def test_phase_extension_moves_only_the_declared_cell(self):
+        got = {p: (c["COVERED"], sum(c.values())) for p, c in audit.coverage()["per_phase"].items()}
+        self.assertEqual(got, {"opening": (4, 5), "middlegame": (1, 8), "tactics": (4, 8), "endgame": (3, 8)})
+        rows = {r["id"]: r["demands"] for r in audit.coverage()["rows"]}
+        self.assertEqual(rows["E2"]["promotion_race"]["status"], "COVERED")
+        for case, concept in (("E1", "opposition"), ("E3", "king_activity"), ("E3", "promotion_race"),
+                              ("M1", "weakness_exploitation"), ("M3", "weakness_exploitation")):
+            self.assertEqual(rows[case][concept]["reason"], "NO_SUPPORTING_FACT")
+        for case, concept in (("M1", "multi_move_plan"), ("M2", "pawn_break_plan")):
+            self.assertEqual(rows[case][concept]["taxonomy_status"], "unverified")
 
     def test_three_tracks_remain_separate(self):
         fen = chess.STARTING_FEN
