@@ -9,6 +9,7 @@ from collections import Counter
 
 import chess
 import c3x_commentary_taxonomy as taxonomy
+import c3x_phase_concepts as concepts
 import c3x_polywdl_bridge as bridge
 from c3x_concept_contrast import material_balance_cp, own_passed_pawns, pawn_islands
 
@@ -99,6 +100,7 @@ def coverage():
     for case_id, phase, fen, san, demands in CASES:
         board, move = _play(fen, san)
         after, facts = _facts(board, move)
+        facts.update(concepts.facts(board, move))
         # Out-of-book means absent from this *synthetic* book only.
         book = _book_fixture(board, move) if case_id == "O3" else None
         context = bridge.build_context(after.fen(), book=book)
@@ -106,10 +108,10 @@ def coverage():
             facts["in_book_after"] = context["book"]["in_book"]
         results = {}
         for concept in demands:
-            if concept not in taxonomy.TAXONOMY:
+            if concept not in taxonomy.TAXONOMY and concept not in concepts.NEEDS:
                 results[concept] = {"status": "UNCOVERED", "reason": "NO_TAXONOMY_CATEGORY"}
             else:
-                verdict = taxonomy.classify_agreement(concept, facts)
+                verdict = (concepts.classify if concept in concepts.NEEDS else taxonomy.classify_agreement)(concept, facts)
                 results[concept] = {"status": "COVERED" if verdict["status"] == "agree" else "UNCOVERED",
                                     "reason": verdict["reason"], "taxonomy_status": verdict["status"]}
         rows.append({"id": case_id, "phase": phase, "fen": board.fen(), "move": move.uci(),
