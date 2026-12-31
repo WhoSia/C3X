@@ -25,6 +25,7 @@ from c3x_game_study import study_request,study_game
 from c3x_study_plan import plan_request,study_plan
 from c3x_plan_coach import produce as produce_plan_coach
 from c3x_assistant import analyze as assistant_analyze, summarize as assistant_summary, prompt as assistant_prompt
+from c3x_claim_guard import guard_explanation
 from c3x_assistant_questions import answer_question
 from c3x_focused_probe import probe_request, execute_probe
 from c3x_focused_comparison import comparison_request,compare_moves
@@ -103,12 +104,13 @@ class Route:
 
 class AnalysisApplication:
     """Use cases receive validated inputs and depend only on the session port."""
-    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None, reason_engine=None):
+    def __init__(self, sessions: EngineSessions, analysis_profile="quick", *, human_policy=None, language_model=None, reason_engine=None, claim_guard_log=None):
         depth_profile(analysis_profile)
         self._sessions=sessions
         self._analysis_profile=analysis_profile
         self._human_policy=human_policy
         self._language_model=language_model
+        self._claim_guard_log=claim_guard_log
         # Stockfish 16 that can forbid moves (build_castling_engine.py).
         self._reason_engine=reason_engine
 
@@ -297,6 +299,11 @@ class AnalysisApplication:
                 if not isinstance(answer,str) or not answer.strip():raise ValueError("ASSISTANT_LLM_EMPTY")
                 report["model_explanation"]=answer
                 report["language_status"]="MODEL_DRAFT_UNVERIFIED"
+                guard=guard_explanation(report,answer,source="model_draft",
+                                        log_path=self._claim_guard_log,
+                                        context={"model":str((report.get("engine_provenance") or {}).get("engine_name"))})
+                report["claim_guard"]=guard
+                report["guarded_explanation"]=guard["guarded_text"]
             except (OSError,RuntimeError,ValueError,TimeoutError):
                 report["language_status"]="MODEL_UNAVAILABLE_DETERMINISTIC_RETAINED"
         return report
