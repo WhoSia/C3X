@@ -1314,8 +1314,34 @@ def _verify_claim(claim, board, report, polywdl=None):
                "recompute": expected}
         if drop >= THRESHOLDS["blunder_cp"]:
             return _set(out, "SUPPORTED", expected, observed, ref)
+        # Independent board fact: a moved piece left hanging for >=300 cp is a
+        # blunder even when the report's own scores recommend the move (gap 0).
+        hang = _hang_info(board, move)
+        if hang["hangs"]:
+            expected = dict(expected, board_hang_capture=hang["capture"],
+                            board_hang_drop_cp=hang["drop_cp"])
+            return _set(out, "SUPPORTED", expected, observed, ref)
         return _set(out, "REFUTED", expected, observed, ref, "DROP_BELOW_BLUNDER_THRESHOLD")
     out["evidence_path"] = out["evidence_path"] or "candidates[*].score"
+
+    if kind == "move_hangs":
+        if board is None:
+            return _set(out, "UNVERIFIABLE", None, {"token": claim.get("token")}, None,
+                        "BOARD_UNAVAILABLE", "MISSING_EVIDENCE")
+        move, san = _resolve_move(board, claim["token"])
+        if move is None:
+            return _set(out, "REFUTED", {"legal": False}, {"token": claim["token"]}, None,
+                        "MOVE_NOT_LEGAL_OR_UNRESOLVED")
+        hang = _hang_info(board, move)
+        expected = {"moved_piece_hangs": True, "threshold_cp": THRESHOLDS["blunder_cp"]}
+        observed = {"capture": hang["capture"], "drop_cp": hang["drop_cp"]}
+        ref = _board_ref(board, "hang_map", move.uci(), observed)
+        if hang["hangs"]:
+            return _set(out, "ABSTAIN", expected, observed, ref,
+                        "MOVED_PIECE_HANGS_NEXT_PLY", "BLUNDER_HANGS_ABSTAIN")
+        return _set(out, "UNVERIFIABLE", expected, observed, ref,
+                    "NO_HANG", "UNVERIFIABLE_CLAIM")
+    out["evidence_path"] = out["evidence_path"] or "board"
 
     if kind == "superlative_claim":
         return _verify_superlative(claim, board, report, polywdl)
@@ -1704,6 +1730,17 @@ def _extract_claims(sentence, board, report, polywdl=None):
     if polywdl is not None:
         claims.extend(_extract_polywdl_claims(sentence, board, report, polywdl))
 
+    # independent board warning: a plan/activity sentence about a move whose
+    # piece hangs next ply for >=300 cp gets an ABSTAIN claim.
+    if (board is not None and move_tok is not None and move_tok.get("legal")
+            and not any(c["kind"] not in ("strategic_intent", "vacuous") for c in claims)):
+        hang = _hang_info(board, move_tok["move"])
+        if hang["hangs"]:
+            claims.append({"kind": "move_hangs", "span": move_tok["token"],
+                           "predicate": "moved_piece_hangs_next_ply",
+                           "token": move_tok["token"], "capture": hang["capture"],
+                           "drop_cp": hang["drop_cp"]})
+
     # dedupe identical (kind, span) pairs only
     seen, uniq = set(), []
     for c in claims:
@@ -1840,6 +1877,8 @@ def _assemble_sentences(sentences, board, report, polywdl=None):
                 verdict, action, output, label = "OVERCLAIMED", "hedge", hedged, None
             else:
                 verdict, action, output, label = "UNVERIFIABLE", "keep_labeled", original, "UNHEDGEABLE_OVERCLAIM"
+        elif "ABSTAIN" in statuses:
+            verdict, action, output, label = "ABSTAIN", "keep_labeled", original, "BLUNDER_HANGS_ABSTAIN"
         elif "VACUOUS" in statuses:
             verdict, action, output, label = "UNVERIFIABLE", "keep_labeled", original, "VACUOUS_CLAIM"
         elif "UNVERIFIABLE" in statuses:
@@ -1857,6 +1896,7 @@ def _assemble_sentences(sentences, board, report, polywdl=None):
         results.append({
             "index": idx, "original": original, "output": output,
             "verdict": verdict, "action": action, "label": label,
+            "abstain": verdict == "ABSTAIN",
             "claims": claims, "checked_predicates": checked,
         })
     return results
