@@ -11,6 +11,7 @@ class IdeaCoverageTests(unittest.TestCase):
     def test_twelve_legal_positions_and_four_strata(self):
         report = audit.coverage()
         self.assertEqual(len(report["rows"]), 12)
+        self.assertEqual(len({r["fen"] for r in report["rows"]}), 12)
         self.assertEqual(collections.Counter(r["phase"] for r in report["rows"]),
                          dict.fromkeys(("opening", "middlegame", "tactics", "endgame"), 3))
         for row in report["rows"]:
