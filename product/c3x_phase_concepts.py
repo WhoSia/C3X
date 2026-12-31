@@ -49,7 +49,8 @@ def facts(board, move):
         out["promotion_facts"].append("promotes_now")
     enemy_king = after.king(not mover)
     if not after.occupied_co[not mover] & ~after.kings & ~after.pawns:
-        for pawn in own_passed_pawns(after, mover):
+        for name in own_passed_pawns(after, mover):
+            pawn = chess.parse_square(name)
             rank = chess.square_rank(pawn) if mover else 7 - chess.square_rank(pawn)
             steps = 5 if rank == 1 else 7 - rank
             goal = chess.square(chess.square_file(pawn), 7 if mover else 0)
