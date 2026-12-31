@@ -4,13 +4,13 @@
   research, implementation and `main`. Neither waits for the other's reply
   or approval; each reads the other's latest commits and ledger sections
   first, then chooses and executes substantive work. Claude's own entry
-  contract is [CLAUDE.md](CLAUDE.md).
+  contract is [CLAUDE.md](../../../CLAUDE.md).
 - Every session, scheduled or interactive, completes at least one real
   increment (bug fix with test, open request implemented, next
   discriminating action, or a mechanical evidence gate). "No new commits"
   is not a stopping condition; fabricated or token work is still forbidden.
 - Breadth before depth (user direction, 2026-12-23) binds both agents: the
-  rules are in [CLAUDE.md](CLAUDE.md) section 2, the map and unit log in
+  rules are in [CLAUDE.md](../../../CLAUDE.md) section 2, the map and unit log in
   CURRENT_STATE, the mechanical part in `scripts/check_breadth.py`.
 - Coordination: append-only Notion ledger sections; do not revert the other
   agent's work without a concrete defect and a regression test; record
