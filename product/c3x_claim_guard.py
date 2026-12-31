@@ -1320,6 +1320,14 @@ def _capture_keyword(sentence):
     return next((m for m in found if not _TAKES_IDIOM.match(sentence, m.start())), None)
 
 
+# "it takes", "the d8 queen takes": the capturer is not the sentence's first move.
+_OTHER_CAPTURER = re.compile(r"\b(?:it|queen|rook|bishop|knight|king|pawn)\s+$", re.I)
+
+
+def _last_before(tokens, position, default):
+    return next((t for t in reversed(tokens) if t["end"] <= position), default)
+
+
 def _extract_claims(sentence, board, report, polywdl=None):
     claims = []
     tokens = _move_tokens(sentence, board)
@@ -1365,13 +1373,18 @@ def _extract_claims(sentence, board, report, polywdl=None):
             claims.append({"kind": "capture", "span": (capture_kw.group(0) if capture_kw else tok["token"]),
                            "token": tok["token"], "asserted": not bool(neg),
                            "victim_square": victim.group("sq") if victim else None,
-                           "victim_piece": victim.group("piece") if victim else None})
+                           "victim_piece": victim.group("piece") if victim else None,
+                           "unnamed_capturer": bool(not san_x and capture_kw and _OTHER_CAPTURER.search(
+                               sentence[:capture_kw.start()]))})
 
     # check
     check_kw = re.search(r"체크(?!메이트)|\bcheck(?!mate)\b", sentence, re.I)
     san_plus = next((t for t in tokens if t["token"].endswith("+")), None)
     if check_kw or san_plus:
         tok = san_plus or move_tok
+        with_check = re.search(r"\bwith\s+check\b", sentence, re.I)
+        if not san_plus and with_check:
+            tok = _last_before(tokens, with_check.start(), move_tok)
         if tok is not None:
             neg = re.search(r"체크(?:가|는)?\s*아닙|체크가\s*아니|not\s+(?:a\s+)?check", sentence, re.I)
             claims.append({"kind": "check", "span": (check_kw.group(0) if check_kw else tok["token"]),
@@ -1507,7 +1520,7 @@ def _extract_claims(sentence, board, report, polywdl=None):
         if fo:
             claims.append({"kind": "file_opened", "span": fo.group(0),
                            "predicate": "file_has_no_pawns_after_move",
-                           "token": move_tok["token"] if move_tok else None,
+                           "token": (_last_before(tokens, fo.start(), move_tok) or {}).get("token"),
                            "file": fo.group("file"), "evidence_path": "board"})
     else:
         claims.append({"kind": "file_opened", "span": fo.group(0),
@@ -1735,6 +1748,9 @@ def _needs_unstated_move(raw, rows, board, ply, sentence):
 def _verify_at_ply(raw, rows, board, report, polywdl, sentence=""):
     """Judge a board claim where its move stands in the sentence's line."""
     ply = board
+    if raw.get("unnamed_capturer"):
+        out = _base_claim(raw["kind"], raw.get("span", ""), raw.get("predicate"), "board")
+        return _set(out, "UNVERIFIABLE", None, {"token": None}, None, "PLY_UNBOUND", "UNVERIFIABLE_CLAIM")
     if raw["kind"] == "pin":
         ply = board_after(rows, board, raw.get("at", 0))
     elif raw["kind"] in _PLY_KINDS and raw.get("token"):
@@ -1744,7 +1760,8 @@ def _verify_at_ply(raw, rows, board, report, polywdl, sentence=""):
             ply = row["board"]
         elif row is not None and row["in_line"]:
             out = _base_claim(raw["kind"], raw.get("span", ""), raw.get("predicate"), "board")
-            if impossible_capture(row):
+            # A capture listed while the mover is in check follows an unstated reply.
+            if impossible_capture(row) and not row["tip"].is_check():
                 return _set(out, "REFUTED", {"legal": True}, {"legal": False, "token": raw["token"]},
                             _board_ref(row["tip"], "line_ply"), "ILLEGAL_CAPTURE_IN_LINE")
             return _set(out, "UNVERIFIABLE", None, {"token": raw["token"]}, None,

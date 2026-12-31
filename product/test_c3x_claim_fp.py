@@ -36,5 +36,20 @@ class UnstatedMoveTests(unittest.TestCase):
         self.assertTrue(reasons(self.ITALIAN, "Nxd4 wins a pawn by a capture."))
 
 
+class WrongMoveBindingTests(unittest.TestCase):
+    ITALIAN = UnstatedMoveTests.ITALIAN
+
+    def test_pronoun_capture_is_not_pinned_on_the_first_move(self):
+        self.assertEqual(reasons(self.ITALIAN, "Nf6 hits e4, and if it takes on e4 there is d3."), [])
+
+    def test_control_the_named_mover_is_still_judged(self):
+        self.assertIn("NOT_A_CAPTURE", reasons(self.ITALIAN, "Nf6 takes on e4."))
+
+    def test_file_claim_uses_the_move_next_to_it(self):
+        fen = "4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1"
+        self.assertEqual(reasons(fen, "Kd2 waits, whereas exd5 opens the e-file."), [])
+        self.assertIn("FILE_STILL_HAS_PAWNS", reasons(fen, "Kd2 opens the e-file."))
+
+
 if __name__ == "__main__":
     unittest.main()
