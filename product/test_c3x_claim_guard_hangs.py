@@ -48,3 +48,22 @@ class HangsAbstainTests(unittest.TestCase):
             self.assertEqual((got["verdict"], got["action"]), ("SUPPORTED", "keep"), sentence)
         _, s2 = _one(REP_HONEST, "Rc7 is a blunder.")
         self.assertEqual((s2["verdict"], s2["action"]), ("SUPPORTED", "keep"))
+
+    def test_plan_and_activity_sentences_on_a_hanging_move_abstain(self):
+        for report in (REP_HONEST, REP_BLUNDER_BEST):
+            for sentence in ("Rc7 activates the rook on the seventh rank.",
+                             "Rc7는 룩을 7랭크로 올려 활동성을 높이는 계획입니다."):
+                with self.subTest(sentence=sentence, best=report["best"]):
+                    _, s = _one(report, sentence)
+                    self.assertEqual((s["verdict"], s["action"], s["label"]),
+                                     ("ABSTAIN", "keep_labeled", "BLUNDER_HANGS_ABSTAIN"))
+                    self.assertTrue(s["abstain"])
+                    claim = s["claims"][0]
+                    self.assertEqual((claim["kind"], claim["status"]), ("move_hangs", "ABSTAIN"))
+                    self.assertEqual(claim["observed"], {"capture": "Rxc7", "drop_cp": -500})
+                    self.assertEqual(claim["reason"], "MOVED_PIECE_HANGS_NEXT_PLY")
+        self.assertIn("ABSTAIN", guard.VERDICTS)
+
+    def test_false_best_move_claim_is_still_refuted_even_with_hangs_claim(self):
+        _, s = _one(REP_HONEST, "추천수는 Rc7입니다.")
+        self.assertEqual((s["verdict"], s["action"]), ("REFUTED", "strip"))
