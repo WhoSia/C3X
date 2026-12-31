@@ -30,6 +30,7 @@ FILES = (
 )
 FACTS = ("king_flight_squares_increased", "attacks_undefended_pawn", "attacks_backward_pawn",
          "promotion_race", "blunder_hangs")
+HANG_BANDS = (-100, -200, -300, -400, -500)
 
 
 def positions():
@@ -49,12 +50,14 @@ def move_facts(board, move):
     weakness = triage.rivals(board, move, "weakness_exploitation")
     safety = triage.rivals(board, move, "king_safety")
     activity = audit._facts(board, move)[1]["piece_activity_facts"]
+    hang = audit.hang_facts(board, move)
     return {
         "king_flight_squares_increased": "king_flight_squares_increased" in safety,
         "attacks_undefended_pawn": "attacks_undefended_pawn" in weakness,
         "attacks_backward_pawn": "attacks_backward_pawn" in phase["weakness_facts"],
         "promotion_race": bool(phase["promotion_facts"]),
-        "blunder_hangs": audit.hang_facts(board, move)["blunder_hangs"],
+        "blunder_hangs": hang["blunder_hangs"],
+        "hang_drop_cp": hang["hang_drop_cp"],
         "activity_or_weakness": bool(activity or phase["weakness_facts"] or weakness),
     }
 
@@ -77,7 +80,8 @@ def frequency():
                              "hang_and_positive": len(both),
                              "share_positive_among_hangs": round(len(both) / len(hangs), 4),
                              "share_hang_among_positive": round(len(both) / len(positive), 4),
-                             "rows": [[r["sample"], r["fen"], r["move"]] for r in both]}}
+                             "rows": [[r["sample"], r["fen"], r["move"], r["hang_drop_cp"]] for r in both]},
+            "hang_bands": {th: sum(r["hang_drop_cp"] <= th for r in rows) for th in HANG_BANDS}}
 
 
 if __name__ == "__main__":
