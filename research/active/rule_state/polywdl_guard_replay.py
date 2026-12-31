@@ -18,6 +18,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import chess
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "product"))
 from c3x_claim_guard import guard_explanation  # noqa: E402
@@ -70,5 +72,36 @@ def replay():
             "groups": {k: dict(sorted(v.items())) for k, v in sorted(groups.items())}}
 
 
+def later_legal(fen, san):
+    """POST-HOC (added after first results): is SAN legal 1-2 plies after root?"""
+    frontier = [chess.Board(fen)]
+    for _ in range(2):
+        nxt = []
+        for board in frontier:
+            for move in board.legal_moves:
+                child = board.copy(stack=False)
+                child.push(move)
+                try:
+                    child.parse_san(san)
+                    return True
+                except ValueError:
+                    nxt.append(child)
+        frontier = nxt
+    return False
+
+
 if __name__ == "__main__":
-    print(json.dumps(replay(), indent=1, sort_keys=True))
+    result = replay()
+    post = Counter()
+    for r in result["refuted_claims"]:
+        post["refuted_claims"] += 1
+        if r["reason"] == "MOVE_NOT_LEGAL_OR_UNRESOLVED" and re.match(r"[KQRBNa-h]", r["span"]):
+            if r["span"] not in ("takes", "capture", "check"):
+                post["root_illegal_san"] += 1
+                post["root_illegal_san_legal_within_2_plies"] += later_legal(r["fen"], r["span"])
+    print("{\n \"schema\": " + json.dumps(result["schema"]) + ",")
+    print(" \"posthoc\": " + json.dumps(post, sort_keys=True) + ",")
+    print(" \"groups\": {")
+    print(",\n".join("  " + json.dumps(k) + ": " + json.dumps(v, sort_keys=True)
+                     for k, v in result["groups"].items()))
+    print(" }\n}")
