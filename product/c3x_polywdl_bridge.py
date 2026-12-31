@@ -89,3 +89,98 @@ def wdl_from_cp(cp, material, model=DEFAULT_WDL_MODEL):
     return {"w": win, "d": draw, "l": loss}
 
 
+def expected_u_from_cp(cp, material, model=DEFAULT_WDL_MODEL):
+    """Expected score u (0..100) from a White-POV cp and the position material."""
+    wdl = wdl_from_cp(cp, material, model)
+    return 100.0 * (wdl["w"] + 0.5 * wdl["d"])
+
+
+def expected_u_from_wdl(eval_wdl):
+    """Convert permille WDL [w, d, l] (sum 1000) to u (0..100)."""
+    if (not isinstance(eval_wdl, (list, tuple)) or len(eval_wdl) != 3
+            or not all(_finite(x) for x in eval_wdl) or sum(eval_wdl) != 1000):
+        raise BridgeError("EVAL_WDL_INVALID")
+    return (float(eval_wdl[0]) + 0.5 * float(eval_wdl[1])) / 10.0
+
+
+def polyglot_key(fen):
+    """Standard Polyglot Zobrist key (16 lowercase hex) for a FEN."""
+    return f"{chess.polyglot.zobrist_hash(chess.Board(fen)):016x}"
+
+
+def decode_polyglot_move(raw, board=None):
+    """Decode a packed Polyglot move; castling aliases resolve when a board is given."""
+    if not isinstance(raw, int) or raw < 0 or raw > 0xFFFF:
+        raise BridgeError("POLYGLOT_MOVE_RANGE")
+    to_file, to_rank = raw & 7, (raw >> 3) & 7
+    from_file, from_rank = (raw >> 6) & 7, (raw >> 9) & 7
+    promo = (raw >> 12) & 7
+    if promo > 4:
+        raise BridgeError("POLYGLOT_PROMO_INVALID")
+    move = chess.Move(chess.square(from_file, from_rank), chess.square(to_file, to_rank),
+                      _PROMO.get(promo))
+    if board is None:
+        return move
+    piece = board.piece_at(move.from_square)
+    if piece is not None and piece.piece_type == chess.KING and chess.square_file(move.from_square) == 4:
+        rank = chess.square_rank(move.from_square)
+        for rook_file, king_file in ((7, 6), (0, 2)):
+            if move.to_square == chess.square(rook_file, rank):
+                alt = chess.Move(move.from_square, chess.square(king_file, rank))
+                if alt in board.legal_moves:
+                    return alt
+    return move
+
+
+def parse_polyglot_book(data):
+    """Validate plain Polyglot bytes; return record dicts (key, move_raw, weight, learn)."""
+    if not isinstance(data, (bytes, bytearray)):
+        raise BridgeError("BOOK_BYTES_TYPE")
+    if len(data) == 0:
+        raise BridgeError("BOOK_EMPTY")
+    if len(data) % RECORD_BYTES != 0:
+        raise BridgeError("BOOK_LENGTH_NOT_MULTIPLE_OF_16")
+    rows, prev_key, prev_weight = [], None, None
+    totals = {}
+    for offset in range(0, len(data), RECORD_BYTES):
+        key, move_raw, weight, learn = RECORD_STRUCT.unpack_from(data, offset)
+        if weight == 0:
+            raise BridgeError("BOOK_WEIGHT_NONPOSITIVE")
+        if learn != 0:
+            raise BridgeError("BOOK_LEARN_NONZERO")
+        if prev_key is not None:
+            if key < prev_key:
+                raise BridgeError("BOOK_KEY_ORDER_VIOLATION")
+            if key == prev_key and weight > prev_weight:
+                raise BridgeError("BOOK_WEIGHT_ORDER_VIOLATION")
+        rows.append({"key": key, "move_raw": move_raw, "weight": weight, "learn": learn})
+        totals[key] = totals.get(key, 0) + weight
+        prev_key, prev_weight = key, weight
+    if any(total > 65535 for total in totals.values()):
+        raise BridgeError("BOOK_WEIGHT_SUM_OVER_65535")
+    return rows
+
+
+def _key_range(rows, key):
+    lo, hi = 0, len(rows)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if rows[mid]["key"] < key:
+            lo = mid + 1
+        else:
+            hi = mid
+    start = lo
+    while lo < len(rows) and rows[lo]["key"] == key:
+        lo += 1
+    return start, lo
+
+
+def _shares(weights):
+    total = sum(weights)
+    return [w / total for w in weights], total
+
+
+def _entropy_bits(shares):
+    return -sum(p * math.log2(p) for p in shares if p > 0)
+
+
