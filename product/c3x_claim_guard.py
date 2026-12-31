@@ -38,6 +38,8 @@ from pathlib import Path
 
 import chess
 
+from c3x_claim_line import bind, board_after
+
 SCHEMA = "c3x-claim-guard-v1"
 LOG_SCHEMA = "c3x-claim-guard-log-v1"
 GUARD_VERSION = "0.1.0"
@@ -1673,13 +1675,35 @@ def _hedge_sentence(sentence, claims, report):
     return out
 
 
+_PLY_KINDS = {"move_legal", "capture", "check", "mate", "fork", "piece_attacks",
+              "file_opened", "center_control", "development"}
+
+
+def _verify_at_ply(raw, rows, board, report, polywdl):
+    """Judge a board claim where its move stands in the sentence's line."""
+    ply = board
+    if raw["kind"] == "pin":
+        ply = board_after(rows, board, raw.get("at", 0))
+    elif raw["kind"] in _PLY_KINDS and raw.get("token"):
+        named = [r for r in rows if r["token"] == raw["token"]]
+        row = next((r for r in named if r["board"] is not None), named[0] if named else None)
+        if row is not None and row["board"] is not None:
+            ply = row["board"]
+        elif row is not None and row["in_line"]:
+            out = _base_claim(raw["kind"], raw.get("span", ""), raw.get("predicate"), "board")
+            return _set(out, "UNVERIFIABLE", None, {"token": raw["token"]}, None,
+                        "PLY_UNBOUND", "UNVERIFIABLE_CLAIM")
+    return _verify_claim(raw, ply, report, polywdl)
+
+
 def _assemble_sentences(sentences, board, report, polywdl=None):
     results = []
     for idx, original in enumerate(sentences):
         raw_claims = _extract_claims(original, board, report, polywdl)
         claims = []
+        rows = bind(original, board, _TOKEN_RE)
         for k, raw in enumerate(raw_claims):
-            verified = _verify_claim(dict(raw), board, report, polywdl)
+            verified = _verify_at_ply(dict(raw), rows, board, report, polywdl)
             verified["id"] = f"s{idx}.c{k}"
             claims.append(verified)
         statuses = [c["status"] for c in claims]
