@@ -4,8 +4,8 @@ A sentence such as "Kd2 ..., so Black takes with Bxg2" names a line, not two
 root moves. ``bind`` keeps a stack of boards: each move is tried at the tip of
 the line first and then at earlier plies. After a contrast word ("while",
 "whereas", "but") the root is tried first, because a new alternative starts.
-A move that fits no ply after an earlier move is left unbound: a skipped reply
-or a threat cannot be told apart from an invention here.
+A move that fits no ply after an earlier move is left unbound (skipped reply or
+threat), except for the one shape in ``impossible_capture``.
 """
 from __future__ import annotations
 
@@ -50,10 +50,14 @@ def bind(sentence, root, pattern):
         if root is None or is_place(sentence, start, end):
             continue
         order = list(range(len(stack) - 1, -1, -1))
-        if _CONTRAST.search(sentence[last_end:start]):
+        gap = sentence[last_end:start]
+        if _CONTRAST.search(gap):
             order = [0] + order[:-1]
         row = {"token": match.group(1), "start": start, "end": end,
-               "board": None, "in_line": len(stack) > 1}
+               "board": None, "in_line": len(stack) > 1, "tip": stack[-1]}
+        # "whereas X" starts an alternative; "while ..., so X" continues the line.
+        if _CONTRAST.search(gap) and not re.search(r",\s*so\b", _CONTRAST.split(gap)[-1]):
+            row["tip"] = None
         for index in order:
             move = _resolve(stack[index], row["token"])
             if move is not None:
@@ -65,6 +69,25 @@ def bind(sentence, root, pattern):
                 break
         rows.append(row)
     return rows
+
+
+def impossible_capture(row):
+    """True when an unbound token asserts an immediate capture no piece can make.
+    The target belongs to the side that just moved; a threat is left alone.
+    """
+    tip = row.get("tip")
+    match = re.match(r"([KQRBN]|[a-h])[a-h]?[1-8]?x([a-h][1-8])", row["token"])
+    if tip is None or not match:
+        return False
+    square = chess.parse_square(match.group(2))
+    target = tip.piece_at(square)
+    if target is None or target.color == tip.turn:
+        return False
+    name = match.group(1)
+    kind = chess.PAWN if name.islower() else chess.Piece.from_symbol(name).piece_type
+    return not any(move.to_square == square and tip.piece_type_at(move.from_square) == kind
+                   and name in (chess.FILE_NAMES[chess.square_file(move.from_square)], name.upper())
+                   for move in tip.legal_moves)
 
 
 def board_after(rows, root, position):
