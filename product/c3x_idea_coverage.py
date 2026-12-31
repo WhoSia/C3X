@@ -28,7 +28,7 @@ CASES = (
      "Nxd5", ("material", "tactical_motif", "refutation")),
     ("T2", "tactics", "6k1/4Q3/5K2/8/8/8/8/8 w - - 0 1",
      "Qg7#", ("king_safety", "tactical_motif", "necessity")),
-    ("T3", "tactics", "4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1",
+    ("T3", "tactics", "4k3/8/3q4/8/8/2N5/8/4K3 w - - 0 1",
      "Nb5", ("tactical_motif", "refutation")),
     ("E1", "endgame", "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1",
      "Kd4", ("opposition", "prophylaxis")),
