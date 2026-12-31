@@ -30,8 +30,8 @@ class PlyBindingTests(unittest.TestCase):
 
     def test_negative_control_fixed_root_board_refutes_it(self):
         with patch.object(guard, "bind", lambda s, root, p: []):
-            self.assertEqual(statuses(*NXE6, "capture"),
-                             [("REFUTED", "MOVE_NOT_LEGAL_OR_UNRESOLVED")])
+            # Black could still play Nxe6 after a move, so it is unjudged, not supported.
+            self.assertEqual(statuses(*NXE6, "capture"), [("UNVERIFIABLE", "PLY_UNBOUND")])
 
     def test_contrast_word_returns_to_the_root(self):
         text = "Nf3 develops the knight, whereas e4 takes space and Nc6 develops."

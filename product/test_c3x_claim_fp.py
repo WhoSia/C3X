@@ -24,5 +24,17 @@ class TakesIdiomTests(unittest.TestCase):
         self.assertIn("NOT_A_CAPTURE", reasons(OPEN, "Ne2 takes the knight off the board."))
 
 
+class UnstatedMoveTests(unittest.TestCase):
+    ITALIAN = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+
+    def test_capture_that_needs_a_reply_is_not_refuted(self):
+        self.assertEqual(reasons(self.ITALIAN, "Black takes the initiative and can answer Nxd4 later."), [])
+        self.assertEqual(reasons(self.ITALIAN, "Bxf7+ is a capture for White."), [])
+
+    def test_control_impossible_captures_stay_refuted(self):
+        self.assertTrue(reasons(self.ITALIAN, "Black can answer Rxd4, which takes."))
+        self.assertTrue(reasons(self.ITALIAN, "Nxd4 wins a pawn by a capture."))
+
+
 if __name__ == "__main__":
     unittest.main()

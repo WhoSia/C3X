@@ -1694,7 +1694,45 @@ _PLY_KINDS = {"move_legal", "capture", "check", "mate", "fork", "piece_attacks",
               "file_opened", "center_control", "development"}
 
 
-def _verify_at_ply(raw, rows, board, report, polywdl):
+_REPLY_CUE = re.compile(r"\b(?:answers?|accepts?|recaptur\w*|replies|reply)\b", re.I)
+_MODAL_CUE = re.compile(r"\b(?:would|threat\w*)\b[^,;.]*$", re.I)
+_CAPTURE_SAN = re.compile(r"([KQRBN])[a-h]?[1-8]?x([a-h][1-8])")
+
+
+def _needs_unstated_move(raw, rows, board, ply, sentence):
+    """True when a failed move claim can hold after moves the sentence leaves out."""
+    kind, token = raw["kind"], raw["token"]
+    before = sentence[:max(sentence.find(token), 0)]
+    if kind == "mate" and _MODAL_CUE.search(before):
+        return True
+    san = _CAPTURE_SAN.match(token)
+    if kind == "capture" and san and _REPLY_CUE.search(before):
+        square = chess.parse_square(san.group(2))
+        if any(p.symbol().upper() == san.group(1) and square in board.attacks(s)
+               for s, p in board.piece_map().items()):
+            return True
+    # An earlier capture that could not be placed leaves this check unjudged.
+    if kind == "check" and any(r["board"] is None and "x" in r["token"] and r["token"] != token
+                               and r["end"] <= sentence.find(token) for r in rows):
+        return True
+    for position in (ply, board_after(rows, board, sentence.find(token))):
+        if position.is_check():
+            continue
+        passed = position.copy(stack=False)
+        passed.push(chess.Move.null())
+        move, _ = _resolve_move(passed, token)
+        if move is None:
+            continue
+        done = passed.is_capture(move) if kind == "capture" else passed.gives_check(move)
+        if kind == "mate" and done:
+            passed.push(move)
+            done = passed.is_checkmate()
+        if done:
+            return True
+    return False
+
+
+def _verify_at_ply(raw, rows, board, report, polywdl, sentence=""):
     """Judge a board claim where its move stands in the sentence's line."""
     ply = board
     if raw["kind"] == "pin":
@@ -1711,7 +1749,13 @@ def _verify_at_ply(raw, rows, board, report, polywdl):
                             _board_ref(row["tip"], "line_ply"), "ILLEGAL_CAPTURE_IN_LINE")
             return _set(out, "UNVERIFIABLE", None, {"token": raw["token"]}, None,
                         "PLY_UNBOUND", "UNVERIFIABLE_CLAIM")
-    return _verify_claim(raw, ply, report, polywdl)
+    out = _verify_claim(raw, ply, report, polywdl)
+    if (board is not None and out["status"] == "REFUTED" and raw["kind"] in ("capture", "check", "mate")
+            and raw.get("token") and _needs_unstated_move(raw, rows, board, ply, sentence)):
+        out = _base_claim(raw["kind"], raw.get("span", ""), raw.get("predicate"), "board")
+        return _set(out, "UNVERIFIABLE", None, {"token": raw["token"]}, None,
+                    "PLY_UNBOUND", "UNVERIFIABLE_CLAIM")
+    return out
 
 
 def _assemble_sentences(sentences, board, report, polywdl=None):
@@ -1721,7 +1765,7 @@ def _assemble_sentences(sentences, board, report, polywdl=None):
         claims = []
         rows = bind(original, board, _TOKEN_RE)
         for k, raw in enumerate(raw_claims):
-            verified = _verify_at_ply(dict(raw), rows, board, report, polywdl)
+            verified = _verify_at_ply(dict(raw), rows, board, report, polywdl, original)
             verified["id"] = f"s{idx}.c{k}"
             claims.append(verified)
         statuses = [c["status"] for c in claims]
