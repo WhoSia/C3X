@@ -50,7 +50,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-24 | [Strong control](STRONG_CONTROL_20261224.md) | Search and planning | reasons | "42.Be2 lets the king to g6"; not just any good move would do |
 | 2026-12-24 | [Right idea](RIGHT_IDEA_20261224.md) | Human transfer | human ideas | "right idea, a move too early" is no longer said: 26% in the lines, 4% when asked |
 | 2026-12-24 | [Better move](BETTER_MOVE_20261224.md) | Product | commentary | "25.Rb1 runs into ...Nxd3; after 25.Bf1 the bishop has left and cannot be taken" |
 | 2026-12-24 | [Refutation words](REFUTATION_WORDS_20261224.md) | Chess concepts | purpose of a move | "33.Rxb7 runs into ...Qf2, which threatens ...Qg2+, a fork of king and rook" |
@@ -69,7 +68,7 @@ Older units are in the ledger of the paper.
 | 2026-12-28 | [G1 forbid gate](../../research/active/sharded_runner/README.md) | Search and planning | tool defect | none; a stock Stockfish 16 passed the G1 gate and would have made every move look unexplained |
 | 2026-12-30 | [LLM reasons v2](LLM_REASONS_V2_20261230.md) | Search and planning | grading model commentary | "with the lines the model mostly names the engine's own option; reasons outside it do not rise" |
 | 2026-12-31 | [Castling sixteen](CASTLING_SIXTEEN_20261231.md) | Exact computation | castling sixteen | none; 16 rights masks on a rule oracle, synthetic static baseline |
-| 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal may not yet be read as a model error: it judges later moves at the root |
+| 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal is not yet a model error |
 
 ## Closed or parked
 
