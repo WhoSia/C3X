@@ -223,3 +223,87 @@ def record_source_track(record):
     return track, None
 
 
+def validate_eval_record(record):
+    """Return a list of rejection reasons; empty list means the record is valid."""
+    if not isinstance(record, dict):
+        return ["EVAL_RECORD_TYPE"]
+    reasons = []
+    track, track_reason = record_source_track(record)
+    if track_reason:
+        reasons.append(track_reason)
+    if record.get("schema") != EVAL_RECORD_SCHEMA:
+        reasons.append("EVAL_SCHEMA_MISMATCH")
+    key = record.get("key")
+    key_ok = isinstance(key, str) and bool(re.fullmatch(r"[0-9a-f]{16}", key))
+    if not key_ok:
+        reasons.append("EVAL_KEY_INVALID")
+    board = None
+    fen = record.get("fen")
+    if not isinstance(fen, str) or not fen.strip():
+        reasons.append("EVAL_FEN_INVALID")
+    else:
+        try:
+            board = chess.Board(fen)
+            if key_ok and f"{chess.polyglot.zobrist_hash(board):016x}" != key:
+                reasons.append("KEY_FEN_MISMATCH")
+        except Exception:
+            reasons.append("EVAL_FEN_INVALID")
+            board = None
+    depth, multipv = record.get("depth"), record.get("multipv")
+    if type(depth) is not int or depth < 1:
+        reasons.append("EVAL_DEPTH_INVALID")
+    if type(multipv) is not int or multipv < 1:
+        reasons.append("EVAL_MULTIPV_INVALID")
+    if track == ENGINE_TRACK:
+        for field in ("engine_name", "engine_version", "engine_sha256", "contributor", "shard_id"):
+            if not isinstance(record.get(field), str) or not record.get(field):
+                reasons.append("ENGINE_FIELD_MISSING_" + field.upper())
+        for field in ("nodes", "hash_mb", "threads"):
+            if type(record.get(field)) is not int or record.get(field) < 0:
+                reasons.append("ENGINE_FIELD_MISSING_" + field.upper())
+        sha = record.get("engine_sha256")
+        if isinstance(sha, str) and not re.fullmatch(r"[0-9a-f]{64}", sha):
+            reasons.append("ENGINE_SHA256_INVALID")
+    pvs = record.get("pvs")
+    if not isinstance(pvs, list) or not pvs:
+        reasons.append("EVAL_PVS_EMPTY")
+        return reasons
+    if track == ENGINE_TRACK and len(pvs) != multipv:
+        reasons.append("EVAL_PV_COUNT_NE_MULTIPV")
+    seen_moves = set()
+    for pv in pvs:
+        if not isinstance(pv, dict):
+            reasons.append("EVAL_PV_TYPE")
+            continue
+        moved = pv.get("move")
+        if not isinstance(moved, str) or not _MOVE_RE.match(moved):
+            reasons.append("EVAL_PV_MOVE_INVALID")
+            continue
+        if moved in seen_moves:
+            reasons.append("EVAL_PV_MOVE_DUPLICATED")
+        seen_moves.add(moved)
+        if board is not None:
+            try:
+                if chess.Move.from_uci(moved) not in board.legal_moves:
+                    reasons.append("EVAL_PV_MOVE_ILLEGAL")
+            except Exception:
+                reasons.append("EVAL_PV_MOVE_INVALID")
+        has_cp = "cp" in pv and pv.get("cp") is not None
+        has_mate = "mate" in pv and pv.get("mate") is not None
+        if has_cp == has_mate:
+            reasons.append("EVAL_PV_SCORE_AMBIGUOUS")
+        elif has_cp and type(pv.get("cp")) is not int:
+            reasons.append("EVAL_PV_CP_INVALID")
+        elif has_mate and type(pv.get("mate")) is not int:
+            reasons.append("EVAL_PV_MATE_INVALID")
+        wdl = pv.get("eval_wdl")
+        if track == ENGINE_TRACK:
+            if not (isinstance(wdl, list) and len(wdl) == 3
+                    and all(type(x) is int for x in wdl) and sum(wdl) == 1000):
+                reasons.append("EVAL_PV_WDL_INVALID")
+        elif wdl is not None and not (isinstance(wdl, list) and len(wdl) == 3
+                                      and all(type(x) is int for x in wdl) and sum(wdl) == 1000):
+            reasons.append("EVAL_PV_WDL_INVALID")
+    return reasons
+
+
