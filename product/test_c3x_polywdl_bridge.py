@@ -114,3 +114,90 @@ class WdlModelTests(unittest.TestCase):
             bridge.wdl_from_cp(float("inf"), 78)
 
 
+class PolyglotBookTests(unittest.TestCase):
+    def test_startpos_polyglot_key(self):
+        self.assertEqual(bridge.polyglot_key(START_FEN), START_KEY)
+
+    def test_in_book_distribution_and_book_track(self):
+        context = bridge.build_context(START_FEN, book=START_BOOK)
+        self.assertEqual(context["evidence_status"], "ok")
+        self.assertEqual(context["primary_track"], bridge.BOOK_TRACK)
+        self.assertEqual(context["tracks"], [bridge.BOOK_TRACK])
+        self.assertIsNone(context["eval"])
+        book = context["book"]
+        self.assertTrue(book["in_book"])
+        self.assertEqual(book["total_weight"], 65000)
+        self.assertEqual([e["move"] for e in book["entries"]], ["e2e4", "d2d4", "g1f3"])
+        self.assertAlmostEqual(book["entries"][0]["share"], 30000 / 65000, places=6)
+        self.assertAlmostEqual(book["top_share"], 30000 / 65000, places=6)
+        self.assertAlmostEqual(book["entropy_bits"], 1.526235, places=4)
+        for entry in book["entries"]:
+            self.assertEqual(entry["source_track"], bridge.BOOK_TRACK)
+            self.assertIsNone(entry["cp"])
+            self.assertIsNone(entry["u"])
+            self.assertIsNone(entry["delta_u"])
+        self.assertEqual(context["candidates"], book["entries"])
+        self.assertIsNone(context["near_alternatives"])
+        self.assertAlmostEqual(context["entropy_bits"], book["entropy_bits"], places=9)
+
+    def test_out_of_book_position_is_explicit(self):
+        context = bridge.build_context(AFTER_E4_FEN, book=START_BOOK)
+        self.assertEqual(context["evidence_status"], "empty")
+        self.assertFalse(context["book"]["in_book"])
+        self.assertEqual(context["book"]["entries"], [])
+        self.assertIsNone(context["book"]["entropy_bits"])
+        self.assertIn("OUT_OF_BOOK", context["warnings"])
+        self.assertEqual(context["candidates"], [])
+
+    def test_unsorted_or_mixed_book_rejected(self):
+        key = int(START_KEY, 16)
+        descending = _book([(key + 1, "e2e4", 100), (key, "d2d4", 100)])
+        context = bridge.build_context(START_FEN, book=descending)
+        self.assertEqual(context["evidence_status"], "rejected")
+        self.assertEqual(context["rejected"][0]["reason"], "BOOK_KEY_ORDER_VIOLATION")
+        self.assertIsNone(context["book"])
+        self.assertIn("REJECTED:BOOK_KEY_ORDER_VIOLATION", context["warnings"])
+        mixed_weights = _book([(key, "d2d4", 100), (key, "e2e4", 500)])
+        context2 = bridge.build_context(START_FEN, book=mixed_weights)
+        self.assertEqual(context2["rejected"][0]["reason"], "BOOK_WEIGHT_ORDER_VIOLATION")
+
+    def test_malformed_book_layouts_rejected(self):
+        key = int(START_KEY, 16)
+        cases = {
+            "BOOK_LENGTH_NOT_MULTIPLE_OF_16": START_BOOK[:-1],
+            "BOOK_EMPTY": b"",
+            "BOOK_WEIGHT_NONPOSITIVE": _book([(key, "e2e4", 0)]),
+            "BOOK_LEARN_NONZERO": _book([(key, "e2e4", 100)], learn=1),
+            "BOOK_WEIGHT_SUM_OVER_65535": _book([(key, "e2e4", 40000), (key, "d2d4", 30000)]),
+            "BOOK_MOVE_ILLEGAL": _book([(key, "e2e5", 100)]),
+        }
+        for reason, data in cases.items():
+            context = bridge.build_context(START_FEN, book=data)
+            self.assertEqual(context["evidence_status"], "rejected", reason)
+            self.assertEqual(context["rejected"][0]["reason"], reason)
+        with self.assertRaises(bridge.BridgeError):
+            bridge.parse_polyglot_book("not-bytes")
+
+    def test_castling_alias_resolves_to_legal_castle(self):
+        key = int(bridge.polyglot_key(CASTLE_FEN), 16)
+        book = _book([(key, "e1h1", 100), (key, "e1a1", 90)])
+        context = bridge.build_context(CASTLE_FEN, book=book)
+        self.assertEqual(context["evidence_status"], "ok")
+        entries = context["book"]["entries"]
+        self.assertEqual([e["move"] for e in entries], ["e1g1", "e1c1"])
+        self.assertEqual([e["san"] for e in entries], ["O-O", "O-O-O"])
+        direct = _book([(key, "e1g1", 100)])
+        context2 = bridge.build_context(CASTLE_FEN, book=direct)
+        self.assertEqual(context2["book"]["entries"][0]["san"], "O-O")
+        with self.assertRaises(bridge.BridgeError):
+            bridge.decode_polyglot_move(0x5000)
+
+    def test_book_context_is_deterministic_and_digest_changes(self):
+        first = bridge.build_context(START_FEN, book=START_BOOK)
+        second = bridge.build_context(START_FEN, book=START_BOOK)
+        self.assertEqual(first["context_sha256"], second["context_sha256"])
+        other = bridge.build_context(START_FEN, book=_book([
+            (int(START_KEY, 16), "e2e4", 65000)]))
+        self.assertNotEqual(first["context_sha256"], other["context_sha256"])
+
+
