@@ -1707,7 +1707,8 @@ _PLY_KINDS = {"move_legal", "capture", "check", "mate", "fork", "piece_attacks",
               "file_opened", "center_control", "development"}
 
 
-_REPLY_CUE = re.compile(r"\b(?:answers?|accepts?|recaptur\w*|replies|reply)\b", re.I)
+_REPLY_CUE = re.compile(r"\b(?:answers?|accepts?|recaptur\w*|replies|reply"
+                        r"|(?:it|queen|rook|bishop|knight|king|pawn)\s+takes)\b", re.I)
 _MODAL_CUE = re.compile(r"\b(?:would|threat\w*)\b[^,;.]*$", re.I)
 _CAPTURE_SAN = re.compile(r"([KQRBN])[a-h]?[1-8]?x([a-h][1-8])")
 

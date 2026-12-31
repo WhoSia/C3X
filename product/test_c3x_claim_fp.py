@@ -45,6 +45,9 @@ class WrongMoveBindingTests(unittest.TestCase):
     def test_control_the_named_mover_is_still_judged(self):
         self.assertIn("NOT_A_CAPTURE", reasons(self.ITALIAN, "Nf6 takes on e4."))
 
+    def test_capture_after_an_unnamed_recapture_is_unjudged(self):
+        self.assertEqual(reasons(self.ITALIAN, "The queen takes it, and after Nxd4 it is level."), [])
+
     def test_file_claim_uses_the_move_next_to_it(self):
         fen = "4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1"
         self.assertEqual(reasons(fen, "Kd2 waits, whereas exd5 opens the e-file."), [])
