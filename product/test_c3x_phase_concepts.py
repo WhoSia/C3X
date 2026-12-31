@@ -34,7 +34,8 @@ class PhaseFactTests(unittest.TestCase):
         self.assertEqual(facts("7k/P7/8/8/8/8/8/4K3 w - - 0 1", "a8=Q+")["promotion_facts"], ["promotes_now"])
         far = facts("7k/8/8/P7/8/8/8/4K3 w - - 0 1", "Ke2")["promotion_facts"]
         self.assertEqual(far, ["passed_pawn_outside_enemy_king_square"])
-        self.assertEqual(facts("1k6/8/8/P7/8/8/8/4K3 w - - 0 1", "Ke2")["promotion_facts"], [])
+        self.assertEqual(facts("1k6/8/8/P7/8/8/8/4K3 w - - 0 1", "Ke2")["promotion_facts"],
+                         ["passed_pawn_inside_enemy_king_square"])
         self.assertEqual(facts("r6k/8/8/P7/8/8/8/4K3 w - - 0 1", "Ke2")["promotion_facts"], [])
 
     def test_weakness_and_lever_with_controls(self):
@@ -106,6 +107,8 @@ def _oracle_caught(king, pawn):
 
 
 def _race(king, pawn, rule=None):
+    if king == pawn:
+        return None
     board = chess.Board(None)
     board.set_piece_at(pawn, chess.Piece(chess.PAWN, chess.WHITE))
     board.set_piece_at(chess.H1, chess.Piece(chess.KING, chess.WHITE))
