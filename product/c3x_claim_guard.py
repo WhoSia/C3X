@@ -38,7 +38,7 @@ from pathlib import Path
 
 import chess
 
-from c3x_claim_line import bind, board_after
+from c3x_claim_line import bind, board_after, impossible_capture
 from c3x_claim_pin import pin_target, relative_pin
 
 SCHEMA = "c3x-claim-guard-v1"
@@ -1694,6 +1694,9 @@ def _verify_at_ply(raw, rows, board, report, polywdl):
             ply = row["board"]
         elif row is not None and row["in_line"]:
             out = _base_claim(raw["kind"], raw.get("span", ""), raw.get("predicate"), "board")
+            if impossible_capture(row):
+                return _set(out, "REFUTED", {"legal": True}, {"legal": False, "token": raw["token"]},
+                            _board_ref(row["tip"], "line_ply"), "ILLEGAL_CAPTURE_IN_LINE")
             return _set(out, "UNVERIFIABLE", None, {"token": raw["token"]}, None,
                         "PLY_UNBOUND", "UNVERIFIABLE_CLAIM")
     return _verify_claim(raw, ply, report, polywdl)
