@@ -188,3 +188,72 @@ class SuperlativeCounterexampleTests(unittest.TestCase):
         self.assertEqual(claim["expected"]["entropy_bits"], 1.5)
 
 
+class TheoryAndDomainTests(unittest.TestCase):
+    def test_theory_claim_supported_by_book(self):
+        result = guard.guard_explanation(_report(), "Nf3는 이론상 정석입니다.", polywdl=BOOK_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "SUPPORTED")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["scope"], "theory")
+        self.assertEqual(claim["domain"], "opening_theory")
+        self.assertEqual(claim["status"], "SUPPORTED")
+
+    def test_theory_claim_move_not_in_book_refuted(self):
+        result = guard.guard_explanation(_report(), "a3는 이론상 정석입니다.", polywdl=BOOK_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "REFUTED")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["reason"], "MOVE_NOT_IN_BOOK")
+
+    def test_theory_claim_out_of_book_refuted(self):
+        report = _report(fen=AFTER_E4_FEN, best="e7e5", cp=22)
+        ctx = bridge.build_context(AFTER_E4_FEN, book=START_BOOK)
+        result = guard.guard_explanation(report, "e5는 이론상 정석입니다.", polywdl=ctx)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "REFUTED")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["reason"], "OUT_OF_BOOK_THEORY")
+
+    def test_theory_claim_without_book_is_labeled(self):
+        result = guard.guard_explanation(_report(), "Nf3는 이론상 정석입니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "UNVERIFIABLE")
+        self.assertEqual(s["action"], "keep_labeled")
+        self.assertEqual(s["label"], "UNVERIFIABLE_CLAIM")
+        claim = next(c for c in s["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["reason"], "THEORY_CLAIM_WITHOUT_BOOK")
+
+    def test_theory_claim_without_move_subject_is_labeled(self):
+        result = guard.guard_explanation(_report(), "이론상 정석입니다.", polywdl=BOOK_CTX)
+        claim = next(c for c in result["sentences"][0]["claims"]
+                     if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["status"], "UNVERIFIABLE")
+        self.assertEqual(claim["reason"], "NO_MOVE_SUBJECT")
+
+    def test_book_weights_cannot_support_best_claim(self):
+        result = guard.guard_explanation(_report(), "e4가 최선수입니다.", polywdl=BOOK_CTX)
+        claim = next(c for c in result["sentences"][0]["claims"]
+                     if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["status"], "UNVERIFIABLE")
+        self.assertEqual(claim["reason"], "NO_ENGINE_EVAL_EVIDENCE")
+
+    def test_commentary_domain_classification(self):
+        self.assertEqual(guard._commentary_domain("이론상 정석입니다.", "theory"), "opening_theory")
+        self.assertEqual(guard._commentary_domain("이 수는 포크를 만듭니다.", "unique"), "middlegame_tactic")
+        self.assertEqual(guard._commentary_domain("기물 전개가 좋습니다.", "best"), "middlegame_strategy")
+        self.assertEqual(guard._commentary_domain("e4가 최선입니다.", "best"), "general")
+        result = guard.guard_explanation(_report(), "기물 전개가 좋아서 e4는 최선의 수입니다.",
+                                         polywdl=PINNED_CTX)
+        claim = next(c for c in result["sentences"][0]["claims"]
+                     if c["kind"] == "superlative_claim")
+        self.assertEqual(claim["domain"], "middlegame_strategy")
+
+    def test_hedged_grammar_for_other_superlatives(self):
+        for sentence, expected in (
+            ("e4가 최고의 수입니다.", "e4가 유력한 후보입니다."),
+            ("e4가 최선의 수입니다.", "e4가 유력한 후보입니다."),
+        ):
+            result = guard.guard_explanation(_report(), sentence, polywdl=PINNED_CTX)
+            self.assertEqual(result["sentences"][0]["output"], expected)
+
+
