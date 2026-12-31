@@ -10,6 +10,8 @@ of four surface actions:
     REFUTED      -> strip the sentence
     OVERCLAIMED  -> deterministic hedge (fixed substitution table only)
     UNVERIFIABLE -> keep the original sentence and attach an explicit label
+    ABSTAIN      -> keep the sentence with an explicit label (no claim is made
+                    on a move whose moved piece hangs next ply for >=300 cp)
 
 Contract notes
 - Pure functions, no global state, no network, no new dependency beyond
@@ -46,13 +48,15 @@ LOG_SCHEMA = "c3x-claim-guard-log-v1"
 GUARD_VERSION = "0.1.0"
 RESIDUAL_PROTOCOL = "UNMEASURED — see docs/research/CLAIM_GUARD.md"
 VERIFIER = "c3x_claim_guard:" + GUARD_VERSION + "+python-chess"
-VERDICTS = ("SUPPORTED", "REFUTED", "OVERCLAIMED", "UNVERIFIABLE")
+VERDICTS = ("SUPPORTED", "REFUTED", "OVERCLAIMED", "UNVERIFIABLE", "ABSTAIN")
 THRESHOLDS = {
     "equal_cp": 50,            # |cp| below this is read as "equal"
     "blunder_cp": 300,         # evaluation drop needed before "blunder" is supported
     "eval_tolerance_cp": 1,    # +0.88 <-> 88cp (0.01 pawn)
     "material_tolerance_cp": 1,
 }
+_PIECE_CP = {chess.PAWN: 100, chess.KNIGHT: 300, chess.BISHOP: 300,
+             chess.ROOK: 500, chess.QUEEN: 900, chess.KING: 0}
 
 _CENTER = (chess.D4, chess.E4, chess.D5, chess.E5)
 _PIECE_KO = {"폰": chess.PAWN, "나이트": chess.KNIGHT, "비숍": chess.BISHOP,
@@ -318,7 +322,7 @@ _DEFAULT_EVIDENCE_PATH = {
     "bishop_geometry": "board", "defender_count": "board", "pawn_direction": "board",
     "center_control": "board", "development": "board", "turn_to_move": "board",
     "coverage_universal": "candidates[0].replies", "reply_count": "candidates[0].replies",
-    "move_quality": "candidates[*].score",
+    "move_quality": "candidates[*].score", "move_hangs": "board",
 }
 
 
@@ -349,6 +353,40 @@ def _board_ref(board, kind, uci=None, recompute=None):
     if uci is not None:
         ref["uci"] = uci
     return ref
+
+
+def _material_cp(board, color):
+    own = sum(_PIECE_CP[p.piece_type] for p in board.piece_map().values() if p.color == color)
+    foe = sum(_PIECE_CP[p.piece_type] for p in board.piece_map().values() if p.color != color)
+    return own - foe
+
+
+def _hang_info(board, move):
+    """Independent one-ply board fact: is the moved piece taken next ply for >=300 cp?
+
+    Tries every legal opponent capture of the moved piece, then the mover's
+    best immediate recapture on that square.  Engine-free and report-free.
+    """
+    mover = board.turn
+    after = board.copy(stack=False)
+    after.push(move)
+    base = _material_cp(board, mover)
+    worst, capture = 0, None
+    for reply in after.legal_moves:
+        if reply.to_square != move.to_square or not after.is_capture(reply):
+            continue
+        taken = after.copy(stack=False)
+        taken.push(reply)
+        outcome = _material_cp(taken, mover)
+        for recapture in taken.legal_moves:
+            if recapture.to_square == move.to_square and taken.is_capture(recapture):
+                back = taken.copy(stack=False)
+                back.push(recapture)
+                outcome = max(outcome, _material_cp(back, mover))
+        drop = outcome - base
+        if drop < worst:
+            worst, capture = drop, after.san(reply)
+    return {"hangs": worst <= -THRESHOLDS["blunder_cp"], "drop_cp": worst, "capture": capture}
 
 
 def _score_of(report, report_key):
