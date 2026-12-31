@@ -163,6 +163,9 @@ REQUIRED_FILES = [
     "research/active/rule_state/two_lines_171.py",
     "research/active/rule_state/second_engine.py",
     "research/active/rule_state/local_persistent_games.py",
+    "research/active/rule_state/llm_reasons.py",
+    "research/paper_mainline/table1_rerun.py",
+    "research/paper_mainline/table1_rerun_20261231.json",
 ]
 
 # The manuscript's anon-commit-1 ... anon-commit-6 tokens. No original commit hashes here:
