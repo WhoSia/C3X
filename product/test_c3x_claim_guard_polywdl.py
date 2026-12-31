@@ -257,3 +257,56 @@ class TheoryAndDomainTests(unittest.TestCase):
             self.assertEqual(result["sentences"][0]["output"], expected)
 
 
+class TrackConfusionTests(unittest.TestCase):
+    def test_engine_backing_supported_only_on_pinned_sf(self):
+        result = guard.guard_explanation(
+            _report(), "엔진이 이 수를 지지합니다.", polywdl=PINNED_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "SUPPORTED")
+        claim = next(c for c in s["claims"] if c["kind"] == "engine_backing")
+        self.assertEqual(claim["observed"]["source_track"], "pinned_sf")
+        self.assertEqual(claim["observed"]["engine_name"], "Stockfish")
+        self.assertEqual(claim["observed"]["depth"], 22)
+
+    def test_engine_backing_refuted_on_cloud_track(self):
+        result = guard.guard_explanation(
+            _report(), "엔진이 이 수를 지지합니다.", polywdl=CLOUD_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "REFUTED")
+        self.assertEqual(s["action"], "strip")
+        claim = next(c for c in s["claims"] if c["kind"] == "engine_backing")
+        self.assertEqual(claim["reason"], "TRACK_CONFUSION")
+        self.assertEqual(claim["observed"]["source_track"], "lichess_cloud")
+
+    def test_engine_backing_refuted_on_book_frequency_track(self):
+        result = guard.guard_explanation(
+            _report(), "엔진이 이 수를 지지합니다.", polywdl=BOOK_CTX)
+        s = result["sentences"][0]
+        self.assertEqual(s["verdict"], "REFUTED")
+        claim = next(c for c in s["claims"] if c["kind"] == "engine_backing")
+        self.assertEqual(claim["reason"], "TRACK_CONFUSION")
+        self.assertEqual(claim["observed"]["source_track"], "master_frequency")
+
+    def test_engine_backing_english_phrase_caught(self):
+        result = guard.guard_explanation(
+            _report(), "The engine supports this move.", polywdl=CLOUD_CTX)
+        self.assertEqual(result["sentences"][0]["verdict"], "REFUTED")
+        claim = next(c for c in result["sentences"][0]["claims"]
+                     if c["kind"] == "engine_backing")
+        self.assertEqual(claim["reason"], "TRACK_CONFUSION")
+
+    def test_mixed_source_records_block_claims(self):
+        self.assertEqual(MIXED_CTX["evidence_status"], "rejected")
+        r1 = guard.guard_explanation(
+            _report(), "엔진이 이 수를 지지합니다.", polywdl=MIXED_CTX)
+        s1 = r1["sentences"][0]
+        self.assertEqual(s1["verdict"], "REFUTED")
+        claim = next(c for c in s1["claims"] if c["kind"] == "engine_backing")
+        self.assertEqual(claim["reason"], "REJECTED_POLYWDL_EVIDENCE")
+        r2 = guard.guard_explanation(_report(), "e4가 최선수입니다.", polywdl=MIXED_CTX)
+        s2 = r2["sentences"][0]
+        self.assertEqual(s2["verdict"], "REFUTED")
+        claim2 = next(c for c in s2["claims"] if c["kind"] == "superlative_claim")
+        self.assertEqual(claim2["reason"], "REJECTED_POLYWDL_EVIDENCE")
+
+
