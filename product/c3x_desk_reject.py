@@ -1,0 +1,78 @@
+"""Offline, conservative submission preflight; never prints matched private data.
+
+Run with a caller-supplied file and --ai-assisted true/false. PASS is a
+heuristic screen, not proof of anonymity. SKIPPED is not a passing gate.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+PDF_CHECKS = ("PDF_AUTHOR", "PDF_CREATOR", "PDF_PRODUCER", "PDF_XMP", "PDF_PAGES")
+TEXT_CHECKS = ("GITHUB_OWNER", "LOCAL_PATH", "SELF_CITATION", "BORDERLINE_P",
+               "AI_DISCLOSURE", "AI_CONTRADICTION", "AUTHOR_IDENTITY")
+ANON = re.compile(r"^(?:anonymous(?:\s+(?:author\(s\)|authors?|institution|affiliation|submission))?|withheld|redacted|n/?a)$", re.I)
+GENERIC_TOOL = re.compile(r"^(?:pdfTeX|LuaTeX|XeTeX|TeX|LaTeX(?: with hyperref)?|"
+                          r"GPL Ghostscript|Ghostscript|Microsoft Word|LibreOffice|"
+                          r"Adobe Acrobat|ReportLab)(?:\s+\d[\d.()-]*)?$", re.I)
+AI = r"(?:generative\s+AI|AI(?:[- ](?:assisted|based))?|artificial intelligence|(?:large )?language models?|LLMs?|ChatGPT)"
+NEGATIVE = re.compile(rf"\b(?:no\s+{AI}\b|{AI}\s+(?:was|were|is)\s+not\s+used|"
+                      rf"did not use\s+{AI}|without (?:the use of )?{AI})", re.I)
+POSITIVE = re.compile(rf"(?:{AI}\s+(?:was|were)\s+(?:used|employed)|"
+                      rf"(?:used|employed|assisted by|assistance from)\s+(?:an?\s+)?{AI}|"
+                      rf"{AI}\s+assistance\s+(?:was|were)\s+(?:used|provided))", re.I)
+P_VALUE = re.compile(r"(?<![\w])p\s*=\s*(0?\.\d+)(?!\d|\.\d)", re.I)
+OVERCLAIM = re.compile(r"\b(?:prov(?:e[sd]?|ing)|confirm(?:s|ed|ing)?|demonstrat(?:e[sd]?|ing)|conclusive(?:ly)?)\b", re.I)
+
+def _state(bad):
+    return "FAIL" if bad else "PASS"
+
+def _anonymous(value, tool=False):
+    value = value.strip()
+    return not value or bool(ANON.fullmatch(value)) or (tool and bool(GENERIC_TOOL.fullmatch(value)))
+
+def _braced_values(text, pattern):
+    for match in re.finditer(pattern, text):
+        start = match.end()
+        depth = 1
+        for i in range(start, len(text)):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    yield text[start:i]
+                    break
+        else:
+            yield "UNBALANCED_FIELD"
+
+
+def text_checks(text, ai_assisted, allowed_owners=()):
+    owners = {owner.casefold() for owner in allowed_owners} | {"anonymous", "anonymous-author"}
+    github = re.findall(r"(?<![\w.-])(?:www\.)?github\.com/([\w-]+)(?=/|\b)", text, re.I)
+    # Recognize common TeX escapes without altering the source or echoing matches.
+    plain = text.replace(r"\_", "_").replace(r"\textbackslash{}", "\\")
+    paths = re.search(r"(?i)(?:/(?:home|Users)/|(?<![\w])[a-z]:[\\/]|file://)", plain)
+    selfcite = re.search(r"\b(?:our\s+previous\s+work|we\s+previously|our\s+prior)\b", text, re.I)
+    borderline = any(0.03 <= float(m[1]) <= 0.049 and
+                     OVERCLAIM.search(text[max(0, m.start()-200):m.end()+200])
+                     for m in P_VALUE.finditer(text))
+    disclosure = re.sub(r"(?m)(?<!\\)%[^\n]*", "", text)
+    negative = bool(NEGATIVE.search(disclosure))
+    positive = bool(POSITIVE.search(disclosure))
+    values = list(_braced_values(text, r"\\(?:author|authorrunning|institute|affiliation|OWNER)\s*(?:\[[^\]]*\])?\s*\{"))
+    values += list(_braced_values(text, r"\\(?:newcommand|renewcommand|def)\s*(?:\{\\OWNER\}|\\OWNER)\s*\{"))
+    values += re.findall(r"(?im)^\s*(?:authors?|affiliation|owner)\s*:\s*(.+)$", text)
+    identity = any(not _anonymous(v) for v in values)
+    return dict(zip(TEXT_CHECKS, map(_state, (
+        any(o.casefold() not in owners for o in github), bool(paths), bool(selfcite),
+        borderline, not (positive if ai_assisted else negative or positive),
+        (ai_assisted and negative) or (not ai_assisted and positive), identity))))
+
+def _field(info, name):
+    match = re.search(rf"^{name}:[ \t]*([^\r\n]*)", info, re.M)
+    return match[1].strip() if match else ""
