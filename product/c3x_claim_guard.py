@@ -1269,6 +1269,12 @@ def _verify_claim(claim, board, report, polywdl=None):
         return _set(out, "REFUTED", expected, observed, ref, "DROP_BELOW_BLUNDER_THRESHOLD")
     out["evidence_path"] = out["evidence_path"] or "candidates[*].score"
 
+    if kind == "superlative_claim":
+        return _verify_superlative(claim, board, report, polywdl)
+
+    if kind == "engine_backing":
+        return _verify_engine_backing(claim, polywdl)
+
     if kind == "obligation":
         # No forced/unique evidence path exists in c3x-assistant-v1.
         return _set(out, "OVERCLAIMED", {"forced_evidence": None}, {"asserted": claim["span"]},
