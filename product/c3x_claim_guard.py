@@ -539,7 +539,35 @@ def _verify_superlative(claim, board, report, polywdl):
     return _set(out, "SUPPORTED", expected, observed, ref)
 
 
-def _verify_claim(claim, board, report):
+def _verify_engine_backing(claim, polywdl):
+    out = _base_claim(claim["kind"], claim.get("span", ""), claim.get("predicate"),
+                      claim.get("evidence_path"))
+    ctx = _polywdl_ctx(polywdl)
+    if ctx is None:
+        return _set(out, "UNVERIFIABLE", {"polywdl_context": False}, {"asserted": claim.get("span")},
+                    None, "NO_POLYWDL_CONTEXT", "MISSING_EVIDENCE")
+    if ctx.get("evidence_status") == "rejected":
+        return _set(out, "REFUTED", {"evidence_status": "ok"},
+                    {"evidence_status": "rejected", "rejected": ctx.get("rejected")},
+                    {"kind": "polywdl", "rejected": ctx.get("rejected")},
+                    "REJECTED_POLYWDL_EVIDENCE")
+    track = ctx.get("primary_track")
+    ref = {"kind": "polywdl_track", "context_sha256": ctx.get("context_sha256"),
+           "source_track": track, "tracks": ctx.get("tracks")}
+    ev = ctx.get("eval") or {}
+    expected = {"engine_backed": True, "required_track": POLYWDL_ENGINE_TRACK}
+    observed = {"source_track": track, "tracks": ctx.get("tracks"),
+                "engine_name": ev.get("engine_name"), "engine_version": ev.get("engine_version"),
+                "depth": ev.get("depth")}
+    if track == POLYWDL_ENGINE_TRACK:
+        return _set(out, "SUPPORTED", expected, observed, ref)
+    if track in ("lichess_cloud", POLYWDL_BOOK_TRACK):
+        return _set(out, "REFUTED", expected, observed, ref, "TRACK_CONFUSION")
+    return _set(out, "UNVERIFIABLE", expected, observed, ref,
+                "NO_ENGINE_TRACK", "MISSING_EVIDENCE")
+
+
+def _verify_claim(claim, board, report, polywdl=None):
     kind = claim["kind"]
     out = _base_claim(kind, claim.get("span", ""), claim.get("predicate"),
                       claim.get("evidence_path"))
