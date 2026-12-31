@@ -45,6 +45,42 @@ class IdeaCoverageTests(unittest.TestCase):
         for case, concept in (("M1", "multi_move_plan"), ("M2", "pawn_break_plan")):
             self.assertEqual(rows[case][concept]["taxonomy_status"], "unverified")
 
+    def test_blunder_hangs_gate_keeps_official_counts_and_gates_m1(self):
+        report = audit.coverage()
+        rows = {r["id"]: r for r in report["rows"]}
+        # Official counts are unchanged: the gate is a separate view.
+        self.assertEqual(dict(report["per_phase"]["middlegame"]), {"COVERED": 1, "UNCOVERED": 7})
+        # M1 Rc7 hangs: ...Rxc7 wins the rook for nothing (-500 cp).
+        self.assertTrue(rows["M1"]["blunder_hangs"])
+        self.assertEqual(rows["M1"]["hang_capture"], "Rxc7")
+        self.assertEqual(rows["M1"]["hang_drop_cp"], -500)
+        self.assertEqual(rows["M1"]["demands"]["piece_activity"]["status"], "COVERED")
+        self.assertEqual(rows["M1"]["demands"]["piece_activity"]["warning"], "COVERED_BUT_HANGS")
+        # Pawn losses (-100 cp) stay below the 300 cp blunder threshold.
+        for case in ("M2", "E3"):
+            self.assertFalse(rows[case]["blunder_hangs"])
+            self.assertNotIn("warning", rows[case]["demands"]["pawn_structure"])
+        for case in ("O1", "O2", "O3", "M3", "T1", "T2", "T3", "E1", "E2"):
+            self.assertFalse(rows[case]["blunder_hangs"], case)
+        qg = report["quality_gated"]
+        self.assertEqual(dict(qg["per_phase"]["middlegame"]), {"GATED": 1, "UNCOVERED": 7})
+        self.assertEqual(qg["per_phase"]["opening"], report["per_phase"]["opening"])
+        self.assertEqual(qg["excluded"], [{"id": "M1", "concept": "piece_activity",
+                                             "warning": "COVERED_BUT_HANGS",
+                                             "hang_capture": "Rxc7", "hang_drop_cp": -500}])
+
+    def test_hang_facts_positive_and_negative_controls(self):
+        board = chess.Board("2r3k1/pp3ppp/4p3/3pP3/3P4/2R2N2/PP3PPP/6K1 w - - 0 1")
+        got = audit.hang_facts(board, board.parse_san("Rc7"))
+        self.assertEqual(got, {"blunder_hangs": True, "hang_drop_cp": -500, "hang_capture": "Rxc7"})
+        start = chess.Board(chess.STARTING_FEN)
+        for san in ("e4", "d4", "Nf3"):
+            self.assertFalse(audit.hang_facts(start, start.parse_san(san))["blunder_hangs"], san)
+        # A defended capture exchange is not a hang: 1.Nxe5 Nxe5 2.d4 recaptures? no -
+        # use a simple equal trade: 1.Nxd5 Qxd5 2... nothing hangs.
+        board = chess.Board("4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1")
+        self.assertFalse(audit.hang_facts(board, board.parse_san("Nxd5"))["blunder_hangs"])
+
     def test_three_tracks_remain_separate(self):
         fen = chess.STARTING_FEN
         book = bridge.build_context(fen, book=START_BOOK)
