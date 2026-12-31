@@ -349,3 +349,81 @@ def _wdl_u(pv, cp, mate, material, wdl_model):
     return None, None
 
 
+def eval_context_for_fen(fen, accepted, wdl_model=DEFAULT_WDL_MODEL):
+    """Position-level eval view; rejects mixed source tracks for the same key."""
+    board = chess.Board(fen)
+    key_hex = f"{chess.polyglot.zobrist_hash(board):016x}"
+    matches = [item for item in accepted if item["record"].get("key") == key_hex]
+    if not matches:
+        return None, None, [], []
+    tracks = sorted({item["source_track"] for item in matches})
+    if len(tracks) > 1:
+        rejected = [{"kind": "eval", "reason": "MIXED_SOURCE_TRACKS", "key": key_hex,
+                     "source_tracks": tracks, "indexes": [m["index"] for m in matches]}]
+        return None, None, tracks, rejected
+    track = tracks[0]
+    matches.sort(key=lambda m: (-m["record"]["depth"], -m["record"]["multipv"],
+                                -(m["record"].get("nodes") or 0), m["index"]))
+    chosen = matches[0]
+    record = chosen["record"]
+    material = material_from_board(board)
+    candidates = []
+    for order, pv in enumerate(record["pvs"]):
+        cp, mate = pv.get("cp"), pv.get("mate")
+        u, u_source = _wdl_u(pv, cp, mate, material, wdl_model)
+        move = chess.Move.from_uci(pv["move"])
+        candidates.append({"order": order, "move": pv["move"], "san": board.san(move),
+                           "cp": cp, "mate": mate,
+                           "eval_wdl": list(pv["eval_wdl"]) if isinstance(pv.get("eval_wdl"), list) else None,
+                           "u": round(u, 6) if u is not None else None,
+                           "u_source": u_source, "source_track": track,
+                           "delta_u": None, "delta_cp": None})
+    candidates.sort(key=_strength_key)
+    top = candidates[0]
+    for candidate in candidates:
+        if top["u"] is not None and candidate["u"] is not None:
+            candidate["delta_u"] = round(top["u"] - candidate["u"], 4)
+        if top["cp"] is not None and candidate["cp"] is not None:
+            candidate["delta_cp"] = top["cp"] - candidate["cp"]
+    near = sum(1 for c in candidates
+               if c["delta_u"] is not None and c["delta_u"] <= NEAR_ALT_DU
+               and (c["delta_cp"] is None or c["delta_cp"] <= NEAR_ALT_CP))
+    u_values = [c["u"] for c in candidates if c["u"] is not None]
+    if u_values:
+        u_max = max(u_values)
+        weights = [math.exp((u - u_max) / TAU) for u in u_values]
+        shares, _ = _shares(weights)
+        entropy = round(_entropy_bits(shares), 6)
+    else:
+        entropy = None
+    legal_count = len(list(board.legal_moves))
+    view = {
+        "source_track": track,
+        "record_index": chosen["index"],
+        "pov": "white",
+        "depth": record["depth"],
+        "multipv": record["multipv"],
+        "nodes": record.get("nodes"),
+        "engine_name": record.get("engine_name"),
+        "engine_version": record.get("engine_version"),
+        "engine_sha256": record.get("engine_sha256"),
+        "candidates": candidates,
+        "near_alternatives": near,
+        "best_move": top["move"],
+        "best_san": top["san"],
+        "delta_u": top["delta_u"],
+        "cp_gap": top["delta_cp"],
+        "entropy_bits": entropy,
+        "legal_moves": legal_count,
+        "full_legal_coverage": len(candidates) >= legal_count,
+    }
+    return view, track, tracks, []
+
+
+def _context_digest(context):
+    body = {k: v for k, v in context.items() if k != "context_sha256"}
+    blob = json.dumps(body, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
