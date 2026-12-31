@@ -29,6 +29,32 @@ POSITIVE = re.compile(rf"(?:{AI}{AI_TOOL}\s+(?:was|were)\s+(?:used|employed)|"
 P_VALUE = re.compile(r"(?<![\w])p\s*=\s*(0?\.\d+)(?!\d|\.\d)", re.I)
 OVERCLAIM = re.compile(r"\b(?:prov(?:e[sd]?|ing)|confirm(?:s|ed|ing)?|demonstrat(?:e[sd]?|ing)|conclusive(?:ly)?)\b", re.I)
 
+_NEGATION = re.compile(r"(?:\b(?:not|no|never|neither|nor|cannot|without|fail(?:s|ed)?\s+to|unable\s+to)\b|n't\b)", re.I)
+_COUNT_CONFIRM = re.compile(r"^\s*(?:in\s+)?\d+(?:\s+of\s+\d+)?\b", re.I)
+_AFTER_NEGATION = re.compile(r"\s*(?:is|was|are|were)?\s*(?:not|never)\b", re.I)
+
+
+def _decimal_dot(text, i):
+    return 0 < i < len(text) - 1 and text[i - 1].isdigit() and text[i + 1].isdigit()
+
+
+def _clause_bounds(text, pos):
+    """Clause around pos: splits at . ; : ! ? and newlines, never at decimals."""
+    start = pos
+    while start > 0:
+        ch = text[start - 1]
+        if ch in "\n;:!?" or (ch == "." and not _decimal_dot(text, start - 1)):
+            break
+        start -= 1
+    end = pos
+    while end < len(text):
+        ch = text[end]
+        if ch in "\n;:!?" or (ch == "." and not _decimal_dot(text, end)):
+            break
+        end += 1
+    return start, end
+
+
 def _state(bad):
     return "FAIL" if bad else "PASS"
 
