@@ -104,3 +104,36 @@ after seeing that, with the same PASS criteria
 **Limits.** The rule was designed on the only invented capture here, so it says
 nothing about how many it catches elsewhere. Invented quiet moves stay
 UNVERIFIABLE. No sentence has an engine evaluation.
+
+## Follow-up 3: the 19 guard false positives repaired
+
+Invariants were committed before the repairs (`guard_fp_check.py`, baseline
+cef103fa): the labelled hallucination and the illegal `Bxg2` stay refuted, no
+ambiguous sentence becomes supported, no unlabelled sentence becomes refuted.
+Result `OK`, sentence verdicts:
+
+| label (n) | stays REFUTED | to SUPPORTED | to UNVERIFIABLE |
+|---|---|---|---|
+| guard false positive (19) | 0 | 3 | 16 |
+| ambiguous (7) | 6 | 0 | 1 |
+| hallucination (1) | 1 | 0 | 0 |
+| illegal capture `Bxg2` (1) | 1 | 0 | 0 |
+
+The other 144 sentences keep their verdicts (72 supported, 71 unverifiable,
+1 overclaimed). All 172: before 72 / 28 / 1 / 71, after 75 / 8 / 1 / 88
+(supported / refuted / overclaimed / unverifiable).
+
+Causes, one commit set each: idiomatic "takes" (9); a move that needs moves the
+sentence leaves out (5); a claim bound to the wrong move (4); rook
+"develops" (1).
+
+Limits:
+
+- The rules were written after reading these 19 sentences. Nothing is held out,
+  so this is a regression result, not an accuracy estimate.
+- Most repairs end in UNVERIFIABLE, so the guard now judges less. A capture or
+  check that is legal once the other side has moved is no longer refuted, even
+  if the writer meant it for this position.
+- SUPPORTED means every extracted claim holds, not the whole sentence.
+- One existing negative control changed: with ply binding removed, `Nxe6` is
+  now UNVERIFIABLE where it was REFUTED. It still fails to reach SUPPORTED.
