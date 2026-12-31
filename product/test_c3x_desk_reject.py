@@ -62,3 +62,56 @@ class DeskRejectTests(unittest.TestCase):
             with self.subTest(check=key):
                 self.assertEqual(gate.pdf_checks(info, metadata, "")[key], "FAIL")
 
+    def test_all_twelve_clean(self):
+        checks = gate.text_checks(CLEAN, True) | gate.pdf_checks(META, XMP, "")
+        self.assertEqual(len(checks), 12)
+        self.assertEqual(set(checks.values()), {"PASS"})
+        self.assertEqual(set(gate.text_checks("No AI used.", False).values()), {"PASS"})
+
+    def test_boundaries_and_paths(self):
+        for value in ("0.029", "0.050"):
+            self.assertEqual(gate.text_checks(CLEAN.split(" p =")[0] + f" p = {value} proves.", True)["BORDERLINE_P"], "PASS")
+        for value in ("0.03", "0.049"):
+            self.assertEqual(gate.text_checks(f"p = {value} demonstrates.", True)["BORDERLINE_P"], "FAIL")
+        self.assertEqual(gate.text_checks("This confirms p = 0.04.", True)["BORDERLINE_P"], "FAIL")
+        self.assertEqual(gate.text_checks("p = 0.04 " + "." * 201 + " confirms.", True)["BORDERLINE_P"], "PASS")
+        for path in ("/" + "Users/" + "synthetic", "C:" + chr(92) + "synthetic", "file:" + "//synthetic"):
+            self.assertEqual(gate.text_checks(path, True)["LOCAL_PATH"], "FAIL")
+        self.assertEqual(gate.text_checks(CLEAN + " https://example.org", True)["LOCAL_PATH"], "PASS")
+        self.assertEqual(gate.text_checks(CLEAN + " https://github." + "com/library/project", True, ["library"])["GITHUB_OWNER"], "PASS")
+
+    def test_missing_and_malformed_pdf_tools(self):
+        self.assertEqual(set(gate.pdf_checks(None, None, None).values()), {"SKIPPED"})
+        self.assertEqual(gate.pdf_checks(META, None, "")["PDF_XMP"], "SKIPPED")
+        self.assertEqual(gate.pdf_checks(META, XMP, None)["PDF_XMP"], "SKIPPED")
+        self.assertEqual(gate.pdf_checks(META, "<broken>", "")["PDF_XMP"], "FAIL")
+        self.assertEqual(gate.pdf_checks(META, "", XMP.replace("Anonymous", "Synthetic Identity"))["PDF_XMP"], "FAIL")
+
+    @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("strings"), "PDF tools unavailable")
+    def test_real_pdf_commands_on_generated_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.pdf"
+            path.write_bytes(_pdf(20, "Anonymous", XMP))
+            self.assertEqual(set(gate.inspect(path, False).values()), {"PASS"})
+            path.write_bytes(_pdf(21, "Synthetic Identity", XMP.replace("Anonymous", "Synthetic Identity")))
+            checks = gate.inspect(path, False)
+            for key in ("PDF_AUTHOR", "PDF_XMP", "PDF_PAGES"):
+                self.assertEqual(checks[key], "FAIL")
+
+    def test_cli_status_and_no_private_echo(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.md"
+            path.write_text(CLEAN, encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(gate.main([str(path), "--ai-assisted", "true"]), 0)
+            self.assertEqual(json.loads(output.getvalue())["status"], "PASS")
+            path = Path(folder) / "sample.pdf"
+            path.touch()
+            with patch.object(gate, "_command", return_value=None), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(gate.main([str(path), "--ai-assisted", "false"]), 2)
+            self.assertEqual(json.loads(output.getvalue())["status"], "SKIPPED")
+            self.assertNotIn(folder, output.getvalue())
+
+if __name__ == "__main__":
+    unittest.main()
