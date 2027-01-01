@@ -23,3 +23,31 @@ Holm-adjusted `0.0771` over the two runs and a single flipped pair moving `p` to
    Holm gives threshold 0.025 (0.05/2).
 2. **Independent sample:** new games not in v1 or v2 (pair overlap 0 and game overlap 0
    verified and printed at freeze); a new deterministic selection seed named in the
+   prereg commit; source file and every prompt/sample hash sealed before any answer.
+   Same source family and pair rule as v2, so only the games are new.
+3. **Target power (exact binomial discordant-pair power, same formula as the Q308
+   re-analysis):** at the v2 observed rates (BLIND only 2/56, LINES only 10/56)
+   n = 56 pairs gives 0.566, n = 112 gives 0.907, n = 140 gives 0.960, n = 168 gives
+   0.985. If the true effect is half as large (1/56 vs 5/56), n = 168 gives 0.791,
+   n = 224 gives 0.905, n = 280 gives 0.959. **Target: n >= 112 pairs** (one pair per
+   distinct game, i.e. >= 112 independent clusters) for the observed effect, or
+   n >= 224 pairs to keep 0.90 power at the halved effect.
+4. **Cluster-aware reporting:** every row stores its `game_id` in the committed JSON.
+   The primary interval is the game-level cluster bootstrap over independent games
+   (10,000 resamples, seed fixed in the prereg commit); Wilson and row bootstrap are
+   reported beside it. With one pair per game the clusters are singletons by design;
+   more than one pair per game is allowed only with the design effect reported and the
+   sample inflated or the cluster bootstrap alone used.
+5. **Secondary endpoints, exploratory only:** `same_move` split, candidate-free
+   confirmed, recapture removal, control arm. They are labelled exploratory in the
+   report and never replace the primary endpoint.
+6. **p-hacking bans:**
+   - One look. No interim peeking, no grading before all answers are stored and sealed.
+   - Sample size, seed, game list and hash are frozen in the prereg commit; no pair is
+     added or dropped after answers are read (ungraded pairs stay in the denominator).
+   - No stopping early, no sample extension, no switching the primary endpoint or its
+     alpha after seeing results.
+   - Report the exact p, the discordant cells, the one-flip sensitivity, the Holm value
+     if a family is fixed, and every deviation. A null result is reported as null.
+   - Any deviation goes into `DEVIATIONS.md` with its timestamp, before analysis.
+   - The result report cites this prereg commit and the sample freeze hash.
