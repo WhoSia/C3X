@@ -16,9 +16,9 @@ PDF_CHECKS = ("PDF_AUTHOR", "PDF_CREATOR", "PDF_PRODUCER", "PDF_XMP", "PDF_PAGES
 TEXT_CHECKS = ("GITHUB_OWNER", "LOCAL_PATH", "SELF_CITATION", "BORDERLINE_P",
                "AI_DISCLOSURE", "AI_CONTRADICTION", "AUTHOR_IDENTITY")
 ANON = re.compile(r"^(?:anonymous(?:\s+(?:author\(s\)|authors?|institution|affiliation|submission))?|withheld|redacted|n/?a)$", re.I)
-GENERIC_TOOL = re.compile(r"^(?:pdfTeX|LuaTeX|XeTeX|TeX|LaTeX(?: with hyperref)?|"
+GENERIC_TOOL = re.compile(r"^(?:pdfTeX|LuaTeX|XeTeX|TeX|LaTeX(?: with hyperref)?|xdvipdfmx|"
                           r"GPL Ghostscript|Ghostscript|Microsoft Word|LibreOffice|"
-                          r"Adobe Acrobat|ReportLab)(?:\s+\d[\d.()-]*)?$", re.I)
+                          r"Adobe Acrobat|ReportLab)(?:\s+\(?\d[\d.()-]*\)?)?$", re.I)
 AI = r"(?:generative\s+AI|AI(?:[- ](?:assisted|based))?|artificial intelligence|(?:large )?language models?|LLMs?|ChatGPT)"
 AI_TOOL = r"(?:\s+(?:assistants?|tools?))?"
 NEGATIVE = re.compile(rf"\b(?:no\s+{AI}{AI_TOOL}\b|{AI}{AI_TOOL}\s+(?:was|were|is)\s+not\s+used|"
