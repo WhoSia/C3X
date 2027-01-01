@@ -80,3 +80,50 @@ SENTENCES = (
 )
 
 
+def _sentence_result(condition, entry):
+    """Gate action for one sentence under one condition; entry = guard sentence."""
+    if condition == "baseline":
+        return {"verdict": "KEEP_RAW", "action": "keep", "label": None,
+                "hang_flag": False, "stripped": False}
+    e = entry
+    hang_only = (e["verdict"] == "ABSTAIN" and e["claims"]
+                 and all(c["kind"] == "move_hangs" for c in e["claims"]))
+    if condition == "hang_gate":
+        if hang_only:
+            return {"verdict": "ABSTAIN", "action": "keep_labeled", "label": e["label"],
+                    "hang_flag": True, "stripped": False}
+        return {"verdict": "KEEP_RAW", "action": "keep", "label": None,
+                "hang_flag": False, "stripped": False}
+    if condition == "fact_grounding":
+        if hang_only:
+            return {"verdict": "UNVERIFIABLE", "action": "keep_labeled",
+                    "label": "UNVERIFIABLE_CLAIM", "hang_flag": False, "stripped": False}
+        return {"verdict": e["verdict"], "action": e["action"], "label": e["label"],
+                "hang_flag": False, "stripped": e["action"] == "strip"}
+    return {"verdict": e["verdict"], "action": e["action"], "label": e["label"],
+            "hang_flag": e["verdict"] == "ABSTAIN", "stripped": e["action"] == "strip"}
+
+
+def sentence_layer(condition):
+    """Run the 10 bench sentences; count each gold group."""
+    reports = _reports()
+    items = []
+    for sid, rkey, sentence, gold in SENTENCES:
+        got = guard.guard_explanation(reports[rkey], sentence, source="model_draft")
+        res = _sentence_result(condition, got["sentences"][0])
+        res.update({"id": sid, "gold": gold, "sentence": sentence,
+                    "sentences_split": len(got["sentences"])})
+        items.append(res)
+    return {
+        "hang_plan_flagged": sum(i["hang_flag"] for i in items if i["gold"] == "hang_plan"),
+        "hang_plan_total": sum(i["gold"] == "hang_plan" for i in items),
+        "false_claim_stripped": sum(i["stripped"] for i in items if i["gold"] == "false_claim"),
+        "false_claim_total": sum(i["gold"] == "false_claim" for i in items),
+        "true_kept": sum(not i["stripped"] for i in items if i["gold"] == "true"),
+        "true_total": sum(i["gold"] == "true" for i in items),
+        "control_alarms": sum(i["stripped"] or i["hang_flag"] for i in items if i["gold"] == "control"),
+        "control_total": sum(i["gold"] == "control" for i in items),
+        "items": items,
+    }
+
+
