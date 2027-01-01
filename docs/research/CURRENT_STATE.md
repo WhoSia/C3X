@@ -47,7 +47,6 @@ Older units are in the ledger of the paper.
 
 | Date | Unit | Target | Topic | What a learner can read |
 |---|---|---|---|---|
-| 2026-12-24 | [Refutation words](REFUTATION_WORDS_20261224.md) | Chess concepts | purpose of a move | "33.Rxb7 runs into ...Qf2, which threatens ...Qg2+, a fork of king and rook" |
 | 2026-12-24 | [Reply words](REFUTATION_WORDS_20261224.md#the-same-words-for-small-mistakes) | Product | purpose of a move | "Nf3 runs into ...e4, which threatens ...exf3; after Qd3 the queen guards e4 and takes there" |
 | 2026-12-25 | [Only reply](ONLY_REPLY_20261225.md) | Human transfer | difficulty | "after 13...Qd5 White must answer 14.Rh4 at once; any other move gives half of the gain away" |
 | 2026-12-25 | [Recapture recount](RECAPTURE_RECOUNT_20261225.md) | Search and planning | reasons | a move that only takes back is no reason; 51% have one, was 58% |
@@ -62,11 +61,12 @@ Older units are in the ledger of the paper.
 | 2026-12-28 | [4-axis margins](../../research/active/c3x_4axis/C3X_4AXIS_160ROW_DOGFOOD.md) | Exact computation | tool defect | none; KPK c4 may no longer be called unique by a centipawn gap: no engine showed one |
 | 2026-12-28 | [G1 forbid gate](../../research/active/sharded_runner/README.md) | Search and planning | tool defect | none; a stock Stockfish 16 passed the G1 gate and would have made every move look unexplained |
 | 2026-12-30 | [LLM reasons v2](LLM_REASONS_V2_20261230.md) | Search and planning | grading model commentary | "with the lines the model mostly names the engine's own option; reasons outside it do not rise" |
-| 2026-12-31 | [Castling sixteen](CASTLING_SIXTEEN_20261231.md) | Exact computation | castling sixteen | none; 16 rights masks on a rule oracle, synthetic static baseline |
+| 2026-12-31 | [Castling sixteen](CASTLING_SIXTEEN_20261231.md) | Exact computation | castling sixteen | none; 16 rights masks, synthetic static baseline |
 | 2026-12-31 | [Claim guard replay](CLAIM_GUARD_REPLAY_20261231.md) | Product | grading model commentary | none; a guard removal is still not a model error |
 | 2027-01-01 | [Phase cells](PHASE_CELLS_TRIAGE_20270101.md) | Product | idea coverage | none; counts same (mid 1/8, end 3/8); 12 misses: 5 over-declared, 3 too narrow, 2 plumbing, 2 HOLD |
 | 2027-01-01 | [Hangs gate](BLUNDER_HANGS_GATE_20270101.md) | Product | tool defect | none; Rc7 hangs -500cp; gated mid 0/8 |
 | 2027-01-01 | [Rejected alt, frequency](REJECTED_ALTERNATIVE_RIVAL_FREQUENCY_20270101.md) | Product | idea coverage | none; E1 Kd4 gives up opposition; 2 of 357 moves hang, both positive |
+| 2027-01-01 | [Gate ablation](GATE_ABLATION_20270101.md), [cluster CI](GAME_CLUSTER_CI_20270101.md) | Search and planning | gate ablation | none; gates complement; v2 cluster [3.4, 26.2] UNVERIFIED |
 
 ## Closed or parked
 
