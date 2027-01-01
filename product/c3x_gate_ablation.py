@@ -127,3 +127,53 @@ def sentence_layer(condition):
     }
 
 
+def coverage_layer(condition):
+    """Coverage counts on the 12 fixtures under one condition."""
+    cov = audit.coverage()
+    official, gated = cov["per_phase"], cov["quality_gated"]["per_phase"]
+    phases = official if condition in ("baseline", "fact_grounding") else gated
+    covered = sum(c.get("COVERED", 0) for c in phases.values())
+    gated_cells = sum(c.get("GATED", 0) for c in phases.values())
+    hanging_covered = (0 if condition in ("hang_gate", "combined")
+                       else sum(v["status"] == "COVERED"
+                                for r in cov["rows"] if r["blunder_hangs"]
+                                for v in r["demands"].values()))
+    return {"covered_cells": covered, "gated_cells": gated_cells,
+            "hanging_cells_covered": hanging_covered,
+            "per_phase": {p: dict(c) for p, c in phases.items()}}
+
+
+def real_move_layer(condition):
+    """357 stored real moves, coverage gate only; fact grounding is sentence-level."""
+    if condition == "fact_grounding":
+        return {"status": "N/A", "reason": "fact grounding needs sentences; no gold sentence corpus is committed"}
+    rows = [frequency.move_facts(chess.Board(f), chess.Move.from_uci(u))
+            for _, f, u in frequency.positions()]
+    positive = [r for r in rows if r["activity_or_weakness"]]
+    hanging = [r for r in positive if r["blunder_hangs"]]
+    if condition == "baseline":
+        return {"moves": len(rows), "positive": len(positive),
+                "gated": 0, "hanging_positive_remaining": len(hanging)}
+    return {"moves": len(rows), "positive": len(positive) - len(hanging),
+            "gated": len(hanging), "hanging_positive_remaining": 0}
+
+
+def ablation():
+    """Full result table for the four conditions."""
+    return {
+        "schema": "c3x-gate-ablation-v1", "deterministic": True,
+        "external_llm_calls": 0, "engine": None,
+        "note": "component ablation on committed fixtures and rows; not a model evaluation",
+        "conditions": list(CONDITIONS),
+        "coverage": {c: coverage_layer(c) for c in CONDITIONS},
+        "sentences": {c: sentence_layer(c) for c in CONDITIONS},
+        "real_moves": {c: real_move_layer(c) for c in CONDITIONS},
+    }
+
+
+if __name__ == "__main__":
+    import json
+    out = ablation()
+    for c in CONDITIONS:
+        out["sentences"][c].pop("items")
+    print(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True))
