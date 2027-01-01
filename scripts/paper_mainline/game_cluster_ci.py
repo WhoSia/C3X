@@ -89,3 +89,26 @@ def summarise(name, rows):
             "cluster_bootstrap": cluster_bootstrap(clusters)}
 
 
+def report():
+    data = datasets()
+    return {
+        "schema": "c3x-game-cluster-ci-v1", "seed": SEED, "resamples": RESAMPLES,
+        "rule": "cluster = game name (dynamics files) or case sha256 of the game's moves "
+                "(recapture recount); clusters resampled with replacement, share recomputed",
+        "datasets": [summarise(name, rows) for name, rows in data.items()],
+        "unverified": [{
+            "item": "LLM_REASONS_V2_20261230.md game-level cluster bootstrap over 47 games [3.4, 26.2]",
+            "status": "UNVERIFIED",
+            "reason": "grade_result.json rows carry 56 distinct critical200-### ids and no game id; "
+                      "the 47 game clusters cannot be formed from the committed rows"}],
+    }
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out")
+    a = p.parse_args()
+    text = json.dumps(report(), indent=1, ensure_ascii=False)
+    if a.out:
+        Path(a.out).write_text(text + "\n", encoding="utf-8")
+    print(text)
