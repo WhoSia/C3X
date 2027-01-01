@@ -29,11 +29,10 @@ adversarial experiments on the phase-cell fixtures.
   itself recommends Rc7 at -550: the `move_quality` negative check falls
   back to the same board hang fact. The English order "Rc7 attacks b7." now
   extracts `piece_attacks` like the Korean order.
-- `product/c3x_desk_reject.py`: `AI_DISCLOSURE` POSITIVE/NEGATIVE patterns
-  accept tool nouns ("AI assistants were used"); `BORDERLINE_P` ignores an
-  overclaim word in a negated clause ("does not confirm", "not conclusive")
-  and a count verdict ("confirmed 27 of 56", "confirms 0 of 30"). True
-  positives such as "This confirms p = 0.04." still fail.
+- desk-reject preflight text checks: moved to `WhoSia/verichess @ cfec0ecd5a006208b8e1ffecaeb6f599934be99f`
+  (Rust `desk_text` / `desk_text_checks`); the C3X copy `product/c3x_desk_reject.py`
+  was removed 2027-01-02. The AI tool-noun, negated-clause and count-verdict
+  fixes described here are kept in the verichess reference and its Rust port.
 
 ## Checks (local, 2027-01-01)
 
@@ -45,6 +44,7 @@ adversarial experiments on the phase-cell fixtures.
   `scripts/paper_mainline/check_claim_ledger.py`: LEDGER_PASS.
 - Not run here: the Node.js and native parts of `--mode full` (no Node.js
   binary or Stockfish in this container).
-- `c3x_desk_reject.py` on the Q294 F7 and REV3.1 `.tex` (ai-assisted,
-  `--allow-github-owner chessifyme`): BORDERLINE_P PASS, AI_DISCLOSURE PASS;
-  AUTHOR_IDENTITY still FAIL (the `TODO(owner)` comment inside `\institute`).
+- desk-reject text checks (`WhoSia/verichess @ cfec0ecd5a006208b8e1ffecaeb6f599934be99f`) on the Q294 F7 and
+  REV3.1 `.tex` (ai-assisted, `--allow-github-owner chessifyme`): BORDERLINE_P
+  PASS, AI_DISCLOSURE PASS; AUTHOR_IDENTITY still FAIL (the `TODO(owner)`
+  comment inside `\institute`).
