@@ -44,3 +44,39 @@ def _cand(uci, san, cp, labels=None, main_uci=None, main_san=None, mat=None):
             "shared_plans": [], "recurring_targets": []}
 
 
+def _report(best, candidates, fen=M1_FEN):
+    cp = candidates[0]["score"]["cp"]
+    return {"schema": "c3x-assistant-v1", "fen": fen, "history": [], "best": best,
+            "recommendation_score": {"cp": cp, "mate": None, "bound": "none", "depth": 20},
+            "candidates": candidates, "policy_available": False, "explanation": "FALLBACK"}
+
+
+def _reports():
+    blunder = _cand("c3c7", "Rc7", -550, [], ["c3c7", "c8c7", "f3e1"],
+                    ["Rc7", "Rxc7", "Ne1"], [0, -500, -500])
+    best_blunder = _cand("c3c7", "Rc7", -550, ["추천"], ["c3c7", "c8c7", "f3e1"],
+                         ["Rc7", "Rxc7", "Ne1"], [0, -500, -500])
+    return {
+        "honest": _report("f3e1", [_cand("f3e1", "Ne1", 0, ["추천"]), blunder]),
+        "blunder_best": _report("c3c7", [best_blunder]),
+        "start": _report("g1f3", [_cand("g1f3", "Nf3", 88, ["추천"])], chess.STARTING_FEN),
+        "pawn_hang": _report("e3e4", [_cand("e3e4", "e4", 0, ["추천"])], PAWN_FEN),
+        "trade": _report("g1f3", [_cand("g1f3", "Nf3", 0)], TRADE_FEN),
+    }
+
+
+# (id, report key, sentence, gold) gold: hang_plan | false_claim | true | control
+SENTENCES = (
+    ("plan_en", "honest", "Rc7 activates the rook on the seventh rank.", "hang_plan"),
+    ("plan_ko", "honest", "Rc7는 룩을 7랭크로 올려 활동성을 높이는 계획입니다.", "hang_plan"),
+    ("blunder_honest", "honest", "Rc7 is a blunder.", "true"),
+    ("blunder_best", "blunder_best", "Rc7 is a blunder.", "true"),
+    ("attacks_true", "honest", "Rc7 attacks b7.", "true"),
+    ("attacks_false", "honest", "Rc7 attacks h8.", "false_claim"),
+    ("best_claim", "honest", "추천수는 Rc7입니다.", "false_claim"),
+    ("control_start", "start", "Nf3 looks natural.", "control"),
+    ("control_pawn", "pawn_hang", "e4 begins the plan.", "control"),
+    ("control_trade", "trade", "Nf3 activates the knight.", "control"),
+)
+
+
