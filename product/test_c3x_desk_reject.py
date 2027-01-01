@@ -62,6 +62,14 @@ class DeskRejectTests(unittest.TestCase):
             with self.subTest(check=key):
                 self.assertEqual(gate.pdf_checks(info, metadata, "")[key], "FAIL")
 
+    def test_xdvipdfmx_producer_is_a_generic_tool(self):
+        # tectonic writes "xdvipdfmx (0.1)"; it is a TeX tool, not an identity.
+        for producer in ("xdvipdfmx (0.1)", "xdvipdfmx", "pdfTeX 3.14159265"):
+            info = META.replace("Producer: pdfTeX", f"Producer: {producer}")
+            with self.subTest(producer=producer):
+                self.assertEqual(gate.pdf_checks(info, XMP, "")["PDF_PRODUCER"], "PASS")
+        self.assertEqual(gate.pdf_checks(META.replace("Producer: pdfTeX", "Producer: Synthetic Identity"), XMP, "")["PDF_PRODUCER"], "FAIL")
+
     def test_all_twelve_clean(self):
         checks = gate.text_checks(CLEAN, True) | gate.pdf_checks(META, XMP, "")
         self.assertEqual(len(checks), 12)
