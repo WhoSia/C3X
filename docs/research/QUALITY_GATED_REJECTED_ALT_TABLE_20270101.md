@@ -42,3 +42,22 @@ Official per-phase counts unchanged (4/5, 1/8, 4/8, 3/8); no other fixture or de
 |---|---|---|---|
 | `king_flight_squares_increased` (M3 rival) | 57 | 16.0% | 12.5-20.1 |
 | `attacks_undefended_pawn` (M1 rival) | 41 | 11.5% | 8.6-15.2 |
+| `attacks_backward_pawn` | 21 | 5.9% | 3.9-8.8 |
+| `promotion_race` | 2 | 0.6% | 0.2-2.0 |
+| `blunder_hangs` (hang_drop_cp <= -300) | 2 | 0.6% | 0.2-2.0 |
+
+Samples: refutation_words 120, only_reply_endgame 37, critical200 best+bad 200.
+Overlap: 188/357 (52.7%) carry an activity or weakness fact; both hanging moves also carry
+one, 2/2 (Wilson 34.2-100.0); hangs among positive moves 2/188 = 1.1% (0.3-3.8).
+
+## Limits
+
+- n = 2 hangs is a count, not a rate; the files are annotated errors and engine candidates,
+  not a random move sample; one ply, no engine, no history.
+- The `_opposed` rule fails after every legal E1 move (Kd3, Kd4, Kf3, Kf4), so the tag reads
+  "this position's opposition is given up", not "this move is worse than another".
+- The diagnostic view never enters official counts; one given-up concept only (opposition).
+- `c3x/preseals/i10-p6-r3-candidate-manifest.json` (32 moves) was left unread: sealed.
+
+Reproduce: `PYTHONPATH=product python3 product/c3x_idea_coverage.py` (quality_gated),
+`product/c3x_rejected_alternative.py`, `product/c3x_rival_fact_frequency.py`.
