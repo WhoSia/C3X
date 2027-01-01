@@ -15,17 +15,13 @@ Crucially, the first row is a variation in **White's own continuation**, while t
 
 ## Implemented evidence firewall
 
-- `product/c3x_plan_evidence.py` validates two already legally replayed R24 root reports: same legal root UCI, exact cp not a bound, in-window completed native producer, divergent PV rather than a prefix. It emits common prefix, first divergence, whose move changes, native values, and tested independent branch order.
+- `product/c3x_plan_evidence.py` and `product/c3x_plan_evidence_report.py` (with `harness/test_c3x_030_r25_plan_evidence.py` and `harness/test_c3x_030_r25_fork_pipeline.py`) moved to WhoSia/verichess @ 5c45990da455124ddab3dd6a514a072b4ac1364d (Rust `why_ladder` / `plan_evidence`, wave5 golden); the C3X copies were removed 2027-01-02 (Q436).
 - `receipts/C3X_030_R25_EXPOSED_FORK_EVIDENCE_20261117.json` is a **historical-exposed** read-only translation of the previously frozen R24 examples. It cites the exact R24 original archive; it is not a new engine cohort or independent raw-byte audit.
-- `product/c3x_plan_evidence_report.py` renders Korean comparative observations with exact authority limits and a machine-readable future trial question. It explicitly labels fresh replay, TT/NNUE causality, opponent-plan survival, and human improvement as untested.
-- `harness/test_c3x_030_r25_plan_evidence.py` and `harness/test_c3x_030_r25_fork_pipeline.py` reject incomplete evidence and assert that no internal mechanism or transferable plan was invented.
 
 Run from the repository root with Python 3.10+:
 
 ```bash
-python product/c3x_plan_evidence_report.py receipts/C3X_030_R25_EXPOSED_FORK_EVIDENCE_20261117.json
-python product/c3x_plan_evidence_report.py receipts/C3X_030_R25_EXPOSED_FORK_EVIDENCE_20261117.json --format json
-python -m unittest discover -s harness -p 'test_c3x_030_r25*.py' -v
+# moved to WhoSia/verichess @ 5c45990 (`why_ladder`/`plan_evidence` Rust; wave5 golden); the C3X scripts and tests were removed 2027-01-02
 ```
 
 No chess library or engine is needed for the **ledger reclassification**, because the underlying R24 legality and Stockfish results are cited as prior external evidence. This code does **not itself establish** chess legality, native event authenticity, or reproducibility. New source data still pass through the R23/R24 native+chess validators.
