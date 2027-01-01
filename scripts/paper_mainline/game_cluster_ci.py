@@ -47,3 +47,45 @@ def cluster_bootstrap(clusters, resamples=RESAMPLES, seed=SEED):
         vals.append(100 * sum(c[2] for c in pick) / n if n else 0.0)
     vals.sort()
     return [round(vals[int(0.025 * resamples)], 1), round(vals[int(0.975 * resamples) - 1], 1)]
+
+
+def _load(rel, key, keep, hit):
+    rows = json.loads((ROOT / rel).read_text(encoding="utf-8"))["rows"]
+    return [(str(r[key]), bool(hit(r))) for r in rows if keep(r)]
+
+
+# name -> [(game_key, hit), ...] built only from committed JSON rows.
+def datasets():
+    b = "research/active/rule_state/recapture_recount_bundesliga_20261225.json"
+    n = "research/active/rule_state/recapture_recount_national_20261225.json"
+    sep, named = (lambda r: r["old"] in ("NAMED", "SILENT")), (lambda r: r["new"] == "NAMED")
+    out = {}
+    out["recapture_bundesliga"] = _load(b, "case", sep, named)
+    out["recapture_national"] = _load(n, "case", sep, named)
+    out["recapture_pooled"] = ([("B:" + g, h) for g, h in out["recapture_bundesliga"]]
+                               + [("N:" + g, h) for g, h in out["recapture_national"]])
+    out["only_reply_endgame"] = _load(
+        "research/active/dynamics/only_reply_endgame_20261225.json", "game",
+        lambda r: r["truth"] != "NO_CONTRAST", lambda r: r["truth"] == "AGREE")
+    out["refutation_words_tactic"] = _load(
+        "research/active/dynamics/refutation_words_20261224.json", "game",
+        lambda r: True, lambda r: bool(r["ask"]["old"]))
+    return out
+
+
+def summarise(name, rows):
+    """One table row: rows, clusters, share, Wilson/row/cluster 95% intervals."""
+    groups = {}
+    for key, hit in rows:
+        n, k = groups.get(key, (0, 0))
+        groups[key] = (n + 1, k + int(hit))
+    clusters = [(key, n, k) for key, (n, k) in sorted(groups.items())]
+    n, k = len(rows), sum(hit for _, hit in rows)
+    return {"name": name, "rows": n, "clusters": len(clusters),
+            "max_rows_per_cluster": max((c[1] for c in clusters), default=0),
+            "share": round(100 * k / n, 1) if n else None,
+            "wilson": wilson(k, n),
+            "row_bootstrap": row_bootstrap([int(hit) for _, hit in rows]),
+            "cluster_bootstrap": cluster_bootstrap(clusters)}
+
+
