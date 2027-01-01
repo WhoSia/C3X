@@ -38,3 +38,7 @@ game's moves for the recapture recount files).
 - Descriptive check of stored rows only; it changes no paper number.
 - Wilson assumes independent rows; without game ids for the LLM v2 rows that
   assumption cannot be tested.
+- `python3 scripts/paper_mainline/game_cluster_ci.py` prints the table as JSON;
+  `python3 -m unittest discover -s scripts/paper_mainline -p "test_game_cluster_ci.py"`
+  runs 5 tests (synthetic clustered-clusters test shows a wider interval when rows
+  share a cluster). `scripts/verify_local.py --mode smoke` stays PASS.
